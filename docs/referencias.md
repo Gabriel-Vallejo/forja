@@ -73,6 +73,56 @@ Son las fuentes que cita `database/catalogo/curado.yaml` para marcar `posicion_e
 
 - **Uso en Forja:** peso muerto rumano, peso muerto con piernas rígidas y aperturas con mancuernas. Es una revisión sin ensayo del ejercicio concreto: nivel C, evidencia indirecta.
 
+## Límites de volumen, frecuencia y recuperación (ADR 0010)
+
+Comprobadas el 2026-11-28 contra el registro y el resumen de PubMed (E-utilities); no se ha leído el texto completo. **Ninguna fija un máximo de series recuperable ni un tope de carga axial:** los topes duros del [ADR 0010](adr/0010-limites-y-arquitectura-vision-ia.md) son heurísticas o propuestas propias, y estas citas solo dicen hasta dónde llega la evidencia.
+
+**Baz-Valle E, Balsalobre-Fernández C, Alix-Fages C, Santos-Concejero J (2022).** A systematic review of the effects of different resistance training volumes on muscle hypertrophy. *J Hum Kinet* 81:199-210. [doi:10.2478/hukin-2022-0017](https://doi.org/10.2478/hukin-2022-0017) · PMID 35291645.
+
+- 7 estudios (6 en el metaanálisis), hombres jóvenes entrenados. Propone 12-20 series por músculo y semana; entre 12-20 y más de 20 no ve diferencia en cuádriceps ni bíceps, y en tríceps gana el volumen alto. Nivel A, muestra estrecha.
+
+**Currier BS, D'Souza AC, Singh MAF, et al. (2026).** American College of Sports Medicine position stand. Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews. *Med Sci Sports Exerc* 58(4):851-872. [doi:10.1249/MSS.0000000000003897](https://doi.org/10.1249/MSS.0000000000003897) · PMID 41843416.
+
+- 137 revisiones sistemáticas. La hipertrofia mejora con volúmenes altos (≥ 10 series por semana). Sustituye al posicionamiento de 2009.
+
+**Aube D, Wadhi T, Rauch J, et al. (2022).** Progressive resistance training volume: effects on muscle thickness, mass, and strength adaptations in resistance-trained individuals. *J Strength Cond Res* 36(3):600-607. [doi:10.1519/JSC.0000000000003524](https://doi.org/10.1519/JSC.0000000000003524) · PMID 32058362.
+
+- 35 entrenados, 8 semanas, 12, 18 o 24 series de tren inferior: sin diferencias significativas de masa. Nivel B.
+
+**Remmert JF, Pelland JC, Robinson ZP, Hinson SR, Zourdos MC (2025).** Is there too much of a good thing? Meta-regressions of the effect of per-session volume on hypertrophy and strength. *SportRxiv*, [preprint 537](https://sportrxiv.org/index.php/server/preprint/view/537).
+
+- **Preprint sin revisión por pares**; solo se ha visto el resumen que devolvió el buscador, y no se ha comprobado la lista de autores contra el documento. Sitúa en ~11 series fraccionales por sesión el punto a partir del cual no se detecta ventaja en hipertrofia, con pocos datos en volúmenes muy altos.
+- **Uso en Forja:** tope de 11 series fraccionales por músculo y día. El tope es H/P: al ser un preprint visto solo por resumen, no llega a nivel C.
+
+**Grgic J, Schoenfeld BJ, Davies TB, Lazinica B, Krieger JW (2018).** Effect of resistance training frequency on gains in muscular strength: a systematic review and meta-analysis. *Sports Med* 48(5):1207-1220. [doi:10.1007/s40279-018-0872-x](https://doi.org/10.1007/s40279-018-0872-x) · PMID 29470825.
+
+- 22 estudios sobre frecuencia y fuerza. Aquí solo se cita junto a Pelland 2026; las cifras están en el artículo, no se reproducen. Nivel A.
+
+**Helms ER, Fitschen PJ, Aragon AA, Cronin J, Schoenfeld BJ (2015).** Recommendations for natural bodybuilding contest preparation: resistance and cardiovascular training. *J Sports Med Phys Fitness* 55(3):164-178. PMID 24998610 (PubMed no da DOI).
+
+- Revisión narrativa para preparación de culturismo: 2 veces por semana o más y unas 40-70 repeticiones por músculo y sesión, con más volumen quizá en avanzados. Nivel D.
+
+**Morán-Navarro R, Pérez CE, Mora-Rodríguez R, et al. (2017).** Time course of recovery following resistance training leading or not to failure. *Eur J Appl Physiol* 117(12):2387-2399. [doi:10.1007/s00421-017-3725-7](https://doi.org/10.1007/s00421-017-3725-7) · PMID 28965198.
+
+- 10 hombres entrenados: ir al fallo retrasa la recuperación 24-48 h incluso con el volumen igualado. Nivel B.
+
+**Belcher DJ, Sousa CA, Carzoli JP, et al. (2019).** Time course of recovery is similar for the back squat, bench press, and deadlift in well-trained males. *Appl Physiol Nutr Metab* 44(10):1033-1042. [doi:10.1139/apnm-2019-0004](https://doi.org/10.1139/apnm-2019-0004) · PMID 30779596.
+
+- 12 hombres, 4 series al fallo al 80 %: el peso muerto no tardó más en recuperarse que la sentadilla o la banca. **Va en contra de tratar el peso muerto como especial**; el tope de carga axial de Forja es una heurística. Nivel B.
+
+**Meeusen R, Duclos M, Foster C, et al. (2013).** Prevention, diagnosis, and treatment of the overtraining syndrome: joint consensus statement of the ECSS and the ACSM. *Med Sci Sports Exerc* 45(1):186-205. [doi:10.1249/MSS.0b013e318279a10a](https://doi.org/10.1249/MSS.0b013e318279a10a) · PMID 23247672.
+
+- Consenso (nivel D). No ofrece un umbral de series. **Forja no dice que prevenga el sobreentrenamiento.**
+
+**Bell L, Strafford BW, Coleman M, Androulakis Korakakis P, Nolan D (2023).** Integrating deloading into strength and physique sports training programmes: an international Delphi consensus approach. *Sports Med Open* 9(1):87. [doi:10.1186/s40798-023-00633-0](https://doi.org/10.1186/s40798-023-00633-0) · PMID 37730925.
+
+- Delphi con entrenadores: define la descarga como un periodo de menos estrés de entreno. Nivel D.
+
+## Listas de sustancias y alertas
+
+- **BOE-A-2025-25042**, lista de sustancias y métodos prohibidos en el deporte (2026): [XML](https://www.boe.es/diario_boe/xml.php?id=BOE-A-2025-25042). Leída el 2026-11-28.
+- Alertas de la AESAN comprobadas el 2026-11-28 (sildenafilo no declarado): [ES2026/147](https://www.aesan.gob.es/alertas/2026_20), [ES2026/293](https://www.aesan.gob.es/alertas/2026_39), [ES2026/292](https://www.aesan.gob.es/alertas/2026_40).
+
 ## Guías de práctica (no revisadas por pares)
 
 **Renaissance Periodization (Mike Israetel y otros).** Puntos de volumen MEV/MAV/MRV, del libro *Scientific Principles of Hypertrophy Training*. Es un libro de entrenadores, no un estudio, y sus cifras por músculo no salen de un metaanálisis. No he podido comprobar la edición ni la lista completa de autores. **No se cita como ciencia:** si Forja usa sus rangos, van marcados como heurística de entrenadores, igual que las reglas por palancas.
