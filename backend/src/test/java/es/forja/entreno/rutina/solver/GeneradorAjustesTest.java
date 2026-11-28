@@ -177,7 +177,8 @@ class GeneradorAjustesTest {
 		System.out.println("«Enfocar» bíceps: " + cambios);
 		assertThat(volumen(enfocado, "biceps")).isGreaterThan(volumen(base, "biceps"));
 		assertThat(cambios.entran().size() + cambios.salen().size()).isLessThanOrEqualTo(2);
-		assertThat(cambios.cambian()).hasSizeLessThanOrEqualTo(3);
+		// Con el tope de series por sesión, lo que sube el músculo enfocado lo pierde otro: un ejercicio más cambia.
+		assertThat(cambios.cambian()).hasSizeLessThanOrEqualTo(4);
 	}
 
 	@Test

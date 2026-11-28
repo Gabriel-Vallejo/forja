@@ -21,7 +21,7 @@ forja:
   # Generador de la rutina con CP-SAT (ADR 0002). Los pesos, rangos y objetivos viven aquí, no en el código.
   rutina:
     pesos:
-      cobertura-prioritarios: 5   # por serie doble (primario 2, secundario 1) de un músculo prioritario
+      cobertura-prioritarios: 15  # por serie doble (primario 2, secundario 1) de un músculo prioritario. Con el tope de series por sesión, «enfocar» tiene que quitar series a otros músculos (presupuesto cerrado): con 5 no compensaba y no subía nada
       posicion-estirada: 2        # moderado: favorece la posición estirada sin mandar sobre el volumen (ADR 0007)
       variedad: 20                # por cada día de más que se repite un ejercicio (más de 2). Con 10 el hip thrust salía 3 días en 6×60; con 25 o más «enfocar» gastaba sus cambios libres en variar y no en el músculo [propuesta]
       fatiga: 2                   # por serie de básico pesado (compuesto con carga axial)
@@ -59,6 +59,8 @@ forja:
       maximo-por-patron: 2
       porcentaje-minimo-del-tiempo: 50   # ninguna sesión por debajo, salvo que falten candidatos
       series-maximas-por-patron-y-dia: 6 # pasadas ~6 series de un patrón en una sesión suman fatiga y poco estímulo (heurística de entrenadores): el volumen semanal se reparte entre días
+      series-maximas-por-musculo-y-dia: 6 # series donde un músculo es primario en una sesión, aislamiento incluido: sin él «enfocar» isquios metía 4 de curl sentado + 5 de tumbado el mismo día (heurística de entrenadores, nivel H)
+      series-maximas-por-sesion: 20       # pasadas ~16-20 series efectivas a RIR 1-2 en una sesión, la fatiga sistémica manda sobre el estímulo (heurística de entrenadores, nivel H)
     solver:
       tiempo-determinista: 1.0              # segundos «deterministas» de CP-SAT, no de reloj (ADR 0002, enmienda)
       tiempo-determinista-alternativas: 0.2 # cada re-resolución del «por qué este y no aquel»

@@ -135,6 +135,32 @@ class GeneradorCatalogoRealTest {
 	}
 
 	/**
+	 * Caso real (auditoría de una sesión): con «enfocar» isquios salían 4 de curl sentado + 5 de curl tumbado el mismo
+	 * día, con 26 series en la sesión. El aislamiento no tenía tope por día; ahora hay tope por músculo y por sesión.
+	 */
+	@ParameterizedTest(name = "{0}×{1}, enfocar {2}")
+	@CsvSource({ "2, 90, isquiotibiales", "3, 90, isquiotibiales", "4, 60, isquiotibiales", "3, 90, biceps",
+			"3, 120, pecho" })
+	void ningunMusculoNiSesionPasaDeSuTopeAunqueSeEnfoque(int dias, int minutos, String musculo) {
+		ConfiguracionRutina config = ConfiguracionDePrueba.estandar();
+		Map<String, EjercicioRutina> porId = porId();
+		PlanRutina plan = generar(new EntradaRutina(dias, minutos, MATERIAL_COMPLETO, Set.of(), List.of(musculo),
+				EntradaRutina.FRECUENCIA_POR_DEFECTO, List.of()));
+
+		assertThat(plan.estado()).isIn(PlanRutina.OPTIMO, PlanRutina.FACTIBLE);
+		for (DiaPlan dia : plan.dias()) {
+			assertThat(dia.ejercicios().stream().mapToInt(EjercicioPlan::series).sum()).as("día %d", dia.dia())
+					.isLessThanOrEqualTo(config.sesion().seriesMaximasPorSesion());
+			Map<String, Integer> directas = new java.util.TreeMap<>();
+			dia.ejercicios().forEach(e -> porId.get(e.idExterno()).musculos().keySet().stream()
+					.filter(m -> porId.get(e.idExterno()).pesoDoble(m) == EjercicioRutina.PESO_PRIMARIO)
+					.forEach(m -> directas.merge(m, e.series(), Integer::sum)));
+			directas.forEach((m, n) -> assertThat(n).as("día %d, %s", dia.dia(), m)
+					.isLessThanOrEqualTo(config.sesion().seriesMaximasPorMusculoYDia()));
+		}
+	}
+
+	/**
 	 * Caso real (revisión de Gabriel): fondos y remo salían los tres días de un 3×N. Entrenar a menudo un músculo no
 	 * obliga a repetir ejercicio: el tercer día va otro de su familia. Solo se permite repetir si no hay alternativa
 	 * curada en su familia con ese material (en casa solo hay un gemelo: con mancuernas).

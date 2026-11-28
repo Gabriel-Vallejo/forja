@@ -30,7 +30,7 @@ public final class ConfiguracionDePrueba {
 						Map.of()),
 				new ConfiguracionRutina.Basicos(PATRONES_PRINCIPALES),
 				new ConfiguracionRutina.Tiempos(40, 90, 120),
-				new ConfiguracionRutina.Sesion(2, 5, 3, 8, 2, 50, 6),
+				new ConfiguracionRutina.Sesion(2, 5, 3, 8, 2, 50, 6, 6, 20),
 				new ConfiguracionRutina.Solver(1.0, 0.2, 1, 42));
 	}
 
@@ -41,7 +41,7 @@ public final class ConfiguracionDePrueba {
 	}
 
 	private static Pesos pesos(int posicionEstirada) {
-		return new Pesos(5, posicionEstirada, 20, 2, 10, 3, 4, 100, 300, 500, 5, MOVILIDAD, 0, REPETIR_PLAN, CAMBIO_PLAN,
+		return new Pesos(15, posicionEstirada, 20, 2, 10, 3, 4, 100, 300, 500, 5, MOVILIDAD, 0, REPETIR_PLAN, CAMBIO_PLAN,
 				CAMBIOS_LIBRES_ENFOCAR);
 	}
 }

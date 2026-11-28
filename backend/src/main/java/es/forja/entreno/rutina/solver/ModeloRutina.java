@@ -26,7 +26,7 @@ import es.forja.restricciones.modelo.Patron;
  * dobles (primario 2, secundario 1) para contar los secundarios a 0,5.
  *
  * <ul>
- * <li>Duras: duración por sesión, ejercicios y series por patrón y día, básico pesado sin repetir en días
+ * <li>Duras: duración y series por sesión, ejercicios y series por patrón y día, series por músculo y día, básico pesado sin repetir en días
  * seguidos, máximo de series por músculo, ejercicios por sesión y sesión mínima (porcentaje del tiempo).</li>
  * <li>Con holgura: mínimo de series y frecuencia mínima de los músculos con meta, y cada patrón principal al
  * menos una vez con un compuesto.</li>
@@ -227,6 +227,10 @@ final class ModeloRutina {
 				}
 			}
 			cp.addLessOrEqual(duracion, (long) entrada.minutos() * SEGUNDOS_POR_MINUTO);
+			cp.addLessOrEqual(seriesDelDia(d), config.sesion().seriesMaximasPorSesion());
+			for (String m : musculos()) {
+				cp.addLessOrEqual(seriesDirectas(m, d), config.sesion().seriesMaximasPorMusculoYDia());
+			}
 			cp.addGreaterOrEqual(cuantos, ejerciciosMinimos);
 			cp.addLessOrEqual(cuantos, config.sesion().ejerciciosMaximos());
 			porPatron.values().forEach(p -> cp.addLessOrEqual(p, config.sesion().maximoPorPatron()));
@@ -234,10 +238,35 @@ final class ModeloRutina {
 		}
 	}
 
-	/** Sesión mínima dura y diferencia entre la más larga y la más corta, en minutos, para penalizarla. */
+	private LinearExprBuilder seriesDelDia(int dia) {
+		LinearExprBuilder suma = LinearExpr.newBuilder();
+		for (int e = 0; e < ejercicios.size(); e++) {
+			suma.add(series[e][dia]);
+		}
+		return suma;
+	}
+
+	/** Series del día en ejercicios donde el músculo es primario. */
+	private LinearExprBuilder seriesDirectas(String musculo, int dia) {
+		LinearExprBuilder suma = LinearExpr.newBuilder();
+		for (int e = 0; e < ejercicios.size(); e++) {
+			if (ejercicios.get(e).pesoDoble(musculo) == EjercicioRutina.PESO_PRIMARIO) {
+				suma.add(series[e][dia]);
+			}
+		}
+		return suma;
+	}
+
+	/**
+	 * Sesión mínima dura y diferencia entre la más larga y la más corta, en minutos, para penalizarla. Con sesiones
+	 * largas el tope de series manda sobre el tiempo: la mínima no pasa de lo que dura una sesión en el tope.
+	 */
 	private void equilibrio(boolean exigirMinimos) {
 		long disponible = (long) entrada.minutos() * SEGUNDOS_POR_MINUTO;
-		long minima = exigirMinimos ? disponible * config.sesion().porcentajeMinimoDelTiempo() / CIEN : 0;
+		ConfiguracionRutina.Sesion s = config.sesion();
+		long enElTope = (long) s.seriesMaximasPorSesion() * config.tiempos().segundosPorSerieConDescanso()
+				+ (long) s.ejerciciosMinimos() * config.tiempos().segundosDeTransicion();
+		long minima = exigirMinimos ? Math.min(disponible * s.porcentajeMinimoDelTiempo() / CIEN, enElTope) : 0;
 		IntVar larga = cp.newIntVar(0, disponible, "sesion_larga");
 		IntVar corta = cp.newIntVar(0, disponible, "sesion_corta");
 		for (LinearExprBuilder d : duracion) {

@@ -76,9 +76,13 @@ public record ConfiguracionRutina(Pesos pesos, Volumen volumen, Basicos basicos,
 	/**
 	 * @param porcentajeMinimoDelTiempo ninguna sesión por debajo de este porcentaje del tiempo disponible
 	 * @param seriesMaximasPorPatronYDia tope de series de un mismo patrón en una sesión (salvo los de aislamiento)
+	 * @param seriesMaximasPorMusculoYDia tope de series en las que un músculo es primario en una sesión, también
+	 *            con aislamiento: el volumen semanal de un músculo enfocado se reparte entre días
+	 * @param seriesMaximasPorSesion tope de series de una sesión, con o sin «enfocar»
 	 */
 	public record Sesion(int seriesMinimasPorEjercicio, int seriesMaximasPorEjercicio, int ejerciciosMinimos,
-			int ejerciciosMaximos, int maximoPorPatron, int porcentajeMinimoDelTiempo, int seriesMaximasPorPatronYDia) {
+			int ejerciciosMaximos, int maximoPorPatron, int porcentajeMinimoDelTiempo, int seriesMaximasPorPatronYDia,
+			int seriesMaximasPorMusculoYDia, int seriesMaximasPorSesion) {
 	}
 
 	/**
