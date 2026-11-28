@@ -21,6 +21,11 @@ _MUSCULOS = {
     "forearms": "antebrazos", "neck": "cuello", "abductors": "abductores",
 }  # fmt: skip
 
+# «shoulders» sigue como «hombros» hasta saber el patrón; `_repartir_hombro` lo parte por porción.
+_DELTOIDES_POSTERIOR = ("rear", "reverse fly", "reverse flye", "face pull", "back fly",
+                        "pull apart", "bent over low pulley side lateral")  # fmt: skip
+_DELTOIDES_LATERAL = ("lateral raise", "side raise", "side lateral", "upright")
+
 _MATERIALES = {
     "barbell": "barra", "dumbbell": "mancuerna", "machine": "maquina", "cable": "polea",
     "body only": "peso_corporal", "kettlebells": "kettlebell", "bands": "banda",
@@ -82,7 +87,9 @@ _REGIONES_PATRON = {
     "movilidad": (),
 }  # fmt: skip
 _REGIONES_AISLAMIENTO = {
-    "biceps": ("codo",), "triceps": ("codo",), "antebrazos": ("muneca",), "hombros": ("hombro",),
+    "biceps": ("codo",), "triceps": ("codo",), "antebrazos": ("muneca",),
+    "deltoides_anterior": ("hombro",), "deltoides_lateral": ("hombro",),
+    "deltoides_posterior": ("hombro",),
     "trapecio": ("columna_cervical", "hombro"), "cuello": ("columna_cervical",),
     "cuadriceps": ("rodilla",), "isquiotibiales": ("rodilla",), "gemelos": ("tobillo",),
     "aductores": ("cadera",), "abductores": ("cadera",),
@@ -108,6 +115,20 @@ def _traducir(tabla: Mapping[Any, Any], clave: Any, que: str) -> Any:
 def _musculos(nombres: list[str]) -> tuple[str, ...]:
     """Códigos de músculo sin repetidos y en el orden de la fuente."""
     return tuple(dict.fromkeys(_traducir(_MUSCULOS, n, "músculo") for n in nombres))
+
+
+def _repartir_hombro(
+    musculos: tuple[str, ...], texto: str, patron: str, primario: bool
+) -> tuple[str, ...]:
+    """Heurística: como primario manda el nombre; si no dice nada, tirar es posterior y el resto
+    anterior. Como secundario solo cuenta el patrón."""
+    if primario and _tiene(texto, _DELTOIDES_POSTERIOR):
+        porcion = "deltoides_posterior"
+    elif primario and _tiene(texto, _DELTOIDES_LATERAL):
+        porcion = "deltoides_lateral"
+    else:
+        porcion = "deltoides_posterior" if patron.startswith("traccion_") else "deltoides_anterior"
+    return tuple(porcion if m == "hombros" else m for m in musculos)
 
 
 def _es_empuje_vertical(texto: str, primarios: list[str], mecanica: str | None) -> bool:
@@ -202,6 +223,8 @@ def derivar(registro: Mapping[str, Any]) -> Ejercicio:
     primarios = _musculos(registro["primaryMuscles"])
     secundarios = tuple(m for m in _musculos(registro["secondaryMuscles"]) if m not in primarios)
     patron = _patron(registro, texto)
+    primarios = _repartir_hombro(primarios, texto, patron, primario=True)
+    secundarios = _repartir_hombro(secundarios, texto, patron, primario=False)
     encima = patron == "empuje_vertical" or _tiene(texto, _POR_ENCIMA_CABEZA)
     axial = _carga_axial(texto, patron, implemento, encima)
     if _tiene(texto, _AGARRE_PESADO):

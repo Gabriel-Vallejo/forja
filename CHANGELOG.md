@@ -1,6 +1,10 @@
 # Changelog
 
 ## [Sin publicar]
+- La rutina separa el hombro en anterior, lateral y posterior. Lateral y posterior tienen su meta de series (de 6 a 10, heurística de entrenadores), así que el plan ya no sale sin elevaciones laterales ni trabajo posterior. Puedes enfocar cada uno por separado; el mapa del cuerpo no cambia.
+- Entran los pájaros con mancuernas en banco inclinado, para trabajar el posterior sin máquinas ni polea.
+- Topes de series: 6 por músculo y día y 20 por sesión. «Enfocar» sube un músculo quitando series a otros.
+- Investigación para mejorar el generador en [docs/investigacion/mejoras-generador.md](docs/investigacion/mejoras-generador.md) (aún sin aplicar).
 
 ## [0.1.7] - 2026-11-26
 - Política de privacidad pública ([docs/legal/privacidad.md](docs/legal/privacidad.md)) con responsable, datos, bases jurídicas, encargados y derechos, enlazada desde la pantalla de registro y el README.

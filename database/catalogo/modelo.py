@@ -3,9 +3,10 @@
 from dataclasses import dataclass
 
 MUSCULOS = frozenset({
-    "abdominales", "isquiotibiales", "aductores", "cuadriceps", "biceps", "hombros", "pecho",
+    "abdominales", "isquiotibiales", "aductores", "cuadriceps", "biceps", "pecho",
     "espalda_media", "gemelos", "gluteos", "lumbares", "dorsales", "triceps", "trapecio",
     "antebrazos", "cuello", "abductores",
+    "deltoides_anterior", "deltoides_lateral", "deltoides_posterior",
 })  # fmt: skip
 
 PATRONES = frozenset({

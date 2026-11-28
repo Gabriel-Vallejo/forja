@@ -46,6 +46,16 @@ public record SolicitudRutina(
 	public static final int LARGO_MAXIMO_CODIGO = 30;
 	public static final int LARGO_MAXIMO_ID = 120;
 
+	public SolicitudRutina {
+		prioritarios = musculosAlDia(prioritarios);
+	}
+
+	// shortcut: el APK 0.1.7 manda «hombros», que V14 partió en tres; quitar cuando ya nadie use esa versión.
+	public static List<String> musculosAlDia(List<String> codigos) {
+		return codigos == null ? null
+				: codigos.stream().map(c -> "hombros".equals(c) ? "deltoides_lateral" : c).distinct().toList();
+	}
+
 	/** Con las preferencias guardadas: sus exclusiones se suman y sus prioritarios cuentan si aquí no hay. */
 	public EntradaRutina aEntrada(List<Restriccion> restricciones, Map<TestMovilidad, Tramo> movilidad,
 			Preferencias preferencias) {

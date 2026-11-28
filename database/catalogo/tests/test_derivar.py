@@ -183,3 +183,41 @@ def test_un_musculo_no_es_primario_y_secundario_a_la_vez() -> None:
     e = derivar(registro("X", primary=("chest", "chest"), secondary=("chest", "triceps")))
     assert e.musculos_primarios == ("pecho",)
     assert e.musculos_secundarios == ("triceps",)
+
+
+@pytest.mark.parametrize(
+    ("nombre", "mecanica", "cabeza"),
+    [
+        ("Arnold_Dumbbell_Press", "compound", "deltoides_anterior"),
+        ("Front_Dumbbell_Raise", "isolation", "deltoides_anterior"),
+        ("Side_Lateral_Raise", "isolation", "deltoides_lateral"),
+        ("Upright_Cable_Row", "compound", "deltoides_lateral"),
+        ("Seated_Bent-Over_Rear_Delt_Raise", "isolation", "deltoides_posterior"),
+        ("Reverse_Flyes", "isolation", "deltoides_posterior"),
+        ("Face_Pull", "compound", "deltoides_posterior"),
+    ],
+)
+def test_el_hombro_primario_sale_en_su_porcion(nombre: str, mecanica: str, cabeza: str) -> None:
+    e = derivar(registro(nombre, mechanic=mecanica, primary=("shoulders",)))
+    assert e.musculos_primarios == (cabeza,)
+
+
+@pytest.mark.parametrize(
+    ("nombre", "primario", "cabeza"),
+    [("Barbell_Bench_Press", "chest", "deltoides_anterior"),
+     ("Bent_Over_Barbell_Row", "middle back", "deltoides_posterior")],
+)  # fmt: skip
+def test_el_hombro_secundario_depende_de_si_empuja_o_tira(
+    nombre: str, primario: str, cabeza: str
+) -> None:
+    e = derivar(registro(nombre, primary=(primario,), secondary=("shoulders",)))
+    assert e.musculos_secundarios == (cabeza,)
+
+
+@pytest.mark.parametrize(
+    "nombre",
+    ["Back_Flyes_-_With_Bands", "Band_Pull_Apart", "Bent_Over_Low-Pulley_Side_Lateral"],
+)
+def test_las_variantes_del_posterior_sin_rear_en_el_nombre(nombre: str) -> None:
+    e = derivar(registro(nombre, mechanic="isolation", primary=("shoulders",)))
+    assert e.musculos_primarios == ("deltoides_posterior",)

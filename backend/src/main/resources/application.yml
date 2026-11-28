@@ -23,7 +23,7 @@ forja:
     pesos:
       cobertura-prioritarios: 15  # por serie doble (primario 2, secundario 1) de un músculo prioritario. Con el tope de series por sesión, «enfocar» tiene que quitar series a otros músculos (presupuesto cerrado): con 5 no compensaba y no subía nada
       posicion-estirada: 2        # moderado: favorece la posición estirada sin mandar sobre el volumen (ADR 0007)
-      variedad: 20                # por cada día de más que se repite un ejercicio (más de 2). Con 10 el hip thrust salía 3 días en 6×60; con 25 o más «enfocar» gastaba sus cambios libres en variar y no en el músculo [propuesta]
+      variedad: 24                # por cada día de más que se repite un ejercicio (más de 2). Con 10 el hip thrust salía 3 días en 6×60; con 25 o más «enfocar» gastaba sus cambios libres en variar y no en el músculo [propuesta]
       fatiga: 2                   # por serie de básico pesado (compuesto con carga axial)
       serie-hasta-objetivo: 10    # premio por serie doble de un músculo hasta su objetivo
       serie-sobre-objetivo: 3     # penalización suave por serie doble por encima (o de un músculo sin meta)
@@ -32,18 +32,23 @@ forja:
       holgura-frecuencia: 300     # por día que falta para la frecuencia mínima
       holgura-basicos: 500        # por patrón principal que falta en la semana
       desequilibrio-sesiones: 5   # por minuto entre la sesión más larga y la más corta
-      movilidad: 5                # por serie y punto de ReglasMovilidad (limitado ±2, medio ±1); heurística, nivel H
+      movilidad: 6                # por serie y punto de ReglasMovilidad (limitado ±2, medio ±1); heurística, nivel H. Con 5, al partir los deltoides, el tobillo limitado dejaba de sacar la goblet [propuesta]
       palancas: 0                 # sin datos todavía (fase 2)
       repetir-plan: 3             # por serie de un ejercicio del plan anterior con «más variedad»; menor que el premio del compuesto
-      cambio-plan: 50             # en un ajuste, por serie o presencia por día que cambia frente al plan actual; más que lo que gana una serie (≤ ~45) y menos que la holgura de volumen (100 por serie doble): solo se mueve lo que el ajuste o los mínimos obligan
+      cambio-plan: 70             # en un ajuste, por serie o presencia por día que cambia frente al plan actual; más que lo que gana una serie (≤ ~45; con 50, al partir los deltoides, «una serie menos» movía 4 ejercicios) y menos que la holgura de volumen (100 por serie doble): solo se mueve lo que el ajuste o los mínimos obligan
       cambios-libres-enfocar: 6   # «enfocar» mueve hasta 6 series o presencias por día sin coste: en el caso real, 1 ejercicio sale y 2 cambian (sin ellos no se movía nada)
     volumen:
       # Heurística de entrenadores (RP), nivel H: ver docs/referencias.md.
       minimo: 10
       objetivo: 14
       maximo: 20
-      musculos-con-minimo: [pecho, dorsales, espalda_media, hombros, cuadriceps, isquiotibiales, gluteos, biceps, triceps, gemelos]
-      por-musculo: {}
+      # El deltoides anterior no tiene meta: ya lo cubren los presses de pecho y de hombro.
+      musculos-con-minimo: [pecho, dorsales, espalda_media, deltoides_lateral, deltoides_posterior, cuadriceps, isquiotibiales, gluteos, biceps, triceps, gemelos]
+      por-musculo:
+        # Rangos más bajos porque ya cobran medias series de presses y remos [propuesta], nivel H.
+        # Las claves van entre corchetes: sin ellos Spring les quita el guion bajo.
+        "[deltoides_lateral]": {minimo: 6, objetivo: 10, maximo: 20}
+        "[deltoides_posterior]": {minimo: 6, objetivo: 10, maximo: 20}
     basicos:
       # Cada uno, al menos una vez por semana con un compuesto (meta con holgura).
       patrones: [sentadilla, bisagra, empuje_horizontal, empuje_vertical, traccion_horizontal, traccion_vertical]

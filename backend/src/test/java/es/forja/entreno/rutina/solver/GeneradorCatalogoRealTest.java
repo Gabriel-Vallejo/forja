@@ -134,6 +134,29 @@ class GeneradorCatalogoRealTest {
 		}
 	}
 
+	/** Caso real (auditoría): con un solo músculo «hombros», el plan podía salir sin elevaciones laterales ni pájaros. */
+	@ParameterizedTest(name = "{0}×{1}")
+	@CsvSource({ "3, 60", "3, 90", "4, 60", "5, 60" })
+	void hayTrabajoDirectoDeDeltoidesLateralYPosterior(int dias, int minutos) {
+		Map<String, EjercicioRutina> porId = porId();
+		PlanRutina plan = generar(entrada(dias, minutos, MATERIAL_COMPLETO, List.of()));
+
+		for (String porcion : List.of("deltoides_lateral", "deltoides_posterior")) {
+			assertThat(elegidos(plan)).as(porcion).anySatisfy(e -> assertThat(porId.get(e.idExterno())
+					.pesoDoble(porcion)).isEqualTo(EjercicioRutina.PESO_PRIMARIO));
+		}
+		assertThat(patronesConCompuesto(plan)).contains("empuje_vertical");
+	}
+
+	@Test
+	void conSoloMancuernasTambienHayTrabajoDirectoDelDeltoidesPosterior() {
+		Map<String, EjercicioRutina> porId = porId();
+		PlanRutina plan = generar(entrada(4, 60, MATERIAL_DE_CASA, List.of()));
+
+		assertThat(elegidos(plan)).anySatisfy(e -> assertThat(porId.get(e.idExterno())
+				.pesoDoble("deltoides_posterior")).isEqualTo(EjercicioRutina.PESO_PRIMARIO));
+	}
+
 	/**
 	 * Caso real (auditoría de una sesión): con «enfocar» isquios salían 4 de curl sentado + 5 de curl tumbado el mismo
 	 * día, con 26 series en la sesión. El aislamiento no tenía tope por día; ahora hay tope por músculo y por sesión.

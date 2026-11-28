@@ -49,6 +49,17 @@ class VistaPreviaTest {
 				.containsExactly(new CambioEjercicio("n", "Nombre n", 0, 3));
 	}
 
+	/** Un plan guardado antes de partir los deltoides no se puede comparar: no se inventa «Hombros 14 → 0». */
+	@Test
+	void conUnPlanAntiguoNoSeComparanLosHombros() {
+		List<CambioMusculo> cambios = VistaPrevia.cambiosDeMusculos(
+				List.of(volumen("hombros", 14), volumen("biceps", 10)),
+				List.of(volumen("biceps", 11), volumen("deltoides_anterior", 7), volumen("deltoides_lateral", 8),
+						volumen("deltoides_posterior", 6)));
+
+		assertThat(cambios).containsExactly(new CambioMusculo("biceps", "Nombre biceps", 10, 11));
+	}
+
 	@Test
 	void losMusculosQueCambianConSusSeriesAntesYDespues() {
 		List<CambioMusculo> cambios = VistaPrevia.cambiosDeMusculos(

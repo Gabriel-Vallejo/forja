@@ -204,7 +204,10 @@ class SesionesApiTest extends SoporteSesiones {
 		assertThat(objetivos).isNotEmpty().allSatisfy(o -> {
 			boolean compuesto = o.repeticionesMax() == 10 && o.repeticionesMin() == 6 && o.rirObjetivo() == 2;
 			boolean aislado = o.repeticionesMax() == 15 && o.repeticionesMin() == 10 && o.rirObjetivo() == 1;
-			assertThat(compuesto || aislado).isTrue();
+			// El face pull tiene rango propio en forja.progresion.por-ejercicio.
+			boolean facePull = o.idExterno().equals("Face_Pull") && o.repeticionesMin() == 12
+					&& o.repeticionesMax() == 20 && o.rirObjetivo() == 1;
+			assertThat(compuesto || aislado || facePull).as(o.idExterno()).isTrue();
 			assertThat(o.incrementoKg()).isIn(0.0, 2.0, 2.5, 5.0);
 			assertThat(o.series()).isPositive();
 		});

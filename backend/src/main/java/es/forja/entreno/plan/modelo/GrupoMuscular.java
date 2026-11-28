@@ -26,7 +26,9 @@ public enum GrupoMuscular {
 	/** Músculo del catálogo ({@code musculo.codigo}) → grupo del cuerpo. */
 	private static final Map<String, GrupoMuscular> DEL_CATALOGO = Map.ofEntries(
 			Map.entry("pecho", PECHO),
-			Map.entry("hombros", HOMBROS),
+			Map.entry("deltoides_anterior", HOMBROS),
+			Map.entry("deltoides_lateral", HOMBROS),
+			Map.entry("deltoides_posterior", HOMBROS),
 			Map.entry("biceps", BRAZOS),
 			Map.entry("triceps", TRICEPS),
 			Map.entry("antebrazos", ANTEBRAZOS),

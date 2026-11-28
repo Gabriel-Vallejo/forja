@@ -63,6 +63,10 @@ public record VistaPrevia(UUID version, PlanRutina plan, List<CambioEjercicio> e
 		Map<String, VolumenMusculo> d = porCodigo(despues);
 		TreeSet<String> codigos = new TreeSet<>(a.keySet());
 		codigos.addAll(d.keySet());
+		// Las trazas anteriores a V14 llevan «hombros»: no hay con qué comparar las tres porciones.
+		if (a.containsKey("hombros")) {
+			codigos.removeIf(m -> m.equals("hombros") || m.startsWith("deltoides_"));
+		}
 		List<CambioMusculo> cambios = new ArrayList<>();
 		for (String m : codigos) {
 			double sa = a.containsKey(m) ? a.get(m).series() : 0;

@@ -9,6 +9,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import es.forja.entreno.rutina.modelo.SolicitudRutina;
+
 /**
  * Preferencias de los ajustes del plan con códigos: cuerpo de {@code PUT /api/v1/planes/preferencias} y lo que se
  * aplica al generar. No son datos de salud.
@@ -46,7 +48,7 @@ public record PreferenciasPlan(
 	public PreferenciasPlan {
 		// Nulos solo llegan del cuerpo de la petición, y la validación los rechaza antes de usarlos.
 		exclusiones = exclusiones == null ? null : List.copyOf(exclusiones);
-		prioritarios = prioritarios == null ? null : List.copyOf(prioritarios);
+		prioritarios = SolicitudRutina.musculosAlDia(prioritarios);
 		series = series == null ? null : Map.copyOf(series);
 	}
 }

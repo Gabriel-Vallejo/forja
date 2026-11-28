@@ -17,7 +17,8 @@ class GrupoMuscularTest {
 	@ParameterizedTest
 	@CsvSource({ "biceps,BRAZOS", "abdominales,ABDOMEN", "isquiotibiales,ISQUIOS", "lumbares,LUMBAR",
 			"dorsales,DORSAL", "espalda_media,DORSAL", "cuello,TRAPECIO", "trapecio,TRAPECIO",
-			"abductores,GLUTEOS", "gluteos,GLUTEOS", "pecho,PECHO" })
+			"abductores,GLUTEOS", "gluteos,GLUTEOS", "pecho,PECHO", "deltoides_anterior,HOMBROS",
+			"deltoides_lateral,HOMBROS", "deltoides_posterior,HOMBROS" })
 	void traduceElMusculoDelCatalogoASuGrupoDelCuerpo(String musculo, GrupoMuscular esperado) {
 		assertThat(GrupoMuscular.delCatalogo(musculo)).isEqualTo(esperado);
 	}
@@ -34,7 +35,7 @@ class GrupoMuscularTest {
 				new MusculoCatalogo("triceps", RolMuscular.SECUNDARIO),
 				new MusculoCatalogo("dorsales", RolMuscular.PRIMARIO),
 				new MusculoCatalogo("espalda_media", RolMuscular.PRIMARIO),
-				new MusculoCatalogo("hombros", RolMuscular.SECUNDARIO)));
+				new MusculoCatalogo("deltoides_posterior", RolMuscular.SECUNDARIO)));
 
 		assertThat(grupos).containsExactly(new MusculoEjercicio(GrupoMuscular.DORSAL, RolMuscular.PRIMARIO),
 				new MusculoEjercicio(GrupoMuscular.TRICEPS, RolMuscular.SECUNDARIO),
