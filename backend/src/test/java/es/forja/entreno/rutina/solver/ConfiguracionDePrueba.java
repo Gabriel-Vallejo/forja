@@ -13,7 +13,7 @@ public final class ConfiguracionDePrueba {
 			"cuadriceps", "isquiotibiales", "gluteos");
 	public static final List<String> PATRONES_PRINCIPALES = List.of("sentadilla", "bisagra", "empuje_horizontal",
 			"empuje_vertical", "traccion_horizontal", "traccion_vertical");
-	private static final int MOVILIDAD = 6;
+	private static final int MOVILIDAD = 7;
 	private static final int REPETIR_PLAN = 3;
 	private static final int CAMBIO_PLAN = 70;
 	private static final int CAMBIOS_LIBRES_ENFOCAR = 6;
@@ -50,7 +50,7 @@ public final class ConfiguracionDePrueba {
 	}
 
 	private static Pesos pesos(int posicionEstirada) {
-		return new Pesos(15, posicionEstirada, 24, 2, 10, 3, 4, 100, 300, 500, 5, MOVILIDAD, REPETIR_PLAN, CAMBIO_PLAN,
+		return new Pesos(15, posicionEstirada, 28, 2, 10, 3, 4, 100, 300, 500, 5, MOVILIDAD, REPETIR_PLAN, CAMBIO_PLAN,
 				CAMBIOS_LIBRES_ENFOCAR, PALANCAS_TOLERANCIA);
 	}
 }

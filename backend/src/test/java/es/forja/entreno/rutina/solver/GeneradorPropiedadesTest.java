@@ -68,7 +68,7 @@ class GeneradorPropiedadesTest {
 
 		for (DiaPlan dia : plan(semilla).dias()) {
 			int segundos = dia.ejercicios().stream().mapToInt(e -> e.series()
-					* (t.segundosPorSerie() + t.segundosDeDescanso()) + t.segundosDeTransicion()).sum();
+					* caso.porId().get(e.idExterno()).segundosPorSerie(t) + t.segundosDeTransicion()).sum();
 			assertThat(segundos).isLessThanOrEqualTo(caso.entrada().minutos() * SEGUNDOS_POR_MINUTO);
 			assertThat(dia.segundos()).isEqualTo(segundos);
 		}
@@ -158,7 +158,7 @@ class GeneradorPropiedadesTest {
 
 	@ParameterizedTest(name = "semilla {0}")
 	@MethodSource("semillas")
-	void dentroDelDiaVanLosCompuestosPrimeroYAIgualdadLaPosicionEstirada(long semilla) {
+	void dentroDelDiaVanBasicosCompuestosYAislamientosSinIntercalarZonas(long semilla) {
 		Map<String, EjercicioRutina> porId = CasosAleatorios.caso(semilla).porId();
 
 		for (DiaPlan dia : plan(semilla).dias()) {
@@ -166,9 +166,15 @@ class GeneradorPropiedadesTest {
 			for (int i = 0; i + 1 < orden.size(); i++) {
 				EjercicioRutina antes = orden.get(i);
 				EjercicioRutina despues = orden.get(i + 1);
-				assertThat(antes.compuesto() || !despues.compuesto()).isTrue();
-				if (antes.compuesto() == despues.compuesto()) {
-					assertThat(antes.posicionEstirada() || !despues.posicionEstirada()).isTrue();
+				assertThat(antes.basicoPesado() || !despues.basicoPesado()).isTrue();
+				if (antes.basicoPesado() == despues.basicoPesado()) {
+					assertThat(antes.compuesto() || !despues.compuesto()).isTrue();
+				}
+				if (antes.basicoPesado() == despues.basicoPesado() && antes.compuesto() == despues.compuesto()) {
+					assertThat(Traza.zona(antes.patron())).isLessThanOrEqualTo(Traza.zona(despues.patron()));
+					if (Traza.zona(antes.patron()) == Traza.zona(despues.patron())) {
+						assertThat(antes.posicionEstirada() || !despues.posicionEstirada()).isTrue();
+					}
 				}
 			}
 		}

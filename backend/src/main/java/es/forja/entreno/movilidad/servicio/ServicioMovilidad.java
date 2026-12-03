@@ -1,6 +1,8 @@
 package es.forja.entreno.movilidad.servicio;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
@@ -10,10 +12,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.forja.comun.api.ErrorNegocio;
+import es.forja.comun.cifrado.Cifrador;
 import es.forja.consentimiento.modelo.ConsentimientoRevocado;
 import es.forja.consentimiento.modelo.TipoConsentimiento;
 import es.forja.consentimiento.servicio.ServicioConsentimientos;
 import es.forja.entreno.movilidad.modelo.Movilidad;
+import es.forja.entreno.movilidad.modelo.Movilidad.ResultadoMovilidad;
 import es.forja.entreno.movilidad.modelo.TestMovilidad;
 import es.forja.entreno.movilidad.modelo.Tramo;
 import es.forja.entreno.movilidad.modelo.TramosMovilidad;
@@ -30,16 +34,19 @@ public class ServicioMovilidad {
 
 	private final MovilidadRepositorio repositorio;
 	private final ServicioConsentimientos consentimientos;
+	private final Cifrador cifrador;
 	private final Clock reloj;
 
-	public ServicioMovilidad(MovilidadRepositorio repositorio, ServicioConsentimientos consentimientos, Clock reloj) {
+	public ServicioMovilidad(MovilidadRepositorio repositorio, ServicioConsentimientos consentimientos,
+			Cifrador cifrador, Clock reloj) {
+		this.cifrador = cifrador;
 		this.repositorio = repositorio;
 		this.consentimientos = consentimientos;
 		this.reloj = reloj;
 	}
 
 	public Movilidad obtener(UUID usuario) {
-		return Movilidad.de(repositorio.deUsuario(consentimientos.exigir(usuario, CONSENTIMIENTO)));
+		return Movilidad.de(leer(consentimientos.exigir(usuario, CONSENTIMIENTO), usuario));
 	}
 
 	@Transactional
@@ -51,8 +58,31 @@ public class ServicioMovilidad {
 		} catch (IllegalArgumentException e) {
 			throw ErrorNegocio.datosNoValidos(e.getMessage());
 		}
-		repositorio.guardar(usuarioId, tramos, reloj.instant());
-		return Movilidad.de(repositorio.deUsuario(usuarioId));
+		Map<TestMovilidad, ResultadoMovilidad> antes = leer(usuarioId, usuario);
+		Instant ahora = reloj.instant();
+		for (TestMovilidad test : TestMovilidad.values()) {
+			Tramo tramo = tramos.get(test);
+			if (tramo == null) {
+				repositorio.borrar(usuarioId, test);
+				continue;
+			}
+			// Si el tramo no cambia, conserva su fecha.
+			ResultadoMovilidad previo = antes.get(test);
+			Instant hecho = previo != null && previo.tramo().equals(tramo.codigo()) ? previo.hechoEn() : ahora;
+			repositorio.guardar(usuarioId, test, cifrador.cifrar(MovilidadRepositorio.TABLA,
+					MovilidadRepositorio.columna(test.codigo()), usuario,
+					tramo.codigo().getBytes(StandardCharsets.UTF_8)), hecho);
+		}
+		return Movilidad.de(leer(usuarioId, usuario));
+	}
+
+	private Map<TestMovilidad, ResultadoMovilidad> leer(long usuarioId, UUID usuario) {
+		Map<TestMovilidad, ResultadoMovilidad> resultados = new EnumMap<>(TestMovilidad.class);
+		repositorio.deUsuario(usuarioId).forEach((test, fila) -> resultados.put(test, new ResultadoMovilidad(
+				new String(cifrador.descifrar(MovilidadRepositorio.TABLA,
+						MovilidadRepositorio.columna(test.codigo()), usuario, fila.datos()), StandardCharsets.UTF_8),
+				fila.hechoEn())));
+		return resultados;
 	}
 
 	/** Los tramos que usa la rutina: los del usuario si tiene el consentimiento y, si no, ninguno. */
@@ -61,7 +91,7 @@ public class ServicioMovilidad {
 		if (!consentimientos.tiene(usuario, CONSENTIMIENTO)) {
 			return tramos;
 		}
-		repositorio.deUsuario(consentimientos.exigir(usuario, CONSENTIMIENTO))
+		leer(consentimientos.exigir(usuario, CONSENTIMIENTO), usuario)
 				.forEach((test, r) -> Tramo.desdeCodigo(r.tramo()).ifPresent(t -> tramos.put(test, t)));
 		return tramos;
 	}

@@ -20,11 +20,11 @@ public class CatalogoRutinaRepositorio {
 
 	/** Ficha de un ejercicio curado; {@code musculos} con el peso doble de {@link EjercicioRutina}. */
 	public record FichaCurado(String idExterno, boolean aptoFuerza, boolean compuesto, boolean posicionEstirada,
-			String nombreMaterial, Map<String, Integer> musculos) {
+			String nombreMaterial, Map<String, Integer> musculos, boolean unilateral) {
 	}
 
 	private record Fila(String idExterno, boolean aptoFuerza, boolean compuesto, boolean posicionEstirada,
-			String nombreMaterial, String musculo, String rol) {
+			String nombreMaterial, String musculo, String rol, boolean unilateral) {
 	}
 
 	private final JdbcClient jdbc;
@@ -36,7 +36,7 @@ public class CatalogoRutinaRepositorio {
 	/** Los ejercicios curados con sus músculos, por {@code idExterno}. */
 	public Map<String, FichaCurado> curados() {
 		List<Fila> filas = jdbc.sql("""
-				SELECT e.id_externo, e.apto_fuerza, e.mecanica, e.posicion_estirada, mat.nombre AS material,
+				SELECT e.id_externo, e.apto_fuerza, e.mecanica, e.posicion_estirada, e.lateralidad, mat.nombre AS material,
 				       m.codigo AS musculo, h.rol
 				FROM ejercicio e
 				JOIN material mat ON mat.id = e.implemento_id
@@ -46,12 +46,13 @@ public class CatalogoRutinaRepositorio {
 				ORDER BY e.id_externo, m.codigo""").param("curado", CURADO)
 				.query((rs, n) -> new Fila(rs.getString("id_externo"), rs.getBoolean("apto_fuerza"),
 						COMPUESTO.equals(rs.getString("mecanica")), rs.getBoolean("posicion_estirada"),
-						rs.getString("material"), rs.getString("musculo"), rs.getString("rol")))
+						rs.getString("material"), rs.getString("musculo"), rs.getString("rol"),
+						"unilateral".equals(rs.getString("lateralidad"))))
 				.list();
 		Map<String, FichaCurado> fichas = new LinkedHashMap<>();
 		for (Fila f : filas) {
 			FichaCurado ficha = fichas.computeIfAbsent(f.idExterno(), id -> new FichaCurado(id, f.aptoFuerza(),
-					f.compuesto(), f.posicionEstirada(), f.nombreMaterial(), new LinkedHashMap<>()));
+					f.compuesto(), f.posicionEstirada(), f.nombreMaterial(), new LinkedHashMap<>(), f.unilateral()));
 			if (f.musculo() != null) {
 				ficha.musculos().put(f.musculo(), PRIMARIO.equals(f.rol()) ? EjercicioRutina.PESO_PRIMARIO
 						: EjercicioRutina.PESO_SECUNDARIO);

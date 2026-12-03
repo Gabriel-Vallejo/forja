@@ -426,11 +426,10 @@ erDiagram
         enum origen "foto o manual"
     }
     test_movilidad {
-        bigint id PK
-        varchar tipo
-        decimal valor
-        varchar tramo
-        date fecha
+        bigint usuario_id PK
+        varchar tipo PK
+        varbinary datos "tramo cifrado"
+        datetime hecho_en
     }
     restriccion {
         bigint id PK

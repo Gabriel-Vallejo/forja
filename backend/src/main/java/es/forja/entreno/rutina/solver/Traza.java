@@ -16,6 +16,7 @@ import es.forja.entreno.rutina.modelo.PlanRutina.EjercicioPlan;
 import es.forja.entreno.rutina.modelo.PlanRutina.Holgura;
 import es.forja.entreno.rutina.modelo.PlanRutina.VolumenMusculo;
 import es.forja.entreno.rutina.solver.Resolutor.Solucion;
+import es.forja.restricciones.modelo.Patron;
 
 /**
  * Lee la solución y arma el plan por día, el volumen frente a su rango, las holguras con su mensaje y la
@@ -51,10 +52,23 @@ final class Traza {
 		return IntStream.range(0, modelo.ejercicios.size()).filter(e -> seriesSemana(e) > 0).boxed().toList();
 	}
 
-	/** Al presentar el día: compuestos primero, luego aislados y, a igualdad, la posición estirada. */
-	private static final Comparator<EjercicioRutina> ORDEN_DEL_DIA = Comparator
-			.comparing((EjercicioRutina e) -> !e.compuesto()).thenComparing(e -> !e.posicionEstirada())
+	/**
+	 * Al presentar el día (heurística de entrenadores): básicos pesados, resto de compuestos y aislamientos; dentro de
+	 * cada nivel, primero el tren inferior y luego el superior, sin intercalarlos; a igualdad, la posición estirada.
+	 */
+	static final Comparator<EjercicioRutina> ORDEN_DEL_DIA = Comparator
+			.comparing((EjercicioRutina e) -> !e.basicoPesado()).thenComparing(e -> !e.compuesto())
+			.thenComparing(e -> zona(e.patron())).thenComparing(e -> !e.posicionEstirada())
 			.thenComparing(EjercicioRutina::idExterno);
+
+	/** 0 tren inferior, 1 tren superior, 2 el resto. */
+	static int zona(Patron patron) {
+		return switch (patron) {
+			case SENTADILLA, BISAGRA, ZANCADA, AISLAMIENTO_PIERNA -> 0;
+			case EMPUJE_HORIZONTAL, EMPUJE_VERTICAL, TRACCION_HORIZONTAL, TRACCION_VERTICAL, AISLAMIENTO_BRAZO -> 1;
+			case CORE, ACARREO, PLIOMETRIA, MOVILIDAD, CARDIO -> 2;
+		};
+	}
 
 	List<DiaPlan> dias(Map<String, List<String>> anotaciones) {
 		ConfiguracionRutina.Tiempos t = config.tiempos();
@@ -70,7 +84,7 @@ final class Traza {
 					EjercicioRutina ej = modelo.ejercicios.get(e);
 					ejercicios.add(new EjercicioPlan(ej.idExterno(), ej.nombre(), ej.patron().nombre(), series,
 							ej.posicionEstirada(), anotaciones.getOrDefault(ej.idExterno(), List.of())));
-					segundos += series * t.segundosPorSerieConDescanso() + t.segundosDeTransicion();
+					segundos += series * ej.segundosPorSerie(t) + t.segundosDeTransicion();
 				}
 			}
 			dias.add(new DiaPlan(d + 1, segundos, ejercicios));

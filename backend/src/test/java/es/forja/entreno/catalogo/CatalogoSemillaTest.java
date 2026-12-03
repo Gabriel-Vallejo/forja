@@ -61,6 +61,7 @@ class CatalogoSemillaTest {
 						"V9__preferencias_plan.sql", "V10__refresco_cuenta_borrada.sql",
 						"V11__fallos_login_por_origen.sql", "V12__estandar_fuerza.sql", "V13__estandar_lastre.sql",
 						"V14__deltoides_en_tres.sql", "V15__cola_trabajos_y_proporciones.sql",
+						"es.forja.entreno.movilidad.migracion.V16__cifrar_tramos_movilidad",
 						"R__catalogo_semilla.sql", "R__estandares_fuerza.sql");
 		assertThat(flyway.info().pending()).isEmpty();
 	}

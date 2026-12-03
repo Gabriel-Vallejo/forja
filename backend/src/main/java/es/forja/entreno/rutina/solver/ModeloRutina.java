@@ -285,7 +285,7 @@ final class ModeloRutina {
 			Map<Patron, LinearExprBuilder> seriesPorPatron = new TreeMap<>();
 			for (int e = 0; e < ejercicios.size(); e++) {
 				Patron patron = ejercicios.get(e).patron();
-				duracion.addTerm(series[e][d], t.segundosPorSerieConDescanso())
+				duracion.addTerm(series[e][d], ejercicios.get(e).segundosPorSerie(t))
 						.addTerm(esta[e][d], t.segundosDeTransicion());
 				cuantos.add(esta[e][d]);
 				porPatron.computeIfAbsent(patron, p -> LinearExpr.newBuilder()).add(esta[e][d]);

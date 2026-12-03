@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Sin publicar]
+- Los tramos de movilidad se guardan cifrados; la migración V16 cifra los que ya había. Al desplegarla, la revisión anterior da error en movilidad mientras dura el cambio.
+- La rutina cuenta el trabajo de los dos lados en las series a una pierna o a un brazo. Dentro del día van los básicos pesados, luego el resto de compuestos y al final los aislamientos, sin intercalar pierna entre ejercicios de torso (heurística de entrenadores).
 - La rutina separa el hombro en anterior, lateral y posterior. Lateral y posterior tienen su meta de series (de 6 a 10, heurística de entrenadores), así que el plan ya no sale sin elevaciones laterales ni trabajo posterior. Puedes enfocar cada uno por separado; el mapa del cuerpo no cambia.
 - Entran los pájaros con mancuernas en banco inclinado, para trabajar el posterior sin máquinas ni polea.
 - Topes de series: 6 por músculo y día y 20 por sesión. «Enfocar» sube un músculo quitando series a otros.

@@ -83,7 +83,7 @@ public class ServicioRutina {
 					.filter(c -> fichas.containsKey(c.idExterno())).map(c -> {
 						FichaCurado f = fichas.get(c.idExterno());
 						return new EjercicioRutina(c, f.aptoFuerza(), f.compuesto(), f.posicionEstirada(),
-								f.nombreMaterial(), f.musculos());
+								f.nombreMaterial(), f.musculos(), f.unilateral());
 					}).toList();
 			cargado = new CatalogoRutina(ejercicios, repositorio.nombresMusculo());
 			catalogo = cargado;
