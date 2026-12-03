@@ -1,0 +1,21 @@
+# Modelos de vision-service: revisión fijada, licencia y dónde se evalúan (AGENTS.md).
+pose:
+  nombre: MediaPipe Pose Landmarker full
+  url: https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task
+  revision: float16/1
+  sha256: 5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1
+  descargado: 2026-11-28
+  licencia: Apache-2.0 (SDK y peso; confirmado por un mantenedor en google-ai-edge/mediapipe#6306)
+  como: python -m forja_vision.cv.descargar_modelo (nunca al arrancar)
+  eval: eval/pose
+ocr:
+  nombre: RapidOCR 3.10.0 con PP-OCRv6 small (det y rec) y cls mobile v2.0, en ONNX
+  revision: rapidocr==3.10.0 (modelos dentro del paquete de PyPI)
+  licencia: Apache-2.0
+  descargas_en_ejecucion: ninguna (eval/suplementos se ejecuta con la red cortada)
+  eval: eval/suplementos
+llm:
+  nombre: qwen3.5:9b (Ollama, Q4_K_M)
+  digest: 56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90
+  licencia: Apache-2.0 (texto de la licencia que devuelve `ollama show qwen3.5:9b --license`, comprobado el 2026-12-02); anotada en vault/Decisiones.md
+  eval: eval/limitaciones

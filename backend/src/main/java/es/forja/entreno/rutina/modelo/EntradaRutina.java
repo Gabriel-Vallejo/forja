@@ -6,6 +6,8 @@ import java.util.Set;
 
 import es.forja.entreno.movilidad.modelo.TestMovilidad;
 import es.forja.entreno.movilidad.modelo.Tramo;
+import es.forja.entreno.proporciones.modelo.Proporcion;
+import es.forja.entreno.proporciones.modelo.TramoProporcion;
 import es.forja.restricciones.modelo.Restriccion;
 
 /**
@@ -19,11 +21,13 @@ import es.forja.restricciones.modelo.Restriccion;
  * @param seriesSemana series de la semana fijadas por el usuario para un {@code idExterno} («una serie más o menos»)
  * @param evitar {@code idExterno} que pierden puntos por serie: los del plan anterior si pidió más variedad
  * @param partida plan del que parte un ajuste; {@link Partida#NINGUNA} al generar desde cero
+ * @param proporciones tramo guardado de cada proporción, si tiene el consentimiento de fotos del cuerpo; si no, vacío.
+ *            Solo desempatan (ADR 0010 §2)
  */
 public record EntradaRutina(int dias, int minutos, Set<String> material, Set<String> exclusiones,
 		List<String> prioritarios, int frecuenciaMinima, List<Restriccion> restricciones,
 		Map<TestMovilidad, Tramo> movilidad, Map<String, Integer> seriesSemana, Set<String> evitar,
-		Partida partida) {
+		Partida partida, Map<Proporcion, TramoProporcion> proporciones) {
 
 	public static final int DIAS_MINIMOS = 2;
 	public static final int DIAS_MAXIMOS = 6;
@@ -46,6 +50,22 @@ public record EntradaRutina(int dias, int minutos, Set<String> material, Set<Str
 		movilidad = Map.copyOf(movilidad);
 		seriesSemana = Map.copyOf(seriesSemana);
 		evitar = Set.copyOf(evitar);
+		proporciones = Map.copyOf(proporciones);
+	}
+
+	/** Sin proporciones. */
+	public EntradaRutina(int dias, int minutos, Set<String> material, Set<String> exclusiones,
+			List<String> prioritarios, int frecuenciaMinima, List<Restriccion> restricciones,
+			Map<TestMovilidad, Tramo> movilidad, Map<String, Integer> seriesSemana, Set<String> evitar,
+			Partida partida) {
+		this(dias, minutos, material, exclusiones, prioritarios, frecuenciaMinima, restricciones, movilidad,
+				seriesSemana, evitar, partida, Map.of());
+	}
+
+	/** La misma entrada con estas proporciones. */
+	public EntradaRutina conProporciones(Map<Proporcion, TramoProporcion> otras) {
+		return new EntradaRutina(dias, minutos, material, exclusiones, prioritarios, frecuenciaMinima, restricciones,
+				movilidad, seriesSemana, evitar, partida, otras);
 	}
 
 	/**
@@ -75,13 +95,13 @@ public record EntradaRutina(int dias, int minutos, Set<String> material, Set<Str
 	/** La misma entrada sin las series fijadas: cuando no caben, el plan se genera sin ellas. */
 	public EntradaRutina sinSeriesFijadas() {
 		return new EntradaRutina(dias, minutos, material, exclusiones, prioritarios, frecuenciaMinima, restricciones,
-				movilidad, Map.of(), evitar, partida);
+				movilidad, Map.of(), evitar, partida, proporciones);
 	}
 
 	/** La misma entrada sin plan de partida: el «por qué este y no aquel» compara sin el coste de cambiar. */
 	public EntradaRutina sinPartida() {
 		return new EntradaRutina(dias, minutos, material, exclusiones, prioritarios, frecuenciaMinima, restricciones,
-				movilidad, seriesSemana, evitar, Partida.NINGUNA);
+				movilidad, seriesSemana, evitar, Partida.NINGUNA, proporciones);
 	}
 
 	/** Sin tests de movilidad. */

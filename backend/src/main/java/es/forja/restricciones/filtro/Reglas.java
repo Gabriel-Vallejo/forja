@@ -3,6 +3,7 @@ package es.forja.restricciones.filtro;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import es.forja.restricciones.modelo.Origen;
 import es.forja.restricciones.modelo.Restriccion;
@@ -10,6 +11,8 @@ import es.forja.restricciones.modelo.TipoRestriccion;
 
 /** Cuándo una restricción aplica a un ejercicio y cuándo lo incumple. Funciones puras. */
 final class Reglas {
+
+	private static final Set<String> IMPLEMENTOS_DE_BARRA = Set.of("barra", "barra_ez");
 
 	private Reglas() {
 	}
@@ -32,9 +35,20 @@ final class Reglas {
 			case SIN_IMPACTO -> e.impacto();
 			case SIN_AGARRE_PESADO -> e.agarre() == Agarre.PESADO;
 			case SIN_POR_ENCIMA_CABEZA -> e.porEncimaCabeza();
-			// No tienen forma de incumplirse: solo anotan para el solver.
-			case LIMITAR_CARGA, TEMPO_CONTROLADO -> false;
+			// ADR 0010 §3.2 (propuesta, nivel P): lo que suele llevar más carga. Sigue la escalera; de profesional, excluye.
+			case LIMITAR_CARGA -> e.cargaAxial() || e.agarre() == Agarre.PESADO || conBarra(e);
+			case TEMPO_CONTROLADO -> e.impacto();
 		};
+	}
+
+	/** Barra olímpica o barra EZ: los dos implementos de barra del catálogo. */
+	static boolean conBarra(EjercicioCandidato e) {
+		return IMPLEMENTOS_DE_BARRA.contains(e.implemento());
+	}
+
+	/** Alguna restricción activa de límite de carga nombra al ejercicio: no se arrastra la carga de la última sesión. */
+	static boolean limitaCarga(EjercicioCandidato e, List<Restriccion> activas) {
+		return activas.stream().anyMatch(r -> r.tipo() == TipoRestriccion.LIMITAR_CARGA && aplica(r, e));
 	}
 
 	/** Dura: excluye y no se sustituye. Evitar y todo lo que viene de un profesional. */

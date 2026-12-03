@@ -1,0 +1,31 @@
+{
+  "version": "2026-11-28",
+  "nota": "Léxico propio (P) para comprobar que la cita del LLM apoya la zona, el patrón y el origen. Se compara normalizado y por palabras completas.",
+  "regiones": {
+    "columna_lumbar": ["lumbar", "lumbares", "lumbago", "zona lumbar", "espalda baja", "parte baja de la espalda", "baja espalda", "riñones", "ciatica", "hernia discal", "hernia lumbar", "protrusion", "protrusiones", "l4", "l5", "s1", "sacro", "espalda", "columna"],
+    "columna_cervical": ["cuello", "cervical", "cervicales", "nuca", "c5", "c6", "c7", "latigazo cervical"],
+    "hombro": ["hombro", "hombros", "manguito rotador", "manguito", "supraespinoso", "luxacion de hombro", "clavicula", "deltoides"],
+    "codo": ["codo", "codos", "epicondilitis", "epitrocleitis", "codo de tenista", "codo de golfista"],
+    "muneca": ["muñeca", "muñecas", "carpo", "tunel carpiano", "escafoides"],
+    "cadera": ["cadera", "caderas", "ingle", "ingles", "pubis", "pubalgia", "trocanter", "gluteo", "gluteos"],
+    "rodilla": ["rodilla", "rodillas", "menisco", "meniscos", "ligamento cruzado", "cruzado", "lca", "rotula", "rotuliano", "tendinitis rotuliana", "condromalacia"],
+    "tobillo": ["tobillo", "tobillos", "esguince de tobillo", "aquiles", "talon", "peroneo"]
+  },
+  "patrones": {
+    "sentadilla": ["sentadilla", "sentadillas", "squat", "squats", "agacharme", "agacharse", "agachar", "prensa"],
+    "bisagra": ["peso muerto", "pesos muertos", "bisagra", "buenos dias", "rumano", "inclinarme hacia delante", "deadlift", "hip thrust"],
+    "zancada": ["zancada", "zancadas", "lunge", "lunges", "bulgara", "bulgaras", "step up"],
+    "empuje_horizontal": ["press de banca", "banca", "press banca", "flexiones", "fondos", "press de pecho", "aperturas"],
+    "empuje_vertical": ["press militar", "press de hombro", "press de hombros", "por encima de la cabeza", "encima de la cabeza", "levantar los brazos", "press arnold"],
+    "traccion_horizontal": ["remo", "remos", "remo con barra"],
+    "traccion_vertical": ["dominadas", "dominada", "jalon", "jalones", "colgarme", "colgarse"],
+    "aislamiento_brazo": ["curl", "curls", "biceps", "triceps", "extensiones de triceps"],
+    "aislamiento_pierna": ["extension de cuadriceps", "extensiones de cuadriceps", "curl femoral", "gemelos", "isquios"],
+    "core": ["abdominales", "plancha", "planchas", "core", "crunch", "crunches"],
+    "acarreo": ["paseo del granjero", "acarreo", "acarreos", "cargar peso", "llevar peso"],
+    "pliometria": ["saltos", "saltar", "salto", "pliometria", "pliometricos", "comba", "box jump"],
+    "movilidad": ["estiramientos", "movilidad", "estirar"],
+    "cardio": ["correr", "carrera", "running", "cardio", "bici", "bicicleta", "eliptica", "trotar", "andar"]
+  },
+  "profesional": ["fisio", "fisioterapeuta", "fisioterapia", "medico", "medica", "doctor", "doctora", "traumatologo", "traumatologa", "traumatologia", "osteopata", "reumatologo", "neurologo", "cardiologo", "cirujano", "especialista", "ginecologo", "ginecologa", "matrona", "podologo", "quiropractico", "rehabilitador", "rehabilitadora"]
+}

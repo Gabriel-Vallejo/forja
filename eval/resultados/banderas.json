@@ -1,0 +1,15 @@
+{
+  "evaluacion": "banderas",
+  "version": "0.1.0",
+  "fecha": "2026-11-30",
+  "modelo": "2026-11-28",
+  "metricas": {
+    "frases": 50,
+    "sensibilidad": 1.0,
+    "especificidad": 1.0,
+    "codigos_esperados_presentes": 1.0
+  },
+  "detalle": {
+    "fallos": []
+  }
+}

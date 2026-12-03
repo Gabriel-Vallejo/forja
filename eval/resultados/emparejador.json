@@ -1,0 +1,16 @@
+{
+  "evaluacion": "emparejador",
+  "version": "0.1.0",
+  "fecha": "2026-12-02",
+  "modelo": "boe-2025-25042+propio-2026-11-28",
+  "metricas": {
+    "recall_falsos_negativos": 1.0,
+    "confusiones_pares": 0,
+    "casos": 81,
+    "pares": 35
+  },
+  "detalle": {
+    "no_encontrados": [],
+    "confundidos": []
+  }
+}

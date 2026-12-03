@@ -1,0 +1,9 @@
+.venv
+modelos
+tests
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.coverage
+datos/boe-2025-25042.txt

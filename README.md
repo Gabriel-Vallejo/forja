@@ -19,10 +19,16 @@ El plan completo. La v0.1 cubre el entreno (ver la sección siguiente); dieta, s
 - Cuenta con correo y contraseña (Argon2id, lista local de 46 000 contraseñas filtradas), verificación y recuperación por correo (Azure Communication Services, datos en Europa), dispositivos, «Descargar mis datos» y borrado total; si borras la cuenta desde otro dispositivo, este borra lo que guarda de ella.
 - Limitaciones con consentimiento aparte y cifradas, cribado de 7 preguntas y banderas rojas por reglas que bloquean el plan cuando toca.
 - Tres tests de movilidad que cambian variantes concretas del plan.
-- Rutina con CP-SAT: duración, topes por patrón y día, volumen por músculo, como mucho 2 días por ejercicio si hay alternativa, y «por qué este ejercicio» con su fuente y su nivel.
+- Rutina con CP-SAT: duración, topes por patrón, por músculo y por sesión, volumen por músculo (con el hombro en sus tres porciones: anterior, lateral y posterior), como mucho 2 días por ejercicio si hay alternativa, y «por qué este ejercicio» con su fuente y su nivel. Los topes de series son heurísticas de entrenadores (nivel H), no ciencia.
 - Ajustes con vista previa (una serie más o menos, reemplazar, no recomendar, variedad, enfocar) y material de tu gimnasio.
 - Registro de series sin conexión: RPE, dolor (con aviso desde 7), deshacer, progresión doble con deload y aviso si un ejercicio te duele en 2 de sus 3 últimas sesiones.
 - Racha semanal y cifras del perfil con tus sesiones. Rango global y mapa por músculo con tus marcas reales: percentiles de OpenPowerlifting en sentadilla, banca y peso muerto (también en la calculadora) y de OpenStreetlifting en dominadas y fondos con lastre; una cuenta nueva sale sin rango.
+
+## ◆ Hecho en el código, aún sin pantalla
+Lo de la fase 2 ([ADR 0010](docs/adr/0010-limites-y-arquitectura-vision-ia.md)) está en el repo, **pero no llega a la app ni está desplegado**: hace falta un APK con la cámara y desplegar `vision-service`.
+- **Cola de trabajos** en MySQL con worker de GPU (cargas y resultados cifrados, reintentos y caducidad) y rutas del worker con su propio token.
+- **`vision-service`:** pose para proporciones, OCR de etiquetas de suplementos, banderas rojas de texto libre y transcripción de limitaciones y explicación con un LLM local. Las imágenes se procesan en memoria y no se guardan.
+- **Palancas** como desempate del solver (no cambian el volumen) y topes duros por sesión.
 
 ## ◆ Stack
 - **Backend:** Java 21 · Spring Boot 4 · JPA · Flyway · MySQL 8.4 LTS
@@ -42,11 +48,11 @@ El plan completo. La v0.1 cubre el entreno (ver la sección siguiente); dieta, s
 | `infra/`, `ops/` | Despliegue y observabilidad |
 
 ## ◆ Evaluación
-Lo que se mide (los resultados estarán en `eval/`):
-- Acierto del tramo de cada proporción (corto, medio, largo) frente a cinta métrica
-- Precisión y recall de ingredientes extraídos por OCR
-- Exactitud de la intención en 50 frases de prueba
-- Coste de la cesta frente a una cesta manual
+Los resultados versionados están en `eval/resultados/` y el CI falla si un umbral del ADR 0010 no se cumple (`python3 eval/comprobar.py`). **Hoy todo es sintético o redactado: no demuestra la precisión con personas ni con envases reales.** Cómo se ejecuta cada una: [eval/README.md](eval/README.md).
+- Acierto del tramo de cada proporción (corto, medio, largo): falta medirlo contra cinta métrica con personas reales
+- Precisión y recall de ingredientes extraídos por OCR: etiquetas generadas; faltan etiquetas reales
+- Banderas rojas (50 frases) y transcripción de limitaciones (38, las que no tienen bandera): escritas por el propio equipo
+- Coste de la cesta frente a una cesta manual: pendiente
 
 ## ◆ Descargar
 - **v0.1.7:** [APK para Android](https://github.com/Gabriel-Vallejo/forja/releases/latest/download/forja-0.1.7.apk) (habla con el backend en Azure). Para instalarlo, permite «instalar apps de origen desconocido».

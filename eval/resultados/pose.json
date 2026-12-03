@@ -1,0 +1,78 @@
+{
+  "evaluacion": "pose",
+  "version": "0.1.0",
+  "fecha": "2026-11-30",
+  "modelo": "sintetico (sin MediaPipe)",
+  "metricas": {
+    "ruido_relativo": 0.004,
+    "acierto_determinados": 0.9956,
+    "tasa_determinados": 0.4066,
+    "rechazo_por_defecto": 0.99,
+    "rechazo_falso": 0.0633,
+    "rechazo_falso_imagen": 0.005,
+    "rechazo_falso_pose": 0.0633
+  },
+  "detalle": {
+    "por_ruido": {
+      "0.002": {
+        "acierto_determinados": 1.0,
+        "tasa_determinados": 0.3881,
+        "rechazo_falso_pose": 0.0017
+      },
+      "0.004": {
+        "acierto_determinados": 0.9956,
+        "tasa_determinados": 0.4066,
+        "rechazo_falso_pose": 0.0633
+      },
+      "0.006": {
+        "acierto_determinados": 0.9645,
+        "tasa_determinados": 0.4142,
+        "rechazo_falso_pose": 0.32
+      }
+    },
+    "rechazos": {
+      "imagen_borrosa": {
+        "imagen_borrosa": 95,
+        "contraste_bajo": 5
+      },
+      "iluminacion_baja": {
+        "iluminacion_baja": 100
+      },
+      "iluminacion_alta": {
+        "iluminacion_alta": 99,
+        "contraste_bajo": 1
+      },
+      "contraste_bajo": {
+        "contraste_bajo": 100
+      },
+      "oculto": {
+        "cuerpo_incompleto": 100
+      },
+      "borde": {
+        "cuerpo_incompleto": 100
+      },
+      "hombros": {
+        "postura_no_neutra": 99,
+        "perspectiva_alta": 1
+      },
+      "caderas": {
+        "postura_no_neutra": 98,
+        "None": 2
+      },
+      "rodilla": {
+        "postura_no_neutra": 100
+      },
+      "asimetria": {
+        "perspectiva_alta": 97,
+        "None": 2,
+        "postura_no_neutra": 1
+      },
+      "ninguna": {
+        "pose_no_detectada": 100
+      },
+      "varias": {
+        "persona_multiple": 100
+      }
+    }
+  }
+}

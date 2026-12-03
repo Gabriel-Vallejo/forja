@@ -12,6 +12,7 @@ import es.forja.entreno.perfil.modelo.MedidasPerfil;
 import es.forja.entreno.perfil.modelo.PerfilEntreno;
 import es.forja.entreno.plan.modelo.PreferenciasGuardadas;
 import es.forja.entreno.plan.modelo.VersionPlan;
+import es.forja.entreno.proporciones.modelo.ProporcionesGuardadas;
 import es.forja.restricciones.api.RestriccionesControlador.RespuestaRestriccion;
 import es.forja.restricciones.bloqueo.ServicioBloqueo.BloqueoActivo;
 import es.forja.sesiones.modelo.SesionVista;
@@ -25,12 +26,16 @@ import es.forja.sesiones.modelo.SesionVista;
  * @param perfilDatos y {@code perfilEntreno}: con {@code porDefecto} o los valores por defecto si nunca los guardó
  * @param planes todas las versiones, de la más antigua a la actual
  * @param sesiones con todas sus series, también las corregidas, las correcciones y las anulaciones
+ * @param proporciones tramos de proporción guardados; nulo sin el consentimiento de fotos del cuerpo. Los trabajos del
+ *            LLM no se exportan: caducan a las 24 h y se borran a las 48 h como mucho, su carga es el texto que el usuario
+ *            acaba de escribir o razones ya exportables del plan, y lo que confirma de ellos queda en
+ *            {@code limitaciones}
  */
 public record DatosExportados(int formato, Instant generadoEn, DatosCuenta cuenta,
 		List<DispositivoExportado> dispositivos, List<ConsentimientoExportado> consentimientos, DatosPerfil perfilDatos,
 		@Nullable MedidasPerfil medidas, PerfilEntreno perfilEntreno, @Nullable Movilidad movilidad,
 		List<RespuestaRestriccion> limitaciones, List<BloqueoActivo> bloqueos, PreferenciasGuardadas preferenciasPlan,
-		List<VersionPlan> planes, List<SesionVista> sesiones) {
+		List<VersionPlan> planes, List<SesionVista> sesiones, @Nullable ProporcionesGuardadas proporciones) {
 
 	public DatosExportados {
 		dispositivos = List.copyOf(dispositivos);

@@ -1,8 +1,8 @@
 package es.forja.restricciones.bloqueo;
 
-/** Cuestionario que puso el bloqueo; cada uno gestiona solo el suyo. */
+/** Cuestionario (o texto libre) que puso el bloqueo; cada uno gestiona solo el suyo. */
 public enum OrigenBloqueo {
-	CRIBADO, BANDERAS;
+	CRIBADO, BANDERAS, TEXTO;
 
 	String columna() {
 		return name().toLowerCase(java.util.Locale.ROOT);

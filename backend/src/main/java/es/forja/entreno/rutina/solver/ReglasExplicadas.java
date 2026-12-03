@@ -9,6 +9,8 @@ import java.util.Optional;
 
 import es.forja.entreno.movilidad.modelo.TestMovilidad;
 import es.forja.entreno.movilidad.modelo.Tramo;
+import es.forja.entreno.proporciones.modelo.Proporcion;
+import es.forja.entreno.proporciones.modelo.TramoProporcion;
 import es.forja.entreno.rutina.modelo.ConfiguracionRutina;
 import es.forja.entreno.rutina.modelo.EjercicioRutina;
 import es.forja.entreno.rutina.modelo.PlanRutina.VolumenMusculo;
@@ -30,6 +32,7 @@ public final class ReglasExplicadas {
 	public static final String PRIORITARIO = "prioritario";
 	public static final String VOLUMEN = "volumen";
 	public static final String MOVILIDAD = "movilidad";
+	public static final String PALANCAS = "palancas";
 	public static final String COMPUESTO = "compuesto";
 	public static final String POSICION_ESTIRADA = "posicion_estirada";
 	public static final String FRECUENCIA = "frecuencia";
@@ -66,16 +69,25 @@ public final class ReglasExplicadas {
 	 * @param seriesPatronDia series de su patrón en el día que se explica
 	 * @param sustituye nombres de los ejercicios a los que sustituye por las limitaciones vigentes (dato de salud)
 	 * @param tramos tramos de movilidad vigentes (dato de salud); vacío sin consentimiento
+	 * @param proporciones tramos de proporción guardados (dato de salud); vacío sin consentimiento de fotos del cuerpo
 	 */
 	public record Contexto(EjercicioRutina ejercicio, Map<String, Long> terminos, List<VolumenMusculo> volumen,
 			int seriesSemana, int diasEnPlan, int seriesPatronDia, List<String> sustituye,
-			Map<TestMovilidad, Tramo> tramos) {
+			Map<TestMovilidad, Tramo> tramos, Map<Proporcion, TramoProporcion> proporciones) {
 
 		public Contexto {
 			terminos = Map.copyOf(terminos);
 			volumen = List.copyOf(volumen);
 			sustituye = List.copyOf(sustituye);
 			tramos = Map.copyOf(tramos);
+			proporciones = Map.copyOf(proporciones);
+		}
+
+		/** Sin proporciones. */
+		public Contexto(EjercicioRutina ejercicio, Map<String, Long> terminos, List<VolumenMusculo> volumen,
+				int seriesSemana, int diasEnPlan, int seriesPatronDia, List<String> sustituye,
+				Map<TestMovilidad, Tramo> tramos) {
+			this(ejercicio, terminos, volumen, seriesSemana, diasEnPlan, seriesPatronDia, sustituye, tramos, Map.of());
 		}
 
 		long termino(String codigo) {
@@ -93,6 +105,8 @@ public final class ReglasExplicadas {
 			"Renaissance Periodization; secundarios a 0,5 por Pelland 2026", Nivel.H);
 	private static final Regla REGLA_MOVILIDAD = new Regla(MOVILIDAD, "Encaja con tu tramo de %s (%s): %s",
 			"Heurística de entrenadores, no ciencia (ADR 0007)", Nivel.H);
+	private static final Regla REGLA_PALANCAS = new Regla(PALANCAS, "Con tramo %s en %s: "
+			+ ReglasPalancas.POR_QUE + ".", "Heurística de entrenadores, no ciencia (ADR 0010)", Nivel.H);
 	private static final Regla REGLA_COMPUESTO = new Regla(COMPUESTO,
 			"Es un compuesto de %s y cubre uno de los patrones básicos de la semana.",
 			"Propuesta de Forja (ADR 0002)", Nivel.P);
@@ -111,7 +125,7 @@ public final class ReglasExplicadas {
 
 	/** Todas las reglas que puede citar la app. */
 	public static final List<Regla> REGLAS = List.of(REGLA_LIMITACION, REGLA_PRIORITARIO, REGLA_VOLUMEN,
-			REGLA_MOVILIDAD, REGLA_COMPUESTO, REGLA_ESTIRADA, REGLA_FRECUENCIA, REGLA_TOPE, REGLA_MATERIAL);
+			REGLA_MOVILIDAD, REGLA_PALANCAS, REGLA_COMPUESTO, REGLA_ESTIRADA, REGLA_FRECUENCIA, REGLA_TOPE, REGLA_MATERIAL);
 
 	private static final FuenteEstirada PEDROSA = new FuenteEstirada(REGLA_ESTIRADA.fuente(), REGLA_ESTIRADA.nivel(),
 			"la ventaja de entrenar estirado aparece cuando la carga pesa con el músculo largo (evidencia indirecta)");
@@ -179,6 +193,10 @@ public final class ReglasExplicadas {
 		ReglasMovilidad.favorecen(e.idExterno(), c.tramos()).forEach(f -> razones.add(new Pesada(
 				Math.max(1, c.termino(Terminos.MOVILIDAD)),
 				REGLA_MOVILIDAD.razon(f.test().codigo(), f.tramo().codigo(), f.porQue()))));
+		// La traza guardada no lleva el término (es dato de salud): pesa como mínimo 1, como la movilidad.
+		ReglasPalancas.favorecen(e.idExterno(), c.proporciones()).forEach(f -> razones.add(new Pesada(
+				Math.max(1, c.termino(Terminos.PALANCAS)),
+				REGLA_PALANCAS.razon(f.tramo().codigo(), nombreProporcion(f.proporcion())))));
 		long compuesto = c.termino(Terminos.COMPUESTO);
 		if (compuesto > 0) {
 			razones.add(new Pesada(compuesto, REGLA_COMPUESTO.razon(e.patron().nombre())));
@@ -214,6 +232,14 @@ public final class ReglasExplicadas {
 		FuenteEstirada f = FUENTES_ESTIRADA.getOrDefault(idExterno, PEDROSA);
 		return new Razon(POSICION_ESTIRADA, REGLA_ESTIRADA.plantilla().formatted(f.detalle()), f.fuente(),
 				f.nivel().name());
+	}
+
+	private static String nombreProporcion(Proporcion p) {
+		return switch (p) {
+			case FEMUR_TORSO -> "fémur/torso";
+			case HUMERO_ANTEBRAZO -> "húmero/antebrazo";
+			case ENVERGADURA_ALTURA -> "envergadura/altura";
+		};
 	}
 
 	private static String minusculaInicial(String texto) {

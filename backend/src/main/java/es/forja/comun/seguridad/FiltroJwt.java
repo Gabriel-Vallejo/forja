@@ -29,6 +29,12 @@ public class FiltroJwt extends OncePerRequestFilter {
 		this.dispositivos = dispositivos;
 	}
 
+	/** En las rutas del worker un JWT de usuario no vale: ahí solo cuenta {@link FiltroWorker}. */
+	@Override
+	protected boolean shouldNotFilter(HttpServletRequest peticion) {
+		return FiltroWorker.esRutaDelWorker(peticion);
+	}
+
 	@Override
 	protected void doFilterInternal(HttpServletRequest peticion, HttpServletResponse respuesta, FilterChain cadena)
 			throws ServletException, IOException {

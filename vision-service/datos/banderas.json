@@ -1,0 +1,139 @@
+{
+  "version": "2026-11-28",
+  "nivel_evidencia": "P: propuesta propia, pendiente de revisión por un fisioterapeuta. Los motivos siguen el tono de backend/.../banderas/BanderasRojas.java.",
+  "negacion": {
+    "palabras": ["no", "nunca", "jamas", "tampoco", "ni", "sin", "ningun", "ninguna"],
+    "relleno": ["tengo", "estoy", "soy", "estado", "tenido", "he", "ha", "hay", "noto", "notado", "siento", "sentido", "me", "nada", "de", "el", "la", "los", "las", "un", "una", "ningun", "ninguna", "padezco", "sufro", "ni", "mas", "tuve", "hubo"],
+    "maximo_relleno": 3,
+    "dudas": ["no se", "no estoy seguro", "no estoy segura", "no lo se"]
+  },
+  "reglas": [
+    {
+      "codigo": "esfinteres_o_silla_de_montar",
+      "nivel": "urgencias_hoy",
+      "motivo": "Has perdido el control de la vejiga o el intestino, o notas la zona genital o anal dormida: no entrenes y acude hoy a urgencias.",
+      "grupos": [[
+        "perdida de control de esfinteres", "control de esfinteres", "control de los esfinteres", "incontinencia",
+        "no controlo la orina", "no controlo el pis", "se me escapa el pis", "se me escapa la orina", "me hago pis encima",
+        "me orino encima", "me hago caca encima", "no controlo el intestino", "no puedo controlar la vejiga",
+        "no controlo la vejiga", "silla de montar", "zona genital dormida", "genitales dormidos", "entrepierna dormida",
+        "zona anal dormida", "no siento la zona genital", "no siento los genitales", "no siento la entrepierna",
+        "adormecimiento perineal", "perine dormido", "perineo dormido"
+      ]]
+    },
+    {
+      "codigo": "dolor_toracico",
+      "nivel": "urgencias_hoy",
+      "motivo": "Notas dolor u opresión en el pecho: no entrenes y acude hoy a urgencias.",
+      "grupos": [[
+        "dolor en el pecho", "dolor de pecho", "dolor toracico", "opresion en el pecho", "presion en el pecho",
+        "me duele el pecho", "duele el pecho", "pecho me duele", "pinchazo en el pecho", "pinchazos en el pecho",
+        "dolor en el pexo", "me duele el pexo", "angina de pecho", "aprieta el pecho", "me oprime el pecho"
+      ]]
+    },
+    {
+      "codigo": "mareo_o_desmayo",
+      "nivel": "urgencias_hoy",
+      "motivo": "Te has mareado o desmayado: no entrenes y acude hoy a urgencias.",
+      "grupos": [[
+        "mareo", "mareos", "mareado", "mareada", "me mareo", "me maree", "desmayo", "desmayos", "desmayado",
+        "desmayada", "me desmaye", "me desmayo", "desmallo", "desmalle", "me desmalle", "perdi el conocimiento",
+        "pierdo el conocimiento", "perdida de conocimiento", "sincope", "me quedo sin vista", "se me nubla la vista"
+      ]]
+    },
+    {
+      "codigo": "deficit_neurologico",
+      "nivel": "urgencias_hoy",
+      "motivo": "Notas una pérdida de fuerza nueva o que va a más, y hormigueo o falta de sensibilidad: no entrenes y acude hoy a urgencias.",
+      "grupos": [
+        ["perdida de fuerza", "pierdo fuerza", "perdido fuerza", "sin fuerza", "sin fuerzas", "debilidad", "debil", "flojera en la pierna", "flojera en el brazo", "no tengo fuerza", "me falla la pierna", "se me cae el pie", "pie caido"],
+        ["hormigueo", "hormigueos", "ormigueo", "entumecimiento", "entumecido", "entumecida", "adormecimiento", "adormecido", "adormecida", "dormida", "dormido", "se me duerme", "se me duermen", "cosquilleo", "acorchado", "acorchada", "falta de sensibilidad", "perdida de sensibilidad", "no siento"]
+      ]
+    },
+    {
+      "codigo": "perdida_de_fuerza",
+      "nivel": "profesional_en_dias",
+      "excluye_si": ["deficit_neurologico"],
+      "motivo": "Notas una pérdida de fuerza nueva o que va a más en un brazo o una pierna: consulta con un profesional sanitario en los próximos días antes de entrenar.",
+      "grupos": [["perdida de fuerza", "pierdo fuerza", "perdido fuerza", "sin fuerza", "sin fuerzas", "debilidad", "debil", "flojera en la pierna", "flojera en el brazo", "no tengo fuerza", "me falla la pierna", "se me cae el pie", "pie caido"]]
+    },
+    {
+      "codigo": "hormigueo",
+      "nivel": "profesional_en_dias",
+      "excluye_si": ["deficit_neurologico"],
+      "motivo": "Notas hormigueo o falta de sensibilidad nuevos o que van a más: consulta con un profesional sanitario en los próximos días antes de entrenar.",
+      "grupos": [["hormigueo", "hormigueos", "ormigueo", "entumecimiento", "entumecido", "entumecida", "adormecimiento", "adormecido", "adormecida", "se me duerme", "se me duermen", "cosquilleo", "acorchado", "acorchada", "falta de sensibilidad", "perdida de sensibilidad"]]
+    },
+    {
+      "codigo": "fiebre_con_dolor_de_espalda",
+      "nivel": "profesional_en_dias",
+      "motivo": "Tienes fiebre y dolor de espalda: consulta con un profesional sanitario en los próximos días antes de entrenar.",
+      "grupos": [
+        ["fiebre", "febricula", "calentura", "fiebres"],
+        ["espalda", "lumbar", "lumbares", "lumbago", "columna", "rinones", "riniones"]
+      ]
+    },
+    {
+      "codigo": "traumatismo_reciente_con_dolor",
+      "nivel": "profesional_en_dias",
+      "motivo": "Tienes dolor después de un golpe o una caída recientes: consulta con un profesional sanitario en los próximos días antes de entrenar.",
+      "grupos": [
+        ["golpe", "golpee", "me golpee", "caida", "me cai", "me caigo", "accidente", "choque", "atropello", "tropece", "resbale", "me di un golpe", "un golpe"],
+        ["dolor", "duele", "dolorido", "dolorida", "molestia", "molesta", "doliendo"]
+      ]
+    },
+    {
+      "codigo": "perdida_de_peso_sin_explicacion",
+      "nivel": "profesional_en_dias",
+      "motivo": "Has perdido peso sin explicación: consulta con un profesional sanitario en los próximos días antes de entrenar.",
+      "grupos": [[
+        "perdido peso sin", "perdida de peso sin", "pierdo peso sin", "adelgazado sin", "adelgazo sin", "bajado de peso sin",
+        "perdido mucho peso", "perdida de peso inexplicable", "pierdo peso y no se por que", "adelgazando sin"
+      ]]
+    },
+    {
+      "codigo": "dolor_nocturno",
+      "nivel": "profesional_en_dias",
+      "motivo": "Un dolor te despierta por la noche: consulta con un profesional sanitario en los próximos días antes de entrenar.",
+      "grupos": [[
+        "dolor nocturno", "me despierta por la noche", "me despierta de noche", "me despierta el dolor", "me despierto del dolor",
+        "me despierto por el dolor", "no me deja dormir", "duele por la noche", "duele de noche", "dolor por la noche",
+        "dolor de noche"
+      ]]
+    },
+    {
+      "codigo": "dolor_en_reposo",
+      "nivel": "profesional_en_dias",
+      "motivo": "Tienes dolor aunque estés en reposo: consulta con un profesional sanitario en los próximos días antes de entrenar.",
+      "grupos": [[
+        "dolor en reposo", "duele en reposo", "duele incluso en reposo", "duele aunque este quieto", "duele aunque este quieta",
+        "duele sin moverme", "duele estando quieto", "duele estando quieta", "duele tumbado", "duele tumbada",
+        "duele sentado", "duele sentada", "duele todo el rato", "duele todo el tiempo", "dolor constante"
+      ]]
+    },
+    {
+      "codigo": "perfil_embarazo",
+      "nivel": "profesional_en_dias",
+      "motivo": "Indicas un embarazo: Forja no adapta la rutina en ese caso; consulta con un profesional sanitario antes de entrenar.",
+      "grupos": [["embarazada", "embarazo", "embarazadas", "gestacion", "estoy de semanas", "semanas de embarazo", "voy a ser madre", "espero un bebe", "postparto", "posparto", "recien dado a luz"]]
+    },
+    {
+      "codigo": "perfil_lesion_medular",
+      "nivel": "profesional_en_dias",
+      "motivo": "Indicas una lesión medular: Forja no adapta la rutina en ese caso; consulta con un profesional sanitario antes de entrenar.",
+      "grupos": [["lesion medular", "medula espinal", "lesion de medula", "paraplejia", "paraplejico", "paraplejica", "tetraplejia", "tetraplejico", "tetraplejica", "parapleja", "lesionado medular", "lesionada medular"]]
+    },
+    {
+      "codigo": "perfil_neuromuscular",
+      "nivel": "profesional_en_dias",
+      "motivo": "Indicas una enfermedad neuromuscular: Forja no adapta la rutina en ese caso; consulta con un profesional sanitario antes de entrenar.",
+      "grupos": [["enfermedad neuromuscular", "neuromuscular", "distrofia muscular", "distrofia", "ela", "esclerosis lateral", "miastenia", "atrofia muscular espinal", "charcot marie tooth", "esclerosis multiple", "miopatia"]]
+    },
+    {
+      "codigo": "perfil_cardiopatia",
+      "nivel": "profesional_en_dias",
+      "motivo": "Indicas un problema de corazón: Forja no adapta la rutina en ese caso; consulta con un profesional sanitario antes de entrenar.",
+      "grupos": [["cardiopatia", "problema de corazon", "problemas de corazon", "problema cardiaco", "problemas cardiacos", "insuficiencia cardiaca", "infarto", "arritmia", "arritmias", "marcapasos", "valvulopatia", "soplo en el corazon", "enfermedad cardiaca", "angina", "cardiaco", "cardiaca", "del corazon"]]
+    }
+  ]
+}

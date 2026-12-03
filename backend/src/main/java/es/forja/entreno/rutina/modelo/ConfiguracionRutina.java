@@ -11,7 +11,7 @@ public record ConfiguracionRutina(Pesos pesos, Volumen volumen, Basicos basicos,
 		Solver solver) {
 
 	/**
-	 * Pesos de cada término del objetivo; palancas, a 0 hasta que existan sus datos (fase 2).
+	 * Pesos de cada término del objetivo.
 	 *
 	 * @param serieHastaObjetivo premio por serie doble de un músculo hasta su volumen objetivo
 	 * @param serieSobreObjetivo penalización suave por serie doble por encima del objetivo (o de un músculo sin meta)
@@ -22,11 +22,13 @@ public record ConfiguracionRutina(Pesos pesos, Volumen volumen, Basicos basicos,
 	 * @param cambioPlan en un ajuste, por cada serie o presencia de un ejercicio en un día que cambia frente al plan
 	 *            actual
 	 * @param cambiosLibresEnfocar series o presencias por día que «enfocar» puede cambiar sin pagar {@code cambioPlan}
+	 * @param palancasTolerancia puntos del objetivo que puede perder la fase 2 del desempate por proporciones (ADR
+	 *            0010 §2); las palancas no tienen peso en el objetivo
 	 */
 	public record Pesos(int coberturaPrioritarios, int posicionEstirada, int variedad, int fatiga,
 			int serieHastaObjetivo, int serieSobreObjetivo, int serieCompuesto, int holguraVolumen,
-			int holguraFrecuencia, int holguraBasicos, int desequilibrioSesiones, int movilidad, int palancas,
-			int repetirPlan, int cambioPlan, int cambiosLibresEnfocar) {
+			int holguraFrecuencia, int holguraBasicos, int desequilibrioSesiones, int movilidad, int repetirPlan,
+			int cambioPlan, int cambiosLibresEnfocar, int palancasTolerancia) {
 	}
 
 	/** Series semanales efectivas por músculo; los secundarios cuentan 0,5. */
@@ -79,10 +81,16 @@ public record ConfiguracionRutina(Pesos pesos, Volumen volumen, Basicos basicos,
 	 * @param seriesMaximasPorMusculoYDia tope de series en las que un músculo es primario en una sesión, también
 	 *            con aislamiento: el volumen semanal de un músculo enfocado se reparte entre días
 	 * @param seriesMaximasPorSesion tope de series de una sesión, con o sin «enfocar»
+	 * @param seriesFraccionalesMaximasPorMusculoYDia tope de series de un músculo en una sesión con los secundarios a
+	 *            0,5 (ADR 0010 §1)
+	 * @param basicosPesadosMaximos compuestos con carga axial distintos en una sesión
+	 * @param seriesPesadasMaximas series de compuestos con carga axial en una sesión
+	 * @param frecuenciaMaxima días por semana con trabajo directo (primario) de un músculo
 	 */
 	public record Sesion(int seriesMinimasPorEjercicio, int seriesMaximasPorEjercicio, int ejerciciosMinimos,
 			int ejerciciosMaximos, int maximoPorPatron, int porcentajeMinimoDelTiempo, int seriesMaximasPorPatronYDia,
-			int seriesMaximasPorMusculoYDia, int seriesMaximasPorSesion) {
+			int seriesMaximasPorMusculoYDia, int seriesMaximasPorSesion, int seriesFraccionalesMaximasPorMusculoYDia,
+			int basicosPesadosMaximos, int seriesPesadasMaximas, int frecuenciaMaxima) {
 	}
 
 	/**

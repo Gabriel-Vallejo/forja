@@ -5,3 +5,9 @@ scrape_configs:
   - job_name: prometheus
     static_configs:
       - targets: ['localhost:9090']
+
+  # vision-service (perfil dev); sus etiquetas solo llevan ruta, estado y códigos, nunca datos del usuario
+  - job_name: vision
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['vision:8000']

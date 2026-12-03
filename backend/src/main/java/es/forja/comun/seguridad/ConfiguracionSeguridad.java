@@ -8,10 +8,12 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -19,6 +21,9 @@ import org.springframework.security.web.authentication.www.BasicAuthenticationFi
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import es.forja.cuenta.servicio.LimitadorIntentos;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Seguridad HTTP sin estado: token de acceso en cabecera, nada de sesión ni cookies (ADR 0009). */
 @Configuration(proxyBeanMethods = false)
@@ -44,7 +49,8 @@ public class ConfiguracionSeguridad {
 
 	@Bean
 	SecurityFilterChain cadenaDeSeguridad(HttpSecurity http, ServicioJwt jwt, DispositivosActivos dispositivos,
-			ProblemasSeguridad problemas) throws Exception {
+			ProblemasSeguridad problemas, @Value("${forja.worker.token:}") String tokenWorker,
+			LimitadorIntentos limitador, JsonMapper json) throws Exception {
 		http
 				// CSRF desactivado a propósito: el token viaja en la cabecera Authorization, no en una cookie,
 				// así que ningún sitio ajeno puede hacer que el navegador lo envíe solo (ADR 0009 §7).
@@ -67,9 +73,19 @@ public class ConfiguracionSeguridad {
 						.requestMatchers(HttpMethod.GET, "/cuenta/*").permitAll()
 						// Documentación de la API: sin datos de usuarios; fuera del perfil dev, springdoc no la sirve.
 						.requestMatchers(HttpMethod.GET, RUTAS_DOCUMENTACION).permitAll()
-						.anyRequest().authenticated())
+						// Worker GPU: solo con su token (FiltroWorker); un usuario autenticado no entra.
+						.requestMatchers(FiltroWorker.PREFIJO_RUTAS + "**").hasRole(FiltroWorker.ROL)
+						.anyRequest().access((autenticacion, contexto) -> new AuthorizationDecision(
+								esUsuario(autenticacion.get()))))
+				.addFilterBefore(new FiltroWorker(tokenWorker, limitador, json), BasicAuthenticationFilter.class)
 				.addFilterBefore(new FiltroJwt(jwt, dispositivos), BasicAuthenticationFilter.class);
 		return http.build();
+	}
+
+	/** El resto de rutas cerradas, solo con la sesión de un usuario: ni anónimos ni el worker. */
+	private static boolean esUsuario(Authentication autenticacion) {
+		return autenticacion != null && autenticacion.isAuthenticated()
+				&& autenticacion.getPrincipal() instanceof UsuarioAutenticado;
 	}
 
 	/** El nombre del método importa: Spring Security busca el bean {@code corsConfigurationSource}. */

@@ -18,6 +18,17 @@ forja:
     cadena-conexion: ${FORJA_CORREO_CADENA_CONEXION:}
     remitente: ${FORJA_CORREO_REMITENTE:}
     url-enlaces: ${FORJA_CORREO_URL_ENLACES:}
+  # vision-service (ADR 0010 §5.1): sin URL, foto, etiqueta y texto libre responden 503 (falla cerrado).
+  vision:
+    url: ${FORJA_VISION_URL:}
+    token: ${FORJA_VISION_TOKEN:}
+    concurrencia: 4        # imágenes reenviadas a la vez como mucho (cada una, hasta 8 MiB en memoria)
+  # Worker GPU (ADR 0010 §5.3): sin token, sus rutas responden 401.
+  worker:
+    token: ${FORJA_WORKER_TOKEN:}
+  trabajos:
+    mantenimiento-activo: true
+    mantenimiento-ms: 15000
   # Generador de la rutina con CP-SAT (ADR 0002). Los pesos, rangos y objetivos viven aquí, no en el código.
   rutina:
     pesos:
@@ -33,10 +44,10 @@ forja:
       holgura-basicos: 500        # por patrón principal que falta en la semana
       desequilibrio-sesiones: 5   # por minuto entre la sesión más larga y la más corta
       movilidad: 6                # por serie y punto de ReglasMovilidad (limitado ±2, medio ±1); heurística, nivel H. Con 5, al partir los deltoides, el tobillo limitado dejaba de sacar la goblet [propuesta]
-      palancas: 0                 # sin datos todavía (fase 2)
       repetir-plan: 3             # por serie de un ejercicio del plan anterior con «más variedad»; menor que el premio del compuesto
       cambio-plan: 70             # en un ajuste, por serie o presencia por día que cambia frente al plan actual; más que lo que gana una serie (≤ ~45; con 50, al partir los deltoides, «una serie menos» movía 4 ejercicios) y menos que la holgura de volumen (100 por serie doble): solo se mueve lo que el ajuste o los mínimos obligan
       cambios-libres-enfocar: 6   # «enfocar» mueve hasta 6 series o presencias por día sin coste: en el caso real, 1 ejercicio sale y 2 cambian (sin ellos no se movía nada)
+      palancas-tolerancia: 3      # ADR 0010 §2: la fase 2 del desempate por proporciones puede perder como mucho 3 puntos, con el volumen y las series por día idénticos [propuesta, nivel P]
     volumen:
       # Heurística de entrenadores (RP), nivel H: ver docs/referencias.md.
       minimo: 10
@@ -66,6 +77,11 @@ forja:
       series-maximas-por-patron-y-dia: 6 # pasadas ~6 series de un patrón en una sesión suman fatiga y poco estímulo (heurística de entrenadores): el volumen semanal se reparte entre días
       series-maximas-por-musculo-y-dia: 6 # series donde un músculo es primario en una sesión, aislamiento incluido: sin él «enfocar» isquios metía 4 de curl sentado + 5 de tumbado el mismo día (heurística de entrenadores, nivel H)
       series-maximas-por-sesion: 20       # pasadas ~16-20 series efectivas a RIR 1-2 en una sesión, la fatiga sistémica manda sobre el estímulo (heurística de entrenadores, nivel H)
+      # Topes duros del ADR 0010 §1, también en las dos relajaciones del generador.
+      series-fraccionales-maximas-por-musculo-y-dia: 11 # secundarios a 0,5; nivel H/P (preprint visto solo por resumen)
+      basicos-pesados-maximos: 2          # compuestos con carga axial por sesión (nivel H)
+      series-pesadas-maximas: 10          # series de esos básicos por sesión (nivel H)
+      frecuencia-maxima: 4                # días por semana con trabajo directo de un músculo (nivel H)
     solver:
       tiempo-determinista: 1.0              # segundos «deterministas» de CP-SAT, no de reloj (ADR 0002, enmienda)
       tiempo-determinista-alternativas: 0.2 # cada re-resolución del «por qué este y no aquel»
@@ -104,6 +120,10 @@ forja:
 spring:
   application:
     name: forja-backend
+  # Sin multipart (ADR 0010 §4.4): las imágenes llegan como application/octet-stream y nunca tocan el disco.
+  servlet:
+    multipart:
+      enabled: false
   datasource:
     url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PUERTO:3308}/${MYSQL_DATABASE}
     username: ${MYSQL_USER}

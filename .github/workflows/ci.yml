@@ -171,9 +171,19 @@ jobs:
       - name: Instalar dependencias
         if: steps.codigo.outputs.existe == 'true'
         run: pip install -e ".[dev]"
-      - name: Tests
+      - name: Lint
+        if: steps.codigo.outputs.existe == 'true'
+        run: ruff check . && ruff format --check .
+      - name: Tipos
+        if: steps.codigo.outputs.existe == 'true'
+        run: mypy --strict forja_vision
+      - name: Tests con cobertura
+        # El umbral (80 %) está en pyproject.toml. Sin MediaPipe, ni RapidOCR real, ni Ollama, ni GPU.
         if: steps.codigo.outputs.existe == 'true'
         run: pytest
+      - name: Umbrales de eval sobre los resultados versionados (ADR 0010 §6)
+        if: steps.codigo.outputs.existe == 'true'
+        run: python ../eval/comprobar.py
 
   frontend:
     runs-on: ubuntu-latest

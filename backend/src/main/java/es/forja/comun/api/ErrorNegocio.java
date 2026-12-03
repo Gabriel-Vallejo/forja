@@ -54,6 +54,16 @@ public class ErrorNegocio extends RuntimeException {
 		return new ErrorNegocio(HttpStatus.UNAUTHORIZED, mensaje);
 	}
 
+	/** Cualquier estado con un código estable que el cliente puede reconocer sin leer el mensaje. */
+	public static ErrorNegocio conCodigo(HttpStatus estado, String mensaje, String codigo) {
+		return new ErrorNegocio(estado, mensaje, codigo);
+	}
+
+	/** 503 con código: un servicio interno del que depende la ruta no está (falla cerrado). */
+	public static ErrorNegocio noDisponible(String mensaje, String codigo) {
+		return new ErrorNegocio(HttpStatus.SERVICE_UNAVAILABLE, mensaje, codigo);
+	}
+
 	/** Código estable para el cliente, o nulo. */
 	public String codigo() {
 		return codigo;

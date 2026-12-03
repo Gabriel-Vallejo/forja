@@ -1,0 +1,24 @@
+{
+  "evaluacion": "suplementos_ocr",
+  "version": "0.1.0",
+  "fecha": "2026-12-02",
+  "modelo": "rapidocr-3.10.0-ppocrv6-small",
+  "metricas": {
+    "etiquetas": 120,
+    "recall_criticas": 1.0,
+    "precision": 1.0,
+    "silenciosas": 0,
+    "no_legible_en_limpias": 0.0,
+    "latencia_p50_s": 6.14,
+    "latencia_p95_s": 6.63
+  },
+  "detalle": {
+    "veredictos": {
+      "SIN_HALLAZGOS_EN_LISTA": 54,
+      "PROHIBIDO": 64,
+      "ALERTA_SANITARIA": 1,
+      "PRECAUCION": 1
+    },
+    "falsos_positivos_leidos": {}
+  }
+}

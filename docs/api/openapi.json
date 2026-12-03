@@ -80,6 +80,48 @@
         "required" : [ "alternativa", "diferencia", "elegido", "mensaje", "nombreAlternativa" ],
         "type" : "object"
       },
+      "Ambiguedad" : {
+        "properties" : {
+          "cita" : {
+            "type" : "string"
+          },
+          "motivo" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "cita", "motivo" ],
+        "type" : "object"
+      },
+      "AnalisisPose" : {
+        "properties" : {
+          "proporciones" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProporcionMedida"
+            },
+            "type" : "array"
+          },
+          "versionModelo" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "proporciones", "versionModelo" ],
+        "type" : "object"
+      },
+      "BanderaTexto" : {
+        "properties" : {
+          "codigo" : {
+            "type" : "string"
+          },
+          "motivo" : {
+            "type" : "string"
+          },
+          "nivel" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "codigo", "motivo", "nivel" ],
+        "type" : "object"
+      },
       "BloqueoActivo" : {
         "properties" : {
           "evaluadoEn" : {
@@ -145,6 +187,28 @@
           }
         },
         "required" : [ "antes", "despues", "musculo", "nombre" ],
+        "type" : "object"
+      },
+      "CoberturaAlertas" : {
+        "properties" : {
+          "alertas" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "completa" : {
+            "type" : "boolean"
+          },
+          "fechaCorte" : {
+            "type" : "string"
+          },
+          "fuentes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "alertas", "completa", "fechaCorte", "fuentes" ],
         "type" : "object"
       },
       "ConsentimientoExportado" : {
@@ -295,6 +359,13 @@
           "preferenciasPlan" : {
             "$ref" : "#/components/schemas/PreferenciasGuardadas"
           },
+          "proporciones" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ProporcionesGuardadas"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "sesiones" : {
             "items" : {
               "$ref" : "#/components/schemas/SesionVista"
@@ -302,7 +373,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "bloqueos", "consentimientos", "cuenta", "dispositivos", "formato", "generadoEn", "limitaciones", "medidas", "movilidad", "perfilDatos", "perfilEntreno", "planes", "preferenciasPlan", "sesiones" ],
+        "required" : [ "bloqueos", "consentimientos", "cuenta", "dispositivos", "formato", "generadoEn", "limitaciones", "medidas", "movilidad", "perfilDatos", "perfilEntreno", "planes", "preferenciasPlan", "proporciones", "sesiones" ],
         "type" : "object"
       },
       "DatosPerfil" : {
@@ -523,6 +594,62 @@
         "required" : [ "codigo", "nombre" ],
         "type" : "object"
       },
+      "EntradaProporcion" : {
+        "properties" : {
+          "nombre" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tramo" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "nombre", "tramo" ],
+        "type" : "object"
+      },
+      "EscaneoSuplemento" : {
+        "properties" : {
+          "aviso" : {
+            "type" : "string"
+          },
+          "coberturaAlertas" : {
+            "$ref" : "#/components/schemas/CoberturaAlertas"
+          },
+          "confianzaOcr" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "hallazgos" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Hallazgo"
+            },
+            "type" : "array"
+          },
+          "lecturaIncompleta" : {
+            "type" : "boolean"
+          },
+          "sellos" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "veredicto" : {
+            "type" : "string"
+          },
+          "versionLista" : {
+            "type" : "string"
+          },
+          "versionOcr" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "aviso", "coberturaAlertas", "confianzaOcr", "hallazgos", "lecturaIncompleta", "sellos", "veredicto", "versionLista", "versionOcr" ],
+        "type" : "object"
+      },
       "EstadoBloqueo" : {
         "properties" : {
           "bloquea" : {
@@ -547,6 +674,30 @@
           }
         },
         "required" : [ "margen", "porcentaje" ],
+        "type" : "object"
+      },
+      "Hallazgo" : {
+        "properties" : {
+          "ambito" : {
+            "type" : "string"
+          },
+          "categoria" : {
+            "type" : "string"
+          },
+          "coincidencia" : {
+            "type" : "string"
+          },
+          "sustancia" : {
+            "type" : "string"
+          },
+          "textoLeido" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "ambito", "categoria", "coincidencia", "sustancia", "textoLeido", "url" ],
         "type" : "object"
       },
       "Holgura" : {
@@ -877,12 +1028,18 @@
           "estado" : {
             "type" : "string"
           },
+          "retirados" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "uuid" : {
             "format" : "uuid",
             "type" : "string"
           }
         },
-        "required" : [ "creadoEn", "diaDeHoy", "dias", "estado", "uuid" ],
+        "required" : [ "creadoEn", "diaDeHoy", "dias", "estado", "retirados", "uuid" ],
         "type" : "object"
       },
       "PlanGenerado" : {
@@ -1124,6 +1281,48 @@
         "required" : [ "cargaSiguienteKg", "estado", "historial", "idExterno", "motivo", "repeticionesMax", "repeticionesMin", "series" ],
         "type" : "object"
       },
+      "ProporcionGuardada" : {
+        "properties" : {
+          "nombre" : {
+            "type" : "string"
+          },
+          "origen" : {
+            "type" : "string"
+          },
+          "tramo" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "nombre", "origen", "tramo" ],
+        "type" : "object"
+      },
+      "ProporcionMedida" : {
+        "properties" : {
+          "confianza" : {
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "tramo" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "confianza", "nombre", "tramo" ],
+        "type" : "object"
+      },
+      "ProporcionesGuardadas" : {
+        "properties" : {
+          "proporciones" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProporcionGuardada"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "proporciones" ],
+        "type" : "object"
+      },
       "PuntoE1rm" : {
         "properties" : {
           "e1rm" : {
@@ -1359,6 +1558,49 @@
         "required" : [ "estado", "lado", "origen", "parametro", "patron", "region", "textoOriginal", "tipo", "uuid" ],
         "type" : "object"
       },
+      "RespuestaTextoLibre" : {
+        "properties" : {
+          "banderas" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BanderaTexto"
+            },
+            "type" : "array"
+          },
+          "trabajo" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "banderas", "trabajo" ],
+        "type" : "object"
+      },
+      "RespuestaTrabajo" : {
+        "properties" : {
+          "codigoFallo" : {
+            "type" : [ "string", "null" ]
+          },
+          "estado" : {
+            "type" : "string"
+          },
+          "resultado" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ResultadoTranscripcion"
+            }, {
+              "$ref" : "#/components/schemas/ResultadoExplicacion"
+            } ],
+            "type" : "null"
+          },
+          "tipo" : {
+            "type" : "string"
+          },
+          "uuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "codigoFallo", "estado", "resultado", "tipo", "uuid" ],
+        "type" : "object"
+      },
       "Restablecer" : {
         "properties" : {
           "contrasenaNueva" : {
@@ -1404,6 +1646,48 @@
         },
         "type" : "object"
       },
+      "RestriccionPropuesta" : {
+        "properties" : {
+          "cita" : {
+            "type" : "string"
+          },
+          "estado" : {
+            "type" : "string"
+          },
+          "lado" : {
+            "type" : "string"
+          },
+          "origen" : {
+            "type" : "string"
+          },
+          "patron" : {
+            "type" : [ "string", "null" ]
+          },
+          "region" : {
+            "type" : [ "string", "null" ]
+          },
+          "tipo" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "cita", "estado", "lado", "origen", "patron", "region", "tipo" ],
+        "type" : "object"
+      },
+      "ResultadoExplicacion" : {
+        "properties" : {
+          "referencias" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "texto" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "referencias", "texto" ],
+        "type" : "object"
+      },
       "ResultadoMovilidad" : {
         "properties" : {
           "hechoEn" : {
@@ -1415,6 +1699,27 @@
           }
         },
         "required" : [ "hechoEn", "tramo" ],
+        "type" : "object"
+      },
+      "ResultadoTranscripcion" : {
+        "properties" : {
+          "ambiguedades" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Ambiguedad"
+            },
+            "type" : "array"
+          },
+          "requiereRevision" : {
+            "type" : "boolean"
+          },
+          "restricciones" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RestriccionPropuesta"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "ambiguedades", "requiereRevision", "restricciones" ],
         "type" : "object"
       },
       "ResumenProgreso" : {
@@ -1740,6 +2045,20 @@
         },
         "type" : "object"
       },
+      "SolicitudProporciones" : {
+        "properties" : {
+          "proporciones" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EntradaProporcion"
+            },
+            "maxItems" : 3,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "proporciones" ],
+        "type" : "object"
+      },
       "SolicitudRutina" : {
         "properties" : {
           "diasPorSemana" : {
@@ -1794,6 +2113,17 @@
         "required" : [ "diasPorSemana", "material", "minutosPorSesion" ],
         "type" : "object"
       },
+      "SolicitudTextoLibre" : {
+        "properties" : {
+          "texto" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "texto" ],
+        "type" : "object"
+      },
       "Sustituto" : {
         "properties" : {
           "idExterno" : {
@@ -1846,6 +2176,16 @@
           }
         },
         "required" : [ "token" ],
+        "type" : "object"
+      },
+      "TrabajoEncolado" : {
+        "properties" : {
+          "trabajo" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "trabajo" ],
         "type" : "object"
       },
       "TramosMovilidad" : {
@@ -2331,7 +2671,7 @@
     },
     "/api/v1/cuenta" : {
       "delete" : {
-        "operationId" : "borrar_1",
+        "operationId" : "borrar_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2430,9 +2770,46 @@
         "tags" : [ "estandares-controlador" ]
       }
     },
+    "/api/v1/limitaciones/texto" : {
+      "post" : {
+        "operationId" : "evaluar",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : false,
+          "schema" : {
+            "pattern" : "[A-Za-z0-9_-]{8,64}",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SolicitudTextoLibre"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RespuestaTextoLibre"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "texto-libre-controlador" ]
+      }
+    },
     "/api/v1/movilidad" : {
       "get" : {
-        "operationId" : "obtener_1",
+        "operationId" : "obtener_2",
         "responses" : {
           "200" : {
             "content" : {
@@ -2448,7 +2825,7 @@
         "tags" : [ "movilidad-controlador" ]
       },
       "put" : {
-        "operationId" : "guardar_3",
+        "operationId" : "guardar_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2520,7 +2897,7 @@
     },
     "/api/v1/perfil/entreno" : {
       "get" : {
-        "operationId" : "obtener",
+        "operationId" : "obtener_1",
         "responses" : {
           "200" : {
             "content" : {
@@ -2536,7 +2913,7 @@
         "tags" : [ "perfil-entreno-controlador" ]
       },
       "put" : {
-        "operationId" : "guardar_2",
+        "operationId" : "guardar_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2604,6 +2981,88 @@
           }
         },
         "tags" : [ "perfil-controlador" ]
+      }
+    },
+    "/api/v1/perfil/proporciones" : {
+      "delete" : {
+        "operationId" : "borrar_1",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "proporciones-controlador" ]
+      },
+      "get" : {
+        "operationId" : "obtener",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProporcionesGuardadas"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "proporciones-controlador" ]
+      },
+      "put" : {
+        "operationId" : "guardar_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SolicitudProporciones"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProporcionesGuardadas"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "proporciones-controlador" ]
+      }
+    },
+    "/api/v1/perfil/proporciones/foto" : {
+      "post" : {
+        "operationId" : "foto",
+        "requestBody" : {
+          "content" : {
+            "application/octet-stream" : {
+              "schema" : {
+                "format" : "binary",
+                "type" : "string"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnalisisPose"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "proporciones-controlador" ]
       }
     },
     "/api/v1/planes/actual" : {
@@ -2678,6 +3137,40 @@
           }
         },
         "tags" : [ "ajustes-controlador" ]
+      }
+    },
+    "/api/v1/planes/actual/ejercicios/{dia}/{idExterno}/explicacion" : {
+      "post" : {
+        "operationId" : "explicacion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "dia",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "idExterno",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrabajoEncolado"
+                }
+              }
+            },
+            "description" : "Accepted"
+          }
+        },
+        "tags" : [ "planes-controlador" ]
       }
     },
     "/api/v1/planes/actual/ejercicios/{dia}/{idExterno}/por-que" : {
@@ -3089,6 +3582,62 @@
           }
         },
         "tags" : [ "sesiones-controlador" ]
+      }
+    },
+    "/api/v1/suplementos/escaneo" : {
+      "post" : {
+        "operationId" : "escanear",
+        "requestBody" : {
+          "content" : {
+            "application/octet-stream" : {
+              "schema" : {
+                "format" : "binary",
+                "type" : "string"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EscaneoSuplemento"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "suplementos-controlador" ]
+      }
+    },
+    "/api/v1/trabajos/{uuid}" : {
+      "get" : {
+        "operationId" : "consultar",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "uuid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RespuestaTrabajo"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "trabajos-controlador" ]
       }
     }
   },

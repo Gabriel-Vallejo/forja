@@ -12,12 +12,17 @@ import es.forja.entreno.plan.modelo.GrupoMuscular.MusculoEjercicio;
  * El plan con todo lo necesario para entrenar sin red (ADR 0008 §5): por día, el objetivo de cada ejercicio y la
  * regla de la siguiente.
  *
- * @param diaDeHoy el día siguiente al de la última sesión registrada con este plan, en ciclo; el primero si no hay
+ * @param diaDeHoy el día siguiente al de la última sesión registrada con este plan, en ciclo; el primero si no hay.
+ *            Si ese día se quedó sin ejercicios, el siguiente que tiene
+ * @param retirados nombres de los ejercicios de la versión guardada que las limitaciones actuales excluyen o
+ *            sustituyen y no salen en {@code dias} (ADR 0010 §3.1); vacío si no hay ninguno
  */
-public record PlanActual(UUID uuid, Instant creadoEn, String estado, int diaDeHoy, List<DiaEntreno> dias) {
+public record PlanActual(UUID uuid, Instant creadoEn, String estado, int diaDeHoy, List<DiaEntreno> dias,
+		List<String> retirados) {
 
 	public PlanActual {
 		dias = List.copyOf(dias);
+		retirados = List.copyOf(retirados);
 	}
 
 	/** @param nombre «PIERNA», «TORSO» o «FULL BODY», deducido de los grupos primarios (ver {@link ReglasDia}) */
@@ -31,7 +36,8 @@ public record PlanActual(UUID uuid, Instant creadoEn, String estado, int diaDeHo
 	 * @param estado en qué punto de la progresión está el ejercicio (RF-26)
 	 * @param series las del plan, o las del deload si toca
 	 * @param repeticionesMin y {@code repeticionesMax}: el rango objetivo; con peso corporal sube al cumplir la regla
-	 * @param cargaKg objetivo de carga de la próxima sesión; nula hasta que el usuario entrene el ejercicio
+	 * @param cargaKg objetivo de carga de la próxima sesión; nula hasta que el usuario entrene el ejercicio o si tiene
+	 *            una limitación de carga que lo nombra
 	 * @param motivo qué toca y por qué, en español
 	 * @param incrementoKg lo que sube la carga si se cumple el rango alto al RIR objetivo; 0 con peso corporal
 	 * @param musculos grupos del cuerpo que trabaja, sin repetir y primarios primero

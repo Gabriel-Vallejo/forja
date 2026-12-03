@@ -13,6 +13,7 @@ import es.forja.comun.api.ErrorNegocio;
 import es.forja.cuenta.repositorio.UsuarioRepositorio;
 import es.forja.entreno.movilidad.servicio.ServicioMovilidad;
 import es.forja.entreno.plan.modelo.PorQueEjercicio;
+import es.forja.entreno.proporciones.servicio.ServicioProporciones;
 import es.forja.entreno.plan.modelo.TrazaGuardada;
 import es.forja.entreno.plan.repositorio.PlanRepositorio;
 import es.forja.entreno.plan.repositorio.PlanRepositorio.CabeceraPlan;
@@ -32,7 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * «Por qué este ejercicio» al leer el plan (PRD v0.1). Lo universal sale de la traza guardada y del catálogo; lo de
- * salud (sustitución por una limitación y tramo de movilidad) se calcula aquí con los datos cifrados del usuario, solo
+ * salud (sustitución por una limitación, tramo de movilidad y tramo de proporción) se calcula aquí con los datos cifrados del usuario, solo
  * si el consentimiento sigue vigente, y nunca se guarda (ADR 0004).
  */
 @Service
@@ -45,17 +46,19 @@ public class ServicioPorQue {
 	private final ServicioRutina rutina;
 	private final ServicioRestricciones restricciones;
 	private final ServicioMovilidad movilidad;
+	private final ServicioProporciones proporciones;
 	private final ConfiguracionRutina config;
 	private final JsonMapper json;
 
 	public ServicioPorQue(PlanRepositorio planes, UsuarioRepositorio usuarios, ServicioRutina rutina,
-			ServicioRestricciones restricciones, ServicioMovilidad movilidad, PropiedadesRutina propiedades,
-			JsonMapper json) {
+			ServicioRestricciones restricciones, ServicioMovilidad movilidad, ServicioProporciones proporciones,
+			PropiedadesRutina propiedades, JsonMapper json) {
 		this.planes = planes;
 		this.usuarios = usuarios;
 		this.rutina = rutina;
 		this.restricciones = restricciones;
 		this.movilidad = movilidad;
+		this.proporciones = proporciones;
 		this.config = propiedades.aConfiguracion();
 		this.json = json;
 	}
@@ -87,7 +90,8 @@ public class ServicioPorQue {
 		Contexto contexto = new Contexto(ejercicio, terminos, traza.volumen(),
 				suyas.stream().mapToInt(f -> f.fila().series()).sum(),
 				(int) suyas.stream().map(f -> f.fila().dia()).distinct().count(), seriesPatronDia,
-				sustituye(usuario, idExterno, catalogo), movilidad.paraLaRutina(usuario));
+				sustituye(usuario, idExterno, catalogo), movilidad.paraLaRutina(usuario),
+				proporciones.paraLaRutina(usuario));
 		return new PorQueEjercicio(idExterno, dia, ReglasExplicadas.porQue(config, contexto));
 	}
 

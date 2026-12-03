@@ -1,0 +1,29 @@
+{
+  "fechaCorte": "2026-11-28",
+  "completa": false,
+  "fuentes": ["AESAN"],
+  "nota": "Muestra comprobada a mano el 2026-11-28, no el histórico completo. No hay alertas de la CELAD.",
+  "alertas": [
+    {
+      "referencia": "ES2026/147",
+      "producto": "Royal Honey",
+      "fecha": "2026-03-23",
+      "motivo": "sildenafilo no declarado",
+      "url": "https://www.aesan.gob.es/alertas/2026_20"
+    },
+    {
+      "referencia": "ES2026/293",
+      "producto": "Potent Plus",
+      "fecha": "2026-05-21",
+      "motivo": "sildenafilo no declarado",
+      "url": "https://www.aesan.gob.es/alertas/2026_39"
+    },
+    {
+      "referencia": "ES2026/292",
+      "producto": "Pro V male sexual performance enhancer",
+      "fecha": "2026-05-21",
+      "motivo": "sildenafilo no declarado",
+      "url": "https://www.aesan.gob.es/alertas/2026_40"
+    }
+  ]
+}

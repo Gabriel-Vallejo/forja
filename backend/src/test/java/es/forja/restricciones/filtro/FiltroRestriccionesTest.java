@@ -242,16 +242,59 @@ class FiltroRestriccionesTest {
 	}
 
 	@Test
-	void limitarCargaYTempoControladoNoExcluyenSoloAnotan() {
+	void limitarCargaSustituyeLoAxialYConBarraYAnotaLoQuePermite() {
 		Map<String, Decision> r = aplicar(CATALOGO,
 				conParametro(sobrePatron(Patron.SENTADILLA, TipoRestriccion.LIMITAR_CARGA), "rpe_6"),
 				sobreRegion(Region.HOMBRO, TipoRestriccion.TEMPO_CONTROLADO));
 
-		assertThat(r.get("a_sentadilla_barra")).isInstanceOfSatisfying(Permitido.class,
+		// ADR 0010 §3.2: la sentadilla con barra (axial) incumple y sigue la escalera; la prensa y la goblet se permiten.
+		assertThat(r.get("a_sentadilla_barra")).isInstanceOfSatisfying(Sustituido.class, s -> {
+			assertThat(s.porIdExterno()).isEqualTo("b_prensa");
+			assertThat(s.anotaciones()).containsExactly("limitar carga en sentadilla: rpe_6");
+		});
+		assertThat(r.get("c_goblet")).isInstanceOfSatisfying(Permitido.class,
 				p -> assertThat(p.anotaciones()).containsExactly("limitar carga en sentadilla: rpe_6"));
+		// Sin impacto, el tempo controlado solo anota.
 		assertThat(r.get("d_press_militar")).isInstanceOfSatisfying(Permitido.class,
 				p -> assertThat(p.anotaciones()).containsExactly("tempo controlado en hombro"));
 		assertThat(r.get("e_press_banca")).isEqualTo(new Permitido(List.of()));
+	}
+
+	@Test
+	void limitarCargaIncumpleConAgarrePesadoYConBarraEz() {
+		var colgado = new EjercicioCandidato("a_colgado", "Colgado", Patron.TRACCION_VERTICAL, java.util.Set.of(),
+				false, false, Agarre.PESADO, false, null, RangoMovimiento.COMPLETO, "peso_corporal", true);
+		var curlEz = base("b_curl_ez", Patron.AISLAMIENTO_BRAZO, null, "barra_ez");
+		var curlMancuerna = base("c_curl_mancuerna", Patron.AISLAMIENTO_BRAZO, null, "mancuerna");
+		var limitar = List.of(sobrePatron(Patron.TRACCION_VERTICAL, TipoRestriccion.LIMITAR_CARGA),
+				sobrePatron(Patron.AISLAMIENTO_BRAZO, TipoRestriccion.LIMITAR_CARGA));
+
+		assertThat(FiltroRestricciones.cumple(colgado, limitar)).isFalse();
+		assertThat(FiltroRestricciones.cumple(curlEz, limitar)).isFalse();
+		assertThat(FiltroRestricciones.cumple(curlMancuerna, limitar)).isTrue();
+		assertThat(FiltroRestricciones.limitaCarga(curlMancuerna, limitar)).isTrue();
+		assertThat(FiltroRestricciones.limitaCarga(PRESS_BANCA, limitar)).isFalse();
+	}
+
+	@Test
+	void unaLimitacionDeCargaHistoricaNoLimitaNada() {
+		var historica = List.of(conEstado(sobrePatron(Patron.SENTADILLA, TipoRestriccion.LIMITAR_CARGA),
+				es.forja.restricciones.modelo.Estado.HISTORICO_SIN_LIMITACION));
+
+		assertThat(FiltroRestricciones.limitaCarga(GOBLET, historica)).isFalse();
+		assertThat(FiltroRestricciones.cumple(SENTADILLA_BARRA, historica)).isTrue();
+	}
+
+	@Test
+	void tempoControladoSustituyeLoQueTieneImpacto() {
+		var salto = new EjercicioCandidato("a_salto", "Salto", Patron.SENTADILLA, java.util.Set.of(), false, true,
+				Agarre.NINGUNO, false, "sentadilla", RangoMovimiento.COMPLETO, "peso_corporal", true);
+
+		Map<String, Decision> r = aplicar(List.of(salto, PRENSA),
+				sobrePatron(Patron.SENTADILLA, TipoRestriccion.TEMPO_CONTROLADO));
+
+		assertThat(r.get("a_salto")).isInstanceOfSatisfying(Sustituido.class,
+				s -> assertThat(s.porIdExterno()).isEqualTo("b_prensa"));
 	}
 
 	@Test
@@ -275,11 +318,13 @@ class FiltroRestriccionesTest {
 	}
 
 	@Test
-	void unaCargaLimitadaPorProfesionalSigueSiendoAnotacionParaElSolver() {
+	void unaCargaLimitadaPorProfesionalExcluyeLoQueLaIncumpleYAnotaElResto() {
 		Map<String, Decision> r = aplicar(CATALOGO,
 				deProfesional(sobrePatron(Patron.SENTADILLA, TipoRestriccion.LIMITAR_CARGA)));
 
-		assertThat(r.get("a_sentadilla_barra")).isInstanceOfSatisfying(Permitido.class,
+		assertThat(r.get("a_sentadilla_barra")).isInstanceOfSatisfying(Excluido.class,
+				e -> assertThat(e.motivo()).contains("profesional"));
+		assertThat(r.get("b_prensa")).isInstanceOfSatisfying(Permitido.class,
 				p -> assertThat(p.anotaciones()).singleElement().asString().contains("profesional"));
 	}
 

@@ -24,9 +24,19 @@ final class Resolutor {
 
 	private static final int LINEALIZACION_COMPLETA = 2;
 
-	/** Respuesta del solver; vacía si el modelo es inviable o no hubo solución dentro del límite. */
-	record Solucion(String estado, long objetivo, int[][] series, Map<String, Long> holguraVolumen,
-			Map<String, Long> holguraFrecuencia) {
+	/**
+	 * Respuesta del solver; vacía si el modelo es inviable o no hubo solución dentro del límite.
+	 *
+	 * @param objetivo el del plan, sin el coste de cambiar
+	 * @param bruto el objetivo principal tal cual (con el coste de cambiar): la referencia de la fase 2
+	 */
+	record Solucion(String estado, long objetivo, long bruto, int[][] series, Map<String, Long> holguraVolumen,
+			Map<String, Long> holguraFrecuencia, Map<String, Long> faltaBasico) {
+
+		/** La misma solución con otro estado: la fase 2 conserva el de la fase 1. */
+		Solucion conEstado(String otro) {
+			return new Solucion(otro, objetivo, bruto, series, holguraVolumen, holguraFrecuencia, faltaBasico);
+		}
 	}
 
 	/** Lo que pasó al resolver: la solución, o si el modelo es inviable. */
@@ -41,8 +51,7 @@ final class Resolutor {
 		CpSolver solver = new CpSolver();
 		solver.getParameters().setMaxDeterministicTime(tiempoDeterminista)
 				.setNumWorkers(parametros.workers()).setRandomSeed(parametros.semilla()).setRandomizeSearch(false)
-				.setInterleaveSearch(parametros.workers() > 1).setLinearizationLevel(LINEALIZACION_COMPLETA)
-				;
+				.setInterleaveSearch(parametros.workers() > 1).setLinearizationLevel(LINEALIZACION_COMPLETA);
 		CpSolverStatus estado = solver.solve(modelo.cp);
 		if (estado != CpSolverStatus.OPTIMAL && estado != CpSolverStatus.FEASIBLE) {
 			return new Resultado(Optional.empty(), estado == CpSolverStatus.INFEASIBLE);
@@ -61,9 +70,13 @@ final class Resolutor {
 		modelo.holguraVolumen.forEach((m, v) -> volumen.put(m, solver.value(v)));
 		Map<String, Long> frecuencia = new TreeMap<>();
 		modelo.holguraFrecuencia.forEach((m, v) -> frecuencia.put(m, solver.value(v)));
+		Map<String, Long> basicos = new TreeMap<>();
+		modelo.faltaBasico.forEach((c, v) -> basicos.put(c, solver.value(v)));
 		String nombre = estado == CpSolverStatus.OPTIMAL ? PlanRutina.OPTIMO : PlanRutina.FACTIBLE;
+		// Se lee la expresión y no objectiveValue(): en la fase 2 lo que se maximiza son las palancas.
+		long bruto = solver.value(modelo.objetivoPrincipal);
 		// El objetivo que se enseña (y con el que se comparan las alternativas) es el del plan, sin el coste de cambiar.
-		long objetivo = Math.round(solver.objectiveValue()) + modelo.pesoCambios() * solver.value(modelo.cambiosDeMas);
-		return new Solucion(nombre, objetivo, series, volumen, frecuencia);
+		long objetivo = bruto + modelo.pesoCambios() * solver.value(modelo.cambiosDeMas);
+		return new Solucion(nombre, objetivo, bruto, series, volumen, frecuencia, basicos);
 	}
 }

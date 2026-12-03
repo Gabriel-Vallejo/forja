@@ -44,14 +44,15 @@ public class GeneradorRutina {
 		catalogo.ejercicios().forEach(e -> patrones.put(e.idExterno(), e.patron()));
 		ModeloRutina modelo = new ModeloRutina(config, entrada, filtro.candidatos(), minimos, patrones);
 		Resultado resultado = Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista());
-		if (resultado.inviable() && !entrada.seriesSemana().isEmpty()) {
+		// Sin solución en el límite cuenta como inviable: antes era un 500; así se relaja como cuando no cabe.
+		if (resultado.solucion().isEmpty() && !entrada.seriesSemana().isEmpty()) {
 			// Las series fijadas son duras: si no caben, mejor un plan sin ellas (y decirlo) que ninguno.
 			notas.add(Textos.SERIES_NO_CABEN);
 			entrada = entrada.sinSeriesFijadas();
 			modelo = new ModeloRutina(config, entrada, filtro.candidatos(), minimos, patrones);
 			resultado = Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista());
 		}
-		if (resultado.inviable()) {
+		if (resultado.solucion().isEmpty()) {
 			// Con pocos candidatos los mínimos por sesión pueden no caber; sin ellos, el modelo siempre tiene
 			// solución (todo a cero) y la holgura cuenta lo que falta.
 			notas.add(Textos.minimoRebajado(config.sesion().ejerciciosMinimos(),
@@ -60,8 +61,8 @@ public class GeneradorRutina {
 			modelo = new ModeloRutina(config, entrada, filtro.candidatos(), minimos, patrones);
 			resultado = Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista());
 		}
-		Solucion solucion = resultado.solucion()
-				.orElseThrow(() -> new IllegalStateException("El solver no encontró ningún plan en el límite fijado"));
+		Solucion solucion = desempatar(entrada, filtro.candidatos(), minimos, patrones, modelo, resultado.solucion()
+				.orElseThrow(() -> new IllegalStateException("El solver no encontró ningún plan en el límite fijado")));
 		Traza traza = new Traza(config, entrada, modelo, solucion, catalogo.nombresMusculo());
 		List<Holgura> holguras = new ArrayList<>(traza.holguras());
 		holguras.addAll(TrazaBasicos.holguras(config.basicos().patrones(), entrada, catalogo.ejercicios(), filtro,
@@ -74,12 +75,37 @@ public class GeneradorRutina {
 				alternativas(entrada, filtro.candidatos(), minimos, traza, solucion), filtro.descartes(), notas);
 	}
 
-	/** Las anotaciones del filtro más, en los ejercicios que favorece el tramo de movilidad, el porqué. */
+	/**
+	 * Fase 2 del desempate por proporciones (ADR 0010 §2): solo con proporciones que puntúen a algún candidato. Sin
+	 * solución o sin mejora, queda el plan base; si mejora, con el estado de la fase 1.
+	 */
+	private Solucion desempatar(EntradaRutina entrada, List<EjercicioRutina> candidatos, boolean minimos,
+			Map<String, Patron> patrones, ModeloRutina base, Solucion fase1) {
+		if (base.puntosPalancas(unos(candidatos.size(), base.dias)) == 0) {
+			return fase1;
+		}
+		ModeloRutina modelo = new ModeloRutina(config, entrada, candidatos, minimos, patrones);
+		modelo.fase2(fase1, config.pesos().palancasTolerancia());
+		return Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista()).solucion()
+				.filter(s -> modelo.puntosPalancas(s.series()) > base.puntosPalancas(fase1.series()))
+				.map(s -> s.conEstado(fase1.estado())).orElse(fase1);
+	}
+
+	private static int[][] unos(int ejercicios, int dias) {
+		int[][] unos = new int[ejercicios][dias];
+		for (int[] fila : unos) {
+			java.util.Arrays.fill(fila, 1);
+		}
+		return unos;
+	}
+
+	/** Las anotaciones del filtro más, en los ejercicios que favorecen la movilidad o las proporciones, el porqué. */
 	private static Map<String, List<String>> conMotivosDeMovilidad(Map<String, List<String>> anotaciones,
 			List<EjercicioRutina> candidatos, EntradaRutina entrada) {
 		Map<String, List<String>> todas = new TreeMap<>(anotaciones);
 		for (EjercicioRutina e : candidatos) {
-			List<String> motivos = ReglasMovilidad.motivos(e.idExterno(), entrada.movilidad());
+			List<String> motivos = new ArrayList<>(ReglasMovilidad.motivos(e.idExterno(), entrada.movilidad()));
+			motivos.addAll(ReglasPalancas.motivos(e.idExterno(), entrada.proporciones()));
 			if (!motivos.isEmpty()) {
 				List<String> lista = new ArrayList<>(todas.getOrDefault(e.idExterno(), List.of()));
 				lista.addAll(motivos);

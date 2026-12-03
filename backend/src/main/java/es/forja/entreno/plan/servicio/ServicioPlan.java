@@ -40,14 +40,40 @@ import es.forja.entreno.plan.repositorio.PlanRepositorio.FilaLeida;
 import es.forja.entreno.rutina.modelo.PlanRutina;
 import es.forja.entreno.rutina.modelo.PlanRutina.DiaPlan;
 import es.forja.entreno.rutina.modelo.PlanRutina.EjercicioPlan;
+import es.forja.restricciones.bloqueo.ServicioBloqueo;
+import es.forja.restricciones.filtro.EjercicioCandidato;
+import es.forja.restricciones.filtro.FiltroRestricciones;
+import es.forja.restricciones.modelo.Restriccion;
+import es.forja.restricciones.servicio.ServicioEfecto;
+import es.forja.restricciones.servicio.ServicioRestricciones;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Planes versionados (ADR 0008 §5 y §6): guarda cada plan generado como una versión inmutable y sirve el último con
- * el objetivo de carga que corresponde a lo ya entrenado.
+ * el objetivo de carga que corresponde a lo ya entrenado. Al servirlo lo revalida con el bloqueo y las limitaciones
+ * actuales (ADR 0010 §3): la versión guardada no cambia.
  */
 @Service
 public class ServicioPlan {
+
+	public static final String NO_COMPATIBLE = "ejercicio_no_compatible";
+	public static final String PLAN_SIN_EJERCICIOS = "plan_sin_ejercicios_compatibles";
+	static final String MOTIVO_LIMITAR_CARGA = "Tienes indicado limitar la carga en este ejercicio: elige tú un peso "
+			+ "cómodo; no te proponemos uno.";
+
+	/** Lo que dicen las limitaciones actuales de cada ejercicio, por {@code idExterno}. */
+	private record Revision(List<Restriccion> activas, Map<String, EjercicioCandidato> catalogo) {
+
+		boolean retirado(String idExterno) {
+			EjercicioCandidato c = catalogo.get(idExterno);
+			return c != null && !FiltroRestricciones.cumple(c, activas);
+		}
+
+		boolean limitaCarga(String idExterno) {
+			EjercicioCandidato c = catalogo.get(idExterno);
+			return c != null && FiltroRestricciones.limitaCarga(c, activas);
+		}
+	}
 
 	private final PlanRepositorio planes;
 	private final UsuarioRepositorio usuarios;
@@ -55,9 +81,16 @@ public class ServicioPlan {
 	private final PropiedadesProgresion progresion;
 	private final JsonMapper json;
 	private final Clock reloj;
+	private final ServicioBloqueo bloqueo;
+	private final ServicioRestricciones restricciones;
+	private final ServicioEfecto efecto;
 
 	public ServicioPlan(PlanRepositorio planes, UsuarioRepositorio usuarios, HistorialSesiones historial,
-			PropiedadesProgresion progresion, JsonMapper json, Clock reloj) {
+			PropiedadesProgresion progresion, JsonMapper json, Clock reloj, ServicioBloqueo bloqueo,
+			ServicioRestricciones restricciones, ServicioEfecto efecto) {
+		this.bloqueo = bloqueo;
+		this.restricciones = restricciones;
+		this.efecto = efecto;
 		this.planes = planes;
 		this.usuarios = usuarios;
 		this.historial = historial;
@@ -78,6 +111,9 @@ public class ServicioPlan {
 		}
 		Map<String, FichaEjercicio> fichas = planes.fichas(elegidos.stream().map(EjercicioPlan::idExterno).distinct()
 				.toList());
+		Revision revision = revisar(usuario);
+		Map<Long, List<SesionEjercicio>> sesiones = historial.sesionesDeTrabajo(usuarioId,
+				fichas.values().stream().map(FichaEjercicio::id).toList());
 		UUID uuid = UUID.randomUUID();
 		long planId = planes.insertarVersion(uuid, usuarioId, reloj.instant(), estado(plan),
 				json.writeValueAsString(TrazaGuardada.de(plan)));
@@ -88,8 +124,10 @@ public class ServicioPlan {
 				if (ficha == null) {
 					throw new IllegalStateException("El generador eligió un ejercicio que no está en el catálogo.");
 				}
-				planes.insertarEjercicio(planId, filaDe(dia.dia(), orden, e.series(), ficha,
-						cargaDeLaUltimaSesion(usuarioId, ficha.id())));
+				// Con limitar_carga no se arrastra la carga de la última sesión (ADR 0010 §3.2).
+				BigDecimal carga = revision.limitaCarga(e.idExterno()) ? null
+						: cargaDeLaUltimaSesion(sesiones.getOrDefault(ficha.id(), List.of()));
+				planes.insertarEjercicio(planId, filaDe(dia.dia(), orden, e.series(), ficha, carga));
 			}
 		}
 		return new PlanGenerado(uuid, plan);
@@ -97,24 +135,63 @@ public class ServicioPlan {
 
 	/**
 	 * El último plan del usuario. Cada ejercicio trae lo que dice la máquina de estados (RF-26) sobre su historial: el
-	 * servidor manda sobre el móvil; sin sesiones, la carga inicial que se guardó con el plan.
+	 * servidor manda sobre el móvil; sin sesiones, la carga inicial que se guardó con el plan. Con bloqueo, 409. Los
+	 * ejercicios que las limitaciones actuales excluyen o sustituyen salen de la respuesta (sus nombres, en
+	 * {@code retirados}); un día que se queda vacío no sale, y si no queda ninguno, 409. Una sola consulta de historial.
 	 */
 	public PlanActual actual(UUID usuario) {
+		bloqueo.exigirSinBloqueo(usuario, ServicioBloqueo.MENSAJE_ENTRENAR);
 		long usuarioId = idDe(usuario);
 		CabeceraPlan cabecera = planes.ultimo(usuarioId)
 				.orElseThrow(() -> ErrorNegocio.noEncontrado("Todavía no has generado ningún plan."));
-		List<FilaLeida> filas = planes.ejercicios(cabecera.id());
+		List<FilaLeida> todas = planes.ejercicios(cabecera.id());
+		Revision revision = revisar(usuario);
+		List<String> retirados = todas.stream().filter(f -> revision.retirado(f.idExterno())).map(FilaLeida::nombre)
+				.distinct().sorted().toList();
+		List<FilaLeida> filas = todas.stream().filter(f -> !revision.retirado(f.idExterno())).toList();
+		if (filas.isEmpty()) {
+			throw ErrorNegocio.conflicto("Tus limitaciones de ahora dejan este plan sin ejercicios: genera uno nuevo.",
+					PLAN_SIN_EJERCICIOS);
+		}
 		Map<Long, List<MusculoEjercicio>> musculos = musculosDe(filas);
+		Map<Long, List<SesionEjercicio>> sesiones = historial.sesionesDeTrabajo(usuarioId,
+				filas.stream().map(f -> f.fila().ejercicioId()).distinct().toList());
 		Map<Integer, List<ObjetivoEjercicio>> porDia = new LinkedHashMap<>();
 		for (FilaLeida leida : filas) {
-			porDia.computeIfAbsent(leida.fila().dia(), d -> new ArrayList<>())
-					.add(objetivo(usuarioId, leida, musculos.getOrDefault(leida.fila().ejercicioId(), List.of())));
+			List<ObjetivoEjercicio> delDia = porDia.computeIfAbsent(leida.fila().dia(), d -> new ArrayList<>());
+			// El orden se renumera dentro del día: sin huecos aunque se haya retirado alguno.
+			delDia.add(objetivo(leida, delDia.size(), sesiones.getOrDefault(leida.fila().ejercicioId(), List.of()),
+					musculos.getOrDefault(leida.fila().ejercicioId(), List.of()),
+					revision.limitaCarga(leida.idExterno())));
 		}
 		List<DiaEntreno> dias = porDia.entrySet().stream()
 				.map(e -> new DiaEntreno(e.getKey(), ReglasDia.nombre(e.getValue()), e.getValue())).toList();
-		int diaDeHoy = ReglasDia.diaDeHoy(dias.stream().map(DiaEntreno::dia).toList(),
-				historial.ultimoDiaDePlan(usuarioId, cabecera.id()));
-		return new PlanActual(cabecera.uuid(), cabecera.creadoEn(), cabecera.estado(), diaDeHoy, dias);
+		List<Integer> todosLosDias = todas.stream().map(f -> f.fila().dia()).distinct().toList();
+		int diaDeHoy = siguienteQueQueda(ReglasDia.diaDeHoy(todosLosDias,
+				historial.ultimoDiaDePlan(usuarioId, cabecera.id())), todosLosDias, porDia.keySet());
+		return new PlanActual(cabecera.uuid(), cabecera.creadoEn(), cabecera.estado(), diaDeHoy, dias, retirados);
+	}
+
+	/** El día que toca o, si se quedó vacío, el siguiente del ciclo que tiene ejercicios. */
+	public static int siguienteQueQueda(int toca, List<Integer> dias, java.util.Set<Integer> quedan) {
+		int desde = dias.indexOf(toca);
+		for (int i = 0; i < dias.size(); i++) {
+			int dia = dias.get((desde + i) % dias.size());
+			if (quedan.contains(dia)) {
+				return dia;
+			}
+		}
+		throw new IllegalStateException("No queda ningún día con ejercicios.");
+	}
+
+	/** Limitaciones vigentes (vacías sin consentimiento) y el catálogo visto por el filtro. */
+	private Revision revisar(UUID usuario) {
+		List<Restriccion> activas = restricciones.paraLaRutina(usuario);
+		Map<String, EjercicioCandidato> catalogo = new HashMap<>();
+		if (!activas.isEmpty()) {
+			efecto.catalogo().forEach(c -> catalogo.put(c.idExterno(), c));
+		}
+		return new Revision(activas, catalogo);
 	}
 
 	/**
@@ -155,21 +232,24 @@ public class ServicioPlan {
 	 * objetivos; si no, los de {@code forja.progresion}. 404 si el ejercicio no existe.
 	 */
 	public ProgresionEjercicio progresion(UUID usuario, String idExterno) {
+		bloqueo.exigirSinBloqueo(usuario, ServicioBloqueo.MENSAJE_ENTRENAR);
 		long usuarioId = idDe(usuario);
 		FichaEjercicio ficha = planes.fichas(List.of(idExterno)).get(idExterno);
 		if (ficha == null) {
 			throw ErrorNegocio.noEncontrado("No existe ese ejercicio.");
 		}
+		Revision revision = revisar(usuario);
+		if (revision.retirado(idExterno)) {
+			throw ErrorNegocio.conflicto("Con tus limitaciones de ahora este ejercicio no encaja en tu plan.",
+					NO_COMPATIBLE);
+		}
 		FilaEjercicio fila = planes.ultimo(usuarioId).flatMap(c -> planes.ejercicios(c.id()).stream()
 				.map(FilaLeida::fila).filter(f -> f.ejercicioId() == ficha.id()).findFirst())
 				.orElseGet(() -> filaPorDefecto(ficha));
-		ResultadoProgresion r = evaluar(usuarioId, fila);
-		return new ProgresionEjercicio(idExterno, r.estado(), r.cargaKg(), r.series(), r.repeticionesMin(),
-				r.repeticionesMax(), r.motivo(), r.historial());
-	}
-
-	private ResultadoProgresion evaluar(long usuarioId, FilaEjercicio f) {
-		return evaluar(f, historial.sesionesDeTrabajo(usuarioId, f.ejercicioId()));
+		ResultadoProgresion r = evaluar(fila, historial.sesionesDeTrabajo(usuarioId, fila.ejercicioId()));
+		boolean limita = revision.limitaCarga(idExterno);
+		return new ProgresionEjercicio(idExterno, r.estado(), limita ? null : r.cargaKg(), r.series(),
+				r.repeticionesMin(), r.repeticionesMax(), limita ? MOTIVO_LIMITAR_CARGA : r.motivo(), r.historial());
 	}
 
 	private ResultadoProgresion evaluar(FilaEjercicio f, List<SesionEjercicio> sesiones) {
@@ -178,13 +258,14 @@ public class ServicioPlan {
 		return MaquinaProgresion.evaluar(sesiones, regla, progresion.parametros());
 	}
 
-	private ObjetivoEjercicio objetivo(long usuarioId, FilaLeida leida, List<MusculoEjercicio> musculos) {
+	/** Con {@code limitar_carga} activo no se propone carga: ni la guardada ni la que saldría del historial. */
+	private ObjetivoEjercicio objetivo(FilaLeida leida, int orden, List<SesionEjercicio> sesiones,
+			List<MusculoEjercicio> musculos, boolean limitaCarga) {
 		FilaEjercicio f = leida.fila();
-		List<SesionEjercicio> sesiones = historial.sesionesDeTrabajo(usuarioId, f.ejercicioId());
 		ResultadoProgresion r = evaluar(f, sesiones);
-		return new ObjetivoEjercicio(leida.idExterno(), leida.nombre(), f.orden(), r.series(), r.repeticionesMin(),
-				r.repeticionesMax(), f.rirObjetivo(), r.cargaKg(), f.incrementoKg(), r.estado(), r.motivo(),
-				musculos, sesiones.isEmpty());
+		return new ObjetivoEjercicio(leida.idExterno(), leida.nombre(), orden, r.series(), r.repeticionesMin(),
+				r.repeticionesMax(), f.rirObjetivo(), limitaCarga ? null : r.cargaKg(), f.incrementoKg(), r.estado(),
+				limitaCarga ? MOTIVO_LIMITAR_CARGA : r.motivo(), musculos, sesiones.isEmpty());
 	}
 
 	private FilaEjercicio filaPorDefecto(FichaEjercicio ficha) {
@@ -198,8 +279,8 @@ public class ServicioPlan {
 				objetivo.repeticionesMax(), objetivo.rir(), cargaInicial, progresion.incremento(ficha.material()));
 	}
 
-	private BigDecimal cargaDeLaUltimaSesion(long usuarioId, long ejercicioId) {
-		return historial.sesionesDeTrabajo(usuarioId, ejercicioId).stream()
+	private static BigDecimal cargaDeLaUltimaSesion(List<SesionEjercicio> sesiones) {
+		return sesiones.stream()
 				.max(Comparator.comparing(SesionEjercicio::realizadaEn).thenComparing(SesionEjercicio::sesion))
 				.map(SesionEjercicio::cargaMaxima).orElse(null);
 	}

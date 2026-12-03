@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.IntStream;
 
 import com.google.ortools.Loader;
 import com.google.ortools.sat.BoolVar;
@@ -26,8 +27,10 @@ import es.forja.restricciones.modelo.Patron;
  * dobles (primario 2, secundario 1) para contar los secundarios a 0,5.
  *
  * <ul>
- * <li>Duras: duración y series por sesión, ejercicios y series por patrón y día, series por músculo y día, básico pesado sin repetir en días
- * seguidos, máximo de series por músculo, ejercicios por sesión y sesión mínima (porcentaje del tiempo).</li>
+ * <li>Duras: duración y series por sesión, ejercicios y series por patrón y día, series directas y fraccionales por
+ * músculo y día, básicos pesados y sus series por sesión, básico pesado sin repetir en días seguidos, máximo de series
+ * por músculo, días por semana con trabajo directo de un músculo, ejercicios por sesión y sesión mínima (porcentaje
+ * del tiempo). Los topes del ADR 0010 §1 están en el constructor: valen también en las dos relajaciones.</li>
  * <li>Con holgura: mínimo de series y frecuencia mínima de los músculos con meta, y cada patrón principal al
  * menos una vez con un compuesto.</li>
  * <li>Volumen objetivo por músculo, lineal a trozos: premio por serie hasta el objetivo y penalización suave por
@@ -57,6 +60,8 @@ final class ModeloRutina {
 	final IntVar[] exceso;
 	/** Puntos por serie que da el tramo de movilidad, por {@code idExterno} (ver {@link ReglasMovilidad}). */
 	final Map<String, Integer> movilidad;
+	/** {@code p[e]} de las palancas por {@code idExterno} (ver {@link ReglasPalancas}); solo cuenta en la fase 2. */
+	final Map<String, Integer> palancas;
 	final Map<String, IntVar> holguraVolumen = new TreeMap<>();
 	final Map<String, IntVar> holguraFrecuencia = new TreeMap<>();
 	final Map<String, BoolVar> faltaBasico = new TreeMap<>();
@@ -64,6 +69,8 @@ final class ModeloRutina {
 	private final Map<String, IntVar> sobreObjetivo = new TreeMap<>();
 	private final LinearExprBuilder[] duracion;
 	private IntVar desequilibrio;
+	/** El objetivo de la fase 1, con el coste de cambiar: la fase 2 no puede perder más que la tolerancia. */
+	LinearExpr objetivoPrincipal;
 	/** Cambios frente al plan de partida por encima de los libres; lo que se penaliza. 0 sin partida. */
 	IntVar cambiosDeMas;
 	private final ConfiguracionRutina config;
@@ -93,6 +100,7 @@ final class ModeloRutina {
 		this.exceso = new IntVar[ejercicios.size()];
 		this.duracion = new LinearExprBuilder[dias];
 		this.movilidad = ReglasMovilidad.puntos(entrada.movilidad());
+		this.palancas = ReglasPalancas.puntos(entrada.proporciones());
 		crearVariables();
 		restriccionesPorDia(exigirMinimosPorSesion);
 		equilibrio(exigirMinimosPorSesion);
@@ -102,7 +110,66 @@ final class ModeloRutina {
 		basicos();
 		seriesFijadas();
 		partida(patrones);
-		cp.maximize(objetivo(movilidad, Map.of()));
+		frecuenciaMaxima();
+		objetivoPrincipal = objetivo(movilidad).build();
+		cp.maximize(objetivoPrincipal);
+	}
+
+	/**
+	 * Convierte este modelo (recién construido con la misma entrada) en la fase 2 del desempate por proporciones (ADR
+	 * 0010 §2): mismas duras, objetivo principal como mucho {@code tolerancia} por debajo del de la fase 1, series dobles
+	 * de cada músculo y series de cada día iguales, ninguna holgura peor, y se maximizan las series que puntúan.
+	 */
+	void fase2(Resolutor.Solucion base, long tolerancia) {
+		cp.addGreaterOrEqual(objetivoPrincipal, base.bruto() - tolerancia);
+		for (String m : musculos()) {
+			long dobles = 0;
+			for (int e = 0; e < ejercicios.size(); e++) {
+				dobles += (long) ejercicios.get(e).pesoDoble(m) * IntStream.of(base.series()[e]).sum();
+			}
+			cp.addEquality(seriesDobles(m), dobles);
+		}
+		for (int d = 0; d < dias; d++) {
+			long delDia = 0;
+			for (int e = 0; e < ejercicios.size(); e++) {
+				delDia += base.series()[e][d];
+			}
+			cp.addEquality(seriesDelDia(d), delDia);
+		}
+		holguraVolumen.forEach((m, v) -> cp.addLessOrEqual(v, base.holguraVolumen().get(m)));
+		holguraFrecuencia.forEach((m, v) -> cp.addLessOrEqual(v, base.holguraFrecuencia().get(m)));
+		faltaBasico.forEach((c, v) -> cp.addLessOrEqual(v,
+				tieneCompuesto(base.series(), c) ? 0 : base.faltaBasico().get(c)));
+		sugerir(base.series());
+		LinearExprBuilder puntos = LinearExpr.newBuilder();
+		for (int e = 0; e < ejercicios.size(); e++) {
+			int p = palancas.getOrDefault(ejercicios.get(e).idExterno(), 0);
+			for (int d = 0; d < dias; d++) {
+				puntos.addTerm(series[e][d], p);
+			}
+		}
+		cp.maximize(puntos);
+	}
+
+	/** Si el plan tiene algún compuesto del patrón principal con ese código. */
+	private boolean tieneCompuesto(int[][] plan, String codigo) {
+		Patron patron = Patron.desdeCodigo(codigo);
+		for (int e = 0; e < ejercicios.size(); e++) {
+			EjercicioRutina ej = ejercicios.get(e);
+			if (ej.compuesto() && ej.patron() == patron && IntStream.of(plan[e]).sum() > 0) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Series que puntúan por las palancas en un plan: lo que maximiza la fase 2. */
+	long puntosPalancas(int[][] plan) {
+		long puntos = 0;
+		for (int e = 0; e < ejercicios.size(); e++) {
+			puntos += (long) palancas.getOrDefault(ejercicios.get(e).idExterno(), 0) * IntStream.of(plan[e]).sum();
+		}
+		return puntos;
 	}
 
 	long pesoCambios() {
@@ -230,7 +297,10 @@ final class ModeloRutina {
 			cp.addLessOrEqual(seriesDelDia(d), config.sesion().seriesMaximasPorSesion());
 			for (String m : musculos()) {
 				cp.addLessOrEqual(seriesDirectas(m, d), config.sesion().seriesMaximasPorMusculoYDia());
+				cp.addLessOrEqual(seriesDoblesDelDia(m, d),
+						(long) DOBLE * config.sesion().seriesFraccionalesMaximasPorMusculoYDia());
 			}
+			pesadosDelDia(d);
 			cp.addGreaterOrEqual(cuantos, ejerciciosMinimos);
 			cp.addLessOrEqual(cuantos, config.sesion().ejerciciosMaximos());
 			porPatron.values().forEach(p -> cp.addLessOrEqual(p, config.sesion().maximoPorPatron()));
@@ -244,6 +314,60 @@ final class ModeloRutina {
 			suma.add(series[e][dia]);
 		}
 		return suma;
+	}
+
+	/** Series dobles (primario 2, secundario 1) del músculo en el día. */
+	private LinearExprBuilder seriesDoblesDelDia(String musculo, int dia) {
+		LinearExprBuilder suma = LinearExpr.newBuilder();
+		for (int e = 0; e < ejercicios.size(); e++) {
+			int peso = ejercicios.get(e).pesoDoble(musculo);
+			if (peso > 0) {
+				suma.addTerm(series[e][dia], peso);
+			}
+		}
+		return suma;
+	}
+
+	/** Como mucho N básicos pesados distintos por sesión y M series entre todos ellos (ADR 0010 §1). */
+	private void pesadosDelDia(int dia) {
+		LinearExprBuilder cuantos = LinearExpr.newBuilder();
+		LinearExprBuilder suyas = LinearExpr.newBuilder();
+		for (int e = 0; e < ejercicios.size(); e++) {
+			if (ejercicios.get(e).basicoPesado()) {
+				cuantos.add(esta[e][dia]);
+				suyas.add(series[e][dia]);
+			}
+		}
+		cp.addLessOrEqual(cuantos, config.sesion().basicosPesadosMaximos());
+		cp.addLessOrEqual(suyas, config.sesion().seriesPesadasMaximas());
+	}
+
+	/**
+	 * Días por semana con trabajo directo (primario) de cada músculo, como mucho {@code frecuencia-maxima}. Con menos
+	 * días en el plan que el tope no hace falta.
+	 */
+	private void frecuenciaMaxima() {
+		int maxima = config.sesion().frecuenciaMaxima();
+		if (dias <= maxima) {
+			return;
+		}
+		for (String m : musculos()) {
+			LinearExprBuilder diasDirectos = LinearExpr.newBuilder();
+			boolean alguno = false;
+			for (int d = 0; d < dias; d++) {
+				BoolVar directo = cp.newBoolVar("fmax_" + m + "_" + d);
+				for (int e = 0; e < ejercicios.size(); e++) {
+					if (ejercicios.get(e).pesoDoble(m) == EjercicioRutina.PESO_PRIMARIO) {
+						cp.addImplication(esta[e][d], directo);
+						alguno = true;
+					}
+				}
+				diasDirectos.add(directo);
+			}
+			if (alguno) {
+				cp.addLessOrEqual(diasDirectos, maxima);
+			}
+		}
 	}
 
 	/** Series del día en ejercicios donde el músculo es primario. */
@@ -367,14 +491,14 @@ final class ModeloRutina {
 	}
 
 	/**
-	 * Objetivo a maximizar. {@code movilidad} y {@code palancas} son la puntuación por {@code idExterno}; de las
-	 * palancas aún no hay datos, así que llegan vacías y con peso 0, sin inventar nada.
+	 * Objetivo a maximizar. {@code movilidad} es la puntuación por {@code idExterno}. Las palancas no entran: un peso
+	 * «pequeño» podría cambiar el volumen (ADR 0010 §2); desempatan después, en {@link #fase2}.
 	 */
-	private LinearExprBuilder objetivo(Map<String, Integer> movilidad, Map<String, Integer> palancas) {
+	private LinearExprBuilder objetivo(Map<String, Integer> movilidad) {
 		ConfiguracionRutina.Pesos p = config.pesos();
 		LinearExprBuilder objetivo = LinearExpr.newBuilder();
 		for (int e = 0; e < ejercicios.size(); e++) {
-			long porSerie = Terminos.porSerie(config, ejercicios.get(e), entrada, movilidad, palancas);
+			long porSerie = Terminos.porSerie(config, ejercicios.get(e), entrada, movilidad);
 			for (int d = 0; d < dias; d++) {
 				objetivo.addTerm(series[e][d], porSerie);
 			}

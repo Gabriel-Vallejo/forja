@@ -252,30 +252,42 @@ public class SesionRepositorio implements HistorialSesiones {
 
 	@Override
 	public List<SesionEjercicio> sesionesDeTrabajo(long usuarioId, long ejercicioId) {
-		Map<UUID, List<SerieTrabajo>> series = new LinkedHashMap<>();
+		return sesionesDeTrabajo(usuarioId, List.of(ejercicioId)).getOrDefault(ejercicioId, List.of());
+	}
+
+	/** Las de varios ejercicios con una sola consulta (el plan actual las pide todas a la vez). */
+	@Override
+	public Map<Long, List<SesionEjercicio>> sesionesDeTrabajo(long usuarioId, Collection<Long> ejercicioIds) {
+		if (ejercicioIds.isEmpty()) {
+			return Map.of();
+		}
+		record Clave(long ejercicio, UUID sesion) {
+		}
+		Map<Clave, List<SerieTrabajo>> series = new LinkedHashMap<>();
 		Map<UUID, Instant> fechas = new HashMap<>();
-		Map<UUID, Integer> previstas = new HashMap<>();
+		Map<Clave, Integer> previstas = new HashMap<>();
 		jdbc.sql("""
-				SELECT x.uuid, x.realizada_en, s.peso_kg, s.repeticiones, s.rir,
+				SELECT s.ejercicio_id, x.uuid, x.realizada_en, s.peso_kg, s.repeticiones, s.rir,
 				       (SELECT MAX(ep.series) FROM ejercicio_plan ep WHERE ep.plan_version_id = x.plan_version_id
 				          AND ep.dia = x.dia_plan AND ep.ejercicio_id = s.ejercicio_id) AS previstas
 				FROM sesion x JOIN serie_vigente s ON s.sesion_uuid = x.uuid
-				WHERE x.usuario_id = :usuario AND s.ejercicio_id = :ejercicio AND s.calentamiento = FALSE
-				ORDER BY x.realizada_en, x.uuid, s.orden, s.uuid""").param("usuario", usuarioId)
-				.param("ejercicio", ejercicioId).query((rs, n) -> {
+				WHERE x.usuario_id = :usuario AND s.ejercicio_id IN (:ejercicios) AND s.calentamiento = FALSE
+				ORDER BY s.ejercicio_id, x.realizada_en, x.uuid, s.orden, s.uuid""").param("usuario", usuarioId)
+				.param("ejercicios", List.copyOf(ejercicioIds)).query((rs, n) -> {
 					UUID sesion = Conversiones.uuid(rs, "uuid");
+					Clave clave = new Clave(rs.getLong("ejercicio_id"), sesion);
 					fechas.put(sesion, Conversiones.instante(rs, "realizada_en"));
 					Integer prevista = entero(rs, "previstas");
 					if (prevista != null) {
-						previstas.put(sesion, prevista);
+						previstas.put(clave, prevista);
 					}
-					series.computeIfAbsent(sesion, k -> new ArrayList<>()).add(new SerieTrabajo(
+					series.computeIfAbsent(clave, k -> new ArrayList<>()).add(new SerieTrabajo(
 							rs.getBigDecimal("peso_kg"), rs.getInt("repeticiones"), entero(rs, "rir")));
 					return 0;
 				}).list();
-		return series.entrySet().stream()
-				.map(e -> new SesionEjercicio(e.getKey(), fechas.get(e.getKey()), e.getValue(),
-						previstas.get(e.getKey())))
-				.toList();
+		Map<Long, List<SesionEjercicio>> porEjercicio = new HashMap<>();
+		series.forEach((clave, suyas) -> porEjercicio.computeIfAbsent(clave.ejercicio(), k -> new ArrayList<>())
+				.add(new SesionEjercicio(clave.sesion(), fechas.get(clave.sesion()), suyas, previstas.get(clave))));
+		return porEjercicio;
 	}
 }

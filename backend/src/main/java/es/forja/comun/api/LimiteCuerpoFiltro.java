@@ -1,6 +1,7 @@
 package es.forja.comun.api;
 
 import java.io.IOException;
+import java.util.Set;
 
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -20,13 +21,17 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Tope al cuerpo de cualquier petición: 413 si el cliente declara más de {@value #MAXIMO_BYTES} bytes y, si no los
- * declara (chunked), corta la lectura al pasarse, con lo que la petición acaba en 400. Vale para todas las rutas, sin
- * mirar la URL, para que ninguna variante del camino se lo salte; la sesión es el cuerpo más grande de la API.
+ * declara (chunked), corta la lectura al pasarse, con lo que la petición acaba en 400. Vale para todas las rutas; la
+ * sesión es el cuerpo JSON más grande de la API. Solo las dos rutas exactas de imagen (ADR 0010 §4.4), con POST,
+ * admiten hasta {@value #MAXIMO_BYTES_IMAGEN}: cualquier otra variante del camino se queda en el tope general.
  */
 @Component
 public class LimiteCuerpoFiltro extends OncePerRequestFilter {
 
 	public static final int MAXIMO_BYTES = 256 * 1024;
+	public static final int MAXIMO_BYTES_IMAGEN = 8 * 1024 * 1024;
+	public static final Set<String> RUTAS_IMAGEN = Set.of("/api/v1/perfil/proporciones/foto",
+			"/api/v1/suplementos/escaneo");
 
 	private final JsonMapper json;
 
@@ -43,21 +48,32 @@ public class LimiteCuerpoFiltro extends OncePerRequestFilter {
 	@Override
 	protected void doFilterInternal(HttpServletRequest peticion, HttpServletResponse respuesta, FilterChain cadena)
 			throws ServletException, IOException {
-		if (peticion.getContentLengthLong() > MAXIMO_BYTES) {
+		long maximo = maximo(peticion);
+		if (peticion.getContentLengthLong() > maximo) {
 			respuesta.setStatus(HttpStatus.CONTENT_TOO_LARGE.value());
 			respuesta.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
 			respuesta.getWriter().write(json.writeValueAsString(ProblemDetail.forStatusAndDetail(
 					HttpStatus.CONTENT_TOO_LARGE, "La petición es demasiado grande.")));
 			return;
 		}
-		cadena.doFilter(new CuerpoAcotado(peticion), respuesta);
+		cadena.doFilter(new CuerpoAcotado(peticion, maximo), respuesta);
 	}
 
-	/** Lee como mucho {@link #MAXIMO_BYTES}; el siguiente byte lanza {@code IOException}. */
+	/** El tope de esta petición: el de imagen solo con POST a una de las rutas exactas, sin contexto ni variantes. */
+	static long maximo(HttpServletRequest peticion) {
+		String ruta = peticion.getRequestURI().substring(peticion.getContextPath().length());
+		return HttpMethod.POST.matches(peticion.getMethod()) && RUTAS_IMAGEN.contains(ruta) ? MAXIMO_BYTES_IMAGEN
+				: MAXIMO_BYTES;
+	}
+
+	/** Lee como mucho {@code maximo} bytes; el siguiente lanza {@code IOException}. */
 	private static final class CuerpoAcotado extends HttpServletRequestWrapper {
 
-		CuerpoAcotado(HttpServletRequest peticion) {
+		private final long maximo;
+
+		CuerpoAcotado(HttpServletRequest peticion, long maximo) {
 			super(peticion);
+			this.maximo = maximo;
 		}
 
 		@Override
@@ -82,7 +98,7 @@ public class LimiteCuerpoFiltro extends OncePerRequestFilter {
 
 				private void contar(int n) throws IOException {
 					leidos += n;
-					if (leidos > MAXIMO_BYTES) {
+					if (leidos > maximo) {
 						throw new IOException("Cuerpo demasiado grande.");
 					}
 				}

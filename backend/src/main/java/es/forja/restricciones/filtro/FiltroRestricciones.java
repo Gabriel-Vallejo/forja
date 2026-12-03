@@ -43,6 +43,14 @@ public class FiltroRestricciones {
 		return Reglas.cumple(ejercicio, restricciones.stream().filter(Restriccion::restringe).toList());
 	}
 
+	/**
+	 * Si una restricción activa de {@code limitar_carga} nombra al ejercicio (aunque lo permita): a ese ejercicio no se
+	 * le arrastra la carga de la última sesión (ADR 0010 §3.2).
+	 */
+	public static boolean limitaCarga(EjercicioCandidato ejercicio, List<Restriccion> restricciones) {
+		return Reglas.limitaCarga(ejercicio, restricciones.stream().filter(Restriccion::restringe).toList());
+	}
+
 	private static Decision decidir(EjercicioCandidato e, List<Restriccion> activas,
 			List<EjercicioCandidato> sustitutos) {
 		Optional<Violacion> principal = Reglas.principal(Reglas.violaciones(e, activas));

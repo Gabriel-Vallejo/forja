@@ -28,7 +28,13 @@ import org.springframework.test.context.TestPropertySource;
 @TestPropertySource(properties = {
 		"spring.datasource.url=jdbc:mysql://relleno:3306/relleno",
 		"spring.datasource.username=relleno",
-		"spring.datasource.password=relleno"
+		"spring.datasource.password=relleno",
+		// Token del worker solo de prueba (ADR 0010 §5.3); el mantenimiento de la cola lo llaman los tests a mano.
+		"forja.worker.token=" + PruebaConMysql.TOKEN_WORKER,
+		"forja.trabajos.mantenimiento-activo=false"
 })
 public @interface PruebaConMysql {
+
+	/** Valor sintético, nunca uno real. */
+	String TOKEN_WORKER = "token-de-worker-solo-para-tests-0123456789";
 }

@@ -17,6 +17,7 @@ public final class ConfiguracionDePrueba {
 	private static final int REPETIR_PLAN = 3;
 	private static final int CAMBIO_PLAN = 70;
 	private static final int CAMBIOS_LIBRES_ENFOCAR = 6;
+	private static final int PALANCAS_TOLERANCIA = 3;
 
 	private ConfiguracionDePrueba() {
 	}
@@ -31,8 +32,15 @@ public final class ConfiguracionDePrueba {
 								new ConfiguracionRutina.Rango(6, 10, 20))),
 				new ConfiguracionRutina.Basicos(PATRONES_PRINCIPALES),
 				new ConfiguracionRutina.Tiempos(40, 90, 120),
-				new ConfiguracionRutina.Sesion(2, 5, 3, 8, 2, 50, 6, 6, 20),
+				new ConfiguracionRutina.Sesion(2, 5, 3, 8, 2, 50, 6, 6, 20, 11, 2, 10, 4),
 				new ConfiguracionRutina.Solver(1.0, 0.2, 1, 42));
+	}
+
+	/** La estándar con otro límite determinista, para los tests que resuelven cientos de casos. */
+	public static ConfiguracionRutina conTiempo(double plan, double alternativas) {
+		ConfiguracionRutina c = estandar();
+		return new ConfiguracionRutina(c.pesos(), c.volumen(), c.basicos(), c.tiempos(), c.sesion(),
+				new ConfiguracionRutina.Solver(plan, alternativas, c.solver().workers(), c.solver().semilla()));
 	}
 
 	/** La estándar con otro peso de posición estirada. */
@@ -42,7 +50,7 @@ public final class ConfiguracionDePrueba {
 	}
 
 	private static Pesos pesos(int posicionEstirada) {
-		return new Pesos(15, posicionEstirada, 24, 2, 10, 3, 4, 100, 300, 500, 5, MOVILIDAD, 0, REPETIR_PLAN, CAMBIO_PLAN,
-				CAMBIOS_LIBRES_ENFOCAR);
+		return new Pesos(15, posicionEstirada, 24, 2, 10, 3, 4, 100, 300, 500, 5, MOVILIDAD, REPETIR_PLAN, CAMBIO_PLAN,
+				CAMBIOS_LIBRES_ENFOCAR, PALANCAS_TOLERANCIA);
 	}
 }

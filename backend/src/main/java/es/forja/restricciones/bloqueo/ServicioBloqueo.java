@@ -82,12 +82,22 @@ public class ServicioBloqueo {
 		}).toList();
 	}
 
+	/** Comienzo del mensaje del 409 al generar o ajustar el plan. */
+	public static final String MENSAJE_GENERAR = "No generamos tu plan por ahora";
+	/** Comienzo del mensaje del 409 al servir el plan vigente o la progresión (ADR 0010 §3). */
+	public static final String MENSAJE_ENTRENAR = "No te proponemos entrenar por ahora";
+
 	/** 409 con código estable si hay bloqueo; el mensaje es de fitness, sin diagnóstico. */
 	public void exigirSinBloqueo(UUID usuario) {
+		exigirSinBloqueo(usuario, MENSAJE_GENERAR);
+	}
+
+	/** Igual, con el comienzo del mensaje que toca a la ruta. */
+	public void exigirSinBloqueo(UUID usuario, String comienzo) {
 		nivelActivo(usuario).ifPresent(nivel -> {
-			String mensaje = nivel.esUrgente()
-					? "No generamos tu plan por ahora: ve hoy a urgencias o llama al 112 y habla con un profesional sanitario."
-					: "No generamos tu plan por ahora: antes habla con un profesional sanitario.";
+			String mensaje = comienzo + (nivel.esUrgente()
+					? ": ve hoy a urgencias o llama al 112 y habla con un profesional sanitario."
+					: ": antes habla con un profesional sanitario.");
 			throw ErrorNegocio.conflicto(mensaje, CODIGO_ERROR);
 		});
 	}

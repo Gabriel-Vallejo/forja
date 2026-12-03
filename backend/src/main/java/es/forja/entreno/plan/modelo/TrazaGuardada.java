@@ -14,13 +14,15 @@ import es.forja.entreno.rutina.solver.ReglasExplicadas;
 /**
  * La parte de la traza que se guarda con cada versión del plan. Se deja fuera todo texto que cite las limitaciones
  * del usuario (descartes por restricción o sustitución, anotaciones, holguras, alternativas y notas): son datos de
- * salud (ADR 0004) y la columna es JSON en claro. Lo que queda es numérico o habla de material y exclusiones. El
- * término de movilidad también se quita: su signo y su tamaño delatan el tramo de cada test.
+ * salud (ADR 0004) y la columna es JSON en claro. Lo que queda es numérico o habla de material y exclusiones. Los
+ * términos de movilidad y de palancas también se quitan: delatan el tramo de cada test y de cada proporción.
  */
 public record TrazaGuardada(long objetivo, List<VolumenMusculo> volumen, List<ContribucionEjercicio> contribuciones,
 		List<Descarte> descartes) {
 
 	private static final List<String> DESCARTES_SIN_SALUD = List.of("material", "exclusion");
+	private static final List<String> TERMINOS_DE_SALUD = List.of(ReglasExplicadas.MOVILIDAD,
+			ReglasExplicadas.PALANCAS);
 
 	public static TrazaGuardada de(PlanRutina plan) {
 		return new TrazaGuardada(plan.objetivo(), plan.volumen(),
@@ -30,7 +32,7 @@ public record TrazaGuardada(long objetivo, List<VolumenMusculo> volumen, List<Co
 
 	private static ContribucionEjercicio sinMovilidad(ContribucionEjercicio c) {
 		Map<String, Long> terminos = c.terminos().entrySet().stream()
-				.filter(t -> !t.getKey().equals(ReglasExplicadas.MOVILIDAD))
+				.filter(t -> !TERMINOS_DE_SALUD.contains(t.getKey()))
 				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> a, LinkedHashMap::new));
 		return new ContribucionEjercicio(c.idExterno(), c.nombre(), terminos);
 	}

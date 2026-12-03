@@ -27,3 +27,12 @@ uv.lock
 # Volcado de OpenPowerlifting (database/estandares/descargar.py): 171 MB, no se sube
 database/estandares/.cache/
 .coverage
+
+# vision-service: entorno de uv, cachés y el modelo de pose (lo baja forja_vision/cv/descargar_modelo.py con su SHA-256)
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+vision-service/modelos/

@@ -46,6 +46,7 @@ class ExportacionApiTest extends SoporteSesiones {
 			Map.entry("test_movilidad", "/movilidad/tobillo"),
 			Map.entry("restriccion", "/limitaciones"),
 			Map.entry("bloqueo_salud", "/bloqueos"),
+			Map.entry("ratio_corporal", "/proporciones/proporciones"),
 			Map.entry("preferencia_plan", "/preferenciasPlan"),
 			Map.entry("preferencia_ejercicio", "/preferenciasPlan/exclusiones"),
 			Map.entry("preferencia_musculo", "/preferenciasPlan/prioritarios"),
@@ -54,8 +55,12 @@ class ExportacionApiTest extends SoporteSesiones {
 			Map.entry("sesion", "/sesiones"),
 			Map.entry("serie_realizada", "/sesiones/0/series"));
 
-	/** Hashes de secretos: no son datos que el usuario pueda usar y exportarlos solo añade riesgo. */
-	private static final Set<String> SIN_EXPORTAR = Set.of("token_refresco", "token_un_uso");
+	/**
+	 * Hashes de secretos: no son datos que el usuario pueda usar y exportarlos solo añade riesgo. Los trabajos del LLM
+	 * tampoco: caducan a las 24 h, se borran a las 48 h como mucho y lo que el usuario confirma de ellos ya está en
+	 * {@code limitaciones} (ver {@code DatosExportados}).
+	 */
+	private static final Set<String> SIN_EXPORTAR = Set.of("token_refresco", "token_un_uso", "trabajo");
 
 	/** Las tablas que cuelgan de {@code usuario} por claves foráneas, directa o indirectamente, y la propia. */
 	private Set<String> tablasDelUsuario() {
@@ -121,6 +126,7 @@ class ExportacionApiTest extends SoporteSesiones {
 		assertThat(datos.at("/limitaciones").findValuesAsString("region")).containsExactlyInAnyOrder("rodilla", "hombro");
 		assertThat(datos.at("/medidas/pesoKg").asDouble()).isEqualTo(78.5);
 		assertThat(datos.at("/movilidad/tobillo/tramo").asString()).isEqualTo("limitado");
+		assertThat(datos.at("/proporciones/proporciones/0/tramo").asString()).isEqualTo("largo");
 		assertThat(datos.at("/bloqueos/0/origen").asString()).isEqualTo("banderas");
 		assertThat(datos.at("/bloqueos/0/nivel").asString()).isNotBlank();
 		assertThat(datos.at("/sesiones")).hasSize(2);

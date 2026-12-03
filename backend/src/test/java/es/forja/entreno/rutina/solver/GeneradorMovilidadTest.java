@@ -118,5 +118,33 @@ class GeneradorMovilidadTest {
 				.collect(Collectors.toSet());
 
 		assertThat(curados).containsAll(ReglasMovilidad.idsCitados());
+		assertThat(curados).containsAll(ReglasPalancas.idsCitados());
+	}
+
+	/** ADR 0010 §2 en el catálogo real: las proporciones solo cambian qué ejercicios llevan las series. */
+	@ParameterizedTest(name = "{0}×{1}")
+	@CsvSource({ "3, 60", "4, 45", "5, 75" })
+	void conProporcionesElVolumenYLasSeriesPorDiaNoCambian(int dias, int minutos) {
+		EntradaRutina sin = new EntradaRutina(dias, minutos, GeneradorCatalogoRealTest.MATERIAL_COMPLETO, Set.of(),
+				List.of(), EntradaRutina.FRECUENCIA_POR_DEFECTO, List.of(), Map.of());
+		EntradaRutina con = sin.conProporciones(Map.of(
+				es.forja.entreno.proporciones.modelo.Proporcion.FEMUR_TORSO,
+				es.forja.entreno.proporciones.modelo.TramoProporcion.LARGO,
+				es.forja.entreno.proporciones.modelo.Proporcion.ENVERGADURA_ALTURA,
+				es.forja.entreno.proporciones.modelo.TramoProporcion.CORTO));
+		GeneradorRutina generador = new GeneradorRutina(ConfiguracionDePrueba.estandar());
+
+		PlanRutina base = generador.generar(servicio.catalogo(), sin);
+		PlanRutina desempatado = generador.generar(servicio.catalogo(), con);
+
+		assertThat(desempatado.volumen()).isEqualTo(base.volumen());
+		assertThat(desempatado.dias().stream().map(d -> d.ejercicios().stream().mapToInt(EjercicioPlan::series).sum())
+				.toList()).isEqualTo(base.dias().stream()
+						.map(d -> d.ejercicios().stream().mapToInt(EjercicioPlan::series).sum()).toList());
+		Set<String> favorecidos = ReglasPalancas.idsCitados();
+		assertThat(series(desempatado, Set.of("Leg_Press", "Hack_Squat", "Goblet_Squat", "Sumo_Deadlift")))
+				.isGreaterThanOrEqualTo(series(base, Set.of("Leg_Press", "Hack_Squat", "Goblet_Squat",
+						"Sumo_Deadlift")));
+		assertThat(favorecidos).isNotEmpty();
 	}
 }

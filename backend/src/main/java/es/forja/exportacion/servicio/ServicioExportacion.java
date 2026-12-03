@@ -19,6 +19,7 @@ import es.forja.entreno.perfil.servicio.ServicioPerfilDatos;
 import es.forja.entreno.perfil.servicio.ServicioPerfilEntreno;
 import es.forja.entreno.plan.servicio.ServicioAjustes;
 import es.forja.entreno.plan.servicio.ServicioPlan;
+import es.forja.entreno.proporciones.servicio.ServicioProporciones;
 import es.forja.exportacion.modelo.DatosExportados;
 import es.forja.exportacion.modelo.DatosExportados.ConsentimientoExportado;
 import es.forja.exportacion.modelo.DatosExportados.DispositivoExportado;
@@ -52,13 +53,15 @@ public class ServicioExportacion {
 	private final ServicioAjustes ajustes;
 	private final ServicioPlan planes;
 	private final ServicioSesiones sesiones;
+	private final ServicioProporciones proporciones;
 	private final Clock reloj;
 
 	public ServicioExportacion(LimitadorIntentos limitador, ServicioCuenta cuenta, ServicioDispositivos dispositivos,
 			ServicioConsentimientos consentimientos, ServicioPerfilDatos perfilDatos, ServicioMedidas medidas,
 			ServicioPerfilEntreno perfilEntreno, ServicioMovilidad movilidad, ServicioRestricciones restricciones,
 			ServicioBloqueo bloqueos, ServicioAjustes ajustes, ServicioPlan planes, ServicioSesiones sesiones,
-			Clock reloj) {
+			ServicioProporciones proporciones, Clock reloj) {
+		this.proporciones = proporciones;
 		this.limitador = limitador;
 		this.cuenta = cuenta;
 		this.dispositivos = dispositivos;
@@ -81,13 +84,14 @@ public class ServicioExportacion {
 		limitador.exigirPorClave(ACCION, usuario.toString(), EXPORTACIONES_POR_VENTANA, VENTANA);
 		boolean conMedidas = consentimientos.tiene(usuario, TipoConsentimiento.MEDIDAS_SALUD);
 		boolean conLimitaciones = consentimientos.tiene(usuario, TipoConsentimiento.LIMITACIONES);
+		boolean conFotos = consentimientos.tiene(usuario, TipoConsentimiento.FOTOS_CUERPO);
 		return new DatosExportados(FORMATO, reloj.instant(), cuenta.datos(usuario), dispositivosDe(usuario),
 				consentimientosDe(usuario), perfilDatos.obtener(usuario), conMedidas ? medidas.obtener(usuario) : null,
 				perfilEntreno.obtener(usuario), conMedidas ? movilidad.obtener(usuario) : null,
 				conLimitaciones ? restricciones.listar(usuario).stream().map(RespuestaRestriccion::de).toList()
 						: List.of(),
 				bloqueos.activos(usuario), ajustes.preferencias(usuario), planes.versiones(usuario),
-				sesiones.historial(usuario));
+				sesiones.historial(usuario), conFotos ? proporciones.obtener(usuario) : null);
 	}
 
 	private List<DispositivoExportado> dispositivosDe(UUID usuario) {
