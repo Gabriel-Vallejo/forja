@@ -21,7 +21,8 @@ Antes de ejecutar una tarea, evalúa su dificultad y selecciona el modelo adecua
 ## 2. Al terminar cada tarea
 1. Tests en verde (`./mvnw test`, `pytest`, `npm test` según la carpeta) y lint.
 2. Actualiza el vault (§6): marca la tarea en `Pendiente.md`, añade una entrada a `Log.md` y, si cambió, el estado de `Inicio.md`, las horas de `Fases.md`, `Decisiones.md`, `Problemas.md`, `Evaluación.md` o `Producción.md`.
-3. Commit convencional en español (`feat: registro de series sin conexión`, `fix: …`, `docs: …`, `test: …`) y `git push`. El vault es otro repo: `git -C vault add -A && git -C vault commit -m "<lo mismo>" && git -C vault push`. Si `git status` enseña cambios que no son tuyos, añade solo los tuyos y avisa.
+3. **Documenta después de cada cambio**, antes de empezar el siguiente: en la entrada de `Log.md` añade una línea `Flujo:` con lo que costó tiempo y cómo evitarlo («sin incidencias» si no hubo). Si la lección sirve para más veces, pásala a `vault/Flujo.md`, y léelo al empezar la sesión.
+4. Commit convencional en español (`feat: registro de series sin conexión`, `fix: …`, `docs: …`, `test: …`) y `git push`. El vault es otro repo: `git -C vault add -A && git -C vault commit -m "<lo mismo>" && git -C vault push`. Si `git status` enseña cambios que no son tuyos, añade solo los tuyos y avisa.
 
 ## 3. Stack y carpetas
 - `backend/`: Java 21, Spring Boot 4, JPA, **Flyway** para todo cambio de esquema, OpenAPI exportado a `docs/api/`.
