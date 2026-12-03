@@ -82,13 +82,17 @@ class GeneradorPalancasTest {
 					.filter(e -> e.idExterno().equals(favorecida)).findFirst().orElseThrow().anotaciones())
 					.anyMatch(a -> a.contains(ReglasPalancas.POR_QUE));
 			assertThat(plan.contribuciones()).filteredOn(c -> c.idExterno().equals(favorecida)).singleElement()
-					.satisfies(c -> assertThat(c.terminos().get(Terminos.PALANCAS)).isPositive());
+					.satisfies(c -> assertThat(c.terminos()).doesNotContainKey(Terminos.PALANCAS));
 		}
 	}
 
 	private static EjercicioRutina gemela(String id) {
+		return gemela(id, false);
+	}
+
+	private static EjercicioRutina gemela(String id, boolean posicionEstirada) {
 		return new EjercicioRutina(new EjercicioCandidato(id, id, Patron.SENTADILLA, Set.of(), false, false,
-				Agarre.NINGUNO, false, "sentadilla", RangoMovimiento.COMPLETO, "maquina", true), true, true, false,
+				Agarre.NINGUNO, false, "sentadilla", RangoMovimiento.COMPLETO, "maquina", true), true, true, posicionEstirada,
 				"Máquina", Map.of("cuadriceps", 2, "gluteos", 1));
 	}
 
@@ -111,7 +115,7 @@ class GeneradorPalancasTest {
 		PlanRutina plan = GENERADOR.generar(caso.catalogo(), sin);
 
 		assertThat(GENERADOR.generar(caso.catalogo(), sin)).isEqualTo(plan);
-		plan.contribuciones().forEach(c -> assertThat(c.terminos()).containsEntry(Terminos.PALANCAS, 0L));
+		plan.contribuciones().forEach(c -> assertThat(c.terminos()).doesNotContainKey(Terminos.PALANCAS));
 		plan.dias().forEach(d -> d.ejercicios().forEach(e -> assertThat(e.anotaciones())
 				.noneMatch(a -> a.contains(ReglasPalancas.POR_QUE))));
 	}
@@ -127,6 +131,38 @@ class GeneradorPalancasTest {
 		assertThat(ReglasPalancas.puntos(Map.of(Proporcion.FEMUR_TORSO, TramoProporcion.MEDIO))).isEmpty();
 		assertThat(ReglasPalancas.puntos(Map.of(Proporcion.ENVERGADURA_ALTURA, TramoProporcion.CORTO)))
 				.containsOnlyKeys("Sumo_Deadlift");
+	}
+
+	@Test
+	void lasPalancasNoAparecenEnLasContribucionesDelObjetivo() {
+		PlanRutina plan = GENERADOR.generar(CasosEstres.caso(7).catalogo(),
+				CasosEstres.caso(7).entrada().conProporciones(Map.of(Proporcion.FEMUR_TORSO, TramoProporcion.LARGO)));
+
+		assertThat(plan.contribuciones()).allSatisfy(c -> assertThat(c.terminos()).doesNotContainKey(Terminos.PALANCAS));
+	}
+
+	@Test
+	void unaAlternativaNoGanaLosPuntosQueElDesempatePuedeCeder() {
+		CatalogoRutina catalogo = new CatalogoRutina(List.of(gemela("Barbell_Squat", true),
+				gemela("Leg_Press", false)), Map.of());
+		EntradaRutina entrada = new EntradaRutina(2, 30, Set.of("maquina"), Set.of(), List.of(), 1, List.of())
+				.conProporciones(Map.of(Proporcion.FEMUR_TORSO, TramoProporcion.LARGO));
+
+		PlanRutina plan = new GeneradorRutina(configuracionParaElMargenDePalancas()).generar(catalogo, entrada);
+
+		assertThat(plan.alternativas()).filteredOn(a -> a.elegido().equals("Leg_Press"))
+				.singleElement().satisfies(a -> {
+					assertThat(a.diferencia()).isZero();
+					assertThat(a.mensaje()).doesNotContain("gana");
+				});
+	}
+
+	private static ConfiguracionRutina configuracionParaElMargenDePalancas() {
+		return new ConfiguracionRutina(new ConfiguracionRutina.Pesos(0, 1, 0, 0, 10, 100, 0, 0, 0, 0, 0, 0, 0,
+				0, 0, 3), new ConfiguracionRutina.Volumen(0, 2, 2, List.of("cuadriceps", "gluteos"), Map.of()),
+				new ConfiguracionRutina.Basicos(List.of()), new ConfiguracionRutina.Tiempos(1, 0, 0),
+				new ConfiguracionRutina.Sesion(2, 2, 0, 8, 2, 0, 6, 6, 20, 11, 2, 10, 4),
+				new ConfiguracionRutina.Solver(1, 1, 1, 42));
 	}
 
 	private static Map<String, Double> volumen(PlanRutina plan) {

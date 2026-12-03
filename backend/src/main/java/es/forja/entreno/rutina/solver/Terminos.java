@@ -29,8 +29,8 @@ final class Terminos {
 	}
 
 	/**
-	 * Puntos por cada serie del ejercicio, término a término, sin la variedad (que va por días). Las palancas van a 0:
-	 * no pesan en el objetivo, solo desempatan en la fase 2 (ADR 0010 §2).
+	 * Puntos por cada serie del ejercicio, término a término, sin la variedad (que va por días). Las palancas no
+	 * aparecen: no pesan en el objetivo, solo desempatan en la fase 2 (ADR 0010 §2).
 	 */
 	static Map<String, Long> porTermino(ConfiguracionRutina c, EjercicioRutina e, EntradaRutina entrada,
 			Map<String, Integer> movilidad) {
@@ -42,7 +42,6 @@ final class Terminos {
 		terminos.put(FATIGA, e.basicoPesado() ? -(long) p.fatiga() : 0L);
 		terminos.put(COMPUESTO, basicoPrincipal(c, e) ? p.serieCompuesto() : 0L);
 		terminos.put(MOVILIDAD, (long) p.movilidad() * movilidad.getOrDefault(e.idExterno(), 0));
-		terminos.put(PALANCAS, 0L);
 		terminos.put(REPETIR_PLAN, entrada.evitar().contains(e.idExterno()) ? -(long) p.repetirPlan() : 0L);
 		return terminos;
 	}
@@ -59,15 +58,13 @@ final class Terminos {
 
 	/**
 	 * Contribución del ejercicio en el plan: cada término por sus series, la variedad por los días de más y su parte
-	 * del volumen objetivo de cada músculo, repartida según las series dobles que aporta. En {@code palancas}, las
-	 * series que puntuaron en la fase 2 ({@code p[e]} por serie).
+	 * del volumen objetivo de cada músculo, repartida según las series dobles que aporta.
 	 */
 	static Map<String, Long> contribucion(ConfiguracionRutina c, EjercicioRutina e, EntradaRutina entrada,
-			Map<String, Integer> movilidad, Map<String, Integer> palancas, int series, int diasDeMas, long volumen) {
+			Map<String, Integer> movilidad, int series, int diasDeMas, long volumen) {
 		Pesos p = c.pesos();
 		Map<String, Long> contribucion = new LinkedHashMap<>();
 		porTermino(c, e, entrada, movilidad).forEach((t, v) -> contribucion.put(t, v * series));
-		contribucion.put(PALANCAS, (long) palancas.getOrDefault(e.idExterno(), 0) * series);
 		contribucion.put(VARIEDAD, -(long) p.variedad() * diasDeMas);
 		contribucion.put(VOLUMEN, volumen);
 		return contribucion;

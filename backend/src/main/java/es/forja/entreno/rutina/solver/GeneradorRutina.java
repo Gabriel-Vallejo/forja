@@ -61,8 +61,9 @@ public class GeneradorRutina {
 			modelo = new ModeloRutina(config, entrada, filtro.candidatos(), minimos, patrones);
 			resultado = Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista());
 		}
-		Solucion solucion = desempatar(entrada, filtro.candidatos(), minimos, patrones, modelo, resultado.solucion()
-				.orElseThrow(() -> new IllegalStateException("El solver no encontró ningún plan en el límite fijado")));
+		Solucion fase1 = resultado.solucion()
+				.orElseThrow(() -> new IllegalStateException("El solver no encontró ningún plan en el límite fijado"));
+		Solucion solucion = desempatar(entrada, filtro.candidatos(), minimos, patrones, modelo, fase1);
 		Traza traza = new Traza(config, entrada, modelo, solucion, catalogo.nombresMusculo());
 		List<Holgura> holguras = new ArrayList<>(traza.holguras());
 		holguras.addAll(TrazaBasicos.holguras(config.basicos().patrones(), entrada, catalogo.ejercicios(), filtro,
@@ -72,7 +73,8 @@ public class GeneradorRutina {
 		return new PlanRutina(solucion.estado(), resumen, solucion.objetivo(),
 				traza.dias(conMotivosDeMovilidad(filtro.anotaciones(), filtro.candidatos(), entrada)),
 				traza.volumen(), holguras, traza.contribuciones(),
-				alternativas(entrada, filtro.candidatos(), minimos, traza, solucion), filtro.descartes(), notas);
+				alternativas(entrada, filtro.candidatos(), minimos, traza, solucion, fase1.objetivo()), filtro.descartes(),
+				notas);
 	}
 
 	/**
@@ -121,7 +123,7 @@ public class GeneradorRutina {
 	 * alternativas y el plan base como pista.
 	 */
 	private List<Alternativa> alternativas(EntradaRutina entrada, List<EjercicioRutina> candidatos, boolean minimos,
-			Traza traza, Solucion base) {
+			Traza traza, Solucion base, long objetivoAntesDelDesempate) {
 		List<Integer> elegidos = traza.elegidos();
 		List<Alternativa> alternativas = new ArrayList<>();
 		for (int e : elegidos) {
@@ -129,7 +131,7 @@ public class GeneradorRutina {
 				if (alternativas.size() == MAXIMO_RESOLUCIONES_ALTERNATIVAS) {
 					return alternativas;
 				}
-				alternativas.add(comparar(entrada, candidatos, minimos, base, e, a));
+				alternativas.add(comparar(entrada, candidatos, minimos, base, objetivoAntesDelDesempate, e, a));
 			}
 		}
 		return alternativas;
@@ -147,7 +149,7 @@ public class GeneradorRutina {
 	}
 
 	private Alternativa comparar(EntradaRutina entrada, List<EjercicioRutina> candidatos, boolean minimos,
-			Solucion base, int elegido, int alternativa) {
+			Solucion base, long objetivoAntesDelDesempate, int elegido, int alternativa) {
 		// Sin la partida: la diferencia es la del plan, no el coste de alejarse del actual.
 		ModeloRutina modelo = new ModeloRutina(config, entrada.sinPartida(), candidatos, minimos);
 		modelo.sugerir(base.series());
@@ -155,7 +157,9 @@ public class GeneradorRutina {
 		modelo.forzar(alternativa);
 		Resultado resultado = Resolutor.resolver(modelo, config.solver(),
 				config.solver().tiempoDeterministaAlternativas());
-		Long diferencia = resultado.solucion().map(s -> base.objetivo() - s.objetivo()).orElse(null);
+		// La fase 2 puede ceder puntos del objetivo por las palancas; la alternativa se compara con el óptimo de la
+		// fase 1 para no convertir ese margen permitido en una ganancia aparente.
+		Long diferencia = resultado.solucion().map(s -> objetivoAntesDelDesempate - s.objetivo()).orElse(null);
 		EjercicioRutina alt = candidatos.get(alternativa);
 		return new Alternativa(candidatos.get(elegido).idExterno(), alt.idExterno(), alt.nombre(), diferencia,
 				Textos.alternativa(alt.nombre(), diferencia, resultado.inviable(), resultado.solucion()

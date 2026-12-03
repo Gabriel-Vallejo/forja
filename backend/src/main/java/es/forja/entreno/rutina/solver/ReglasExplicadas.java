@@ -193,9 +193,8 @@ public final class ReglasExplicadas {
 		ReglasMovilidad.favorecen(e.idExterno(), c.tramos()).forEach(f -> razones.add(new Pesada(
 				Math.max(1, c.termino(Terminos.MOVILIDAD)),
 				REGLA_MOVILIDAD.razon(f.test().codigo(), f.tramo().codigo(), f.porQue()))));
-		// La traza guardada no lleva el término (es dato de salud): pesa como mínimo 1, como la movilidad.
-		ReglasPalancas.favorecen(e.idExterno(), c.proporciones()).forEach(f -> razones.add(new Pesada(
-				Math.max(1, c.termino(Terminos.PALANCAS)),
+		// Las palancas no pesan en el objetivo (solo desempatan): su razón lleva el peso mínimo.
+		ReglasPalancas.favorecen(e.idExterno(), c.proporciones()).forEach(f -> razones.add(new Pesada(1,
 				REGLA_PALANCAS.razon(f.tramo().codigo(), nombreProporcion(f.proporcion())))));
 		long compuesto = c.termino(Terminos.COMPUESTO);
 		if (compuesto > 0) {
