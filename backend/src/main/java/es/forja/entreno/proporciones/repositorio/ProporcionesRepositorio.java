@@ -26,11 +26,17 @@ public class ProporcionesRepositorio {
 				.query((rs, n) -> rs.getBytes("datos")).optional();
 	}
 
-	public void guardar(long usuarioId, byte[] datos, Instant ahora) {
-		jdbc.sql("""
-				INSERT INTO ratio_corporal (usuario_id, datos, actualizado_en) VALUES (:u, :datos, :ahora)
+	/**
+	 * Solo escribe si el consentimiento de fotos del cuerpo sigue vivo, en la misma sentencia: una revocación durante el
+	 * análisis de la foto no deja tramos. Devuelve si escribió.
+	 */
+	public boolean guardar(long usuarioId, byte[] datos, Instant ahora) {
+		return jdbc.sql("""
+				INSERT INTO ratio_corporal (usuario_id, datos, actualizado_en)
+				SELECT usuario_id, :datos, :ahora FROM consentimiento
+				WHERE usuario_id = :u AND tipo = 'fotos_cuerpo' AND revocado_en IS NULL
 				ON DUPLICATE KEY UPDATE datos = VALUES(datos), actualizado_en = VALUES(actualizado_en)""")
-				.param("u", usuarioId).param("datos", datos).param("ahora", Conversiones.aSql(ahora)).update();
+				.param("u", usuarioId).param("datos", datos).param("ahora", Conversiones.aSql(ahora)).update() > 0;
 	}
 
 	public void borrar(long usuarioId) {

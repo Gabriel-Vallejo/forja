@@ -151,7 +151,7 @@ POST /v1/limitaciones/banderas    {"texto":str (1..2000)}
 ```
 Se rechaza (`fallo` con `explicacion_rechazada`) si cita un id no dado, si hay una referencia con un DOI que no esté en la lista blanca generada desde `docs/referencias.md`, si el texto trae una cifra que no estaba en `ejercicio` ni en `hechos`, un DOI o URL, o un término prohibido (rehabilita, alivia, corrige, previene, cura, trata, diagnostica, detecta, seguro para tu lesión, libre de dopaje).
 
-Modelo: `qwen3.5:9b` (configurable), `temperature` 0, semilla fija, sin *thinking*, `num_ctx` 4096, `format` = JSON Schema, un reintento y `keep_alive: 0` cuando la cola se vacía.
+Modelo: `qwen3.5:9b` (configurable), `temperature` 0, semilla fija, sin *thinking*, `num_ctx` 4096, `format` = JSON Schema, un reintento si la salida no cumple el esquema (una explicación rechazada por cifra inventada o término prohibido **no** se reintenta, a propósito) y `keep_alive: 0` cuando la cola se vacía.
 
 ### 5.3 Cola
 Tabla `trabajo`: `uuid`, `usuario_id` (FK con borrado en cascada), `tipo`, `estado` (`pendiente`, `en_curso`, `hecho`, `fallido`, `expirado`), `carga` y `resultado` **cifrados**, `intentos`, `max_intentos` (3), `disponible_en`, `lease_hasta`, `lease_token`, `worker_id`, `modelo_usado`, `codigo_fallo`, `clave_idempotencia` (única **por usuario**), fechas y `caduca_en`. Índices para reclamar `(estado, tipo, disponible_en, id)`, leases `(estado, lease_hasta)` y TTL.

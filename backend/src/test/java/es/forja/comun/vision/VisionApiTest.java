@@ -74,6 +74,20 @@ class VisionApiTest extends SoporteSesiones {
 	}
 
 	@Test
+	void siSeRevocaElConsentimientoMientrasSeAnalizaNoSeGuardaNada() throws Exception {
+		Cliente cliente = con("fotos_cuerpo");
+		when(vision.analizarPose(any(InputStream.class))).thenAnswer(llamada -> {
+			borrarRecurso(RUTA_CONSENTIMIENTOS + "/fotos_cuerpo", cliente).andExpect(status().isNoContent());
+			return new AnalisisPose("pose-1", List.of(new ProporcionMedida("femur_torso", "largo", "media")));
+		});
+
+		imagen(FOTO, cliente, new byte[] { 1 }).andExpect(status().isForbidden());
+
+		assertThat(contar("SELECT COUNT(*) FROM ratio_corporal r JOIN usuario u ON u.id = r.usuario_id "
+				+ "WHERE u.correo = ?", cliente.correo())).isZero();
+	}
+
+	@Test
 	void sinConsentimientoDeFotosNadaDeProporcionesYNoSeLlamaAlServicio() throws Exception {
 		Cliente cliente = con();
 

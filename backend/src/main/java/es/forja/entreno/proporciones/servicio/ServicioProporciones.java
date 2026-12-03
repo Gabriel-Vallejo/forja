@@ -161,8 +161,10 @@ public class ServicioProporciones {
 		ordenadas.sort(java.util.Comparator.comparing(ProporcionGuardada::nombre));
 		ProporcionesGuardadas finales = new ProporcionesGuardadas(ordenadas);
 		byte[] claro = json.writeValueAsString(finales).getBytes(StandardCharsets.UTF_8);
-		repositorio.guardar(usuarioId, cifrador.cifrar(ProporcionesRepositorio.TABLA,
-				ProporcionesRepositorio.COLUMNA_DATOS, usuario, claro), reloj.instant());
+		if (!repositorio.guardar(usuarioId, cifrador.cifrar(ProporcionesRepositorio.TABLA,
+				ProporcionesRepositorio.COLUMNA_DATOS, usuario, claro), reloj.instant())) {
+			throw ErrorNegocio.prohibido("Falta el consentimiento de " + CONSENTIMIENTO.codigo() + ".");
+		}
 		return finales;
 	}
 }
