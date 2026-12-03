@@ -6,7 +6,8 @@ COPY .mvn .mvn
 COPY mvnw pom.xml ./
 RUN ./mvnw -q -B dependency:go-offline
 COPY src src
-RUN ./mvnw -q -B package -DskipTests && cp target/forja-backend-*.jar /app.jar
+# -Pimagen: solo el nativo de OR-Tools para linux x86-64.
+RUN ./mvnw -q -B -Pimagen package -DskipTests && cp target/forja-backend-*.jar /app.jar
 
 FROM eclipse-temurin:21-jre-noble
 RUN useradd --system --uid 10001 forja

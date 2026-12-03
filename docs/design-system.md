@@ -41,16 +41,16 @@ Valores exactos de `tokens.json`. Ratios calculados con la fórmula de luminanci
 | Primario | `primary` | `#e5383b` | `#c1121f` | Acción principal, foco, dato clave |
 | | `on-primary` | `#0c0c0e` | `#ffffff` | Texto sobre relleno `primary` |
 | | `primary-container` | `#4a1416` | `#ffdad8` | Seleccionado (chip, fila activa); texto en `on-background` |
-| Acento secundario | `secondary` | `#ff8a8c` | `#a32a2c` | Hover de `primary`, iconos de segundo nivel |
-| Estado | `error` | `#ff6b6b` | hereda oscuro | Error (con icono/texto) |
-| | `warning` | `#e8b04b` | hereda oscuro | Aviso |
-| | `info` | `#7a9cc6` | hereda oscuro | Información neutra |
-| | `success` | `#8fbf7f` | hereda oscuro | Éxito |
+| Acento secundario | `secondary` | `#ff8a8c` | `#a32a2c` | Hover de `primary`, iconos de segundo nivel y texto de controles seleccionados sobre `surface-*` |
+| Estado | `error` | `#ff6b6b` | `#b42318` | Error (con icono/texto) |
+| | `warning` | `#e8b04b` | `#7a4f00` | Aviso |
+| | `info` | `#7a9cc6` | `#2f5d8f` | Información neutra |
+| | `success` | `#8fbf7f` | `#2e6b2a` | Éxito |
 | Borde | `outline` | `#4a4a52` | `#8a8580` | Separadores decorativos (no para el borde de un control) |
 
-En claro, Crimson Ink no define los cuatro colores de estado y heredan el valor oscuro, que no pasa AA sobre fondo claro. Forja propone sus variantes claras en §2.3.
+Crimson Ink no define los cuatro colores de estado en claro. Forja adopta las variantes de §2.3, verificadas para texto normal contra todas las superficies usadas.
 
-### 2.2 Contraste (valores de Crimson Ink)
+### 2.2 Contraste (tokens de Forja)
 
 Leyenda: AA texto = 4,5:1; AA grande/UI = 3:1.
 
@@ -106,10 +106,10 @@ Leyenda: AA texto = 4,5:1; AA grande/UI = 3:1.
 | `primary` | `primary-container` | 4,82 | cumple | cumple |
 | `on-primary` `#ffffff` | `primary` (botón) | 6,22 | cumple | cumple |
 | `secondary` `#a32a2c` | `background` / `surface` | 6,51 / 5,85 | cumple | cumple |
-| `error` heredado `#ff6b6b` | `background` | **2,52** | **NO** | **NO** |
-| `warning` heredado `#e8b04b` | `background` | **1,77** | **NO** | **NO** |
-| `info` heredado `#7a9cc6` | `background` | **2,57** | **NO** | **NO** |
-| `success` heredado `#8fbf7f` | `background` | **1,92** | **NO** | **NO** |
+| `error` `#b42318` | `background` / `surface` / `surface-high` / `surface-highest` / `surface-variant` | 5,96 / 5,36 / 5,07 / 4,79 / 5,08 | cumple | cumple |
+| `warning` `#7a4f00` | `background` / `surface` / `surface-high` / `surface-highest` / `surface-variant` | 6,46 / 5,81 / 5,50 / 5,19 / 5,50 | cumple | cumple |
+| `info` `#2f5d8f` | `background` / `surface` / `surface-high` / `surface-highest` / `surface-variant` | 6,17 / 5,55 / 5,25 / 4,96 / 5,26 | cumple | cumple |
+| `success` `#2e6b2a` | `background` / `surface` / `surface-high` / `surface-highest` / `surface-variant` | 5,85 / 5,26 / 4,98 / 4,70 / 4,98 | cumple | cumple |
 | `outline` `#8a8580` | `background` | 3,31 | **NO** | cumple |
 | `outline` | `surface` | **2,98** | **NO** | **NO** (por 0,02) |
 | `primary-container` (como forma) | `background` | **1,17** | **NO** | **NO** |
@@ -122,18 +122,17 @@ Leyenda: AA texto = 4,5:1; AA grande/UI = 3:1.
 | `primary` sobre `surface-high`, `surface-highest`, `surface-variant`, `primary-container` (oscuro, 3,54-4,01) | Falla texto normal; cumple 3:1 | Igual: nunca texto pequeño carmesí ahí. Los enlaces en tarjetas elevadas van en `on-background` subrayado, o con `secondary` (7,49). |
 | `outline` (2,23 en oscuro; 2,98 sobre `surface` en claro) | No llega a 3:1 | Solo separadores decorativos. El borde de un control usa `on-surface-variant`. |
 | `primary-container` frente a `background` (1,31) | La forma no se distingue | Un elemento seleccionado lleva además borde `primary` de 1,5 px (4,62) o un icono de «marcado». |
-| `error`, `warning`, `info`, `success` en claro | Heredan el valor oscuro: 1,77-2,57 | Usar las variantes claras de abajo. |
 
 **Variantes claras de estado [propuesta]** (no existen en Crimson Ink; valores elegidos y calculados aquí):
 
-| Token | Claro | `background` | `surface` | `surface-highest` | `surface-variant` |
-|---|---|---|---|---|---|
-| `error` | `#b42318` | 5,96 | 5,36 | 4,79 | 5,08 |
-| `warning` | `#8a5a00` | 5,37 | 4,83 | 4,32 **NO** | 4,58 |
-| `info` | `#2f5d8f` | 6,17 | 5,55 | 4,96 | 5,26 |
-| `success` | `#2e6b2a` | 5,85 | 5,26 | 4,70 | 4,98 |
+| Token | Claro | `background` | `surface` | `surface-high` | `surface-highest` | `surface-variant` |
+|---|---|---|---|---|---|---|
+| `error` | `#b42318` | 5,96 | 5,36 | 5,07 | 4,79 | 5,08 |
+| `warning` | `#7a4f00` | 6,46 | 5,81 | 5,50 | 5,19 | 5,50 |
+| `info` | `#2f5d8f` | 6,17 | 5,55 | 5,25 | 4,96 | 5,26 |
+| `success` | `#2e6b2a` | 5,85 | 5,26 | 4,98 | 4,70 | 4,98 |
 
-`warning` claro sobre `surface-highest` da 4,32: no pongas texto de aviso pequeño sobre popovers en claro (o usa `on-background` con icono ámbar).
+`surface-highest` es el caso que limita el contraste; los cuatro estados claros llegan a 4,5:1 también ahí.
 
 **Una pega de Crimson Ink que dejo señalada, sin tocarla:** su `README.md` dice que `primary` en oscuro cumple 4,6:1 «sobre `background` o `surface-*`», pero sobre `surface-*` baja a 4,30-3,65. Cierto solo sobre `background`.
 
@@ -270,9 +269,9 @@ export const light = {
     primaryContainer: '#ffdad8',
     secondary: '#a32a2c',
     outline: '#8a8580',
-    // [propuesta] Crimson Ink hereda el oscuro, que no pasa AA en claro
+    // [propuesta] Crimson Ink no define estados claros; estas variantes cumplen AA en las superficies.
     error: '#b42318',
-    warning: '#8a5a00',
+    warning: '#7a4f00',
     info: '#2f5d8f',
     success: '#2e6b2a',
     // [propuesta] mapa muscular

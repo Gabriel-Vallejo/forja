@@ -206,6 +206,22 @@ class GeneradorAjustesTest {
 		assertThat(plan.notas()).isEmpty();
 	}
 
+	@Test
+	void alSubirDeDiasElDiaNuevoSeLlenaSinCosteDeCambio() {
+		// El plan actual tiene 4 días y ahora hay 5: la partida no dice nada del quinto, así que llenarlo no es un cambio.
+		EntradaRutina unDiaMas = new EntradaRutina(5, 60, GeneradorCatalogoRealTest.MATERIAL_COMPLETO, Set.of(),
+				List.of(), EntradaRutina.FRECUENCIA_POR_DEFECTO, RODILLA_SIN_CARGA_AXIAL, HOMBRO_LIMITADO, Map.of(),
+				Set.of(), new Partida(seriesPorDia(base), 0));
+
+		PlanRutina plan = generar(unDiaMas);
+
+		List<Integer> porDia = plan.dias().stream()
+				.map(d -> d.ejercicios().stream().mapToInt(e -> e.series()).sum()).toList();
+		System.out.println("Series por día al subir a 5: " + porDia);
+		int menorDeLosViejos = porDia.subList(0, 4).stream().mapToInt(Integer::intValue).min().orElseThrow();
+		assertThat(porDia.get(4)).isGreaterThanOrEqualTo(menorDeLosViejos - 4);
+	}
+
 	private static double volumen(PlanRutina plan, String musculo) {
 		return plan.volumen().stream().filter(v -> v.musculo().equals(musculo)).findFirst().orElseThrow().series();
 	}

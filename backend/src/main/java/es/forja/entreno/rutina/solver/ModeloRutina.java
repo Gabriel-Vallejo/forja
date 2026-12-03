@@ -209,7 +209,8 @@ final class ModeloRutina {
 	 * Un ajuste parte del plan actual: pista con sus series y, en {@code cambios}, cada serie y cada presencia por día
 	 * que difiere. Lo que ya no está entre los candidatos o cae en un día que ya no existe se ignora, así que la
 	 * partida nunca hace inviable el modelo (es blanda); el hueco de un ejercicio que ya no está queda libre para
-	 * otro de su patrón ese día («no recomendar» lo cambia por otro).
+	 * otro de su patrón ese día («no recomendar» lo cambia por otro). Los días que el plan de partida no tenía se
+	 * llenan sin coste.
 	 */
 	private void partida(Map<String, Patron> patrones) {
 		cambiosDeMas = cp.newConstant(0);
@@ -227,6 +228,7 @@ final class ModeloRutina {
 				}
 			}
 		});
+		int diasDePartida = entrada.partida().series().values().stream().mapToInt(List::size).max().orElse(0);
 		int[][] base = new int[ejercicios.size()][dias];
 		for (int e = 0; e < ejercicios.size(); e++) {
 			List<Integer> porDia = entrada.partida().series().getOrDefault(ejercicios.get(e).idExterno(), List.of());
@@ -238,7 +240,7 @@ final class ModeloRutina {
 					cp.addGreaterOrEqual(LinearExpr.newBuilder().add(diferencia).add(series[e][d]), base[e][d]);
 					cp.addGreaterOrEqual(LinearExpr.newBuilder().add(diferencia).addTerm(series[e][d], -1), -base[e][d]);
 					cambios.add(diferencia).add(1).addTerm(esta[e][d], -1);
-				} else if (!huecos.contains(ejercicios.get(e).patron() + "/" + d)) {
+				} else if (d < diasDePartida && !huecos.contains(ejercicios.get(e).patron() + "/" + d)) {
 					cambios.add(series[e][d]).add(esta[e][d]);
 				}
 			}

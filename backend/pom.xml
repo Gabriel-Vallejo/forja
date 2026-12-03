@@ -197,4 +197,40 @@
 		</plugins>
 	</build>
 
+	<profiles>
+		<!-- La imagen solo corre en linux x86-64 (Azure): fuera los nativos de OR-Tools de otras plataformas. En
+		     desarrollo hacen falta, por eso no se quitan siempre. -->
+		<profile>
+			<id>imagen</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-maven-plugin</artifactId>
+						<configuration>
+							<excludes>
+								<exclude>
+									<groupId>com.google.ortools</groupId>
+									<artifactId>ortools-darwin-aarch64</artifactId>
+								</exclude>
+								<exclude>
+									<groupId>com.google.ortools</groupId>
+									<artifactId>ortools-darwin-x86-64</artifactId>
+								</exclude>
+								<exclude>
+									<groupId>com.google.ortools</groupId>
+									<artifactId>ortools-linux-aarch64</artifactId>
+								</exclude>
+								<exclude>
+									<groupId>com.google.ortools</groupId>
+									<artifactId>ortools-win32-x86-64</artifactId>
+								</exclude>
+							</excludes>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+
 </project>

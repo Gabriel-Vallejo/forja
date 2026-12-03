@@ -74,7 +74,8 @@ final class CasosEstres {
 	static Caso caso(long semilla) {
 		Random azar = new Random(semilla);
 		List<EjercicioRutina> ejercicios = new ArrayList<>();
-		CITADOS.forEach((id, patron) -> ejercicios.add(ejercicio(azar, id, patron)));
+		// En orden de id: el de Map.ofEntries cambia con cada JVM y la semilla dejaría de reproducir el caso.
+		new java.util.TreeMap<>(CITADOS).forEach((id, patron) -> ejercicios.add(ejercicio(azar, id, patron)));
 		int extra = EXTRA_MIN + azar.nextInt(EXTRA_MAX - EXTRA_MIN + 1);
 		for (int i = 0; i < extra; i++) {
 			ejercicios.add(ejercicio(azar, "x%02d".formatted(i), elegir(azar, PATRONES)));

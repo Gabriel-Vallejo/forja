@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Sin publicar]
+- Si subes de días y ajustas el plan, el día nuevo se llena como los demás; antes salía con la mitad de series.
+- Colores con contraste AA: estados del tema claro y texto de lo seleccionado.
+- La imagen del backend baja de 813 a 641 MB.
 - Los tramos de movilidad se guardan cifrados; la migración V16 cifra los que ya había. Al desplegarla, la revisión anterior da error en movilidad mientras dura el cambio.
 - La rutina cuenta el trabajo de los dos lados en las series a una pierna o a un brazo. Dentro del día van los básicos pesados, luego el resto de compuestos y al final los aislamientos, sin intercalar pierna entre ejercicios de torso (heurística de entrenadores).
 - La rutina separa el hombro en anterior, lateral y posterior. Lateral y posterior tienen su meta de series (de 6 a 10, heurística de entrenadores), así que el plan ya no sale sin elevaciones laterales ni trabajo posterior. Puedes enfocar cada uno por separado; el mapa del cuerpo no cambia.

@@ -34,8 +34,9 @@ export function TabBar({ activo, alElegir }: PropsTabBar) {
     <View accessibilityRole="tablist" accessibilityLabel="Secciones" style={[estilos.barra, { paddingBottom: Math.max(tema.space.s3, bottom) }]}>
       {PESTANAS.map(({ id, etiqueta }) => {
         const elegida = id === activo;
-        const color = elegida ? tema.color.primary : tema.color.onSurfaceVariant;
-        const icono = <Icono nombre={id as NombreIcono} color={color} />;
+        const colorIcono = elegida ? tema.color.primary : tema.color.onSurfaceVariant;
+        const colorTexto = elegida ? tema.color.secondary : tema.color.onSurfaceVariant;
+        const icono = <Icono nombre={id as NombreIcono} color={colorIcono} />;
         return (
           <Pressable
             key={id}
@@ -46,7 +47,7 @@ export function TabBar({ activo, alElegir }: PropsTabBar) {
             style={[estilos.pestana, id !== 'ia' && elegida && estilos.pestanaElegida]}
           >
             {id === 'ia' ? <View style={estilos.circuloIa}>{icono}</View> : icono}
-            <Text style={[estilos.etiqueta, elegida && estilos.etiquetaElegida, { color }]}>{etiqueta}</Text>
+            <Text style={[estilos.etiqueta, elegida && estilos.etiquetaElegida, { color: colorTexto }]}>{etiqueta}</Text>
           </Pressable>
         );
       })}

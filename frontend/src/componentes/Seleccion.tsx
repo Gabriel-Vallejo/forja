@@ -40,7 +40,7 @@ export function FichaOpcion({ etiqueta, rol, marcada, alPulsar, etiquetaAccesibl
       onPress={alPulsar}
       style={[estilos.opcion, marcada && estilos.elegida]}
     >
-      <Texto estilo="texto" peso={marcada ? '700' : '400'} color={marcada ? tema.color.primary : tema.color.onBackground}>
+      <Texto estilo="texto" peso={marcada ? '700' : '400'} color={marcada ? tema.color.secondary : tema.color.onBackground}>
         {etiqueta}
       </Texto>
     </Pressable>
@@ -93,7 +93,7 @@ function crearEstilos(tema: Theme) {
       justifyContent: 'center',
       borderRadius: tema.radius.sm,
       borderWidth: tema.border.control,
-      borderColor: tema.color.outline,
+      borderColor: tema.color.onSurfaceVariant,
       backgroundColor: tema.color.surface,
     },
     elegida: { borderColor: tema.color.primary, backgroundColor: tema.color.surfaceHigh },

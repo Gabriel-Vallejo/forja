@@ -59,7 +59,7 @@ function Plan({ plan }: { plan: PlanActual }) {
         onPress={() => setElegido(d.dia)}
         style={[estilos.dia, desplaza && estilos.diaDesplazable, sel && estilos.diaElegido]}
       >
-        <Texto estilo="etiquetaDia" color={sel ? tema.color.primary : tema.color.onSurfaceVariant}>
+        <Texto estilo="etiquetaDia" color={sel ? tema.color.secondary : tema.color.onSurfaceVariant}>
           {hoy ? `Día ${d.dia} · hoy` : `Día ${d.dia}`}
         </Texto>
         <Texto estilo="nota" peso="800" tono={sel ? 'principal' : 'secundario'} lineas={1}>

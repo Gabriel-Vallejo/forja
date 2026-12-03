@@ -128,9 +128,9 @@ export const light = {
     primaryContainer: '#ffdad8',
     secondary: '#a32a2c',
     outline: '#8a8580',
-    // [propuesta] Crimson Ink hereda el oscuro, que no pasa AA en claro
+    // [propuesta] Crimson Ink no define estados claros; estas variantes cumplen AA en las superficies.
     error: '#b42318',
-    warning: '#8a5a00',
+    warning: '#7a4f00',
     info: '#2f5d8f',
     success: '#2e6b2a',
     // [propuesta] mapa muscular
