@@ -305,7 +305,10 @@ export function vistaPreviaDePrueba(cambios: Partial<VistaPrevia> = {}): VistaPr
     plan: {
       resumen: 'Es el mejor plan que cabe en lo que nos has dado.',
       notas: [],
-      dias: [{ dia: 1, ejercicios: [{ idExterno: 'press_inclinado', nombre: 'Press inclinado', series: 4 }] }],
+      dias: [
+        { dia: 1, segundos: 3120, ejercicios: [{ idExterno: 'press_inclinado', nombre: 'Press inclinado', series: 4 }] },
+        { dia: 2, segundos: 3480, ejercicios: [{ idExterno: 'remo', nombre: 'Remo con barra', series: 4 }] },
+      ],
     },
     ejercicios: [
       { idExterno: 'press_banca', nombre: 'Press de banca', antes: 4, despues: 0 },

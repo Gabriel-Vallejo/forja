@@ -8,7 +8,7 @@ import { Boton } from '../componentes/Boton';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
-import { numeroSeries, TITULO_AJUSTE, useAplicarAjuste, useVistaPrevia } from '../plan/preferencias';
+import { duracionDelPlan, numeroSeries, TITULO_AJUSTE, useAplicarAjuste, useVistaPrevia } from '../plan/preferencias';
 import { type Theme, useTheme } from '../theme';
 
 /** El ajuste choca con una regla (mínimo o tope de series): no es un fallo, reintentar no sirve. */
@@ -84,6 +84,7 @@ function Contenido({ ajuste }: { ajuste: Ajuste }) {
   return (
     <>
       <Texto estilo="nota" tono="secundario">{`${datos.plan.resumen} Aún no se ha guardado nada.`}</Texto>
+      {datos.plan.dias.length > 0 ? <Texto estilo="data">{duracionDelPlan(datos.plan.dias)}</Texto> : null}
       {datos.plan.notas.map((n) => (
         <Aviso key={n} tipo="aviso" mensaje={n} />
       ))}

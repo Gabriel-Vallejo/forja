@@ -30,6 +30,13 @@ export const MUSCULOS_ENFOCABLES = [
 export const MAXIMO_ENFOQUE = 2;
 
 /** Lo que dice la vista previa del ajuste que se está viendo. */
+/** «3 días · de 52 a 58 min por sesión»: cuánto dura el plan propuesto, según el modelo de tiempo del solver. */
+export function duracionDelPlan(dias: readonly { segundos: number }[]): string {
+  const minutos = dias.map((d) => Math.round(d.segundos / 60));
+  const [min, max] = [Math.min(...minutos), Math.max(...minutos)];
+  return `${dias.length} días · ${min === max ? `${min}` : `de ${min} a ${max}`} min por sesión`;
+}
+
 export const TITULO_AJUSTE: Record<string, string> = {
   mas: 'Una serie más',
   menos: 'Una serie menos',

@@ -67,6 +67,7 @@ describe('vista previa', () => {
     expect(await screen.findByText('Press inclinado · 4 series a la semana')).toBeOnTheScreen();
     expect(within(screen.getByLabelText('Salen')).getByText('Press de banca · tenía 4 series')).toBeOnTheScreen();
     expect(screen.getByText('Remo con barra · de 3 a 4 series')).toBeOnTheScreen();
+    expect(screen.getByText('2 días · de 52 a 58 min por sesión')).toBeOnTheScreen();
     expect(within(screen.getByLabelText('Series por músculo')).getByText('12 → 10,5')).toBeOnTheScreen();
     expect(api.vistaPrevia).toHaveBeenCalledWith({ tipo: 'no_recomendar', idExterno: 'press_banca' });
     expect(api.aplicarAjuste).not.toHaveBeenCalled();

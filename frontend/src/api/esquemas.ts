@@ -412,6 +412,7 @@ export const esquemaVistaPrevia = z.object({
     dias: z.array(
       z.object({
         dia: z.number().int(),
+        segundos: z.number().int(),
         ejercicios: z.array(z.object({ idExterno: z.string(), nombre: z.string(), series: z.number().int() })),
       }),
     ),
