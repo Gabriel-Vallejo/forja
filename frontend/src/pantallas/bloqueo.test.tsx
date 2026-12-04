@@ -111,7 +111,7 @@ describe('Regenerar mi plan', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Regenerar mi plan' }));
 
     expect(
-      screen.getByText('Se crea un plan nuevo con tus limitaciones actuales y con 3 días por semana, 60 minutos por sesión y el material de un gimnasio completo. Las sesiones que ya has registrado se conservan.'),
+      screen.getByText('Se crea un plan nuevo con tus limitaciones actuales y con 3 días por semana, 60 minutos por sesión y el material de un gimnasio completo. Las sesiones que ya has registrado se conservan. Si no cambias nada, sale el mismo plan: para otros ejercicios usa «Más variedad».'),
     ).toBeOnTheScreen();
     expect(api.generarPlan).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));

@@ -10,7 +10,7 @@ export const FINALIDAD = 'Forja elige ejercicios compatibles con las limitacione
  * sesiones ya registradas siguen apuntando a su versión.
  */
 export function confirmarRegenerar(ajustes: string): string {
-  return `Se crea un plan nuevo con tus limitaciones actuales y con ${ajustes}. Las sesiones que ya has registrado se conservan.`;
+  return `Se crea un plan nuevo con tus limitaciones actuales y con ${ajustes}. Las sesiones que ya has registrado se conservan. Si no cambias nada, sale el mismo plan: para otros ejercicios usa «Más variedad».`;
 }
 
 /** Por qué no se genera el plan y qué hacer, según el nivel que recuerda el backend. Sin diagnóstico. */
