@@ -177,6 +177,13 @@ class ClienteVisionTest {
 		cuerpo = base.formatted("SIN_HALLAZGOS_EN_LISTA", hallazgo, "Riesgo por ingredientes declarados.");
 		falla(() -> cliente().escanearSuplemento(imagen()), HttpStatus.SERVICE_UNAVAILABLE,
 				ClienteVision.NO_DISPONIBLE);
+		cuerpo = base.formatted("NO_LEGIBLE", hallazgo, "Riesgo por ingredientes declarados.");
+		falla(() -> cliente().escanearSuplemento(imagen()), HttpStatus.SERVICE_UNAVAILABLE,
+				ClienteVision.NO_DISPONIBLE);
+		cuerpo = base.replace("\"sellos\":[]", "\"sellos\":[\"nsf_sport\",\"nsf_sport\"]").formatted("PRECAUCION",
+				hallazgo, "Riesgo por ingredientes declarados.");
+		falla(() -> cliente().escanearSuplemento(imagen()), HttpStatus.SERVICE_UNAVAILABLE,
+				ClienteVision.NO_DISPONIBLE);
 		cuerpo = base.formatted("SIN_HALLAZGOS_EN_LISTA", "", "Libre de dopaje.");
 		falla(() -> cliente().escanearSuplemento(imagen()), HttpStatus.SERVICE_UNAVAILABLE,
 				ClienteVision.NO_DISPONIBLE);

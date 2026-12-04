@@ -56,6 +56,21 @@ class FiltroWorkerTest {
 	}
 
 	@Test
+	void pasadoElLimiteEs429ConRetryAfter() throws Exception {
+		FiltroWorker filtro = new FiltroWorker(TOKEN, new LimitadorIntentos(), JsonMapper.builder().build());
+		MockHttpServletResponse respuesta = null;
+		for (int i = 0; i <= FiltroWorker.PETICIONES_POR_MINUTO; i++) {
+			MockHttpServletRequest peticion = new MockHttpServletRequest("POST", RUTA);
+			peticion.addHeader("Authorization", "Bearer " + TOKEN);
+			respuesta = new MockHttpServletResponse();
+			filtro.doFilter(peticion, respuesta, new MockFilterChain());
+		}
+
+		assertThat(respuesta.getStatus()).isEqualTo(429);
+		assertThat(Long.parseLong(respuesta.getHeader("Retry-After"))).isPositive();
+	}
+
+	@Test
 	void fueraDeSusRutasNoAutenticaAunqueLleveElToken() throws Exception {
 		assertThat(pasar(TOKEN, "/api/v1/planes/actual", "Bearer " + TOKEN).getStatus()).isEqualTo(200);
 		assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();

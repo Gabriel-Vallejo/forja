@@ -5,10 +5,10 @@ Estado a 2026-11-16, fase 0 cerrada: hay ADR, compose y CI, pero aún no hay có
 ## 1. Resumen
 
 - **Backend:** monolito modular en Java 21 + Spring Boot 4, organizado por dominios. Tiene las reglas, los solvers (CP-SAT y LP), la cola de trabajos y la autenticación.
-- **`vision-service`:** FastAPI + Pydantic, sin estado. Hace la pose con MediaPipe y el OCR con Florence-2, los dos en CPU y en memoria, y la salida de LLM validada.
+- **`vision-service`:** FastAPI + Pydantic, sin estado. Hace la pose con MediaPipe y el OCR con RapidOCR, los dos en CPU y en memoria, y la salida de LLM validada.
 - **App:** Expo + React Native (TypeScript). Android con registro de series sin conexión, y PC con el export web dentro de Tauri 2.
 - **Base de datos:** MySQL 8.4 LTS, fuente de verdad única. También hace de cola, con `SELECT … FOR UPDATE SKIP LOCKED`.
-- **GPU:** un worker en el portátil (RTX 5070) tira de la cola por HTTPS y usa Ollama nativo. Si no hay latido, el trabajo lo hace un worker de CPU en el VPS.
+- **GPU:** un worker en el portátil (RTX 5070) tira de la cola por HTTPS y usa Ollama nativo. Si está apagado, el trabajo espera en la cola: el respaldo en CPU no se implementa ([ADR 0010](adr/0010-limites-y-arquitectura-vision-ia.md) §5.3).
 
 ## 2. Diagramas
 
@@ -52,9 +52,8 @@ flowchart TB
     subgraph vps["VPS Hostinger, sin GPU"]
         caddy["Caddy<br/>TLS y proxy inverso"]
         backend["Backend Spring Boot 4<br/>entreno, dieta, suplementos, comun<br/>CP-SAT, LP, reglas, cola, auth"]
-        vision["vision-service FastAPI<br/>MediaPipe y Florence-2 en CPU<br/>/tmp en tmpfs"]
+        vision["vision-service FastAPI<br/>MediaPipe y RapidOCR en CPU<br/>/tmp en tmpfs"]
         mysql[("MySQL 8.4<br/>datos y tabla trabajo")]
-        cpu["Worker de CPU y Ollama CPU<br/>respaldo con modelo pequeño"]
         mercaapi["mercaapi<br/>contenedor autoalojado"]
         subgraph obs["Perfil obs"]
             prom["Prometheus v3.16.0"]
@@ -77,13 +76,10 @@ flowchart TB
     backend -->|"adaptador FuentePrecios"| mercaapi
     gpu -->|"HTTPS, token de worker, /worker/**"| caddy
     gpu --> ollama
-    cpu -->|"reclama si no hay latido de GPU"| backend
     prom -->|"scrape Micrometer"| backend
     prom --> vision
     graf --> prom
 ```
-
-Dónde vive el worker de CPU (dentro del backend, del `vision-service` o en un proceso aparte) no lo fija ningún ADR **[propuesta: proceso aparte con el mismo cliente que el worker de GPU]**.
 
 ### 2.3 Secuencias
 
@@ -143,7 +139,7 @@ sequenceDiagram
     participant V as vision-service
     participant DB as MySQL
 
-    A->>B: POST /api/v1/perfil/fotos, application/octet-stream
+    A->>B: POST /api/v1/perfil/proporciones/foto, application/octet-stream
     B->>DB: consentimiento fotos_cuerpo vigente y mayor_de_edad
     B->>B: valida tamaño máximo antes de leer y lee en memoria
     B->>V: octet-stream, timeout y circuit breaker
@@ -203,15 +199,13 @@ sequenceDiagram
     participant B as Backend
     participant DB as MySQL
     participant J as Job programado
-    participant C as Worker CPU
 
-    W->>B: latido
     W->>B: POST /api/v1/worker/trabajos/reclamar, token de worker
     B->>DB: READ COMMITTED, SELECT FOR UPDATE SKIP LOCKED
     B->>DB: en_curso, lease_hasta = ahora + 2 min, lease_token nuevo
     B-->>W: id, tipo, carga descifrada, lease_token
     loop mientras trabaja
-        W->>B: renueva el arrendamiento
+        W->>B: POST /api/v1/worker/trabajos/{id}/latido, renueva el arrendamiento
     end
     W->>B: entrega resultado y modelo_usado con lease_token
     B->>DB: UPDATE WHERE id y lease_token y estado en_curso
@@ -224,8 +218,7 @@ sequenceDiagram
     end
     J->>DB: lease caducado a pendiente, anula lease_token, backoff
     J->>DB: agota max_intentos a fallido
-    Note over B,C: sin latido de GPU en 60 s, el trabajo va al worker de CPU
-    C->>B: reclama con el mismo protocolo
+    Note over W,B: con el worker apagado, el trabajo espera en la cola
     J->>DB: purga trabajos hechos a las 24 h
 ```
 
@@ -273,7 +266,7 @@ sequenceDiagram
 
 ### `vision-service/`
 - **Stack:** Python (3.12 en el CI), FastAPI y Pydantic. Sin estado y sin lógica de negocio.
-- **Modelos:** MediaPipe Pose Landmarker (Apache 2.0) y Florence-2 base o large (MIT), los dos en CPU y síncronos. Para el LLM, Ollama con `format` = JSON Schema, validación Pydantic y hasta 2 reintentos con el error en el prompt. Familias Qwen3 o Gemma 4, con licencia Apache 2.0.
+- **Modelos:** MediaPipe Pose Landmarker (Apache 2.0) y RapidOCR 3.10.0 (Apache 2.0), los dos en CPU y síncronos. Para el LLM, Ollama con `format` = JSON Schema, validación Pydantic y hasta 2 reintentos con el error en el prompt. Familias Qwen3 o Gemma 4, con licencia Apache 2.0.
 - **Entrada:** las fotos llegan como `application/octet-stream` y se leen enteras en memoria, sin multipart. `/tmp` va en `tmpfs`.
 - **Contratos:** JSON Schema de Pydantic exportado al repo; `models.yaml` con la `revision` fijada y la licencia de cada modelo.
 - **Worker de GPU:** proceso en el portátil que reclama trabajos por HTTPS y llama a Ollama nativo. Que reutilice el código del `vision-service` es **[propuesta]**.
@@ -293,7 +286,7 @@ sequenceDiagram
   - exactitud de la intención en 50 frases;
   - extracción de limitaciones en 100-200 frases sintéticas, con restricciones inventadas = 0 y la sensibilidad a banderas rojas bloqueando el CI;
   - falsos negativos de sinónimos de sustancias.
-- **Comparación:** `modelo_usado` permite comparar el modelo de GPU con el de CPU.
+- **Comparación:** `modelo_usado` permite comparar modelos entre versiones.
 
 ### `infra/`
 - **VPS:** `docker compose -f infra/compose.prod.yml` con Caddy delante. El archivo aún no existe, y Caddy no tiene versión fijada todavía.
@@ -530,7 +523,7 @@ Prefijo `/api/v1`. Es la tabla de CONTEXT §1.7 con los cambios de los ADR 0003,
 
 | Método y ruta | Respuesta | Origen |
 |---|---|---|
-| `POST /perfil/fotos` | 200 + tramos, síncrono y en memoria (antes 202 + trabajo) | 0003, 0007 |
+| `POST /perfil/proporciones/foto` | 200 + tramos, síncrono y en memoria (antes 202 + trabajo) | 0003, 0007, 0010 |
 | `GET /perfil/ratios` | tramos y confianza | CONTEXT |
 | `GET /estandares` | percentiles y mapa muscular | CONTEXT |
 | `POST /rutinas/generar` | 200 plan + traza del solver + id del trabajo de explicación | 0003 enm. 5 |
@@ -539,7 +532,7 @@ Prefijo `/api/v1`. Es la tabla de CONTEXT §1.7 con los cambios de los ADR 0003,
 | `GET /progresion/{ejercicio}` | estado de la progresión | CONTEXT |
 | `POST /dieta/cesta/optimizar` | cesta óptima | CONTEXT |
 | `POST /precios` | OCR síncrono + 202 + trabajo (normalización) | 0003 punto 3 |
-| `POST /suplementos/escanear` | OCR síncrono + 202 + trabajo → ficha de riesgo | 0003 |
+| `POST /suplementos/escaneo` | 200 síncrono con la ficha de riesgo; no guarda nada | 0010 §5.4 |
 | `GET /alertas` | alertas | CONTEXT |
 | `GET /trabajos/{id}` | estado y resultado, solo del dueño | 0003 enm. 2 |
 | `POST /auth/registro`, `/verificar`, `/login`, `/refresco`, `/recuperar`, `/restablecer`, `/cerrar-sesion` | métodos **[propuesta]** | 0009 |
@@ -547,7 +540,7 @@ Prefijo `/api/v1`. Es la tabla de CONTEXT §1.7 con los cambios de los ADR 0003,
 | `DELETE /cuenta` | con la contraseña otra vez; borra en cascada | 0009 |
 | `GET /cuenta/datos` | «Descargar mis datos»: JSON con todo lo del usuario, descifrado y con `formato` versionado; adjunto `forja-mis-datos-AAAA-MM-DD.json`; 5 por hora y usuario (429 con `codigo`) | 0004 |
 | `POST /worker/trabajos/reclamar` | trabajo + `lease_token`; solo con token de worker | 0003 |
-| `POST /worker/trabajos/{id}/renovar` · `POST /worker/trabajos/{id}/resultado` · `POST /worker/latido` | **[propuesta]**: el ADR describe la renovación, la entrega y el latido sin darles ruta | 0003 |
+| `POST /worker/trabajos/{id}/latido` · `/resultado` · `/fallo` | 204; 409 si el arrendamiento no coincide | 0010 §5.3 |
 | Entrada de limitaciones, confirmación de restricciones, tests de movilidad y consentimiento | `/cribado`, `/cribado/preguntas`, `/banderas`, `/banderas/estado`, `/restricciones`, `/restricciones/efecto`, `/movilidad`, `/consentimientos` (ver `docs/api/openapi.json`) | 0004, 0007 |
 
 ## 6. Transversal

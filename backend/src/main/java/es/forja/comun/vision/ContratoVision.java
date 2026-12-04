@@ -62,9 +62,10 @@ public final class ContratoVision {
 					&& coberturaAlertas != null && coberturaAlertas.valida() && hallazgos != null
 					&& hallazgos.size() <= MAXIMO_HALLAZGOS && hallazgos.stream().allMatch(h -> h != null && h.valido())
 					&& sellos != null && Set.of("informed_sport", "nsf_sport").containsAll(sellos)
+					&& sellos.stream().distinct().count() == sellos.size()
 					&& texto(aviso, LARGO_AVISO) && !aviso.toLowerCase(Locale.ROOT).contains("libre de dopaje")
-					// La incertidumbre nunca borra un hallazgo: con hallazgos no puede salir «sin hallazgos».
-					&& !("SIN_HALLAZGOS_EN_LISTA".equals(veredicto) && !hallazgos.isEmpty());
+					// La incertidumbre nunca borra un hallazgo: con hallazgos no sale «sin hallazgos» ni «no legible».
+					&& !(Set.of("SIN_HALLAZGOS_EN_LISTA", "NO_LEGIBLE").contains(veredicto) && !hallazgos.isEmpty());
 		}
 	}
 

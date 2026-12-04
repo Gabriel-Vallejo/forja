@@ -41,8 +41,8 @@ public class AuthControlador {
 	@ResponseStatus(HttpStatus.ACCEPTED)
 	public ResponseEntity<Respuestas.Mensaje> registrar(@Valid @RequestBody Solicitudes.Registro cuerpo,
 			HttpServletRequest peticion) {
-		// shortcut: la IP sale de getRemoteAddr(); detrás de Caddy habrá que configurar las cabeceras
-		// reenviadas (server.forward-headers-strategy) para no limitar a todos como si fueran el proxy.
+		// Detrás de un proxy, getRemoteAddr() es la IP del cliente solo con SERVER_FORWARD_HEADERS_STRATEGY=native
+		// (infra/azure/desplegar.sh): Tomcat acepta X-Forwarded-For únicamente de proxies internos.
 		registro.registrar(cuerpo.correo(), cuerpo.contrasena(), cuerpo.fechaNacimiento(),
 				peticion.getRemoteAddr());
 		return ResponseEntity.status(HttpStatus.ACCEPTED).body(ALTA_ACEPTADA);

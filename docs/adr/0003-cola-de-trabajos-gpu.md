@@ -2,6 +2,7 @@
 
 - **Estado:** aceptada (2026-11-15)
 - **Fecha:** 2026-11-15
+- **Cambiada en parte por [0010](0010-limites-y-arquitectura-vision-ia.md):** el OCR es RapidOCR, no Florence-2; el respaldo en CPU no se implementa y las rutas del worker son las de su §5.3.
 
 ## Contexto
 El VPS no tiene GPU. Los modelos que sí la quieren (el LLM que normaliza ingredientes a JSON, el que explica la rutina y las recetas) corren en el portátil (RTX 5070, ~8 GB), que no está encendido siempre y está detrás de un NAT doméstico. Hay que mandar trabajo de un lado a otro sin exponer el portátil a internet ni montar infraestructura que una persona no pueda mantener.

@@ -1,6 +1,9 @@
 package es.forja.comun.api;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Set;
 
 import org.springframework.http.HttpMethod;
@@ -52,6 +55,7 @@ public class LimiteCuerpoFiltro extends OncePerRequestFilter {
 		if (peticion.getContentLengthLong() > maximo) {
 			respuesta.setStatus(HttpStatus.CONTENT_TOO_LARGE.value());
 			respuesta.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+			respuesta.setCharacterEncoding("UTF-8");
 			respuesta.getWriter().write(json.writeValueAsString(ProblemDetail.forStatusAndDetail(
 					HttpStatus.CONTENT_TOO_LARGE, "La petición es demasiado grande.")));
 			return;
@@ -74,6 +78,14 @@ public class LimiteCuerpoFiltro extends OncePerRequestFilter {
 		CuerpoAcotado(HttpServletRequest peticion, long maximo) {
 			super(peticion);
 			this.maximo = maximo;
+		}
+
+		/** Sin esto, el contenedor leería el cuerpo original y se saltaría el tope. */
+		@Override
+		public BufferedReader getReader() throws IOException {
+			String codificacion = getCharacterEncoding();
+			return new BufferedReader(new InputStreamReader(getInputStream(),
+					codificacion == null ? StandardCharsets.ISO_8859_1.name() : codificacion));
 		}
 
 		@Override

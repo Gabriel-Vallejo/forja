@@ -179,6 +179,17 @@
 								<exclude>**/*Application.class</exclude>
 							</excludes>
 							<rules>
+								<!-- Por paquete: uno crítico no puede bajar del 80 % compensado por los demás. -->
+								<rule>
+									<element>PACKAGE</element>
+									<limits>
+										<limit>
+											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.80</minimum>
+										</limit>
+									</limits>
+								</rule>
 								<rule>
 									<element>BUNDLE</element>
 									<limits>

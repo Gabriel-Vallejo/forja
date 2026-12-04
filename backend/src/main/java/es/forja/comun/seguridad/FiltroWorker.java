@@ -16,6 +16,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import es.forja.cuenta.servicio.ErrorCuenta;
 import es.forja.cuenta.servicio.LimitadorIntentos;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -65,7 +66,8 @@ public class FiltroWorker extends OncePerRequestFilter {
 		}
 		try {
 			limitador.exigirPorClave("worker", "worker", PETICIONES_POR_MINUTO, Duration.ofMinutes(1));
-		} catch (RuntimeException e) {
+		} catch (ErrorCuenta e) {
+			respuesta.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(e.segundosDeEspera()));
 			escribir(respuesta, HttpStatus.TOO_MANY_REQUESTS, "Demasiadas peticiones del worker.");
 			return;
 		}
