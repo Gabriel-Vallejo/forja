@@ -1,9 +1,9 @@
 # vision-service en CPU (pose, OCR y banderas) y, con otro comando, el worker de GPU.
 FROM python:3.12.13-slim
 
-# opencv-contrib (lo arrastra MediaPipe) necesita libGL y glib aunque no abra ventanas
+# opencv-contrib y MediaPipe cargan libGL, glib, EGL y GLES aunque no abran ventanas ni usen GPU
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
+    && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libegl1 libgles2 \
     && rm -rf /var/lib/apt/lists/*
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

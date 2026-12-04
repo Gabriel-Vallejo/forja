@@ -185,6 +185,14 @@ jobs:
       - name: Umbrales de eval sobre los resultados versionados (ADR 0010 §6)
         if: steps.codigo.outputs.existe == 'true'
         run: python ../eval/comprobar.py
+      - name: La imagen arranca con los dos modelos
+        # En Azure faltaba libEGL y MediaPipe no cargaba; los tests no tocan la imagen.
+        if: steps.codigo.outputs.existe == 'true'
+        run: |
+          docker build -q -t forja-vision:ci .
+          docker run -d --name vision --read-only --tmpfs /tmp -e FORJA_VISION_TOKEN=ci -p 127.0.0.1:8090:8000 forja-vision:ci
+          curl -sf --retry 30 --retry-all-errors --retry-delay 2 http://127.0.0.1:8090/health | tee salud.json || { docker logs vision; exit 1; }
+          grep -q '"pose":true,"ocr":true' salud.json
 
   frontend:
     runs-on: ubuntu-latest
