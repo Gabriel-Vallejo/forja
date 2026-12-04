@@ -18,6 +18,13 @@ export function crearAlmacenMemoria(): AlmacenRegistro {
       const actual = sesiones.get(uuid);
       if (actual) sesiones.set(uuid, { ...actual, ...cambios });
     },
+    async confirmarSesion(uuid, enviadas, confirmadaEn) {
+      const actual = sesiones.get(uuid);
+      const ahora = [...series.values()].filter((s) => s.sesion === uuid).length;
+      if (actual?.estado !== 'enviando' || ahora !== enviadas) return false;
+      sesiones.set(uuid, { ...actual, estado: 'confirmada', confirmadaEn, proximoIntento: null, ultimoError: null });
+      return true;
+    },
     async borrarSesion(uuid) {
       sesiones.delete(uuid);
       for (const [clave, serie] of series) if (serie.sesion === uuid) series.delete(clave);

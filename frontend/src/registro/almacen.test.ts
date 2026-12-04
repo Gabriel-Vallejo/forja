@@ -82,6 +82,19 @@ describe.each(implementaciones)('almacén del registro %s', (_nombre, crear) => 
     expect(await almacen.leerSesion('no-existe')).toBeNull();
   });
 
+  test('solo confirma la sesión que sigue enviándose con las series que se mandaron', async () => {
+    await almacen.insertarSesion(sesion('s1', { estado: 'enviando', ultimoError: 'x', proximoIntento: 1 }));
+    await almacen.insertarSerie(serie('a', 's1'));
+
+    expect(await almacen.confirmarSesion('s1', 0, 99)).toBe(false);
+    expect(await almacen.confirmarSesion('s1', 1, 99)).toBe(true);
+    expect(await almacen.leerSesion('s1')).toEqual(sesion('s1', { estado: 'confirmada', confirmadaEn: 99 }));
+
+    await almacen.insertarSesion(sesion('s2', { estado: 'pendiente' }));
+    expect(await almacen.confirmarSesion('s2', 0, 99)).toBe(false);
+    expect((await almacen.leerSesion('s2'))!.estado).toBe('pendiente');
+  });
+
   test('lista las sesiones por usuario y estado en orden de creación', async () => {
     await almacen.insertarSesion(sesion('s2'));
     await almacen.insertarSesion(sesion('s1', { estado: 'pendiente' }));

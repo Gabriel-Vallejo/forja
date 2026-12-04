@@ -4,5 +4,8 @@
 /** Ofrece `contenido` como archivo `nombre` al usuario. Resuelve cuando el sistema ya lo ha recogido. */
 export declare function guardarJson(nombre: string, contenido: string): Promise<void>;
 
+/** Quita la copia que quede en el dispositivo; se llama al cerrar la sesión. Nunca lanza. */
+export declare function borrarJsonExportado(): void;
+
 /** Mensaje si el sistema no deja compartir archivos. */
 export declare const SIN_COMPARTIR: string;

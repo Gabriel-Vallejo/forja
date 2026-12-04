@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import type { ApiForja, Credenciales } from '../api/forja';
+import { borrarJsonExportado } from '../privacidad/archivo';
 
 export type EstadoSesion = 'cargando' | 'fuera' | 'dentro';
 
@@ -34,6 +35,13 @@ export function ProveedorSesion({ api, children }: PropsProveedorSesion) {
   const [estado, setEstado] = useState<EstadoSesion>('cargando');
   const [aviso, setAviso] = useState<string | null>(null);
 
+  /** Lo que no puede sobrevivir a la sesión: la caché en memoria y la exportación en disco. */
+  const olvidar = useCallback(() => {
+    consultas.clear();
+    borrarJsonExportado();
+    setEstado('fuera');
+  }, [consultas]);
+
   useEffect(() => {
     let vigente = true;
     // Con un refresco guardado se entra directo: el primer 401 renueva el acceso (cliente.ts).
@@ -43,17 +51,14 @@ export function ProveedorSesion({ api, children }: PropsProveedorSesion) {
       .then((hay) => {
         if (vigente) setEstado(hay ? 'dentro' : 'fuera');
       });
-    const dejarDeEscuchar = api.alCaducar(() => {
-      consultas.clear();
-      setEstado('fuera');
-    });
+    const dejarDeEscuchar = api.alCaducar(olvidar);
     const dejarDeEscucharBorrado = api.alBorrarseLaCuenta(async () => setAviso(AVISO_CUENTA_BORRADA));
     return () => {
       vigente = false;
       dejarDeEscuchar();
       dejarDeEscucharBorrado();
     };
-  }, [api, consultas]);
+  }, [api, olvidar]);
 
   const entrar = useCallback(
     async (credenciales: Credenciales) => {
@@ -68,10 +73,9 @@ export function ProveedorSesion({ api, children }: PropsProveedorSesion) {
     try {
       await api.cerrarSesion();
     } finally {
-      consultas.clear();
-      setEstado('fuera');
+      olvidar();
     }
-  }, [api, consultas]);
+  }, [api, olvidar]);
 
   const borrarCuenta = useCallback(
     async (contrasena: string, limpiarLocal?: (usuario: string | null) => Promise<void>) => {
@@ -80,11 +84,10 @@ export function ProveedorSesion({ api, children }: PropsProveedorSesion) {
       try {
         await limpiarLocal?.(usuario);
       } finally {
-        consultas.clear();
-        setEstado('fuera');
+        olvidar();
       }
     },
-    [api, consultas],
+    [api, olvidar],
   );
 
   const valor = useMemo(() => ({ estado, aviso, api, entrar, salir, borrarCuenta }), [estado, aviso, api, entrar, salir, borrarCuenta]);

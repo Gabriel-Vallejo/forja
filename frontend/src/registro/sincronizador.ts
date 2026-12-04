@@ -94,12 +94,9 @@ export function crearSincronizador({ almacen, api, reloj = Date.now, azar = Math
       return fallo(sesion, e);
     }
     // Si se añadió una serie mientras volaba el PUT, el servidor no la tiene: queda pendiente.
-    if ((await almacen.listarSeries(sesion.uuid)).length !== series.length) {
-      await almacen.actualizarSesion(sesion.uuid, { estado: 'pendiente', proximoIntento: null });
-      return 'reintentar';
-    }
-    await almacen.actualizarSesion(sesion.uuid, { estado: 'confirmada', confirmadaEn: reloj(), proximoIntento: null, ultimoError: null });
-    return 'confirmada';
+    if (await almacen.confirmarSesion(sesion.uuid, series.length, reloj())) return 'confirmada';
+    await almacen.actualizarSesion(sesion.uuid, { estado: 'pendiente', proximoIntento: null });
+    return 'reintentar';
   }
 
   async function fallo(sesion: SesionLocal, e: unknown): Promise<Desenlace> {

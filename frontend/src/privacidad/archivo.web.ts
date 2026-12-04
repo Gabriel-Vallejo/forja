@@ -11,3 +11,6 @@ export async function guardarJson(nombre: string, contenido: string): Promise<vo
   // Revocar en el mismo tick puede cortar la descarga en algunos navegadores.
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
+
+/** El navegador no guarda copia: la descarga ya es del usuario. */
+export function borrarJsonExportado(): void {}

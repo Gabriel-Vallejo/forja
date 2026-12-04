@@ -1,7 +1,7 @@
 import * as Sharing from 'expo-sharing';
 
 // Jest con jest-expo resuelve como iOS: este import carga archivo.native.ts.
-import { guardarJson, SIN_COMPARTIR } from './archivo';
+import { borrarJsonExportado, guardarJson, SIN_COMPARTIR } from './archivo';
 
 const mockArchivos: { uri: string; exists: boolean; create: jest.Mock; write: jest.Mock; delete: jest.Mock }[] = [];
 const mockCarpetas: { uri: string; exists: boolean; create: jest.Mock; delete: jest.Mock }[] = [];
@@ -65,6 +65,14 @@ describe('guardar el JSON en el móvil', () => {
     jest.mocked(Sharing.shareAsync).mockRejectedValueOnce(new Error('cancelado'));
 
     await expect(guardarJson('a.json', '{}')).rejects.toThrow('cancelado');
+
+    expect(mockCarpetas[0]?.delete).toHaveBeenCalledTimes(1);
+  });
+
+  test('borrar la exportación quita la carpeta si existe', () => {
+    mockCarpetaExiste = true;
+
+    borrarJsonExportado();
 
     expect(mockCarpetas[0]?.delete).toHaveBeenCalledTimes(1);
   });

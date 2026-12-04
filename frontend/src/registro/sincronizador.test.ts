@@ -256,6 +256,32 @@ describe('sincronizador', () => {
     expect(backend.sesiones.get(uuid)!.series).toHaveLength(3);
   });
 
+  test('una serie que llega justo al confirmar no se queda sin enviar', async () => {
+    const uuid = await sesionCerrada();
+    let pendiente = true;
+    const colar = async () => {
+      if (!pendiente) return;
+      pendiente = false;
+      await outbox.registrarSerie(uuid, { ejercicio: 'press_banca', orden: 2, pesoKg: 80, repeticiones: 8 });
+    };
+    // La serie entra después de todas las comprobaciones, justo antes de escribir «confirmada».
+    const { actualizarSesion, confirmarSesion } = almacen;
+    almacen.actualizarSesion = async (id, cambios) => {
+      if (cambios.estado === 'confirmada') await colar();
+      await actualizarSesion(id, cambios);
+    };
+    almacen.confirmarSesion = async (...args) => {
+      await colar();
+      return confirmarSesion(...args);
+    };
+
+    await sinc.sincronizar();
+    expect(await estado(uuid)).toBe('pendiente');
+
+    await sinc.sincronizar();
+    expect(backend.sesiones.get(uuid)!.series).toHaveLength(3);
+  });
+
   test('un solo envío a la vez; lo que se pide durante un envío se hace en otra vuelta al acabar', async () => {
     const primera = await sesionCerrada();
     let soltar!: () => void;

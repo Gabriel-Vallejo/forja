@@ -120,6 +120,15 @@ export async function crearAlmacenSqlite(base: BaseSqlite): Promise<AlmacenRegis
         uuid,
       ]);
     },
+    async confirmarSesion(uuid, series, confirmadaEn) {
+      await base.runAsync(
+        `UPDATE sesion SET estado = 'confirmada', confirmada_en = ?, proximo_intento = NULL, ultimo_error = NULL
+          WHERE uuid = ? AND estado = 'enviando' AND (SELECT COUNT(*) FROM serie WHERE sesion = ?) = ?`,
+        [confirmadaEn, uuid, uuid, series],
+      );
+      const fila = await base.getFirstAsync<FilaSesion>('SELECT * FROM sesion WHERE uuid = ?', [uuid]);
+      return fila?.estado === 'confirmada';
+    },
     async borrarSesion(uuid) {
       // Las series y las cargas caen en cascada (foreign_keys = ON en migrar).
       await base.runAsync('DELETE FROM sesion WHERE uuid = ?', [uuid]);

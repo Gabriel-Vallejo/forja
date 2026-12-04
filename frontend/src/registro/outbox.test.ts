@@ -164,7 +164,7 @@ describe('outbox del registro', () => {
     expect(await almacen.leerSesion(uuid)).toMatchObject({ estado: 'pendiente', intentos: 0, ultimoError: null, proximoIntento: null });
   });
 
-  test('una serie añadida mientras se envía no toca el estado: el sincronizador lo detecta', async () => {
+  test('una serie añadida mientras se envía la devuelve a pendiente: ya no se puede dar por confirmada', async () => {
     const { uuid } = await outbox.empezarSesion();
     await outbox.registrarSerie(uuid, serie());
     await outbox.cerrarSesion(uuid);
@@ -172,7 +172,7 @@ describe('outbox del registro', () => {
 
     await outbox.registrarSerie(uuid, serie({ orden: 2 }));
 
-    expect((await almacen.leerSesion(uuid))!.estado).toBe('enviando');
+    expect((await almacen.leerSesion(uuid))!.estado).toBe('pendiente');
   });
 
   test('no deja tocar ni ver las sesiones de otra cuenta', async () => {

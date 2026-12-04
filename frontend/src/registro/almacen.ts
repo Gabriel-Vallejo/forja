@@ -76,6 +76,11 @@ export interface FiltroSesiones {
 export interface AlmacenRegistro {
   insertarSesion(sesion: SesionLocal): Promise<void>;
   actualizarSesion(uuid: string, cambios: CambiosSesion): Promise<void>;
+  /**
+   * La da por confirmada solo si sigue en `enviando` y tiene las `series` que se mandaron, en una sola operación: lo
+   * que se añada mientras tanto no puede quedarse sin enviar. Devuelve si la confirmó.
+   */
+  confirmarSesion(uuid: string, series: number, confirmadaEn: number): Promise<boolean>;
   /** Borra la sesión con sus series y sus cargas siguientes. */
   borrarSesion(uuid: string): Promise<void>;
   leerSesion(uuid: string): Promise<SesionLocal | null>;

@@ -117,7 +117,7 @@ export function crearOutbox({ almacen, usuarioActual, reloj = Date.now, nuevoId 
 
   async function anadir(sesion: SesionLocal, serie: Omit<SerieLocal, 'uuid' | 'sesion' | 'realizadaEn'>): Promise<SerieLocal> {
     // Primero el estado y luego la serie: si la app se cierra entre medias, como mucho se reenvía de más.
-    if (sesion.estado !== 'en_curso' && sesion.estado !== 'enviando') {
+    if (sesion.estado !== 'en_curso') {
       await almacen.actualizarSesion(sesion.uuid, { estado: 'pendiente', intentos: 0, proximoIntento: null, ultimoError: null });
     }
     const nueva: SerieLocal = { ...serie, uuid: nuevoId(), sesion: sesion.uuid, realizadaEn: ahoraIso() };
