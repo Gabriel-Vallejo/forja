@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Sin publicar]
+
+## [0.1.8] - 2026-12-04
+- Si el servidor dice que ahora no entrenes (bandera roja), la app lo enseña y ya no tira del plan guardado; y el plan dice qué ejercicios dejan fuera tus limitaciones.
 - Si subes de días y ajustas el plan, el día nuevo se llena como los demás; antes salía con la mitad de series.
 - Colores con contraste AA: estados del tema claro y texto de lo seleccionado.
 - La imagen del backend baja de 813 a 641 MB.
@@ -9,7 +12,7 @@
 - La rutina separa el hombro en anterior, lateral y posterior. Lateral y posterior tienen su meta de series (de 6 a 10, heurística de entrenadores), así que el plan ya no sale sin elevaciones laterales ni trabajo posterior. Puedes enfocar cada uno por separado; el mapa del cuerpo no cambia.
 - Entran los pájaros con mancuernas en banco inclinado, para trabajar el posterior sin máquinas ni polea.
 - Topes de series: 6 por músculo y día y 20 por sesión. «Enfocar» sube un músculo quitando series a otros.
-- Fase 2, solo en el código y sin pantalla ni despliegue ([ADR 0010](docs/adr/0010-limites-y-arquitectura-vision-ia.md)): cola de trabajos con worker de GPU, `vision-service` (pose, OCR de suplementos, banderas de texto y LLM local que transcribe y explica), palancas como desempate del solver y topes duros por sesión (11 series fraccionales por músculo y día, 2 básicos pesados, 10 series pesadas, 4 días de frecuencia).
+- Fase 2, en el backend pero aún sin pantallas, y sin el servicio de visión desplegado ([ADR 0010](docs/adr/0010-limites-y-arquitectura-vision-ia.md)): cola de trabajos con worker de GPU, `vision-service` (pose, OCR de suplementos, banderas de texto y LLM local que transcribe y explica), palancas como desempate del solver y topes duros por sesión (11 series fraccionales por músculo y día, 2 básicos pesados, 10 series pesadas, 4 días de frecuencia).
 - Revisión de esa fase: el OCR emparejaba «inulina 5» con «insulinas» (precisión 0,72, ahora vuelve al umbral); dos altas a la vez de un mismo usuario daban un 500 por deadlock; una carga ilegible bloqueaba la cola; el validador dejaba pasar «corregir» y «evita lesiones»; la URL del servicio de visión podía ir en `http://` fuera de la máquina.
 - Investigación para mejorar el generador en [docs/investigacion/mejoras-generador.md](docs/investigacion/mejoras-generador.md) (aún sin aplicar).
 
