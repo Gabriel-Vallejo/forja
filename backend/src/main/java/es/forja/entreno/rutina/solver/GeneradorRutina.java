@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.TreeMap;
 import java.util.stream.IntStream;
 
+import es.forja.comun.api.ErrorNegocio;
 import es.forja.entreno.rutina.modelo.CatalogoRutina;
 import es.forja.entreno.rutina.modelo.ConfiguracionRutina;
 import es.forja.entreno.rutina.modelo.EjercicioRutina;
@@ -24,6 +25,9 @@ import es.forja.restricciones.modelo.Patron;
  * aquel». Sin Spring y sin estado: la misma entrada da siempre el mismo plan.
  */
 public class GeneradorRutina {
+
+	static final String SIN_PLAN = "plan_no_disponible";
+	private static final int AMPLIACION_DEL_ULTIMO_INTENTO = 5;
 
 	/** Tope de re-resoluciones del «por qué este y no aquel» en una misma petición: cada una cuesta CPU. */
 	public static final int MAXIMO_RESOLUCIONES_ALTERNATIVAS = 6;
@@ -61,8 +65,13 @@ public class GeneradorRutina {
 			modelo = new ModeloRutina(config, entrada, filtro.candidatos(), minimos, patrones);
 			resultado = Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista());
 		}
-		Solucion fase1 = resultado.solucion()
-				.orElseThrow(() -> new IllegalStateException("El solver no encontró ningún plan en el límite fijado"));
+		if (resultado.solucion().isEmpty()) {
+			// Sin los mínimos el modelo tiene solución: si no ha salido es por el límite. Una oportunidad más, holgada.
+			resultado = Resolutor.resolver(modelo, config.solver(),
+					config.solver().tiempoDeterminista() * AMPLIACION_DEL_ULTIMO_INTENTO);
+		}
+		Solucion fase1 = resultado.solucion().orElseThrow(() -> ErrorNegocio.noDisponible(
+				"No hemos podido armar tu plan a tiempo. Inténtalo de nuevo o cambia algún ajuste.", SIN_PLAN));
 		Solucion solucion = desempatar(entrada, filtro.candidatos(), minimos, patrones, modelo, fase1);
 		Traza traza = new Traza(config, entrada, modelo, solucion, catalogo.nombresMusculo());
 		List<Holgura> holguras = new ArrayList<>(traza.holguras());
