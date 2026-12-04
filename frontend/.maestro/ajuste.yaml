@@ -26,11 +26,12 @@ name: Vista previa de un ajuste
     when:
       visible: Aviso
     commands:
-      # El aviso sale en la pantalla de la vista previa: «Una serie menos» está en la ficha, detrás.
+      # El aviso sale en la pantalla de la vista previa: «Una serie menos» está en la ficha, detrás, que se abre
+      # otra vez por arriba.
       - back
       - scrollUntilVisible:
           element: Una serie menos
-          direction: UP
+          direction: DOWN
       - tapOn: Una serie menos
       - extendedWaitUntil:
           visible: .*Aún no se ha guardado nada.*
