@@ -1,8 +1,9 @@
 # Abre la app sin datos. Con METRO=si (por defecto) carga el bundle de la build de desarrollo desde Metro
 # (adb reverse tcp:8081 tcp:8081); el CI pasa METRO=no porque usa una build release con el JS dentro.
 appId: io.github.gabrielvallejo.forja
+# El valor por defecto no puede ser fijo: un `env` fijo pisa el `-e METRO=no` del CI.
 env:
-  METRO: si
+  METRO: ${METRO || 'si'}
 ---
 - launchApp:
     clearState: true
