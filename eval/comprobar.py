@@ -35,12 +35,16 @@ UMBRALES = {
         ("frases", MAYOR_IGUAL, 38),
     ],
 }
+# Resultados con personas: no existen hasta que alguien las mide; si están, se exigen. Sin umbral de acierto: se
+# publica lo que salga.
+SI_EXISTEN = {"pose_real": [("personas", MAYOR_IGUAL, 15)]}
 SIMBOLO = {MAYOR_IGUAL: "≥", MENOR_IGUAL: "≤", IGUAL: "="}
 
 
 def comprobar(directorio: Path = RESULTADOS) -> list[str]:
     fallos = []
-    for nombre, umbrales in UMBRALES.items():
+    presentes = {n: u for n, u in SI_EXISTEN.items() if (directorio / f"{n}.json").exists()}
+    for nombre, umbrales in {**UMBRALES, **presentes}.items():
         ruta = directorio / f"{nombre}.json"
         if not ruta.exists():
             fallos.append(f"{nombre}: falta {ruta.name}")

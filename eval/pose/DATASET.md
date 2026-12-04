@@ -6,6 +6,9 @@
 - **Partición:** no hay entrenamiento; todo es prueba.
 - **Métricas:** acierto de tramos entre los determinados y tasa de determinados (ruido 0,2 %, 0,4 % y 0,6 % de la altura; el umbral se mide con 0,4 %, igual al σ supuesto por el servicio), rechazo con el código correcto por defecto simulado y rechazo falso de fotos y poses buenas.
 
+## Con personas (`real.py`)
+Fotos y cinta de 15-20 personas, según [PROTOCOLO.md](PROTOCOLO.md). Se versiona solo `resultados/pose_real.json`: agregados, sin identificadores, fotos ni medidas.
+
 ## Qué NO demuestra
 - La precisión de MediaPipe ni de los ratios frente a una cinta métrica en personas reales (pendiente: ≥ 15 personas).
 - Que los cortes de los tramos (P) sirvan para elegir ejercicios: no están validados.

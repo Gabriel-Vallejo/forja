@@ -66,7 +66,8 @@ def escena(generador: np.random.Generator) -> np.ndarray:
         x, y = int(generador.integers(0, ancho)), int(generador.integers(0, alto))
         color = tuple(float(c) for c in generador.uniform(15, 240, 3))
         if generador.random() < 0.5:
-            cv2.rectangle(imagen, (x, y), (x + int(generador.integers(20, 160)), y + int(generador.integers(20, 160))), color, -1)
+            fin = (x + int(generador.integers(20, 160)), y + int(generador.integers(20, 160)))
+        cv2.rectangle(imagen, (x, y), fin, color, -1)
         else:
             cv2.circle(imagen, (x, y), int(generador.integers(10, 80)), color, -1)
     imagen *= float(generador.uniform(0.75, 1.25))
@@ -121,7 +122,8 @@ def main() -> None:
     referencia = por_ruido[str(RUIDO_DE_REFERENCIA)]
     metricas_imagen, por_codigo = calidad_imagen()
     por_defecto = defectos_pose()
-    esperado = {**{c: c for c in por_codigo}, **DEFECTOS_POSE, "ninguna": "pose_no_detectada", "varias": "persona_multiple"}
+    sin_pose = {"ninguna": "pose_no_detectada", "varias": "persona_multiple"}
+    esperado = {**{c: c for c in por_codigo}, **DEFECTOS_POSE, **sin_pose}
     todos = {**por_codigo, **por_defecto}
     correctos = sum(conteo.get(esperado[k], 0) for k, conteo in todos.items())
     totales = sum(sum(conteo.values()) for conteo in todos.values())
