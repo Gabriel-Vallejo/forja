@@ -1,6 +1,7 @@
 import logging
 import os
 import tempfile
+from dataclasses import replace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -14,15 +15,22 @@ from tests.conftest import TOKEN, codificar, imagen_nitida
 OCTETOS = {"Content-Type": "application/octet-stream"}
 
 
-def test_health_y_metrics_sin_token(ajustes):
+def test_health_sin_token_y_metrics_solo_con_el(ajustes):
     sin_modelos = TestClient(crear_app(ajustes, cargar_modelos=False))
     assert sin_modelos.get("/health").json() == {
         "estado": "degradado",
         "version": "0.1.0",
         "modelos": {"pose": False, "ocr": False},
     }
-    metricas = sin_modelos.get("/metrics")
-    assert metricas.status_code == 200 and "forja_vision_peticiones" in metricas.text
+    # La app está expuesta a internet en Azure: sin token no se enseñan las métricas.
+    assert sin_modelos.get("/metrics").status_code == 401
+    con = sin_modelos.get("/metrics", headers={"Authorization": f"Bearer {ajustes.token}"})
+    assert con.status_code == 200 and "forja_vision_peticiones" in con.text
+
+
+def test_metrics_publicas_solo_si_se_pide(ajustes):
+    abierta = TestClient(crear_app(replace(ajustes, metricas_publicas=True), cargar_modelos=False))
+    assert abierta.get("/metrics").status_code == 200
 
 
 def test_health_listo(cliente):

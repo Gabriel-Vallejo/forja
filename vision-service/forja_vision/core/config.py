@@ -16,10 +16,12 @@ class Ajustes:
     token: str | None
     ruta_modelo_pose: Path
     sigma_punto: float
+    metricas_publicas: bool = False  # solo donde el puerto no sale de la red interna (compose)
 
     @staticmethod
     def desde_entorno() -> "Ajustes":
         token = os.environ.get("FORJA_VISION_TOKEN") or None
         ruta = Path(os.environ.get("FORJA_POSE_MODELO") or MODELO_POSE_POR_DEFECTO)
         sigma = float(os.environ.get("FORJA_POSE_SIGMA") or SIGMA_POR_DEFECTO)
-        return Ajustes(token=token, ruta_modelo_pose=ruta, sigma_punto=sigma)
+        publicas = os.environ.get("FORJA_METRICAS_PUBLICAS") == "1"
+        return Ajustes(token=token, ruta_modelo_pose=ruta, sigma_punto=sigma, metricas_publicas=publicas)

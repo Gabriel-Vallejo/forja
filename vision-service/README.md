@@ -13,7 +13,8 @@ uv run python -m forja_vision.llm.referencias            # regenera datos/refere
 
 | Ruta | Qué hace |
 |---|---|
-| `GET /health`, `GET /metrics` | sin token |
+| `GET /health` | sin token |
+| `GET /metrics` | con token, salvo `FORJA_METRICAS_PUBLICAS=1` (compose) |
 | `POST /v1/pose/analizar` | `application/octet-stream`, ≤ 8 MiB y 16 MP |
 | `POST /v1/suplementos/escanear` | ídem; veredicto por reglas, «riesgo por ingredientes declarados» |
 | `POST /v1/limitaciones/banderas` | `{"texto"}` (1-2000) |

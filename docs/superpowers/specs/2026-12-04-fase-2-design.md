@@ -42,6 +42,8 @@ Publicar la v0.2 y su post (el mapa muscular y el error medido de la foto). El b
 ## Cómo
 
 ### Despliegue
+> **Enmienda 2026-12-04 (decisión de Gabriel):** el enfoque A no funcionó (el backend recibe 404 de una app interna). `forja-vision` va con ingress exterior protegido por token, `/metrics` incluido.
+
 - `infra/azure/desplegar.sh` compila y sube también `forja-vision` y crea o actualiza la app: mismo entorno, `--ingress internal`, puerto 8000, 0-1 réplicas, 1 vCPU y 2 GiB (**propuesta**, ajustar con lo medido).
 - `FORJA_VISION_TOKEN` y `FORJA_WORKER_TOKEN` se generan en `.env.azure` y van como secretos. El backend recibe `FORJA_VISION_URL` con el FQDN interno en `https://`.
 - La URL solo se pone con una bandera explícita (`ACTIVAR_VISION=1`) hasta que la asesoría dé el visto bueno. Ponerla activa también `/suplementos/escaneo`, así que la política cubre la foto de etiqueta aunque la app no la use.

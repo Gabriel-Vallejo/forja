@@ -102,7 +102,7 @@ Cuerpo `application/octet-stream`, nunca multipart; máximo 8 MiB y 16 megapíxe
 JSON en camelCase. Errores RFC 9457 con `codigo`. Ningún error repite el contenido recibido.
 
 ### 5.1 `vision-service` (interno)
-`Authorization: Bearer ${FORJA_VISION_TOKEN}` en `/v1/**`. `/health` y `/metrics` sin token, y el puerto solo en la red interna o en 127.0.0.1.
+`Authorization: Bearer ${FORJA_VISION_TOKEN}` en `/v1/**` y en `/metrics`. `/health` sin token. *Enmienda 2026-12-04:* en Azure el puerto está expuesto a internet (el backend no llega a una app interna en ese entorno; decisión de Gabriel), así que el token es la única barrera. Solo el compose, con el puerto en 127.0.0.1, abre `/metrics` (`FORJA_METRICAS_PUBLICAS=1`).
 
 ```
 GET  /health  → {"estado":"listo"|"degradado","version":str,"modelos":{"pose":bool,"ocr":bool}}

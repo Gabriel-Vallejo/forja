@@ -94,7 +94,9 @@ def crear_app(
             estado.motor = estado.motor or _cargar_motor()
         yield
 
-    app = FastAPI(title="forja-vision", version=VERSION, lifespan=ciclo, docs_url=None, redoc_url=None)
+    app = FastAPI(
+        title="forja-vision", version=VERSION, lifespan=ciclo, docs_url=None, redoc_url=None, openapi_url=None
+    )
     app.state.forja = estado
     _manejadores(app, estado.metricas)
     _rutas_publicas(app, estado)
@@ -143,18 +145,24 @@ def _rutas_publicas(app: FastAPI, estado: Estado) -> None:
             modelos=Salud.Modelos(pose=pose, ocr=ocr),
         )
 
-    @app.get("/metrics")
+    @app.get("/metrics", dependencies=[] if estado.ajustes.metricas_publicas else [Depends(_verificador(estado))])
     async def metricas() -> Response:
         return Response(generate_latest(estado.metricas.registro), media_type=CONTENT_TYPE_LATEST)
 
 
-def _rutas_v1(estado: Estado) -> APIRouter:
+def _verificador(estado: Estado) -> Callable[[Request], None]:
     def verificar_token(request: Request) -> None:
-        """Comparación en tiempo constante. Sin token configurado, /v1 responde siempre 401."""
+        """Comparación en tiempo constante. Sin token configurado, responde siempre 401."""
         esperado = estado.ajustes.token
         recibido = request.headers.get("authorization", "")
         if not esperado or not hmac.compare_digest(recibido.encode(), f"Bearer {esperado}".encode()):
             raise ErrorServicio(401, "no_autorizado", "Falta el token de servicio o no es válido")
+
+    return verificar_token
+
+
+def _rutas_v1(estado: Estado) -> APIRouter:
+    verificar_token = _verificador(estado)
 
     v1 = APIRouter(prefix="/v1", dependencies=[Depends(verificar_token)])
 

@@ -23,7 +23,7 @@ infra/azure/desplegar.sh      # crea lo que falte, sube la versión del commit a
 - Logs: `az containerapp logs show -g forja -n forja-api --tail 100`.
 
 ## ◆ vision-service y worker ([ADR 0010](../docs/adr/0010-limites-y-arquitectura-vision-ia.md))
-`desplegar.sh` crea `forja-vision`: Container App solo interna, 0-1 réplicas, 1 vCPU y 2 GiB. El backend no la llama (foto, etiqueta y texto libre responden 503) salvo tras desplegar con `ACTIVAR_VISION=1`; los despliegues siguientes la dejan como esté y `ACTIVAR_VISION=0` la apaga. **Hoy no funciona**: con ingress interno el backend recibe 404.
+`desplegar.sh` crea `forja-vision`: Container App con ingress **exterior** (en este entorno el backend no llega a una interna), protegida con `FORJA_VISION_TOKEN` en todo salvo `/health`, 0-1 réplicas, 1 vCPU y 2 GiB. Cualquier petición de internet puede despertarla, aunque se lleve un 401. El backend no la llama (foto, etiqueta y texto libre responden 503) salvo tras desplegar con `ACTIVAR_VISION=1`; los despliegues siguientes la dejan como esté y `ACTIVAR_VISION=0` la apaga.
 
 El worker corre en el portátil con la GPU y tira de la cola por HTTPS:
 ```bash

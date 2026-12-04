@@ -105,7 +105,7 @@ existe az containerapp env show -g "$GRUPO" -n "$ENTORNO" ||
 DOMINIO=$(az containerapp env show -g "$GRUPO" -n "$ENTORNO" --query properties.defaultDomain -o tsv)
 URL="https://$APP.$DOMINIO"
 case "$ACTIVAR_VISION" in
-1) URL_VISION="https://$APP_VISION.internal.$DOMINIO" ;;
+1) URL_VISION="https://$APP_VISION.$DOMINIO" ;;
 0) URL_VISION="" ;;
 *) URL_VISION=$(az containerapp show -g "$GRUPO" -n "$APP" \
 	--query "properties.template.containers[0].env[?name=='FORJA_VISION_URL'].value | [0]" -o tsv 2>/dev/null || true) ;;
@@ -114,15 +114,18 @@ if [ "$SOLO_VISION" = 1 ] && ! existe az containerapp show -g "$GRUPO" -n "$APP"
 	echo "SOLO_VISION=1 necesita que $APP ya exista: despliega primero sin esa variable"; exit 1
 fi
 
-echo "→ App $APP_VISION (solo interna, escala a cero)"
+# Ingress exterior, protegido solo por FORJA_VISION_TOKEN (todo salvo /health): en este entorno el backend no llega
+# a una app interna (responde 404).
+echo "→ App $APP_VISION (exterior con token, escala a cero)"
 IMAGEN_VISION="$REGISTRO.azurecr.io/forja-vision:$VERSION"
 if existe az containerapp show -g "$GRUPO" -n "$APP_VISION"; then
 	az containerapp secret set -g "$GRUPO" -n "$APP_VISION" --secrets "vision-token=$FORJA_VISION_TOKEN" -o none
 	az containerapp update -g "$GRUPO" -n "$APP_VISION" --image "$IMAGEN_VISION" -o none
+	az containerapp ingress enable -g "$GRUPO" -n "$APP_VISION" --type external --target-port 8000 --transport auto -o none
 else
 	az containerapp create -g "$GRUPO" -n "$APP_VISION" --environment "$ENTORNO" --image "$IMAGEN_VISION" \
 		--registry-server "$REGISTRO.azurecr.io" --registry-username "$REGISTRO" --registry-password "$REGISTRO_CLAVE" \
-		--target-port 8000 --ingress internal --transport auto \
+		--target-port 8000 --ingress external --transport auto \
 		--cpu 1.0 --memory 2.0Gi --min-replicas 0 --max-replicas 1 \
 		--secrets "vision-token=$FORJA_VISION_TOKEN" --env-vars FORJA_VISION_TOKEN=secretref:vision-token -o none
 fi

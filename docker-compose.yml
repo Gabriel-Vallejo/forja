@@ -33,6 +33,8 @@ services:
     profiles: [dev]
     environment:
       FORJA_VISION_TOKEN: ${FORJA_VISION_TOKEN:?falta FORJA_VISION_TOKEN en .env}
+      # El puerto solo sale a 127.0.0.1: Prometheus raspa sin token
+      FORJA_METRICAS_PUBLICAS: "1"
     # Las imágenes no tocan disco: sistema de ficheros de solo lectura y /tmp en memoria (ADR 0010 §4.4)
     read_only: true
     tmpfs:
