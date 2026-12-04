@@ -238,7 +238,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["borrar_1"];
+        delete: operations["borrar_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -308,6 +308,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/limitaciones/texto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["evaluar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/movilidad": {
         parameters: {
             query?: never;
@@ -315,8 +331,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["obtener_1"];
-        put: operations["guardar_3"];
+        get: operations["obtener_2"];
+        put: operations["guardar_4"];
         post?: never;
         delete?: never;
         options?: never;
@@ -347,8 +363,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["obtener"];
-        put: operations["guardar_2"];
+        get: operations["obtener_1"];
+        put: operations["guardar_3"];
         post?: never;
         delete?: never;
         options?: never;
@@ -366,6 +382,38 @@ export interface paths {
         get: operations["obtenerMedidas"];
         put: operations["guardarMedidas"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/perfil/proporciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["obtener"];
+        put: operations["guardar_2"];
+        post?: never;
+        delete: operations["borrar_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/perfil/proporciones/foto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["foto"];
         delete?: never;
         options?: never;
         head?: never;
@@ -414,6 +462,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["vistaPrevia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planes/actual/ejercicios/{dia}/{idExterno}/explicacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["explicacion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -612,6 +676,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/suplementos/escaneo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["escanear"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trabajos/{uuid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["consultar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -638,6 +734,19 @@ export interface components {
             mensaje: string;
             nombreAlternativa: string;
         };
+        Ambiguedad: {
+            cita: string;
+            motivo: string;
+        };
+        AnalisisPose: {
+            proporciones: components["schemas"]["ProporcionMedida"][];
+            versionModelo: string;
+        };
+        BanderaTexto: {
+            codigo: string;
+            motivo: string;
+            nivel: string;
+        };
         BloqueoActivo: {
             /** Format: date-time */
             evaluadoEn: string;
@@ -662,6 +771,13 @@ export interface components {
             despues: number;
             musculo: string;
             nombre: string;
+        };
+        CoberturaAlertas: {
+            /** Format: int32 */
+            alertas: number;
+            completa: boolean;
+            fechaCorte: string;
+            fuentes: string[];
         };
         ConsentimientoExportado: {
             /** Format: date-time */
@@ -712,6 +828,7 @@ export interface components {
             perfilEntreno: components["schemas"]["PerfilEntreno"];
             planes: components["schemas"]["VersionPlan"][];
             preferenciasPlan: components["schemas"]["PreferenciasGuardadas"];
+            proporciones: components["schemas"]["ProporcionesGuardadas"] | null;
             sesiones: components["schemas"]["SesionVista"][];
         };
         DatosPerfil: {
@@ -794,6 +911,22 @@ export interface components {
             codigo: string;
             nombre: string;
         };
+        EntradaProporcion: {
+            nombre: string;
+            tramo: string;
+        };
+        EscaneoSuplemento: {
+            aviso: string;
+            coberturaAlertas: components["schemas"]["CoberturaAlertas"];
+            /** Format: double */
+            confianzaOcr: number;
+            hallazgos: components["schemas"]["Hallazgo"][];
+            lecturaIncompleta: boolean;
+            sellos: string[];
+            veredicto: string;
+            versionLista: string;
+            versionOcr: string;
+        };
         EstadoBloqueo: {
             bloquea: boolean;
             nivel: string | null;
@@ -803,6 +936,14 @@ export interface components {
             margen: number;
             /** Format: double */
             porcentaje: number;
+        };
+        Hallazgo: {
+            ambito: string;
+            categoria: string;
+            coincidencia: string;
+            sustancia: string;
+            textoLeido: string;
+            url: string | null;
         };
         Holgura: {
             codigo: string;
@@ -918,6 +1059,7 @@ export interface components {
             diaDeHoy: number;
             dias: components["schemas"]["DiaEntreno"][];
             estado: string;
+            retirados: string[];
             /** Format: uuid */
             uuid: string;
         };
@@ -982,6 +1124,19 @@ export interface components {
             repeticionesMin: number;
             /** Format: int32 */
             series: number;
+        };
+        ProporcionGuardada: {
+            nombre: string;
+            origen: string;
+            tramo: string;
+        };
+        ProporcionMedida: {
+            confianza: string;
+            nombre: string;
+            tramo: string;
+        };
+        ProporcionesGuardadas: {
+            proporciones: components["schemas"]["ProporcionGuardada"][];
         };
         PuntoE1rm: {
             e1rm: number;
@@ -1058,6 +1213,19 @@ export interface components {
             /** Format: uuid */
             uuid: string;
         };
+        RespuestaTextoLibre: {
+            banderas: components["schemas"]["BanderaTexto"][];
+            /** Format: uuid */
+            trabajo: string | null;
+        };
+        RespuestaTrabajo: {
+            codigoFallo: string | null;
+            estado: string;
+            resultado: null & (components["schemas"]["ResultadoTranscripcion"] | components["schemas"]["ResultadoExplicacion"]);
+            tipo: string;
+            /** Format: uuid */
+            uuid: string;
+        };
         Restablecer: {
             contrasenaNueva: string;
             token: string;
@@ -1072,10 +1240,28 @@ export interface components {
             textoOriginal?: string;
             tipo?: string;
         };
+        RestriccionPropuesta: {
+            cita: string;
+            estado: string;
+            lado: string;
+            origen: string;
+            patron: string | null;
+            region: string | null;
+            tipo: string;
+        };
+        ResultadoExplicacion: {
+            referencias: string[];
+            texto: string;
+        };
         ResultadoMovilidad: {
             /** Format: date-time */
             hechoEn: string;
             tramo: string;
+        };
+        ResultadoTranscripcion: {
+            ambiguedades: components["schemas"]["Ambiguedad"][];
+            requiereRevision: boolean;
+            restricciones: components["schemas"]["RestriccionPropuesta"][];
         };
         ResumenProgreso: {
             /** Format: int32 */
@@ -1196,6 +1382,9 @@ export interface components {
                 [key: string]: boolean;
             };
         };
+        SolicitudProporciones: {
+            proporciones: components["schemas"]["EntradaProporcion"][];
+        };
         SolicitudRutina: {
             /** Format: int32 */
             diasPorSemana: number;
@@ -1206,6 +1395,9 @@ export interface components {
             /** Format: int32 */
             minutosPorSesion: number;
             prioritarios?: string[];
+        };
+        SolicitudTextoLibre: {
+            texto: string;
         };
         Sustituto: {
             idExterno: string;
@@ -1223,6 +1415,10 @@ export interface components {
         };
         Token: {
             token: string;
+        };
+        TrabajoEncolado: {
+            /** Format: uuid */
+            trabajo: string;
         };
         TramosMovilidad: {
             cadera?: string;
@@ -1606,7 +1802,7 @@ export interface operations {
             };
         };
     };
-    borrar_1: {
+    borrar_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -1708,7 +1904,33 @@ export interface operations {
             };
         };
     };
-    obtener_1: {
+    evaluar: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitudTextoLibre"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RespuestaTextoLibre"];
+                };
+            };
+        };
+    };
+    obtener_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -1728,7 +1950,7 @@ export interface operations {
             };
         };
     };
-    guardar_3: {
+    guardar_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -1796,7 +2018,7 @@ export interface operations {
             };
         };
     };
-    obtener: {
+    obtener_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1816,7 +2038,7 @@ export interface operations {
             };
         };
     };
-    guardar_2: {
+    guardar_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -1880,6 +2102,92 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MedidasPerfil"];
+                };
+            };
+        };
+    };
+    obtener: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProporcionesGuardadas"];
+                };
+            };
+        };
+    };
+    guardar_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitudProporciones"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProporcionesGuardadas"];
+                };
+            };
+        };
+    };
+    borrar_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    foto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AnalisisPose"];
                 };
             };
         };
@@ -1948,6 +2256,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["VistaPrevia"];
+                };
+            };
+        };
+    };
+    explicacion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dia: number;
+                idExterno: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TrabajoEncolado"];
                 };
             };
         };
@@ -2283,6 +2614,52 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SesionVista"];
+                };
+            };
+        };
+    };
+    escanear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EscaneoSuplemento"];
+                };
+            };
+        };
+    };
+    consultar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RespuestaTrabajo"];
                 };
             };
         };

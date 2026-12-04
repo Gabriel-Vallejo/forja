@@ -76,6 +76,30 @@ describe('Hoy con el registro del móvil', () => {
   });
 });
 
+describe('El servidor dice que no se entrene (409, ADR 0010 §3)', () => {
+  const bloqueado = () =>
+    conPlan({ planActual: jest.fn().mockRejectedValue(new ErrorApi(409, 'No te proponemos entrenar por ahora', 'bandera_roja_activa')) });
+
+  test('enseña su mensaje, no tira del plan guardado y lo borra del móvil', async () => {
+    const almacen = crearAlmacenMemoria();
+    await outboxDe(almacen).guardarPlan(PLAN);
+
+    await renderizar(<Hoy />, bloqueado(), almacen);
+
+    expect(await screen.findByText('No te proponemos entrenar por ahora')).toBeOnTheScreen();
+    expect(screen.queryByText(/usas el plan guardado/)).toBeNull();
+    await waitFor(async () => expect(await outboxDe(almacen).planGuardado()).toBeNull());
+  });
+});
+
+describe('Ejercicios retirados por las limitaciones', () => {
+  test('el plan dice cuáles no salen', async () => {
+    await renderizar(<MiPlan />, conPlan({ planActual: jest.fn().mockResolvedValue({ ...PLAN, retirados: ['Sentadilla con barra'] }) }));
+
+    expect(await screen.findByText('Con tus limitaciones de ahora no salen: Sentadilla con barra.')).toBeOnTheScreen();
+  });
+});
+
 describe('Hoy sin conexión', () => {
   const sinRed = () => conPlan({ planActual: SIN_RED(), guardarSesion: SIN_RED() });
 

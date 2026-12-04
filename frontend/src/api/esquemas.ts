@@ -86,6 +86,8 @@ export const esquemaPlanActual = z.object({
       ejercicios: z.array(esquemaObjetivoEjercicio),
     }),
   ),
+  /** Nombres de los ejercicios que las limitaciones actuales dejan fuera; los planes guardados antes no lo traen. */
+  retirados: z.array(z.string()).optional(),
 }) satisfies z.ZodType<Lectura<Esquemas['PlanActual']>>;
 export type PlanActual = z.infer<typeof esquemaPlanActual>;
 
@@ -193,6 +195,7 @@ const seccionesExportadas = {
   medidas: z.looseObject({}).nullable(),
   perfilEntreno: z.looseObject({}),
   movilidad: z.looseObject({}).nullable(),
+  proporciones: z.looseObject({}).nullable(),
   limitaciones: z.array(z.unknown()),
   bloqueos: z.array(z.unknown()),
   preferenciasPlan: z.looseObject({}),

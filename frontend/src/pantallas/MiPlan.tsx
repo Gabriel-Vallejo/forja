@@ -87,6 +87,9 @@ function Plan({ plan }: { plan: PlanActual }) {
 {pestanas}
         </View>
       )}
+      {plan.retirados?.length ? (
+        <Aviso tipo="aviso" mensaje={`Con tus limitaciones de ahora no salen: ${plan.retirados.join(', ')}.`} />
+      ) : null}
       {dia && hayPrimeraSesion(dia) ? <Aviso tipo="info" mensaje={AVISO_PRIMERA_SESION} /> : null}
       {dia ? (
         <>

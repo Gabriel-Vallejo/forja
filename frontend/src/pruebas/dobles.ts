@@ -155,6 +155,7 @@ export function datosExportados(cambios: Partial<DatosExportados> = {}): DatosEx
     medidas: null,
     perfilEntreno: { diasPorSemana: 3, minutosPorSesion: 60, material: [], porDefecto: true },
     movilidad: null,
+    proporciones: null,
     limitaciones: [],
     bloqueos: [],
     preferenciasPlan: { exclusiones: [], prioritarios: [], series: [], variedad: false },
