@@ -32,7 +32,8 @@ public class ConfiguracionSeguridad {
 
 	private static final List<String> ORIGENES_TAURI = List.of("tauri://localhost", "http://tauri.localhost");
 	private static final long SEGUNDOS_CACHE_CORS = 3600;
-	private static final String CSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+	private static final String CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+			+ "connect-src 'self'; "
 			+ "form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 	private static final String[] RUTAS_DOCUMENTACION = { "/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html",
 			"/swagger-ui/**" };

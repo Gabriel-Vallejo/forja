@@ -58,7 +58,10 @@ class SeguridadHttpTest extends ApiCuentaSoporte {
 		for (String pagina : new String[] { "/cuenta/verificar.html", "/cuenta/restablecer.html" }) {
 			mvc.perform(get(pagina)).andExpect(status().isOk())
 					.andExpect(header().string("Content-Security-Policy",
-							org.hamcrest.Matchers.containsString("default-src 'none'; script-src 'self'")));
+							org.hamcrest.Matchers.containsString("default-src 'none'; script-src 'self'")))
+					// Iconos propios y los SVG en línea de Swagger UI (perfil dev).
+					.andExpect(header().string("Content-Security-Policy",
+							org.hamcrest.Matchers.containsString("img-src 'self' data:")));
 		}
 	}
 
