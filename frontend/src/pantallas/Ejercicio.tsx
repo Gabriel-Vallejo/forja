@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import type { PlanActual, Razon } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
@@ -11,6 +11,7 @@ import { CuerpoDoble } from '../componentes/CuerpoDoble';
 import { InsigniaNivel } from '../componentes/InsigniaNivel';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
+import { cabeJuntoAlCuerpo } from '../plan/anchoFicha';
 import { etiquetaMusculo } from '../plan/musculos';
 import { NOMBRE_ESTADO, numeroDeOrden, prescripcion } from '../plan/plan';
 import { textoDolorRepetido, useDolorRepetido } from '../plan/dolorRepetido';
@@ -32,18 +33,22 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
   const router = useRouter();
   const tema = useTheme();
   const estilos = crearEstilos(tema);
+  const ventana = useWindowDimensions();
   const cargas = useCargasSiguientes(plan);
   const dolor = useDolorRepetido().get(idExterno);
   const ejercicios = plan.dias.find((d) => d.dia === dia)?.ejercicios ?? [];
   const indice = ejercicios.findIndex((e) => e.idExterno === idExterno);
   const e = ejercicios[indice];
   if (!e) return <Aviso tipo="aviso" mensaje="Este ejercicio ya no está en tu plan." />;
+  // Lo que no es columna de texto: márgenes de pantalla y ficha, hueco y las dos figuras.
+  const ocupado = tema.space.s4 * 4 + tema.space.s3 + ANCHO_CUERPO * 2 + tema.space.s2;
+  const alLado = cabeJuntoAlCuerpo(e.nombre.toUpperCase(), ventana.width, ocupado, tema.type.ejercicio.size, ventana.fontScale);
 
   return (
     <>
       <Texto estilo="etiquetaEstrecha" tono="secundario" centrado>{`Día ${dia} · ejercicio ${numeroDeOrden(indice)}`}</Texto>
-      <View style={estilos.ficha}>
-        <View style={estilos.fichaTextos}>
+      <View style={[estilos.ficha, !alLado && estilos.fichaApilada]}>
+        <View style={alLado ? estilos.fichaTextos : estilos.fichaTextosApilados}>
           <Texto estilo="ejercicio" encabezado>{e.nombre.toUpperCase()}</Texto>
           <Texto estilo="data" tono="secundario">{prescripcion(e, cargas.get(e.idExterno))}</Texto>
           <Chips textos={e.musculos.map(etiquetaMusculo)} />
@@ -174,7 +179,9 @@ function crearEstilos(tema: Theme) {
       backgroundColor: tema.color.surface,
       overflow: 'hidden',
     },
+    fichaApilada: { flexDirection: 'column', alignItems: 'center' },
     fichaTextos: { flex: 1, gap: tema.space.s2 },
+    fichaTextosApilados: { alignSelf: 'stretch', gap: tema.space.s2 },
     tarjeta: {
       gap: tema.space.s25,
       paddingVertical: tema.space.s35,
