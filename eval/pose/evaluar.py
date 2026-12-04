@@ -67,7 +67,7 @@ def escena(generador: np.random.Generator) -> np.ndarray:
         color = tuple(float(c) for c in generador.uniform(15, 240, 3))
         if generador.random() < 0.5:
             fin = (x + int(generador.integers(20, 160)), y + int(generador.integers(20, 160)))
-        cv2.rectangle(imagen, (x, y), fin, color, -1)
+            cv2.rectangle(imagen, (x, y), fin, color, -1)
         else:
             cv2.circle(imagen, (x, y), int(generador.integers(10, 80)), color, -1)
     imagen *= float(generador.uniform(0.75, 1.25))
