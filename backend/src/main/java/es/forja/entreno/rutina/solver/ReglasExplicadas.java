@@ -134,14 +134,20 @@ public final class ReglasExplicadas {
 	private static final FuenteEstirada GEMELO = new FuenteEstirada("Kinoshita 2023", Nivel.B,
 			"de pie, con la rodilla extendida, el gemelo creció más que sentado");
 
+	// Con mancuernas nadie ha comparado estas dos variantes: la misma postura es evidencia indirecta (C).
+	private static final FuenteEstirada TRICEPS_MANCUERNA = new FuenteEstirada(TRICEPS.fuente(), Nivel.C,
+			"con el brazo por encima de la cabeza el tríceps creció más, aunque se midió en polea (evidencia indirecta)");
+	private static final FuenteEstirada GEMELO_MANCUERNA = new FuenteEstirada(GEMELO.fuente(), Nivel.C,
+			"de pie el gemelo creció más que sentado; no se midió con mancuernas (evidencia indirecta)");
+
 	/** Fuente de la posición estirada por ejercicio, la misma que cita {@code database/catalogo/curado.yaml}. */
 	public static final Map<String, FuenteEstirada> FUENTES_ESTIRADA = Map.of(
 			"Seated_Leg_Curl", new FuenteEstirada("Maeo 2021", Nivel.B,
 					"sentado, con la cadera flexionada, el isquio creció más que en el curl tumbado"),
-			"Standing_Dumbbell_Triceps_Extension", TRICEPS,
+			"Standing_Dumbbell_Triceps_Extension", TRICEPS_MANCUERNA,
 			"Triceps_Overhead_Extension_with_Rope", TRICEPS,
 			"Standing_Calf_Raises", GEMELO,
-			"Standing_Dumbbell_Calf_Raise", GEMELO,
+			"Standing_Dumbbell_Calf_Raise", GEMELO_MANCUERNA,
 			"Incline_Dumbbell_Curl", new FuenteEstirada("Kobayashi 2026", Nivel.B,
 					"inclinado, con el hombro extendido, el bíceps trabaja más largo que en el predicador"),
 			"Romanian_Deadlift", PEDROSA,

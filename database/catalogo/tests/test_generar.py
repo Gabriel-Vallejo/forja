@@ -214,10 +214,6 @@ def test_las_familias_de_la_escalera_estan_definidas(
             "traccion_horizontal", "peso_muerto", "curl_femoral", "gemelo"} <= familias  # fmt: skip
 
 
-def test_lista_faltan_no_esta_vacia(curado: tuple[dict[str, dict[str, Any]], list[str]]) -> None:
-    assert any("búlgara" in f for f in curado[1])
-
-
 def test_catalogo_completo_genera_876_y_sql_determinista(
     registros: list[dict[str, Any]], curado: tuple[dict[str, dict[str, Any]], list[str]]
 ) -> None:
@@ -233,3 +229,14 @@ def test_main_escribe_el_archivo(tmp_path: Path) -> None:
     generar.main(salida)
     assert salida.read_bytes() == primero
     assert primero.startswith(b"-- Generado por")
+
+
+def test_la_bulgara_es_ficha_propia_y_sale_con_su_fuente() -> None:
+    propios = generar.cargar_propios(CURADO)
+    bulgara = next(e for e in propios if e.id_externo == "forja_sentadilla_bulgara")
+    assert (bulgara.patron, bulgara.lateralidad, bulgara.origen_etiquetado, bulgara.revisado) == (
+        "zancada", "unilateral", "curado", False)  # fmt: skip
+    assert bulgara.regiones == ("cadera", "columna_lumbar", "rodilla", "tobillo")
+    texto = generar.sql(_ejercicios(), FUENTE, propios)
+    assert "'forja', 'MIT', NULL" in texto
+    assert "WHERE e.fuente = 'forja';" in texto

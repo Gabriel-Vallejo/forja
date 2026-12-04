@@ -6093,3 +6093,65 @@ FROM (VALUES
 ) AS v(id_externo, material)
 JOIN ejercicio e ON e.id_externo = v.id_externo
 JOIN material m ON m.codigo = v.material;
+
+-- Fichas propias de Forja.
+INSERT INTO ejercicio (id_externo, nombre_original, nombre_es, patron_id, mecanica, nivel, categoria, carga_axial, impacto, agarre, lateralidad, por_encima_cabeza, posicion_estirada, familia_sustitucion, rango_movimiento, implemento_id, apto_fuerza, origen_etiquetado, revisado, fuente, licencia, autor, version_fuente)
+VALUES
+('forja_sentadilla_bulgara', 'Bulgarian split squat', 'Sentadilla búlgara con mancuernas', (SELECT id FROM patron_movimiento WHERE codigo = 'zancada'), 'compuesto', 'intermedio', 'strength', 1, 0, 'ligero', 'unilateral', 0, 0, 'zancada', 'completo', (SELECT id FROM material WHERE codigo = 'mancuerna'), 1, 'curado', 0, 'forja', 'MIT', NULL, '1')
+AS nuevo
+ON DUPLICATE KEY UPDATE
+    nombre_original = nuevo.nombre_original,
+    nombre_es = nuevo.nombre_es,
+    patron_id = nuevo.patron_id,
+    mecanica = nuevo.mecanica,
+    nivel = nuevo.nivel,
+    categoria = nuevo.categoria,
+    carga_axial = nuevo.carga_axial,
+    impacto = nuevo.impacto,
+    agarre = nuevo.agarre,
+    lateralidad = nuevo.lateralidad,
+    por_encima_cabeza = nuevo.por_encima_cabeza,
+    posicion_estirada = nuevo.posicion_estirada,
+    familia_sustitucion = nuevo.familia_sustitucion,
+    rango_movimiento = nuevo.rango_movimiento,
+    implemento_id = nuevo.implemento_id,
+    apto_fuerza = nuevo.apto_fuerza,
+    origen_etiquetado = nuevo.origen_etiquetado,
+    revisado = nuevo.revisado,
+    fuente = nuevo.fuente,
+    licencia = nuevo.licencia,
+    autor = nuevo.autor,
+    version_fuente = nuevo.version_fuente;
+
+DELETE h FROM ejercicio_musculo h JOIN ejercicio e ON e.id = h.ejercicio_id WHERE e.fuente = 'forja';
+INSERT INTO ejercicio_musculo (ejercicio_id, musculo_id, rol, peso)
+SELECT e.id, m.id, v.rol, v.peso
+FROM (VALUES
+  ROW('forja_sentadilla_bulgara', 'cuadriceps', 'primario', 1.0),
+  ROW('forja_sentadilla_bulgara', 'gluteos', 'primario', 1.0),
+  ROW('forja_sentadilla_bulgara', 'isquiotibiales', 'secundario', 0.5),
+  ROW('forja_sentadilla_bulgara', 'aductores', 'secundario', 0.5)
+) AS v(id_externo, musculo, rol, peso)
+JOIN ejercicio e ON e.id_externo = v.id_externo
+JOIN musculo m ON m.codigo = v.musculo;
+
+DELETE h FROM ejercicio_region h JOIN ejercicio e ON e.id = h.ejercicio_id WHERE e.fuente = 'forja';
+INSERT INTO ejercicio_region (ejercicio_id, region_id)
+SELECT e.id, r.id
+FROM (VALUES
+  ROW('forja_sentadilla_bulgara', 'cadera'),
+  ROW('forja_sentadilla_bulgara', 'columna_lumbar'),
+  ROW('forja_sentadilla_bulgara', 'rodilla'),
+  ROW('forja_sentadilla_bulgara', 'tobillo')
+) AS v(id_externo, region)
+JOIN ejercicio e ON e.id_externo = v.id_externo
+JOIN region r ON r.codigo = v.region;
+
+DELETE h FROM ejercicio_material h JOIN ejercicio e ON e.id = h.ejercicio_id WHERE e.fuente = 'forja';
+INSERT INTO ejercicio_material (ejercicio_id, material_id)
+SELECT e.id, m.id
+FROM (VALUES
+  ROW('forja_sentadilla_bulgara', 'mancuerna')
+) AS v(id_externo, material)
+JOIN ejercicio e ON e.id_externo = v.id_externo
+JOIN material m ON m.codigo = v.material;

@@ -31,6 +31,8 @@ _ESCALARES = ("nombre_es", "patron", "mecanica", "familia_sustitucion", "impleme
               "posicion_estirada", "rango_movimiento", "apto_fuerza", "revisado")  # fmt: skip
 _LISTAS = ("musculos_primarios", "musculos_secundarios", "regiones", "materiales")
 PERMITIDAS = frozenset({"id", *_ESCALARES, *_LISTAS})
+# Procedencia de las fichas que escribe Forja; «commit» es su versión.
+FUENTE_PROPIA = {"fuente": "forja", "licencia": "MIT", "commit": "1"}
 
 _COLUMNAS = (
     "id_externo", "nombre_original", "nombre_es", "patron_id", "mecanica", "nivel", "categoria",
@@ -68,6 +70,20 @@ def cargar_curado(ruta: Path = CURADO) -> tuple[dict[str, dict[str, Any]], list[
             raise ValueError(f"{crudo['id']}: repetido en curado.yaml")
         entradas[crudo["id"]] = {**por_defecto, **crudo}
     return entradas, list(datos.get("faltan", []))
+
+
+def cargar_propios(ruta: Path = CURADO) -> list[Ejercicio]:
+    """Las fichas de la lista «propios»: todo sale del YAML, no de la fuente."""
+    datos = yaml.safe_load(ruta.read_text(encoding="utf-8"))
+    propios = []
+    for crudo in datos.get("propios", []):
+        entrada = {**datos["por_defecto"], **crudo}
+        nombre = entrada.pop("nombre_original")
+        base = derivar({"id": entrada["id"], "name": nombre, "primaryMuscles": [],
+                        "secondaryMuscles": [], "equipment": None, "level": "beginner",
+                        "mechanic": None, "category": "strength"})  # fmt: skip
+        propios.append(fusionar(base, entrada))
+    return propios
 
 
 def fusionar(derivado: Ejercicio, curado: Mapping[str, Any]) -> Ejercicio:
@@ -183,7 +199,11 @@ def _sql_hijas(ejercicios: list[Ejercicio], fuente: Mapping[str, Any]) -> str:
     ))  # fmt: skip
 
 
-def sql(ejercicios: Iterable[Ejercicio], fuente: Mapping[str, Any]) -> str:
+def sql(
+    ejercicios: Iterable[Ejercicio],
+    fuente: Mapping[str, Any],
+    propios: Iterable[Ejercicio] = (),
+) -> str:
     """El contenido completo de R__catalogo_semilla.sql (ordenado, sin marcas de tiempo)."""
     ordenados = sorted(ejercicios, key=lambda e: e.id_externo)
     cabecera = (
@@ -192,7 +212,12 @@ def sql(ejercicios: Iterable[Ejercicio], fuente: Mapping[str, Any]) -> str:
         f"descargada el {fuente['fecha_descarga']}.\n"
         "-- Migración repetible: Flyway la vuelve a ejecutar cuando cambia su contenido.\n\n"
     )
-    return cabecera + _sql_ejercicios(ordenados, fuente) + "\n" + _sql_hijas(ordenados, fuente)
+    texto = cabecera + _sql_ejercicios(ordenados, fuente) + "\n" + _sql_hijas(ordenados, fuente)
+    propias = sorted(propios, key=lambda e: e.id_externo)
+    if propias:
+        texto += "\n-- Fichas propias de Forja.\n" + _sql_ejercicios(propias, FUENTE_PROPIA)
+        texto += "\n" + _sql_hijas(propias, FUENTE_PROPIA)
+    return texto
 
 
 def main(salida: Path = SALIDA) -> None:
@@ -201,8 +226,10 @@ def main(salida: Path = SALIDA) -> None:
     curados, faltan = cargar_curado()
     ejercicios = catalogo(registros, curados)
     salida.parent.mkdir(parents=True, exist_ok=True)
-    salida.write_text(sql(ejercicios, fuente), encoding="utf-8", newline="\n")
-    print(f"{len(ejercicios)} ejercicios ({len(curados)} curados) -> {salida}")
+    propios = cargar_propios()
+    salida.write_text(sql(ejercicios, fuente, propios), encoding="utf-8", newline="\n")
+    total = len(ejercicios) + len(propios)
+    print(f"{total} ejercicios ({len(curados)} curados, {len(propios)} propios) -> {salida}")
     for pendiente in faltan:
         print(f"falta en la fuente: {pendiente}")
 

@@ -111,7 +111,7 @@ ejercicios:
   # --- gemelo ---
   - {id: Standing_Calf_Raises, nombre_es: Elevación de talones de pie en máquina, patron: aislamiento_pierna, mecanica: aislamiento, familia_sustitucion: gemelo, implemento: maquina, carga_axial: true, posicion_estirada: true, musculos_primarios: [gemelos], musculos_secundarios: []}  # fuente: [Kinoshita 2023], de pie (rodilla extendida) > sentado
   - {id: Seated_Calf_Raise, nombre_es: Elevación de talones sentado, patron: aislamiento_pierna, mecanica: aislamiento, familia_sustitucion: gemelo, implemento: maquina, musculos_primarios: [gemelos], musculos_secundarios: []}
-  - {id: Standing_Dumbbell_Calf_Raise, nombre_es: Elevación de talones de pie con mancuernas, patron: aislamiento_pierna, mecanica: aislamiento, familia_sustitucion: gemelo, implemento: mancuerna, carga_axial: true, agarre: ligero, posicion_estirada: true, musculos_primarios: [gemelos], musculos_secundarios: []}  # fuente: [Kinoshita 2023], misma postura de rodilla extendida
+  - {id: Standing_Dumbbell_Calf_Raise, nombre_es: Elevación de talones de pie con mancuernas, patron: aislamiento_pierna, mecanica: aislamiento, familia_sustitucion: gemelo, implemento: mancuerna, carga_axial: true, agarre: ligero, posicion_estirada: true, musculos_primarios: [gemelos], musculos_secundarios: []}  # fuente: [Kinoshita 2023], misma postura, no medida con mancuernas: indirecta (nivel C)
 
   # --- bíceps ---
   - {id: Barbell_Curl, nombre_es: Curl con barra, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: curl_biceps, implemento: barra, agarre: ligero, musculos_primarios: [biceps], musculos_secundarios: [antebrazos]}
@@ -119,7 +119,7 @@ ejercicios:
   - {id: Hammer_Curls, nombre_es: Curl martillo, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: curl_biceps, implemento: mancuerna, agarre: ligero, musculos_primarios: [biceps], musculos_secundarios: [antebrazos]}
 
   # --- tríceps ---
-  - {id: Standing_Dumbbell_Triceps_Extension, nombre_es: Extensión de tríceps por encima de la cabeza con mancuerna, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: triceps_encima_cabeza, implemento: mancuerna, por_encima_cabeza: true, posicion_estirada: true, musculos_primarios: [triceps], musculos_secundarios: []}  # fuente: [Maeo 2023a], con polea; la mancuerna es la misma postura
+  - {id: Standing_Dumbbell_Triceps_Extension, nombre_es: Extensión de tríceps por encima de la cabeza con mancuerna, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: triceps_encima_cabeza, implemento: mancuerna, por_encima_cabeza: true, posicion_estirada: true, musculos_primarios: [triceps], musculos_secundarios: []}  # fuente: [Maeo 2023a], medido con polea: indirecta (nivel C)
   - {id: Triceps_Overhead_Extension_with_Rope, nombre_es: Extensión de tríceps por encima de la cabeza en polea con cuerda, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: triceps_encima_cabeza, implemento: polea, por_encima_cabeza: true, posicion_estirada: true, musculos_primarios: [triceps], musculos_secundarios: []}  # fuente: [Maeo 2023a]
   - {id: Triceps_Pushdown, nombre_es: Jalón de tríceps en polea, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: extension_triceps, implemento: polea, musculos_primarios: [triceps], musculos_secundarios: []}
   - {id: EZ-Bar_Skullcrusher, nombre_es: Press francés con barra EZ, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: extension_triceps, implemento: barra_ez, agarre: ligero, musculos_primarios: [triceps], musculos_secundarios: [antebrazos]}
@@ -135,6 +135,9 @@ ejercicios:
   - {id: Farmers_Walk, nombre_es: Paseo del granjero, patron: acarreo, mecanica: compuesto, familia_sustitucion: acarreo, implemento: otro, carga_axial: true, agarre: pesado, apto_fuerza: true, musculos_primarios: [antebrazos, trapecio], musculos_secundarios: [abdominales, gluteos, isquiotibiales, cuadriceps, lumbares]}
   - {id: Rickshaw_Carry, nombre_es: Paseo con barra rickshaw, patron: acarreo, mecanica: compuesto, familia_sustitucion: acarreo, implemento: otro, carga_axial: true, agarre: pesado, apto_fuerza: true, musculos_primarios: [antebrazos, trapecio], musculos_secundarios: [abdominales, gluteos, cuadriceps, lumbares]}
 
-# Ejercicios que pedía el encargo y NO están en free-exercise-db (no se inventan).
-faltan:
-  - Sentadilla búlgara (no hay ninguna con el pie trasero elevado; la sentadilla dividida con mancuernas, Split_Squat_with_Dumbbells, es la más cercana y está en la familia «zancada»)
+# Fichas propias: ejercicios que free-exercise-db no tiene. Etiquetas y nombre son de Forja (fuente «forja»).
+propios:
+  - {id: forja_sentadilla_bulgara, nombre_original: Bulgarian split squat, nombre_es: Sentadilla búlgara con mancuernas, patron: zancada, mecanica: compuesto, familia_sustitucion: zancada, implemento: mancuerna, nivel: intermedio, carga_axial: true, agarre: ligero, lateralidad: unilateral, musculos_primarios: [cuadriceps, gluteos], musculos_secundarios: [isquiotibiales, aductores]}
+
+# Ejercicios que pedía el encargo y siguen sin ficha.
+faltan: []

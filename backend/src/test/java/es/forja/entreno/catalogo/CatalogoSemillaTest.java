@@ -31,6 +31,7 @@ import es.forja.entreno.catalogo.repositorio.EjercicioRepositorio;
 class CatalogoSemillaTest {
 
 	private static final int EJERCICIOS_EN_LA_FUENTE = 876;
+	private static final int EJERCICIOS_PROPIOS = 1;
 	private static final int CURADOS_MINIMO = 55;
 	private static final int CURADOS_MAXIMO = 70;
 	private static final String SEMILLA = "db/migration/R__catalogo_semilla.sql";
@@ -68,7 +69,7 @@ class CatalogoSemillaTest {
 
 	@Test
 	void cargaTodosLosEjerciciosDeLaFuenteYUnosSesentaCurados() {
-		assertThat(ejercicios.count()).isEqualTo(EJERCICIOS_EN_LA_FUENTE);
+		assertThat(ejercicios.count()).isEqualTo(EJERCICIOS_EN_LA_FUENTE + EJERCICIOS_PROPIOS);
 		assertThat(contar("SELECT COUNT(*) FROM ejercicio WHERE origen_etiquetado = 'curado'"))
 				.isBetween(CURADOS_MINIMO, CURADOS_MAXIMO);
 		assertThat(contar("SELECT COUNT(*) FROM ejercicio WHERE revisado = 1")).isZero();
@@ -187,7 +188,7 @@ class CatalogoSemillaTest {
 		assertThat(jdbc.queryForList("SELECT id FROM ejercicio ORDER BY id", Long.class)).isEqualTo(idsAntes);
 		assertThat(contar("SELECT COUNT(*) FROM ejercicio_musculo")).isEqualTo(musculosAntes);
 		assertThat(contar("SELECT COUNT(*) FROM ejercicio_region")).isPositive();
-		assertThat(contar("SELECT COUNT(*) FROM ejercicio_material")).isEqualTo(EJERCICIOS_EN_LA_FUENTE);
+		assertThat(contar("SELECT COUNT(*) FROM ejercicio_material")).isEqualTo(EJERCICIOS_EN_LA_FUENTE + EJERCICIOS_PROPIOS);
 	}
 
 }

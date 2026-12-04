@@ -34,7 +34,7 @@ forja:
     pesos:
       cobertura-prioritarios: 15  # por serie doble (primario 2, secundario 1) de un músculo prioritario. Con el tope de series por sesión, «enfocar» tiene que quitar series a otros músculos (presupuesto cerrado): con 5 no compensaba y no subía nada
       posicion-estirada: 2        # moderado: favorece la posición estirada sin mandar sobre el volumen (ADR 0007)
-      variedad: 28                # por cada día de más que se repite un ejercicio (más de 2). Con 10 el hip thrust salía 3 días en 6×60; con 24 o 26, al contar los dos lados de las series unilaterales, repetía 3 días el gemelo o el face pull [propuesta]
+      variedad: 34                # por cada día de más que se repite un ejercicio (más de 2). Con 10 el hip thrust salía 3 días en 6×60; con 24 o 26, al contar los dos lados de las series unilaterales, repetía 3 días el gemelo o el face pull; con 28 y la sentadilla búlgara en el catálogo, repetía 3 días el jalón ancho en 4×60 [propuesta]
       fatiga: 2                   # por serie de básico pesado (compuesto con carga axial)
       serie-hasta-objetivo: 10    # premio por serie doble de un músculo hasta su objetivo
       serie-sobre-objetivo: 3     # penalización suave por serie doble por encima (o de un músculo sin meta)

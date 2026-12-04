@@ -73,7 +73,7 @@ Son las fuentes que cita `database/catalogo/curado.yaml` para marcar `posicion_e
 
 - **Uso en Forja:** peso muerto rumano, peso muerto con piernas rígidas y aperturas con mancuernas. Es una revisión sin ensayo del ejercicio concreto: nivel C, evidencia indirecta.
 
-Releídos los resúmenes en PubMed el 2026-12-04: las cinco afirmaciones se sostienen, con dos matices. En Kobayashi 2026 el bíceps creció más con el inclinado (+22,1 % frente a +18,9 %), pero braquial y braquiorradial crecieron más con el predicador y el total de flexores no cambió. Y dos ejercicios llevan nivel B por extrapolación: la extensión de tríceps con mancuerna (Maeo usó polea) y el gemelo de pie con mancuernas (se compararon las posturas de pie y sentado, no este implemento).
+Releídos los resúmenes en PubMed el 2026-12-04: las cinco afirmaciones se sostienen, con dos matices. En Kobayashi 2026 el bíceps creció más con el inclinado (+22,1 % frente a +18,9 %), pero braquial y braquiorradial crecieron más con el predicador y el total de flexores no cambió. La extensión de tríceps con mancuerna (Maeo usó polea) y el gemelo de pie con mancuernas (se compararon las posturas, no este implemento) llevan nivel C por ser extrapolación.
 
 ## % de grasa (fórmula de la US Navy)
 
