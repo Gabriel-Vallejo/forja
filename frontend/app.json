@@ -30,7 +30,15 @@
       "@react-native-community/datetimepicker",
       "expo-font",
       "expo-sqlite",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-camera",
+        { "cameraPermission": "Forja usa la cámara solo para medir tus proporciones. La foto no se guarda.", "recordAudioAndroid": false, "microphonePermission": false }
+      ],
+      [
+        "expo-image-picker",
+        { "photosPermission": "Forja lee solo la foto que elijas para medir tus proporciones. No se guarda.", "microphonePermission": false }
+      ]
     ],
     "scheme": "forja"
   }

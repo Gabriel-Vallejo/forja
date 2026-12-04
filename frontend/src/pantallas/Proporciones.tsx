@@ -13,6 +13,7 @@ import { Texto } from '../componentes/Texto';
 import { useConsentimientoFotos, useGuardarProporciones, useProporciones, useRetirarConsentimientoFotos } from '../proporciones/consultas';
 import { DEFINICIONES, HEURISTICA_PALANCAS } from '../proporciones/textos';
 import { PideConsentimientoFotos } from './ConsentimientoFotos';
+import { FotoProporciones } from './FotoProporciones';
 
 type Elegidos = Partial<Record<NombreProporcion, TramoProporcion>>;
 
@@ -70,7 +71,15 @@ function Contenido() {
   const guardadas = useProporciones();
   return (
     <>
-      <ConConsulta consulta={guardadas}>{(lista) => <Formulario guardadas={lista} />}</ConConsulta>
+      <ConConsulta consulta={guardadas}>
+        {(lista) => (
+          <>
+            <FotoProporciones />
+            {/* La clave rehace el formulario cuando la foto cambia lo guardado. */}
+            <Formulario key={JSON.stringify(lista)} guardadas={lista} />
+          </>
+        )}
+      </ConConsulta>
       <Retirar />
     </>
   );

@@ -443,3 +443,10 @@ export const esquemaProporciones = z.object({
 }) satisfies z.ZodType<Lectura<Esquemas['ProporcionesGuardadas']>>;
 export type Proporcion = z.infer<typeof esquemaProporciones>['proporciones'][number];
 export type EntradaProporcion = Pick<Proporcion, 'nombre' | 'tramo'>;
+
+/** Respuesta de la foto: `indeterminado` no se guarda; una foto nunca da confianza alta (ADR 0010 §4.3). */
+export const esquemaAnalisisPose = z.object({
+  versionModelo: z.string(),
+  proporciones: z.array(z.object({ nombre: z.enum(PROPORCIONES), tramo: z.enum([...TRAMOS_PROPORCION, 'indeterminado']), confianza: z.string() })),
+}) satisfies z.ZodType<Lectura<Esquemas['AnalisisPose']>>;
+export type AnalisisPose = z.infer<typeof esquemaAnalisisPose>;

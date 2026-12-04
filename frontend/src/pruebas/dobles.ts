@@ -114,6 +114,7 @@ export function apiFalsa(cambios: Partial<ApiForja> = {}): jest.Mocked<ApiForja>
     proporciones: jest.fn().mockResolvedValue([]),
     guardarProporciones: jest.fn().mockImplementation(async (e: { nombre: string; tramo: string }[]) => e.map((x) => ({ ...x, origen: 'manual' }))),
     borrarProporciones: jest.fn().mockResolvedValue(undefined),
+    analizarFoto: jest.fn().mockResolvedValue({ versionModelo: 'doble', proporciones: [] }),
     guardarMovilidad: jest.fn().mockImplementation(async (tramos: Record<string, string | null>) =>
       Object.fromEntries(
         Object.entries(tramos)

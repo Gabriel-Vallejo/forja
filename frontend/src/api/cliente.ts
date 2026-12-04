@@ -15,6 +15,9 @@ export interface Peticion<T> {
   ruta: string;
   metodo?: Metodo;
   cuerpo?: unknown;
+  /** En vez de `cuerpo`: bytes tal cual (una foto), como `application/octet-stream`. */
+  binario?: Uint8Array<ArrayBuffer>;
+  cabeceras?: Record<string, string>;
   /** Sin esquema, la respuesta se descarta (204 y similares). */
   esquema?: z.ZodType<T>;
   /** Por defecto, sí: lleva el token de acceso y renueva la sesión ante un 401. */
@@ -51,18 +54,21 @@ export function crearCliente({ urlBase, almacen, fetch: hacerFetch = fetch }: Op
   let renovando: Promise<void> | null = null;
 
   async function enviar(peticion: Peticion<unknown>, acceso: string | null): Promise<Response> {
-    const cabeceras: Record<string, string> = { Accept: 'application/json' };
+    const cabeceras: Record<string, string> = { Accept: 'application/json', ...peticion.cabeceras };
     if (acceso) {
       cabeceras.Authorization = `Bearer ${acceso}`;
     }
     if (peticion.cuerpo !== undefined) {
       cabeceras['Content-Type'] = 'application/json';
     }
+    if (peticion.binario) {
+      cabeceras['Content-Type'] = 'application/octet-stream';
+    }
     try {
       return await hacerFetch(urlBase + peticion.ruta, {
         method: peticion.metodo ?? 'GET',
         headers: cabeceras,
-        body: peticion.cuerpo === undefined ? undefined : JSON.stringify(peticion.cuerpo),
+        body: peticion.binario ?? (peticion.cuerpo === undefined ? undefined : JSON.stringify(peticion.cuerpo)),
       });
     } catch {
       throw new ErrorApi(0, SIN_CONEXION);

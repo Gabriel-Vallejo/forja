@@ -134,7 +134,7 @@ Pantallas del [boceto](https://claude.ai/artifact/CxhwtdbdyZYnWAj3nYoHuP) (2026-
 |---|---|---|---|
 | RF-08 | Tres tests caseros (rodilla a la pared, rotación de cadera sentado, flexión de hombro tumbado), cada uno en tres tramos | v0.1 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
 | RF-09 | El tramo decide variantes concretas: talonera o goblet frente a barra baja, apertura de pies, press por encima de la cabeza o en banco inclinado | v0.1 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
-| RF-10 | Proporciones por dos fotos o por cinta, en tres tramos con confianza; nunca un ratio exacto ni «palancas malas» | v0.2 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md), [0004](adr/0004-privacidad-fotos-y-datos-de-salud.md) |
+| RF-10 | Proporciones por una foto de frente o por cinta, en tres tramos con confianza; nunca un ratio exacto ni «palancas malas» | v0.2 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md), [0004](adr/0004-privacidad-fotos-y-datos-de-salud.md) |
 | RF-11 | En PC, las fotos se suben como archivo; en el móvil, cámara guiada | v0.2 | [0006](adr/0006-version-de-pc.md) |
 
 ### Rutina con CP-SAT y su «por qué»

@@ -13,6 +13,8 @@ import {
   esquemaEstandares,
   type EntradaProporcion,
   esquemaProporciones,
+  type AnalisisPose,
+  esquemaAnalisisPose,
   type Proporcion,
   esquemaMarcas,
   esquemaResumenProgreso,
@@ -155,6 +157,8 @@ export interface ApiForja {
   /** Reemplaza todos los tramos; la lista no puede ir vacía (para eso, `borrarProporciones`). */
   guardarProporciones(entradas: EntradaProporcion[]): Promise<Proporcion[]>;
   borrarProporciones(): Promise<void>;
+  /** La foto se analiza y se descarta; el backend guarda solo los tramos determinados. */
+  analizarFoto(jpeg: Uint8Array<ArrayBuffer>): Promise<AnalisisPose>;
   /** Borra también los tests de movilidad guardados (lo hace el backend). */
   retirarConsentimientoMedidas(): Promise<void>;
   movilidad(): Promise<Movilidad>;
@@ -296,6 +300,7 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
     async borrarProporciones() {
       await cliente.pedir({ metodo: 'DELETE', ruta: RUTA_PROPORCIONES });
     },
+    analizarFoto: (binario) => cliente.pedir({ metodo: 'POST', ruta: `${RUTA_PROPORCIONES}/foto`, binario, esquema: esquemaAnalisisPose }),
     movilidad: () => cliente.pedir({ ruta: '/api/v1/movilidad', esquema: esquemaMovilidad }),
     guardarMovilidad: (tramos) =>
       cliente.pedir({ metodo: 'PUT', ruta: '/api/v1/movilidad', cuerpo: tramos, esquema: esquemaMovilidad }),

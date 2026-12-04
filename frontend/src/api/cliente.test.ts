@@ -35,6 +35,22 @@ function servidorConTokenCaducado() {
 }
 
 describe('cliente HTTP', () => {
+  test('con `binario` manda esos bytes como octet-stream, con las cabeceras pedidas, y tras renovar los repite', async () => {
+    const almacen = almacenEnMemoria(datosSesion(1));
+    const fetchFalso = servidorConTokenCaducado();
+    const cliente = crearCliente({ urlBase: URL_BASE, almacen, fetch: fetchFalso });
+    const bytes = new Uint8Array([1, 2, 3]);
+
+    await cliente.pedir({ metodo: 'POST', ruta: RUTA, binario: bytes, cabeceras: { 'Idempotency-Key': 'abc' }, esquema: esquemaAlgo });
+
+    const llamadas = llamadasA(fetchFalso, RUTA);
+    expect(llamadas).toHaveLength(2);
+    for (const [, init] of llamadas) {
+      expect(init.body).toBe(bytes);
+      expect(init.headers).toMatchObject({ 'Content-Type': 'application/octet-stream', 'Idempotency-Key': 'abc' });
+    }
+  });
+
   test('tres peticiones con 401 a la vez provocan un solo POST /refresco y todas se reintentan', async () => {
     const almacen = almacenEnMemoria(datosSesion(1));
     const fetchFalso = servidorConTokenCaducado();
