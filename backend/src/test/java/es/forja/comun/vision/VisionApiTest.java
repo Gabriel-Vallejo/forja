@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -204,6 +205,17 @@ class VisionApiTest extends SoporteSesiones {
 
 		assertThat(otra).isEqualTo(trabajo);
 		consultar("/api/v1/trabajos/" + trabajo, cliente).andExpect(jsonPath("$.estado").value("pendiente"));
+	}
+
+	@Test
+	void conElConsentimientoDelTextoAnteriorNoSeAceptaTextoLibre() throws Exception {
+		Cliente cliente = clienteConLimitaciones();
+		jdbc.sql("UPDATE consentimiento c JOIN usuario u ON u.id = c.usuario_id SET c.version_texto = 'v2' "
+				+ "WHERE u.correo = ? AND c.tipo = 'limitaciones'").param(cliente.correo()).update();
+
+		enviarAutenticado(TEXTO, cliente, Map.of("texto", "La rodilla me molesta")).andExpect(status().isForbidden());
+
+		verifyNoInteractions(vision);
 	}
 
 	@Test

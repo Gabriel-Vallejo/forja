@@ -51,13 +51,13 @@ class ConsentimientosApiTest extends SoporteLimitaciones {
 	}
 
 	@Test
-	void elDeMedidasVaPorLaV2YConElTextoViejoNoVale() throws Exception {
+	void elDeMedidasVaPorLaV3YConElTextoViejoNoVale() throws Exception {
 		Cliente cliente = cuentaConSesion("Pixel");
 
-		enviarAutenticado(RUTA_CONSENTIMIENTOS, cliente, Map.of("tipo", "medidas_salud", "versionTexto", "v1"))
+		enviarAutenticado(RUTA_CONSENTIMIENTOS, cliente, Map.of("tipo", "medidas_salud", "versionTexto", "v2"))
 				.andExpect(status().isConflict());
 		darConsentimiento(cliente, "medidas_salud").andExpect(status().isOk())
-				.andExpect(jsonPath("$.versionTexto").value("v2"));
+				.andExpect(jsonPath("$.versionTexto").value("v3"));
 	}
 
 	@Test
@@ -76,7 +76,7 @@ class ConsentimientosApiTest extends SoporteLimitaciones {
 		darConsentimiento(cliente, "medidas_salud").andExpect(status().isOk());
 
 		consultar(RUTA_CONSENTIMIENTOS, cliente).andExpect(jsonPath("$", hasSize(1)))
-				.andExpect(jsonPath("$[0].versionTexto").value("v2"));
+				.andExpect(jsonPath("$[0].versionTexto").value("v3"));
 		consultar("/api/v1/movilidad", cliente).andExpect(jsonPath("$.tobillo.tramo").value("medio"));
 	}
 

@@ -8,11 +8,12 @@ import { useSesion } from '../sesion/sesion';
 const CADA_MS = 3000;
 /** A partir de aquí se dice que puede tardar (el worker puede estar apagado); se sigue consultando. */
 export const TARDA_MS = 60_000;
-const NO_ENCONTRADO = 404;
+/** Ya no hay trabajo que esperar: no existe o se retiró el consentimiento. */
+const DEFINITIVOS = [403, 404];
 
 export type EstadoEspera = 'esperando' | 'tarda' | 'hecho' | 'fallido';
 
-const noExiste = (error: unknown) => error instanceof ErrorApi && error.estado === NO_ENCONTRADO;
+const perdido = (error: unknown) => error instanceof ErrorApi && DEFINITIVOS.includes(error.estado);
 
 export function useTrabajo(uuid: string): { estado: EstadoEspera; resultado?: unknown } {
   const { api } = useSesion();
@@ -28,12 +29,12 @@ export function useTrabajo(uuid: string): { estado: EstadoEspera; resultado?: un
     retry: false,
     refetchInterval: ({ state }) => {
       const estado = state.data?.estado;
-      if (noExiste(state.error) || estado === 'hecho' || estado === 'fallido' || estado === 'expirado') return false;
+      if (perdido(state.error) || estado === 'hecho' || estado === 'fallido' || estado === 'expirado') return false;
       return CADA_MS;
     },
   });
   const estado = consulta.data?.estado;
   if (estado === 'hecho') return { estado: 'hecho', resultado: consulta.data?.resultado };
-  if (estado === 'fallido' || estado === 'expirado' || noExiste(consulta.error)) return { estado: 'fallido' };
+  if (estado === 'fallido' || estado === 'expirado' || perdido(consulta.error)) return { estado: 'fallido' };
   return { estado: tarda ? 'tarda' : 'esperando' };
 }

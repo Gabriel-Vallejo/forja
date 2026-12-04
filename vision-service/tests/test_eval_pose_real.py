@@ -81,3 +81,13 @@ def test_falta_una_foto(tmp_path):
 
     with pytest.raises(FileNotFoundError):
         evaluar_real(tmp_path, Doble([]), 0.004)
+
+
+def test_una_foto_de_movil_grande_se_reduce_como_en_la_app(tmp_path):
+    preparar(tmp_path, [("a", 0.85, 1.27)])
+    grande = np.random.default_rng(2).integers(40, 210, (5000, 4000, 3), dtype=np.uint8)
+    cv2.imwrite(str(tmp_path / "a.jpg"), grande)
+
+    r = evaluar_real(tmp_path, Doble([[sintetico.esqueleto(0.85, 1.27).pose]]), 0.004)
+
+    assert "imagen_demasiado_grande" not in r["rechazos"]

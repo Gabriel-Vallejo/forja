@@ -100,7 +100,7 @@ export function FotoProporciones() {
           <Boton variante="secundario" etiqueta="Subir foto" etiquetaCargando="Analizando…" cargando={analizar.isPending} onPress={() => void subir()} />
         </>
       )}
-      {permiso && !permiso.granted ? <Texto estilo="nota" tono="secundario">Sin permiso de cámara puedes subir una foto o usar la cinta.</Texto> : null}
+      {permiso?.status === 'denied' ? <Texto estilo="nota" tono="secundario">Sin permiso de cámara puedes subir una foto o usar la cinta.</Texto> : null}
       {analizar.isError ? <Aviso tipo="error" mensaje={mensajeDeError(analizar.error)} /> : null}
       {analizar.data?.proporciones.map((m) => <Texto key={m.nombre}>{lineaResultado(m)}</Texto>)}
     </>

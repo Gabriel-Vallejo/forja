@@ -90,6 +90,17 @@ public class ServicioConsentimientos {
 		return usuarioId;
 	}
 
+	/** Como {@link #exigir}, y además dado con el texto vigente: para tratamientos que el texto anterior no contaba. */
+	public long exigirVigente(UUID usuario, TipoConsentimiento tipo) {
+		long usuarioId = idDe(usuario);
+		boolean vigente = consentimientos.vivo(usuarioId, tipo)
+				.filter(c -> c.versionTexto().equals(tipo.versionVigente())).isPresent();
+		if (!vigente) {
+			throw ErrorNegocio.prohibido("Acepta el texto actual del consentimiento de " + tipo.codigo() + ".");
+		}
+		return usuarioId;
+	}
+
 	/** Si el consentimiento está vivo, sin fallar cuando no lo está. */
 	public boolean tiene(UUID usuario, TipoConsentimiento tipo) {
 		return consentimientos.vivo(idDe(usuario), tipo).isPresent();

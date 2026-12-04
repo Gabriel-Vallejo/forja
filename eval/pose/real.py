@@ -10,6 +10,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import cv2
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from comun import guardar, proporcion  # noqa: E402
@@ -19,6 +22,19 @@ from forja_vision.core.errores import ErrorServicio  # noqa: E402
 from forja_vision.core.imagen import decodificar  # noqa: E402
 from forja_vision.cv import calidad, landmarks, proporciones  # noqa: E402
 from forja_vision.cv.analizar import DetectorPose  # noqa: E402
+
+# Igual que la app antes de enviar (frontend/src/proporciones/foto.ts): el error publicado es el de producción.
+LADO_MAXIMO, CALIDAD_JPEG = 3000, 85
+
+
+def como_la_app(datos: bytes) -> bytes:
+    imagen = cv2.imdecode(np.frombuffer(datos, dtype=np.uint8), cv2.IMREAD_COLOR)
+    if imagen is None:
+        return datos
+    escala = min(1.0, LADO_MAXIMO / max(imagen.shape[:2]))
+    if escala < 1:
+        imagen = cv2.resize(imagen, None, fx=escala, fy=escala, interpolation=cv2.INTER_AREA)
+    return cv2.imencode(".jpg", imagen, [cv2.IMWRITE_JPEG_QUALITY, CALIDAD_JPEG])[1].tobytes()
 
 
 def evaluar_real(directorio: Path, detector: DetectorPose, sigma: float) -> dict[str, object]:
@@ -33,7 +49,7 @@ def evaluar_real(directorio: Path, detector: DetectorPose, sigma: float) -> dict
             "femur_torso": float(fila["femur_cm"]) / float(fila["torso_cm"]),
             "humero_antebrazo": float(fila["humero_cm"]) / float(fila["antebrazo_cm"]),
         }
-        datos = (directorio / f"{fila['id']}.jpg").read_bytes()
+        datos = como_la_app((directorio / f"{fila['id']}.jpg").read_bytes())
         try:
             imagen = decodificar(datos)
         except ErrorServicio as e:

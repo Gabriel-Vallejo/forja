@@ -104,14 +104,13 @@
     {
       "codigo": "dolor_en_reposo",
       "juntos": [
-        ["duele", "duelen", "dolor", "molesta", "molestan", "molestia"],
-        ["estando sentado", "estando sentada", "estando tumbado", "estando tumbada", "estando quieto", "estando quieta", "sin hacer nada", "sin moverme"]
+        ["duele", "duelen", "dolor", "molesta", "molestan", "molestia", "molestias"],
+        ["estando sentado", "estando sentada", "estando tumbado", "estando tumbada", "estando quieto", "estando quieta", "estoy sentado", "estoy sentada", "estoy tumbado", "estoy tumbada", "estoy quieto", "estoy quieta", "estar sentado", "estar sentada", "estar tumbado", "estar tumbada", "este quieto", "este quieta", "incluso sentado", "incluso sentada", "incluso tumbado", "incluso tumbada", "sin hacer nada", "sin moverme"]
       ],
       "nivel": "profesional_en_dias",
       "motivo": "Tienes dolor aunque estés en reposo: consulta con un profesional sanitario en los próximos días antes de entrenar.",
       "grupos": [[
-        "dolor en reposo", "duele en reposo", "duele incluso en reposo", "duele aunque este quieto", "duele aunque este quieta",
-        "duele sin moverme", "duele estando quieto", "duele estando quieta", "duele tumbado", "duele tumbada",
+        "dolor en reposo", "duele en reposo", "duele incluso en reposo", "duele sin moverme", "duele estando quieto", "duele estando quieta", "duele tumbado", "duele tumbada",
         "duele sentado", "duele sentada", "duele todo el rato", "duele todo el tiempo", "dolor constante"
       ]]
     },

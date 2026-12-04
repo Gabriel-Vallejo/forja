@@ -1,7 +1,11 @@
 package es.forja.entreno.plan.servicio;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,7 +57,7 @@ public class ServicioExplicacion {
 
 	/**
 	 * Encola la explicación de un ejercicio del último plan en ese día; 404 si no está, 409 con bloqueo. Pedirla otra
-	 * vez para el mismo plan, día y ejercicio devuelve el mismo trabajo mientras siga vivo o hecho.
+	 * vez para el mismo plan, día y ejercicio devuelve el mismo trabajo mientras siga vivo o hecho y las razones sean las mismas.
 	 */
 	public UUID pedir(UUID usuario, int dia, String idExterno) {
 		bloqueo.exigirSinBloqueo(usuario, ServicioBloqueo.MENSAJE_ENTRENAR);
@@ -64,8 +68,22 @@ public class ServicioExplicacion {
 		CabeceraPlan cabecera = planes.ultimo(usuarioId).orElseThrow();
 		String nombre = planes.ejercicios(cabecera.id()).stream().filter(f -> f.idExterno().equals(idExterno))
 				.findFirst().map(PlanRepositorio.FilaLeida::nombre).orElse(idExterno);
-		String clave = "explicar:" + cabecera.uuid() + ":" + dia + ":" + idExterno;
-		return trabajos.crear(usuarioId, TipoTrabajo.EXPLICAR_EJERCICIO, carga(nombre, razones.porQue()), clave);
+		CargaExplicacion carga = carga(nombre, razones.porQue());
+		return trabajos.crear(usuarioId, TipoTrabajo.EXPLICAR_EJERCICIO, carga, clave(cabecera.uuid(), dia, idExterno, carga));
+	}
+
+	/**
+	 * Lleva las razones: si cambian (otra limitación, otras proporciones), el texto viejo y sus {@code r1}, {@code r2}…
+	 * ya no valen. En hash, porque la columna admite 100 caracteres.
+	 */
+	public static String clave(UUID plan, int dia, String idExterno, CargaExplicacion carga) {
+		try {
+			byte[] hash = MessageDigest.getInstance("SHA-256")
+					.digest((plan + "\0" + dia + "\0" + idExterno + "\0" + carga).getBytes(StandardCharsets.UTF_8));
+			return ACCION + ":" + HexFormat.of().formatHex(hash);
+		} catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException("SHA-256 siempre existe en la JVM", e);
+		}
 	}
 
 	/** Los hechos son los textos de las razones; cada fuente distinta, una referencia {@code r1}, {@code r2}… */

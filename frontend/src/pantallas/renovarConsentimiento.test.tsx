@@ -18,7 +18,7 @@ describe('Renovar un consentimiento con texto nuevo', () => {
     expect(screen.queryByRole('button', { name: 'Ahora no' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Acepto el texto nuevo' }));
 
-    await waitFor(() => expect(api.darConsentimientoMedidas).toHaveBeenCalledWith('v2'));
+    await waitFor(() => expect(api.darConsentimientoMedidas).toHaveBeenCalledWith('v3'));
     expect(api.retirarConsentimiento).not.toHaveBeenCalled();
   });
 

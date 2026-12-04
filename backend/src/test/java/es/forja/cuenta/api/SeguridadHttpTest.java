@@ -153,7 +153,7 @@ class SeguridadHttpTest extends ApiCuentaSoporte {
 		for (String origen : new String[] { "https://forja.test", "tauri://localhost", "http://tauri.localhost" }) {
 			mvc.perform(options("/api/v1/auth/login").header("Origin", origen)
 					.header("Access-Control-Request-Method", "POST")
-					.header("Access-Control-Request-Headers", "authorization,content-type"))
+					.header("Access-Control-Request-Headers", "authorization,content-type,idempotency-key"))
 					.andExpect(status().isOk()).andExpect(header().string("Access-Control-Allow-Origin", origen));
 		}
 		mvc.perform(options("/api/v1/auth/login").header("Origin", "https://malo.test")

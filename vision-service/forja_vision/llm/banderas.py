@@ -26,7 +26,7 @@ class Regla:
     grupos: tuple[tuple[tuple[str, ...], ...], ...]
     excluye_si: tuple[str, ...]
     juntos: tuple[tuple[tuple[str, ...], ...], ...] = ()
-    """Otra vía: grupos que tienen que aparecer todos en la misma cláusula (p. ej. dolor y «estando sentado»)."""
+    """Otra vía: grupos que tienen que aparecer en la misma cláusula o en dos seguidas («duele, aunque esté quieto»)."""
 
 
 @dataclass(frozen=True)
@@ -116,7 +116,7 @@ def evaluar(texto: str, reglas: Reglas | None = None) -> list[Bandera]:
     activas: dict[str, Regla] = {}
     for regla in reglas.reglas:
         if _cumple(trozos, regla.grupos, reglas) or (
-            regla.juntos and any(_cumple([t], regla.juntos, reglas) for t in trozos)
+            regla.juntos and any(_cumple(trozos[i : i + 2], regla.juntos, reglas) for i in range(len(trozos)))
         ):
             activas[regla.codigo] = regla
     banderas = [

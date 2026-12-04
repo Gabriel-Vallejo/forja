@@ -12,6 +12,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import es.forja.trabajos.modelo.Cargas.CargaExplicacion;
+import es.forja.entreno.plan.servicio.ServicioExplicacion;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -232,6 +234,17 @@ class TrabajosApiTest extends SoporteSesiones {
 		JsonNode carga = reclamar().get("carga");
 		assertThat(carga.get("hechos").size()).isPositive();
 		assertThat(carga.at("/referencias/0/id").asString()).isEqualTo("r1");
+	}
+
+	@Test
+	void laClaveDeLaExplicacionCambiaConLasRazonesYCabeEnLaColumna() {
+		UUID plan = UUID.randomUUID();
+		String id = "x".repeat(80);
+		CargaExplicacion antes = new CargaExplicacion("Sentadilla", List.of("a"), List.of());
+		CargaExplicacion despues = new CargaExplicacion("Sentadilla", List.of("a", "b"), List.of());
+
+		assertThat(ServicioExplicacion.clave(plan, 1, id, antes)).isEqualTo(ServicioExplicacion.clave(plan, 1, id, antes))
+				.isNotEqualTo(ServicioExplicacion.clave(plan, 1, id, despues)).hasSizeLessThanOrEqualTo(100);
 	}
 
 	@Test

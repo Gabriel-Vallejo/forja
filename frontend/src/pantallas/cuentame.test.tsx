@@ -129,6 +129,12 @@ describe('Cuéntame', () => {
     expect(screen.queryByText('Leyendo lo que has escrito…')).toBeNull();
   });
 
+  test('un 403 (consentimiento retirado) deja de consultar', async () => {
+    await contar(con({ trabajo: jest.fn().mockRejectedValue(new ErrorApi(403, 'Falta el consentimiento.')) }));
+
+    expect(await screen.findByRole('button', { name: 'Usar el formulario' })).toBeOnTheScreen();
+  });
+
   test('un trabajo que ya no existe (404) no deja la pantalla cargando', async () => {
     await contar(con({ trabajo: jest.fn().mockRejectedValue(new ErrorApi(404, 'No existe.')) }));
 

@@ -1,7 +1,7 @@
 import { prepararFoto } from './foto';
 
 const mockBorrados: string[] = [];
-const mockResize = jest.fn();
+const mockAbrir = jest.fn();
 const mockSave = jest.fn();
 
 jest.mock('expo-file-system', () => ({
@@ -14,17 +14,16 @@ jest.mock('expo-file-system', () => ({
 jest.mock('expo-image-manipulator', () => ({
   SaveFormat: { JPEG: 'jpeg' },
   ImageManipulator: {
-    manipulate: () => {
-      const contexto = { resize: mockResize, renderAsync: async () => ({ saveAsync: mockSave }) };
-      mockResize.mockReturnValue(contexto);
-      return contexto;
+    manipulate: (...args: unknown[]) => {
+      mockAbrir(...args);
+      return { renderAsync: async () => ({ saveAsync: mockSave }) };
     },
   },
 }));
 
 beforeEach(() => {
   mockBorrados.length = 0;
-  mockResize.mockReset();
+  mockAbrir.mockReset();
   mockSave.mockReset().mockResolvedValue({ uri: 'file:///cache/reducida.jpg' });
 });
 
@@ -36,16 +35,10 @@ describe('prepararFoto', () => {
 
     await expect(prepararFoto(FOTO, usar)).resolves.toBe('hecho');
 
-    expect(mockResize).toHaveBeenCalledWith({ height: 3000 });
+    expect(mockAbrir).toHaveBeenCalledWith(FOTO.uri, { maxWidth: 3000, maxHeight: 3000 });
     expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({ format: 'jpeg' }));
     expect(usar).toHaveBeenCalledWith(new Uint8Array([9]));
     expect(mockBorrados.sort()).toEqual(['file:///cache/original.heic', 'file:///cache/reducida.jpg']);
-  });
-
-  test('una foto pequeña no se amplía', async () => {
-    await prepararFoto({ ...FOTO, width: 900, height: 1200 }, async () => 0);
-
-    expect(mockResize).not.toHaveBeenCalled();
   });
 
   test('si el envío falla, se borran igual', async () => {

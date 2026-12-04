@@ -58,7 +58,7 @@ public class ServicioTextoLibre {
 
 	/** @param clave de idempotencia que manda la app, o nula */
 	public Resultado evaluar(UUID usuario, String texto, @Nullable String clave) {
-		long usuarioId = consentimientos.exigir(usuario, TipoConsentimiento.LIMITACIONES);
+		long usuarioId = consentimientos.exigirVigente(usuario, TipoConsentimiento.LIMITACIONES);
 		limitador.exigirPorClave(ACCION, usuario.toString(), TEXTOS_POR_VENTANA, VENTANA);
 		List<BanderaTexto> banderas = vision.banderas(texto);
 		NivelBloqueo nivel = banderas.stream().map(ServicioTextoLibre::nivel).max(Enum::compareTo).orElse(null);

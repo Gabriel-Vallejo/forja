@@ -36,7 +36,7 @@ export const PUNTOS_LIMITACIONES = [
   {
     titulo: 'Si usas «Cuéntame»',
     texto:
-      'Lo que escribas se guarda cifrado en una cola y lo lee un modelo que corre en un equipo del responsable de Forja, no en la nube de un tercero. Propone limitaciones y tú las confirmas. El texto se borra con el trabajo, como mucho dos días después.',
+      'Lo que escribas se guarda cifrado en una cola y lo lee un modelo que corre en un equipo del responsable de Forja, no en la nube de un tercero. Propone limitaciones y tú las confirmas. El texto se borra con el trabajo, como mucho dos días después. Si pides «Explícamelo», las razones de ese ejercicio, que pueden mencionar tus limitaciones, las redacta un modelo en un equipo del responsable y se borran igual.',
   },
   {
     titulo: 'Si no lo das',

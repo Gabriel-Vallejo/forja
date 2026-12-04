@@ -37,11 +37,8 @@ async function leer(uri: string): Promise<Uint8Array<ArrayBuffer>> {
 export async function prepararFoto<T>(foto: Foto, usar: (jpeg: Uint8Array<ArrayBuffer>) => Promise<T>): Promise<T> {
   let reducida: string | null = null;
   try {
-    const contexto = ImageManipulator.manipulate(foto.uri);
-    if (Math.max(foto.width, foto.height) > LADO_MAXIMO) {
-      contexto.resize(foto.width > foto.height ? { width: LADO_MAXIMO } : { height: LADO_MAXIMO });
-    }
-    const imagen = await contexto.renderAsync();
+    // El tope se aplica al cargar: una foto de 50 MP no llega a decodificarse entera, y las pequeñas no se amplían.
+    const imagen = await ImageManipulator.manipulate(foto.uri, { maxWidth: LADO_MAXIMO, maxHeight: LADO_MAXIMO }).renderAsync();
     reducida = (await imagen.saveAsync({ format: SaveFormat.JPEG, compress: CALIDAD })).uri;
     return await usar(await leer(reducida));
   } finally {

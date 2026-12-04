@@ -9,7 +9,7 @@ import { Proporciones } from './Proporciones';
 const mockRouter = { replace: jest.fn(), push: jest.fn(), back: jest.fn(), navigate: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
 
-const mockPermiso = { granted: true };
+const mockPermiso = { granted: true, status: 'granted' };
 const mockPedirPermiso = jest.fn();
 jest.mock('expo-camera', () => {
   const { forwardRef, useImperativeHandle } = jest.requireActual<typeof import('react')>('react');
@@ -27,7 +27,7 @@ jest.mock('../proporciones/foto', () => ({ prepararFoto: (_: unknown, usar: (b: 
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockPermiso.granted = true;
+  Object.assign(mockPermiso, { granted: true, status: 'granted' });
   mockElegir.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///cache/g.jpg', width: 100, height: 200 }] });
 });
 
@@ -143,8 +143,10 @@ describe('Foto de proporciones', () => {
   });
 
   test('sin permiso de cámara se pide, y subir foto sigue disponible', async () => {
-    mockPermiso.granted = false;
+    Object.assign(mockPermiso, { granted: false, status: 'undetermined' });
     await renderizar(<Proporciones />, conFotos());
+    await screen.findByRole('button', { name: 'Hacer la foto' });
+    expect(screen.queryByText(/Sin permiso de cámara/)).toBeNull();
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Hacer la foto' }));
 

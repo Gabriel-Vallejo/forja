@@ -8,8 +8,8 @@
 #   SOLO_VISION=1 infra/azure/desplegar.sh   # sube vision-service y sus secretos sin cambiar la imagen del backend
 #   ACTIVAR_VISION=1 infra/azure/desplegar.sh # además, el backend empieza a llamarlo (foto, etiqueta y texto libre)
 #
-# Sin ACTIVAR_VISION=1, FORJA_VISION_URL queda vacía y esas rutas responden 503: no se activa sin la asesoría.
-# Ojo: hay que repetir la bandera en cada despliegue posterior, o la visión se vuelve a apagar.
+# Nace apagada (esas rutas responden 503) y no se enciende sin la asesoría. Sin la variable, un despliegue la deja
+# como estaba; ACTIVAR_VISION=0 la apaga.
 #
 # Los secretos se generan la primera vez y se guardan en infra/azure/.env.azure (ignorado por git). Guarda una
 # copia fuera del portátil: sin FORJA_CIFRADO_CLAVE_ACTUAL los datos cifrados de la base no se pueden leer.
@@ -25,7 +25,7 @@ REGION=${REGION:-spaincentral}
 # o la primera petición de la app dan 503. Con 1 siempre responde; cuesta ~10 $/mes del crédito de estudiante.
 REPLICAS_MINIMAS=${REPLICAS_MINIMAS:-1}
 SOLO_VISION=${SOLO_VISION:-0}
-ACTIVAR_VISION=${ACTIVAR_VISION:-0}
+ACTIVAR_VISION=${ACTIVAR_VISION:-} # 1 enciende, 0 apaga, sin poner se queda como esté
 SECRETOS=.env.azure
 RAIZ=$(git rev-parse --show-toplevel)
 
@@ -104,8 +104,15 @@ existe az containerapp env show -g "$GRUPO" -n "$ENTORNO" ||
 	az containerapp env create -g "$GRUPO" -n "$ENTORNO" -l "$REGION" -o none
 DOMINIO=$(az containerapp env show -g "$GRUPO" -n "$ENTORNO" --query properties.defaultDomain -o tsv)
 URL="https://$APP.$DOMINIO"
-URL_VISION=""
-[ "$ACTIVAR_VISION" = 1 ] && URL_VISION="https://$APP_VISION.internal.$DOMINIO"
+case "$ACTIVAR_VISION" in
+1) URL_VISION="https://$APP_VISION.internal.$DOMINIO" ;;
+0) URL_VISION="" ;;
+*) URL_VISION=$(az containerapp show -g "$GRUPO" -n "$APP" \
+	--query "properties.template.containers[0].env[?name=='FORJA_VISION_URL'].value | [0]" -o tsv 2>/dev/null || true) ;;
+esac
+if [ "$SOLO_VISION" = 1 ] && ! existe az containerapp show -g "$GRUPO" -n "$APP"; then
+	echo "SOLO_VISION=1 necesita que $APP ya exista: despliega primero sin esa variable"; exit 1
+fi
 
 echo "→ App $APP_VISION (solo interna, escala a cero)"
 IMAGEN_VISION="$REGISTRO.azurecr.io/forja-vision:$VERSION"

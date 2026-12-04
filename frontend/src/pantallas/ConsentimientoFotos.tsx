@@ -19,7 +19,7 @@ export const PUNTOS_FOTOS = [
     texto:
       'Si haces una, viaja cifrada a un servidor de Forja en Azure (UE), se analiza en memoria y se descarta. No va a tu galería, a ninguna base de datos ni a los registros técnicos.',
   },
-  { titulo: 'Para qué', texto: 'Para desempatar entre ejercicios equivalentes de tu plan. Son heurísticas de entrenadores, no ciencia.' },
+  { titulo: 'Para qué', texto: 'Para desempatar entre ejercicios equivalentes de tu plan. Son heurísticas de entrenadores, no ciencia. Si pides «Explícamelo», las razones de ese ejercicio, que pueden mencionar tus tramos, las redacta un modelo en un equipo del responsable y se borran con el trabajo, como mucho dos días después.' },
   { titulo: 'Cómo se guarda', texto: 'Los tramos van cifrados y ligados a tu cuenta, hasta que lo retires o borres la cuenta. Solo para mayores de edad.' },
   { titulo: 'Si no lo das', texto: 'La app sigue funcionando: tu plan se arma sin tener en cuenta las proporciones.' },
   { titulo: 'Si te arrepientes', texto: 'Retirarlo es igual de fácil, en la misma pantalla, y borra los tramos. Lo hecho antes sigue siendo válido.' },
