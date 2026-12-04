@@ -2,6 +2,12 @@
 
 ## [Sin publicar]
 
+## [0.1.11] - 2026-12-04
+- Nuevo ejercicio: sentadilla búlgara con mancuernas.
+- La extensión de tríceps por encima de la cabeza y el gemelo de pie, con mancuernas, pasan a nivel de evidencia C: lo medido fue otra variante.
+- El % de grasa ya no se recomienda para seguir tu tendencia: la fórmula puede no recoger los cambios.
+- Los planes que generes pueden cambiar: hay un ejercicio más y se penaliza algo más repetir el mismo.
+
 ## [0.1.10] - 2026-12-04
 - Las sesiones admiten hasta 25 series (antes 20): con 90 minutos el plan ya no se queda en menos de una hora. Regenera tu plan para notarlo.
 - La confirmación de «Regenerar» avisa de que sin cambios sale el mismo plan y que para otros ejercicios está «Más variedad».
