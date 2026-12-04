@@ -15,6 +15,7 @@ import { cabeJuntoAlCuerpo } from '../plan/anchoFicha';
 import { etiquetaMusculo } from '../plan/musculos';
 import { NOMBRE_ESTADO, numeroDeOrden, prescripcion } from '../plan/plan';
 import { textoDolorRepetido, useDolorRepetido } from '../plan/dolorRepetido';
+import { Explicacion } from '../plan/Explicacion';
 import { usePorQue } from '../plan/porQue';
 import { trozosFuente } from '../plan/referencias';
 import { useCargasSiguientes } from '../registro/sincronizacion';
@@ -123,7 +124,10 @@ function PorQue({ plan, dia, idExterno }: PropsEjercicio & { plan: string }) {
           razones.length === 0 ? (
             <Texto tono="secundario">No hay razones guardadas para este ejercicio.</Texto>
           ) : (
-            razones.map((r) => <FilaRazon key={`${r.codigo}-${r.texto}`} razon={r} />)
+            <>
+              {razones.map((r) => <FilaRazon key={`${r.codigo}-${r.texto}`} razon={r} />)}
+              <Explicacion dia={dia} idExterno={idExterno} razones={razones} />
+            </>
           )
         }
       </ConConsulta>

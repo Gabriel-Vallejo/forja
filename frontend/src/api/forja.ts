@@ -15,6 +15,7 @@ import {
   esquemaProporciones,
   esquemaTextoLibre,
   esquemaTrabajo,
+  esquemaTrabajoEncolado,
   type TextoLibre,
   type Trabajo,
   type AnalisisPose,
@@ -141,6 +142,8 @@ export interface ApiForja {
   /** «Cuéntame»: la misma `clave` con el mismo texto no encola dos trabajos. */
   contarLimitaciones(texto: string, clave: string): Promise<TextoLibre>;
   trabajo(uuid: string): Promise<Trabajo>;
+  /** Encola la explicación de un ejercicio del plan y devuelve el trabajo. */
+  pedirExplicacion(dia: number, idExterno: string): Promise<string>;
   crearRestriccion(datos: DatosRestriccion): Promise<Restriccion>;
   actualizarRestriccion(uuid: string, datos: DatosRestriccion): Promise<Restriccion>;
   borrarRestriccion(uuid: string): Promise<void>;
@@ -326,6 +329,10 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
     contarLimitaciones: (texto, clave) =>
       cliente.pedir({ metodo: 'POST', ruta: '/api/v1/limitaciones/texto', cuerpo: { texto }, cabeceras: { 'Idempotency-Key': clave }, esquema: esquemaTextoLibre }),
     trabajo: (uuid) => cliente.pedir({ ruta: `/api/v1/trabajos/${encodeURIComponent(uuid)}`, esquema: esquemaTrabajo }),
+    async pedirExplicacion(dia, idExterno) {
+      const ruta = `/api/v1/planes/actual/ejercicios/${dia}/${encodeURIComponent(idExterno)}/explicacion`;
+      return (await cliente.pedir({ metodo: 'POST', ruta, esquema: esquemaTrabajoEncolado })).trabajo;
+    },
     restricciones: () => cliente.pedir({ ruta: '/api/v1/restricciones', esquema: esquemaRestricciones }),
     crearRestriccion: (datos) =>
       cliente.pedir({ metodo: 'POST', ruta: '/api/v1/restricciones', cuerpo: datos, esquema: esquemaRestriccion }),

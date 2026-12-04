@@ -104,6 +104,7 @@ export function apiFalsa(cambios: Partial<ApiForja> = {}): jest.Mocked<ApiForja>
     actualizarRestriccion: jest.fn().mockResolvedValue(restriccion()),
     borrarRestriccion: jest.fn().mockResolvedValue(undefined),
     efectoRestricciones: jest.fn().mockResolvedValue([]),
+    pedirExplicacion: jest.fn().mockResolvedValue('0193a3c4-7b2e-7c1d-9f00-00000000beef'),
     contarLimitaciones: jest.fn().mockResolvedValue({ banderas: [], trabajo: '0193a3c4-7b2e-7c1d-9f00-00000000beef' }),
     trabajo: jest.fn().mockResolvedValue({ uuid: '0193a3c4-7b2e-7c1d-9f00-00000000beef', tipo: 'transcribir_limitaciones', estado: 'pendiente', resultado: null }),
     tieneConsentimientoMedidas: jest.fn().mockResolvedValue(false),
