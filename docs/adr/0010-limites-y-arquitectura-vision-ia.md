@@ -15,7 +15,7 @@ Son heurísticas (H) o propuestas propias (P). Ningún estudio fija un máximo r
 | Series fraccionales (secundario = 0,5) por músculo y semana | ≤ 20 | `volumen.maximo` | H |
 | Series directas por músculo y día | ≤ 6 | `sesion.series-maximas-por-musculo-y-dia` | H |
 | Series fraccionales por músculo y día | ≤ 11 | `sesion.series-fraccionales-maximas-por-musculo-y-dia` | H/P (preprint) |
-| Series por sesión | ≤ 20 | `sesion.series-maximas-por-sesion` | H |
+| Series por sesión | ≤ 25 (era 20 hasta el 2026-12-04: cortaba las sesiones de 90 min en ~58) | `sesion.series-maximas-por-sesion` | H |
 | Ejercicios por sesión | ≤ 8 | `sesion.ejercicios-maximos` | H |
 | Series por ejercicio y día | 2-5 | `sesion.series-*-por-ejercicio` | H |
 | Series por patrón y día (salvo aislamiento, core, acarreo, pliometría, movilidad y cardio) | ≤ 6 | `sesion.series-maximas-por-patron-y-dia` | H |

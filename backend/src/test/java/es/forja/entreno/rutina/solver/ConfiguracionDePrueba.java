@@ -32,7 +32,7 @@ public final class ConfiguracionDePrueba {
 								new ConfiguracionRutina.Rango(6, 10, 20))),
 				new ConfiguracionRutina.Basicos(PATRONES_PRINCIPALES),
 				new ConfiguracionRutina.Tiempos(40, 90, 120),
-				new ConfiguracionRutina.Sesion(2, 5, 3, 8, 2, 50, 6, 6, 20, 11, 2, 10, 4),
+				new ConfiguracionRutina.Sesion(2, 5, 3, 8, 2, 50, 6, 6, 25, 11, 2, 10, 4),
 				new ConfiguracionRutina.Solver(1.0, 0.2, 1, 42));
 	}
 

@@ -76,7 +76,7 @@ forja:
       porcentaje-minimo-del-tiempo: 50   # ninguna sesión por debajo, salvo que falten candidatos
       series-maximas-por-patron-y-dia: 6 # pasadas ~6 series de un patrón en una sesión suman fatiga y poco estímulo (heurística de entrenadores): el volumen semanal se reparte entre días
       series-maximas-por-musculo-y-dia: 6 # series donde un músculo es primario en una sesión, aislamiento incluido: sin él «enfocar» isquios metía 4 de curl sentado + 5 de tumbado el mismo día (heurística de entrenadores, nivel H)
-      series-maximas-por-sesion: 20       # pasadas ~16-20 series efectivas a RIR 1-2 en una sesión, la fatiga sistémica manda sobre el estímulo (heurística de entrenadores, nivel H)
+      series-maximas-por-sesion: 25       # con 20, una sesión de 90 min se quedaba en ~58 y varios músculos por debajo del objetivo; con 25, ~70 min (heurística de entrenadores, nivel H)
       # Topes duros del ADR 0010 §1, también en las dos relajaciones del generador.
       series-fraccionales-maximas-por-musculo-y-dia: 11 # secundarios a 0,5; nivel H/P (preprint visto solo por resumen)
       basicos-pesados-maximos: 2          # compuestos con carga axial por sesión (nivel H)
