@@ -1,7 +1,7 @@
 # Fase 2 → v0.2 «Cuerpo y estándares»: diseño
 
 - **Fecha:** 2026-12-04
-- **Estado:** pendiente de aprobación de Gabriel
+- **Estado:** aprobado por Gabriel el 2026-12-04. [Plan](../plans/2026-12-04-fase-2.md)
 - **Manda sobre este documento:** [PRD](../../PRD.md), [ADR 0007](../../adr/0007-motor-de-seleccion-de-ejercicios.md) y [ADR 0010](../../adr/0010-limites-y-arquitectura-vision-ia.md). Aquí solo está lo que falta para publicar la v0.2.
 
 ## Intención
