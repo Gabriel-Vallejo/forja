@@ -55,7 +55,7 @@ Los resultados versionados están en `eval/resultados/` y el CI falla si un umbr
 - Coste de la cesta frente a una cesta manual: pendiente
 
 ## ◆ Descargar
-- **v0.1.9:** [APK para Android](https://github.com/Gabriel-Vallejo/forja/releases/latest/download/forja-0.1.9.apk) (habla con el backend en Azure). Para instalarlo, permite «instalar apps de origen desconocido».
+- **v0.1.10:** [APK para Android](https://github.com/Gabriel-Vallejo/forja/releases/latest/download/forja-0.1.10.apk) (habla con el backend en Azure). Para instalarlo, permite «instalar apps de origen desconocido».
 - Con la v1.0, también la versión de PC.
 
 ## ◆ Arrancar

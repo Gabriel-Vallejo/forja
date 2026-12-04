@@ -2,6 +2,13 @@
 
 ## [Sin publicar]
 
+## [0.1.10] - 2026-12-04
+- Las sesiones admiten hasta 25 series (antes 20): con 90 minutos el plan ya no se queda en menos de una hora. Regenera tu plan para notarlo.
+- La confirmación de «Regenerar» avisa de que sin cambios sale el mismo plan y que para otros ejercicios está «Más variedad».
+- La vista previa de un ajuste dice cuánto dura el plan.
+- En pantallas estrechas la figura de la ficha baja y el nombre no se parte.
+- Backend: la documentación de la API carga sus iconos.
+
 ## [0.1.9] - 2026-12-04
 - Si añades o corriges una serie justo cuando se confirma la sesión, ya no se queda sin enviar.
 - La copia de «Descargar mis datos» se borra del móvil al cerrar sesión, al borrar la cuenta o si la sesión caduca.
