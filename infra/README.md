@@ -33,6 +33,8 @@ docker compose exec ollama ollama pull qwen3.5:9b   # la primera vez
 ```
 El compose pide además las variables del perfil `dev` en `.env` aunque no se levanten.
 
+Arranque en frío: `infra/azure/medir_frio.sh` (espera a 0 réplicas y cronometra; unos 6 min por vuelta).
+
 ## ◆ Límites conocidos
 - MySQL acepta conexiones de cualquier servicio de Azure (regla `0.0.0.0`), con TLS y contraseña larga. La red privada (VNet) llega con la IaC en la fase 5.
 - El dominio de correo gestionado por Azure envía como mucho 10 correos por hora. Con un dominio propio verificado se puede pedir más.
