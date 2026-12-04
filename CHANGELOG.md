@@ -2,6 +2,14 @@
 
 ## [Sin publicar]
 
+## [0.1.9] - 2026-12-04
+- Si añades o corriges una serie justo cuando se confirma la sesión, ya no se queda sin enviar.
+- La copia de «Descargar mis datos» se borra del móvil al cerrar sesión, al borrar la cuenta o si la sesión caduca.
+- Si falla la carga de tus datos en el resultado del rango, sale el error con «Reintentar» y no «completa tu perfil».
+- «Por qué este ejercicio» ya no justifica un ejercicio que tus limitaciones han retirado, ni responde con un bloqueo activo.
+- Si el solver no halla plan a la primera, lo reintenta con más margen y, si no, lo explica.
+- Backend: topes de tamaño y límites del worker más estrictos, contrato del escáner endurecido y un texto de limitaciones que no llega a encolarse ya no levanta un bloqueo anterior.
+
 ## [0.1.8] - 2026-12-04
 - Si el servidor dice que ahora no entrenes (bandera roja), la app lo enseña y ya no tira del plan guardado; y el plan dice qué ejercicios dejan fuera tus limitaciones.
 - Si subes de días y ajustas el plan, el día nuevo se llena como los demás; antes salía con la mitad de series.
