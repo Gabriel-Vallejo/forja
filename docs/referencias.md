@@ -118,6 +118,25 @@ Comprobadas el 2026-11-28 contra el registro y el resumen de PubMed (E-utilities
 
 - Delphi con entrenadores: define la descarga como un periodo de menos estrés de entreno. Nivel D.
 
+## Palancas, movilidad, dolor y LLM (ADR 0007)
+
+Comprobadas en PubMed el 2026-12-04 (resumen, no texto completo).
+
+**Fuglsang EI, Telling AS, Sørensen H (2017).** Effect of ankle mobility and segment ratios on trunk lean in the barbell back squat. *J Strength Cond Res* 31(11):3024-3033. [doi:10.1519/JSC.0000000000001872](https://doi.org/10.1519/JSC.0000000000001872) · PMID 28301442.
+11 hombres: más dorsiflexión, tronco más recto; sin correlación significativa con los ratios de segmentos.
+
+**Berglund L, Öhberg F, Strömbäck E, Papacosta D (2024).** Are anthropometric measures, range of motion, or movement control tests associated with lumbopelvic flexion during barbell back squats? *Int J Sports Phys Ther* 19(9):1097-1107. [doi:10.26603/001c.122637](https://doi.org/10.26603/001c.122637) · PMID 39229451.
+18 levantadores: **mide la flexión lumbopélvica, no la inclinación del tronco**. La antropometría no se asoció; más dorsiflexión se asoció a **más** flexión lumbopélvica.
+
+**Powden CJ, Hoch JM, Hoch MC (2015).** Reliability and minimal detectable change of the weight-bearing lunge test: a systematic review. *Man Ther* 20(4):524-532. [doi:10.1016/j.math.2015.01.004](https://doi.org/10.1016/j.math.2015.01.004) · PMID 25704110.
+Cambio mínimo detectable de la rodilla a la pared: 1,6 cm entre evaluadores y 1,9 cm el mismo evaluador. La correlación r ≈ 0,69 con la profundidad que cita el ADR 0007 **no sale de aquí y no he localizado su fuente**.
+
+**Smith BE, Hendrick P, Smith TO, et al. (2017).** Should exercises be painful in the management of chronic musculoskeletal pain? A systematic review and meta-analysis. *Br J Sports Med* 51(23):1679-1687. [doi:10.1136/bjsports-2016-097383](https://doi.org/10.1136/bjsports-2016-097383) · PMID 28596288.
+Pacientes con dolor crónico: permitir dolor en el ejercicio dio una ventaja pequeña a corto plazo y ninguna diferencia clara después.
+
+**Gökmen MY, Maden M, Zengin O (2026).** Prompt framing modulates safety in shoulder and elbow red-flag vignettes: a large language model study. *Diagnostics* 16(10):1439. [doi:10.3390/diagnostics16101439](https://doi.org/10.3390/diagnostics16101439) · PMID 42196805.
+Viñetas ficticias de hombro y codo con un solo modelo: se quedó corto en la urgencia en el 26 % de las respuestas con bandera roja en total y en el 42 % con la pregunta formulada como paciente (25 % como médico general, 12,5 % como especialista).
+
 ## Listas de sustancias y alertas
 
 - **BOE-A-2025-25042**, lista de sustancias y métodos prohibidos en el deporte (2026): [XML](https://www.boe.es/diario_boe/xml.php?id=BOE-A-2025-25042). Leída el 2026-11-28.

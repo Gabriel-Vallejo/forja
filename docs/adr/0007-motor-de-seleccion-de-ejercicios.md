@@ -17,7 +17,7 @@ La investigación de fase 1 (coach, fisio, médico y biomecánico; seis áreas, 
 - **Un LLM no puede decidir sobre salud:** pasa por alto entre el 26 y el 42 % de las banderas rojas cuando el texto lo escribe un paciente (Gökmen 2026).
 - **La frontera legal la marca la finalidad.** Una app de fitness que elige ejercicios compatibles con lo que el usuario declara no es producto sanitario. Si «rehabilita», «alivia el dolor» o «detecta atrofias», se acerca a clase IIa según la MDCG 2019-11 rev.1.
 
-El informe completo con fuentes y nivel de evidencia es interno. Las citas clave se pasarán a [docs/referencias.md](../referencias.md) en la fase 1.
+El informe completo con fuentes y nivel de evidencia es interno. Las citas clave están en [docs/referencias.md](../referencias.md) (ver la enmienda del 2026-12-04).
 
 ## Decisión
 **El motor de selección, de más a menos peso:**
@@ -87,3 +87,9 @@ El informe completo con fuentes y nivel de evidencia es interno. Las citas clave
 ## Enmienda (2026-11-17): el backend recuerda el bloqueo
 
 El PRD pide que, con una bandera roja, la app no genere la rutina. Para que no dependa del cliente, `POST /banderas` y `POST /cribado` guardan **solo el nivel del resultado** (`urgencias_hoy`, `profesional_en_dias` o `parar_urgencias`) y la fecha, cifrados como `restriccion.datos` (`bloqueo_salud`, una fila por usuario y origen); las respuestas siguen sin guardarse. Cada cuestionario levanta solo su bloqueo, y `POST /rutinas/generar` responde 409 `bandera_roja_activa` mientras haya alguno. Revocar el consentimiento `limitaciones` o borrar la cuenta lo borra (RF-46).
+
+## Enmienda (2026-12-04): lo que dicen de verdad dos citas
+Al pasar las citas a [referencias.md](../referencias.md) no cuadraron estas frases del contexto; la decisión no cambia.
+- **Berglund 2024** no mide la inclinación del tronco, sino la flexión lumbopélvica. Que los ratios no predicen la inclinación del tronco se apoya solo en Fuglsang 2017 (11 hombres).
+- **Gökmen 2026:** el 26 % es el total de las tres formas de preguntar y el 42 % la de paciente, en viñetas de hombro y codo con un solo modelo; no es «entre el 26 y el 42 % cuando lo escribe un paciente».
+- La **r ≈ 0,69** entre la rodilla a la pared y la profundidad queda sin fuente localizada. El error mínimo detectable (1,6-1,9 cm) es de Powden 2015.
