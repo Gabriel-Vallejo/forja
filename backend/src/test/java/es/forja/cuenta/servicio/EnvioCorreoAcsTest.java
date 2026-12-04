@@ -79,6 +79,15 @@ class EnvioCorreoAcsTest {
 	}
 
 	@Test
+	void sinRemitenteOSinUrlDeEnlacesNoArranca() {
+		String cadena = "endpoint=https://x.communication.azure.com/;accesskey=Y2xhdmU=";
+		assertThatThrownBy(() -> EnvioCorreoAcs.desde(new PropiedadesCorreo(cadena, "", "https://a"), JSON))
+				.isInstanceOf(IllegalStateException.class);
+		assertThatThrownBy(() -> EnvioCorreoAcs.desde(new PropiedadesCorreo(cadena, "r@x", " "), JSON))
+				.isInstanceOf(IllegalStateException.class);
+	}
+
+	@Test
 	void unaCadenaDeConexionSinClaveNoArranca() {
 		assertThatThrownBy(() -> EnvioCorreoAcs.desde(
 				new PropiedadesCorreo("endpoint=https://x.communication.azure.com/", "r@x", "https://a"), JSON))

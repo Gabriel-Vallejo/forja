@@ -14,14 +14,26 @@ from pydantic import ValidationError
 from forja_vision.core.errores import ErrorTrabajo
 from forja_vision.llm.ollama import ClienteOllama
 from forja_vision.llm.referencias import lista_blanca
-from forja_vision.ocr.normalizador import contiene_frase, normalizar
+from forja_vision.ocr.normalizador import normalizar
 from forja_vision.schemas.trabajos import MAX_EXPLICACION, CargaExplicacion, ResultadoExplicacion
 
 _CIFRA = re.compile(r"\d+(?:[.,]\d+)?")
 _DOI_O_URL = re.compile(r"10\.\d{4,9}/|https?://|www\.|\bdoi\b", re.IGNORECASE)
 PALABRAS_PROHIBIDAS = frozenset({"cura", "curan", "curar", "trata", "tratan", "tratar", "tratamiento"})
-RAICES_PROHIBIDAS = ("rehabilit", "alivi", "corrig", "corrige", "previen", "preven", "diagnostic", "detect")
-FRASES_PROHIBIDAS = ("seguro para tu lesion", "libre de dopaje")
+# Al menos lo mismo que rechaza ValidadorResultados en el backend.
+RAICES_PROHIBIDAS = (
+    "rehabilit",
+    "alivi",
+    "corrig",
+    "correg",
+    "correccion",
+    "curar",
+    "previen",
+    "preven",
+    "diagnostic",
+    "detect",
+)
+_FRASES_PROHIBIDAS = re.compile(r"\bseguro para (tu|tus)\b|\blibre de dopaje\b|\bevit\w*\s+(la\s+|las\s+)?lesion")
 
 SISTEMA = """Redactas en español, de tú y en 2-4 frases, por qué se ha elegido un ejercicio en una rutina de
 gimnasio. Usa solo los hechos que se te dan: no añadas cifras, porcentajes, estudios, enlaces ni DOI. Puedes apoyarte
@@ -60,7 +72,7 @@ def termino_prohibido(texto: str) -> bool:
     tokens = normalizado.split()
     if any(t in PALABRAS_PROHIBIDAS or t.startswith(RAICES_PROHIBIDAS) for t in tokens):
         return True
-    return any(contiene_frase(normalizado, f) for f in FRASES_PROHIBIDAS)
+    return bool(_FRASES_PROHIBIDAS.search(normalizado))
 
 
 def _cifras(texto: str) -> set[str]:

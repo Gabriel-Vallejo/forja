@@ -7,6 +7,7 @@ import pytest
 
 from forja_vision.core.errores import ErrorTrabajo
 from forja_vision.llm import explicacion, referencias, transcripcion
+from forja_vision.llm.explicacion import termino_prohibido
 from forja_vision.llm.lexicos import cita_literal
 from forja_vision.llm.ollama import ClienteOllama
 from forja_vision.schemas.trabajos import CargaExplicacion, ResultadoTranscripcion
@@ -242,3 +243,11 @@ def test_lista_blanca_sale_de_referencias_md(tmp_path):
     destino = tmp_path / "r.json"
     assert set(referencias.generar(destino=destino)) == blanca  # el JSON versionado está al día
     assert referencias.extraer_dois("[x](https://doi.org/10.1234/AB)") == ["10.1234/ab"]
+
+
+@pytest.mark.parametrize(
+    "texto",
+    ["Es seguro para tus rodillas.", "Ayuda a evitar lesiones.", "Es una corrección postural.", "Sirve para curarse."],
+)
+def test_el_worker_rechaza_lo_mismo_que_el_backend(texto):
+    assert termino_prohibido(texto)

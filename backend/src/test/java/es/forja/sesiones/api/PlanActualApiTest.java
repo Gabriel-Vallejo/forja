@@ -139,7 +139,20 @@ class PlanActualApiTest extends SoporteSesiones {
 		});
 		assertThat(contar("SELECT COUNT(*) FROM ejercicio_plan ep JOIN plan_version p ON p.id = ep.plan_version_id "
 				+ "WHERE p.uuid = UUID_TO_BIN(?)", version)).isEqualTo(filas);
-		consultar("/api/v1/progresion/" + quitados.iterator().next(), cliente).andExpect(status().isConflict())
+		String quitado = quitados.iterator().next();
+		int diaQuitado = 0;
+		for (JsonNode d : antes.get("dias")) {
+			for (JsonNode e : d.get("ejercicios")) {
+				if (e.get("idExterno").asString().equals(quitado)) {
+					diaQuitado = d.get("dia").asInt();
+				}
+			}
+		}
+		consultar(RUTA_PLAN_ACTUAL + "/ejercicios/" + diaQuitado + "/" + quitado + "/por-que", cliente)
+				.andExpect(status().isConflict())
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.codigo")
+						.value("ejercicio_no_compatible"));
+		consultar("/api/v1/progresion/" + quitado, cliente).andExpect(status().isConflict())
 				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.codigo")
 						.value("ejercicio_no_compatible"));
 	}
@@ -181,6 +194,7 @@ class PlanActualApiTest extends SoporteSesiones {
 
 		consultar(RUTA_PLAN_ACTUAL, cliente).andExpect(status().isConflict());
 		consultar("/api/v1/progresion/" + id, cliente).andExpect(status().isConflict());
+		consultar(RUTA_PLAN_ACTUAL + "/ejercicios/1/" + id + "/por-que", cliente).andExpect(status().isConflict());
 	}
 
 	@Test

@@ -75,11 +75,15 @@ public final class EnvioCorreoAcs implements EnvioCorreo, DisposableBean {
 				clave = valor;
 			}
 		}
-		if (endpoint == null || clave == null || p.remitente() == null || p.urlEnlaces() == null) {
+		if (vacio(endpoint) || vacio(clave) || vacio(p.remitente()) || vacio(p.urlEnlaces())) {
 			throw new IllegalStateException("forja.correo: faltan endpoint, accesskey, remitente o url-enlaces");
 		}
 		return new EnvioCorreoAcs(URI.create(endpoint), Base64.getDecoder().decode(clave), p.remitente(),
 				p.urlEnlaces(), json, Clock.systemUTC());
+	}
+
+	private static boolean vacio(String texto) {
+		return texto == null || texto.isBlank();
 	}
 
 	@Override

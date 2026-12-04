@@ -25,6 +25,7 @@ import es.forja.entreno.rutina.servicio.PropiedadesRutina;
 import es.forja.entreno.rutina.servicio.ServicioRutina;
 import es.forja.entreno.rutina.solver.ReglasExplicadas;
 import es.forja.entreno.rutina.solver.ReglasExplicadas.Contexto;
+import es.forja.restricciones.bloqueo.ServicioBloqueo;
 import es.forja.restricciones.filtro.Decision;
 import es.forja.restricciones.filtro.FiltroRestricciones;
 import es.forja.restricciones.modelo.Restriccion;
@@ -49,10 +50,12 @@ public class ServicioPorQue {
 	private final ServicioProporciones proporciones;
 	private final ConfiguracionRutina config;
 	private final JsonMapper json;
+	private final ServicioBloqueo bloqueo;
 
 	public ServicioPorQue(PlanRepositorio planes, UsuarioRepositorio usuarios, ServicioRutina rutina,
 			ServicioRestricciones restricciones, ServicioMovilidad movilidad, ServicioProporciones proporciones,
-			PropiedadesRutina propiedades, JsonMapper json) {
+			PropiedadesRutina propiedades, JsonMapper json, ServicioBloqueo bloqueo) {
+		this.bloqueo = bloqueo;
 		this.planes = planes;
 		this.usuarios = usuarios;
 		this.rutina = rutina;
@@ -63,7 +66,9 @@ public class ServicioPorQue {
 		this.json = json;
 	}
 
+	/** Con bloqueo, o si las limitaciones de ahora retiran el ejercicio, 409: no se justifica lo que ya no se propone. */
 	public PorQueEjercicio calcular(UUID usuario, int dia, String idExterno) {
+		bloqueo.exigirSinBloqueo(usuario, ServicioBloqueo.MENSAJE_ENTRENAR);
 		long usuarioId = usuarios.porUuid(usuario)
 				.orElseThrow(() -> ErrorNegocio.noAutenticado("La sesión ya no es válida.")).id();
 		CabeceraPlan cabecera = planes.ultimo(usuarioId)
@@ -78,6 +83,10 @@ public class ServicioPorQue {
 		if (ejercicio == null) {
 			// Ya no es un curado del catálogo: no hay reglas con las que explicarlo.
 			return new PorQueEjercicio(idExterno, dia, List.of());
+		}
+		if (!FiltroRestricciones.cumple(ejercicio.candidato(), restricciones.paraLaRutina(usuario))) {
+			throw ErrorNegocio.conflicto("Con tus limitaciones de ahora este ejercicio no encaja en tu plan.",
+					ServicioPlan.NO_COMPATIBLE);
 		}
 		TrazaGuardada traza = json.readValue(planes.traza(cabecera.id()), TrazaGuardada.class);
 		Map<String, Long> terminos = traza.contribuciones().stream().filter(c -> c.idExterno().equals(idExterno))

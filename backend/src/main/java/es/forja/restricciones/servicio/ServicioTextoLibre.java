@@ -62,12 +62,14 @@ public class ServicioTextoLibre {
 		limitador.exigirPorClave(ACCION, usuario.toString(), TEXTOS_POR_VENTANA, VENTANA);
 		List<BanderaTexto> banderas = vision.banderas(texto);
 		NivelBloqueo nivel = banderas.stream().map(ServicioTextoLibre::nivel).max(Enum::compareTo).orElse(null);
-		bloqueo.registrar(usuarioId, OrigenBloqueo.TEXTO, nivel);
 		if (nivel != null) {
+			bloqueo.registrar(usuarioId, OrigenBloqueo.TEXTO, nivel);
 			return new Resultado(banderas, null);
 		}
 		UUID trabajo = trabajos.crear(usuarioId, TipoTrabajo.TRANSCRIBIR_LIMITACIONES, new CargaTranscripcion(texto),
 				clave == null ? null : claveDe(clave, texto));
+		// El bloqueo anterior se levanta solo con el texto nuevo ya encolado: un 429 no puede quitarlo.
+		bloqueo.registrar(usuarioId, OrigenBloqueo.TEXTO, null);
 		return new Resultado(List.of(), trabajo);
 	}
 
