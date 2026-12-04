@@ -59,7 +59,11 @@ export function RangoDetalle({ ejercicio, levantamiento, peso, repeticiones }: P
   const medidas = useMedidas(consentimiento.data === true);
   const cargando =
     estandares.isPending || datos.isPending || consentimiento.isPending || (consentimiento.data === true && medidas.isPending);
-  const error = estandares.error ?? datos.error;
+  // Si falla el consentimiento o las medidas no es que falte el peso: es un error, y se reintenta todo.
+  const conMedidas = consentimiento.data === true;
+  const error = estandares.error ?? datos.error ?? consentimiento.error ?? (conMedidas ? medidas.error : null);
+  const reintentar = () =>
+    void Promise.all([estandares.refetch(), datos.refetch(), consentimiento.refetch(), ...(conMedidas ? [medidas.refetch()] : [])]);
 
   if (cargando || error) {
     return (
@@ -67,7 +71,7 @@ export function RangoDetalle({ ejercicio, levantamiento, peso, repeticiones }: P
         {error ? (
           <>
             <Aviso tipo="error" mensaje={mensajeDeError(error)} />
-            <Boton variante="secundario" etiqueta="Reintentar" onPress={() => void Promise.all([estandares.refetch(), datos.refetch()])} />
+            <Boton variante="secundario" etiqueta="Reintentar" onPress={reintentar} />
           </>
         ) : (
           <Texto tono="secundario">Cargando…</Texto>

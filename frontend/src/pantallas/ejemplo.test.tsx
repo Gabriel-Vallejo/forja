@@ -121,6 +121,20 @@ describe('Resultado del rango', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/perfil-datos');
   });
 
+  test.each(['tieneConsentimientoMedidas', 'medidas'] as const)('si falla %s es un error con reintento, no un perfil incompleto', async (consulta) => {
+    const falla = jest.fn().mockRejectedValue(new ErrorApi(500, 'x'));
+    await renderizar(
+      <RangoDetalle ejercicio="Press de banca con barra" levantamiento="banca" peso={80} repeticiones={5} />,
+      conPerfil({ [consulta]: falla }),
+    );
+
+    await screen.findByRole('button', { name: 'Reintentar' });
+    expect(screen.queryByRole('button', { name: 'Completar mi perfil' })).toBeNull();
+    const antes = falla.mock.calls.length;
+    await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(falla.mock.calls.length).toBeGreaterThan(antes);
+  });
+
   test('sin tabla para su peso lo dice en vez de dar un rango', async () => {
     await renderizar(
       <RangoDetalle ejercicio="Press de banca con barra" levantamiento="banca" peso={80} repeticiones={5} />,
