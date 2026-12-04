@@ -158,7 +158,7 @@ describe('Foto de proporciones', () => {
     const api = conFotos([], { analizarFoto: jest.fn().mockResolvedValue(analisis('corto')) });
     await renderizar(<Proporciones />, api);
     await fireEvent.press(await screen.findByRole('button', { name: 'Hacer la foto' }));
-    jest.useFakeTimers();
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
     await fireEvent.press(screen.getByRole('button', { name: 'Disparar en 10 s' }));
 
     expect(api.analizarFoto).not.toHaveBeenCalled();

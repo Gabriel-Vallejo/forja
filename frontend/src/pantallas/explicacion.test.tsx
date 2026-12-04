@@ -40,7 +40,7 @@ describe('Explicación de un ejercicio', () => {
   });
 
   test('a los 60 s avisa de que puede tardar', async () => {
-    jest.useFakeTimers();
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
     await montar();
     await waitFor(() => expect(screen.getByText('Redactando…')).toBeOnTheScreen());
 

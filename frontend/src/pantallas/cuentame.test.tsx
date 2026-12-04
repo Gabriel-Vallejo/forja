@@ -40,7 +40,7 @@ describe('Cuéntame', () => {
   });
 
   test('sin banderas espera, y a los 60 s avisa de que puede tardar', async () => {
-    jest.useFakeTimers();
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
     await contar(con());
 
     expect(await screen.findByText('Leyendo lo que has escrito…')).toBeOnTheScreen();
