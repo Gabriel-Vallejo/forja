@@ -8,7 +8,8 @@ import es.forja.entreno.perfil.modelo.Sexo;
 
 /**
  * % de grasa por la fórmula de la US Navy (medidas en cm). Es una estimación con un error típico de unos 3-4 puntos
- * ({@link #MARGEN}): se presenta siempre con él.
+ * ({@link #MARGEN}), y frente a DXA puede tener además sesgo (Foulis 2023, en {@code docs/referencias.md}): se
+ * presenta siempre con el margen.
  */
 public final class GrasaNavy {
 

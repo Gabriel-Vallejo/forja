@@ -103,12 +103,25 @@ Horas de [CONTEXT](../CONTEXT.md) §1.8 **[estimación]**. Cada versión es publ
 | Usuarios reales | 20 usuarios del gimnasio y la app en Google Play en prueba cerrada |
 | Legal | Política de privacidad, EIPD ligera y registro de actividades revisados antes de abrir; mercaapi apagado por defecto |
 
+### Del boceto, sin versión asignada
+Pantallas del [boceto](https://claude.ai/artifact/CxhwtdbdyZYnWAj3nYoHuP) (2026-11-17) que ninguna fase recoge. Los criterios y las horas son **[propuesta]**; hoy la app enseña «Próximamente» o no las enseña.
+
+| Función | Criterio de aceptación |
+|---|---|
+| Plantillas | Full body, torso-pierna, empuje-tracción-pierna e híbrido, para gimnasio, casa o peso corporal; se adaptan al material y a las limitaciones |
+| Rutina desde cero | El usuario elige los ejercicios y Forja le avisa si pasa un tope de series |
+| Sesión exprés de 30 min | Sale del solver con los ajustes del usuario y no cambia el plan guardado |
+| Entreno libre | Se añaden ejercicios sobre la marcha y las series se registran sin conexión |
+| Biblioteca de ejercicios | Búsqueda por nombre en español, músculo y material; ningún ejercicio sale con nombre en inglés |
+| Cómo se hace e historial | La ficha enseña un tutorial de una fuente con licencia comprobada (autor y licencia a la vista) y las series anteriores |
+| Personalización | Tema claro, kg o lb, descanso por defecto y avisos los días de entreno |
+
 ## 4. Requisitos funcionales
 
 ### Entrada de limitaciones y cribado
 | ID | Requisito | Versión | Respaldo |
 |---|---|---|---|
-| RF-01 | Cribado con botones tipo PAR-Q+ (o equivalente con licencia comprobada) | v0.1 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
+| RF-01 | Cribado propio con botones (7 preguntas desde ACSM 2015; el PAR-Q+ no se usa) | v0.1 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
 | RF-02 | Preguntas guiadas: zona, lado, desde cuándo, diagnóstico, restricciones de un profesional, dolor 0-10, reposo o noche, cirugías y límites por patrón | v0.1 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
 | RF-03 | Banderas rojas por palabras clave y respuestas del cribado, nunca por el LLM; el LLM puede añadir avisos, no quitarlos | v0.1 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
 | RF-04 | Perfiles que no se adaptan sin profesional (lesión medular con riesgo de disreflexia, enfermedad neuromuscular, embarazo con contraindicaciones, cardiopatía con síntomas): no se genera rutina y se explica por qué | v0.1 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
@@ -149,6 +162,14 @@ Horas de [CONTEXT](../CONTEXT.md) §1.8 **[estimación]**. Cada versión es publ
 | RF-27 | Un ejercicio que duele de forma repetida baja por la escalera; nunca se prohíbe sin preguntar | v0.1 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
 | RF-28 | Plan versionado: cada sesión guarda su `plan_version` | v0.1 | [0008](adr/0008-sincronizacion-sin-conexion.md) |
 | RF-51 | Racha semanal: una semana cuenta si entrenas tus días (los de tus ajustes); descansar no la rompe y la semana en curso no la corta hasta que acaba. Con mejor racha, días entrenados, % de días cumplidos y mapa de 12 semanas, en el día de la zona horaria del móvil | v0.1 | `GET /api/v1/progreso/resumen` |
+
+### Otras formas de entrenar (del boceto, sin versión)
+| ID | Requisito | Versión | Respaldo |
+|---|---|---|---|
+| RF-52 | Plantillas filtradas por material y restricciones, con las mismas reglas duras que el solver | sin asignar **[propuesta]** | [boceto](https://claude.ai/artifact/CxhwtdbdyZYnWAj3nYoHuP) |
+| RF-53 | Rutina desde cero, sesión exprés y entreno libre; ninguno salta el filtro de restricciones sin avisar | sin asignar **[propuesta]** | [boceto](https://claude.ai/artifact/CxhwtdbdyZYnWAj3nYoHuP) |
+| RF-54 | Biblioteca de ejercicios, tutorial (fuente con licencia) e historial por ejercicio | sin asignar **[propuesta]** | [boceto](https://claude.ai/artifact/CxhwtdbdyZYnWAj3nYoHuP), [0005](adr/0005-fuentes-de-datos.md) |
+| RF-55 | Personalización: tema, unidades, descanso por defecto y avisos de días de entreno | sin asignar **[propuesta]** | [boceto](https://claude.ai/artifact/CxhwtdbdyZYnWAj3nYoHuP) |
 
 ### Estándares y mapa
 | ID | Requisito | Versión | Respaldo |
@@ -247,14 +268,11 @@ Horas de [CONTEXT](../CONTEXT.md) §1.8 **[estimación]**. Cada versión es publ
 |---|---|---|
 | Las banderas rojas y los perfiles que no se adaptan son propuestas propias **sin revisión clínica** | Un fisio los revisa antes de la v0.2; la investigación deja además 17 huecos sin verificar | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
 | Que la app se considere producto sanitario (MDR, clase IIa según la MDCG 2019-11 rev.1) | Finalidad declarada y lista de palabras prohibidas (RNF-09) | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md), [CONTEXT](../CONTEXT.md) §1.9 |
-| Licencia del cribado tipo PAR-Q+ | Sin comprobar | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
 | El alcance: tres apps para una persona | Releases por módulo | [CONTEXT](../CONTEXT.md) §1.9 |
 | Symmetry ya da el mapa y la rutina con IA gratis en Android; BodyLeveling ocupa el eslogan de las palancas | El gancho es la explicación con fuente, no el mapa | [competencia](competencia.md) |
 | mercaapi tira de la API interna de Mercadona (art. 133 LPI) | Alcance mínimo y flag apagado en la v1.0 pública | [0005](adr/0005-fuentes-de-datos.md) |
 | Licencia de la fuente de sinónimos (PubChem) y aviso legal de CELAD y AESAN | Verificar en la fase 4 | [0005](adr/0005-fuentes-de-datos.md) |
 | Sesgo hacia arriba de los percentiles de OpenPowerlifting | Se dice junto al mapa | [0005](adr/0005-fuentes-de-datos.md) |
 | Pesos del objetivo de CP-SAT y tiempo de resolución con el catálogo | Planes revisados a mano; filtro previo y límite de tiempo | [0002](adr/0002-solver-cp-sat.md) |
-| OR-Tools nativo en la imagen Docker (glibc) | Comprobar en la fase 1 | [0002](adr/0002-solver-cp-sat.md) |
 | WebKitGTK en Linux con NVIDIA y llavero sin Secret Service | DMABUF desactivado si hace falta; Stronghold como plan B | [0006](adr/0006-version-de-pc.md) |
-| Proveedor de correo con servidores en la UE | Elegir en la fase 1 | [0009](adr/0009-autenticacion.md) |
 | Política de privacidad, EIPD, registro de actividades y caducidad de copias (30 días) | Antes de abrir la app a usuarios | [0004](adr/0004-privacidad-fotos-y-datos-de-salud.md) |

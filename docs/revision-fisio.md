@@ -65,7 +65,7 @@ Redactado por nosotros a partir de las categorías del algoritmo del ACSM (Riebe
 | Aviso en la serie si el dolor anotado es alto | Desde 7 sobre 10 | |
 | «Este ejercicio te ha dolido de forma repetida»: la app lo dice y propone cambiarlo (nunca lo quita sola) | En 2 de sus 3 últimas sesiones, alguna serie por encima de 5 sobre 10 | |
 
-El umbral de 5 sobre 10 sale del modelo de monitorización del dolor (Silbernagel y cols., Am J Sports Med 2007). Ese número lo citan resúmenes secundarios, pero no aparece en el abstract: no lo hemos comprobado en el texto completo.
+El umbral de 5 sobre 10 se apoya en el modelo de monitorización del dolor de Silbernagel (J Athl Train 2020;55:438-447, tabla 3: la actividad de carga alta es la que da 4-5 durante y 5-6 después o al día siguiente). Está descrito para tendinopatía de Aquiles; aplicarlo a cualquier ejercicio es cosa nuestra.
 
 ## 5. Tests de movilidad
 

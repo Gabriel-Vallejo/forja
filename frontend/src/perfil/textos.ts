@@ -33,7 +33,7 @@ export const ETIQUETA_OBJETIVO: Readonly<Record<ObjetivoPerfil, string>> = {
 export const NOTA_OBJETIVO = 'Hoy es una preferencia que se guarda en tu perfil: aún no cambia las series ni las repeticiones de tu plan.';
 
 export const NOTA_GRASA =
-  'Es una estimación con la fórmula de la US Navy y su margen de error ronda los 4 puntos. Úsala para ver tu tendencia, no como una medición.';
+  'Es una estimación con la fórmula de la US Navy: el error típico ronda los 4 puntos y frente a un escáner DXA puede ser mayor. No es una medición y puede no recoger tus cambios.';
 
 const num = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 1 });
 

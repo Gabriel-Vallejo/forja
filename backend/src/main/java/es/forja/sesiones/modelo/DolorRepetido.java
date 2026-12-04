@@ -14,10 +14,9 @@ import java.util.stream.Collectors;
  * {@link #SESIONES_MIRADAS} últimas sesiones, alguna serie de trabajo pasó de {@link #DOLOR_ACEPTABLE}. La app lo dice
  * y propone cambiarlo; nunca se quita sin preguntar.
  *
- * <p>Los tres números son una [propuesta], heurística y no diagnóstico. El umbral sale del modelo de monitorización
- * del dolor (Silbernagel y otros, Am J Sports Med 2007, doi:10.1177/0363546506298279), que deja seguir entrenando
- * con dolor; el «hasta 5 sobre 10» lo citan resúmenes del estudio, pero no está en el abstract: falta comprobarlo en
- * el texto completo.
+ * <p>Los tres números son una [propuesta], heurística y no diagnóstico. El «hasta 5 sobre 10» se apoya en el modelo
+ * de monitorización del dolor de Silbernagel (tabla 3 de J Athl Train 2020, doi:10.4085/1062-6050-356-19), descrito
+ * solo para tendinopatía de Aquiles; ver {@code docs/referencias.md}.
  */
 public record DolorRepetido(String idExterno, int sesionesConDolor, int sesionesMiradas) {
 

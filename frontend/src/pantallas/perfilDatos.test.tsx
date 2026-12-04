@@ -124,7 +124,7 @@ describe('Perfil manual: medidas', () => {
     expect(campo('Altura (cm)').props.value).toBe('180');
     expect(campo('Cadera (cm)').props.value).toBe('');
     expect(screen.getByText('≈ 16,1 % (± 4 puntos)')).toBeOnTheScreen();
-    expect(screen.getByText(/margen de error ronda los 4 puntos/)).toBeOnTheScreen();
+    expect(screen.getByText(/error típico ronda los 4 puntos/)).toBeOnTheScreen();
   });
 
   test('sin estimación explica qué falta según el sexo', async () => {

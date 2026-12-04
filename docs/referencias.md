@@ -73,6 +73,26 @@ Son las fuentes que cita `database/catalogo/curado.yaml` para marcar `posicion_e
 
 - **Uso en Forja:** peso muerto rumano, peso muerto con piernas rígidas y aperturas con mancuernas. Es una revisión sin ensayo del ejercicio concreto: nivel C, evidencia indirecta.
 
+Releídos los resúmenes en PubMed el 2026-12-04: las cinco afirmaciones se sostienen, con dos matices. En Kobayashi 2026 el bíceps creció más con el inclinado (+22,1 % frente a +18,9 %), pero braquial y braquiorradial crecieron más con el predicador y el total de flexores no cambió. Y dos ejercicios llevan nivel B por extrapolación: la extensión de tríceps con mancuerna (Maeo usó polea) y el gemelo de pie con mancuernas (se compararon las posturas de pie y sentado, no este implemento).
+
+## % de grasa (fórmula de la US Navy)
+
+**Foulis SA, Friedl KE, Spiering BA, et al. (2023).** Body composition changes during 8 weeks of military training are not accurately captured by circumference-based assessments. *Front Physiol* 14:1183836. [doi:10.3389/fphys.2023.1183836](https://doi.org/10.3389/fphys.2023.1183836) · PMID 37351259. Leído en PMC el 2026-12-04 a través de un lector automático.
+
+- 481 mujeres y 926 hombres reclutas, frente a DXA. Error estándar de la estimación: 3,3-4,1 puntos. Cita un 3-4 % de Hodgdon y Friedl (1999), que no se ha podido leer.
+- **Además hay sesgo:** antes de la instrucción la fórmula quedó de media 6 puntos por debajo de DXA, y no recogió bien los cambios de las 8 semanas (en mujeres, ninguno).
+- Muestra militar y joven; puede no valer para otra población.
+- **Uso en Forja:** el ±4 es un error típico, no un máximo. La app no la presenta como medición ni dice que sirva para seguir cambios pequeños.
+
+## Dolor repetido (RF-27)
+
+**Silbernagel KG, Thomeé R, Eriksson BI, Karlsson J (2007).** Continued sports activity, using a pain-monitoring model, during rehabilitation in patients with Achilles tendinopathy: a randomized controlled study. *Am J Sports Med* 35(6):897-906. [doi:10.1177/0363546506298279](https://doi.org/10.1177/0363546506298279) · PMID 17307888. Solo el resumen (38 pacientes); el texto completo es de pago.
+
+**Silbernagel KG, Hanlon S, Sprague A (2020).** Current clinical concepts: conservative management of Achilles tendinopathy. *J Athl Train* 55(5):438-447. [doi:10.4085/1062-6050-356-19](https://doi.org/10.4085/1062-6050-356-19) · PMID 32267723. Tabla 3 leída en PMC el 2026-12-04 a través de un lector automático.
+
+- En una escala de 0 a 10, la actividad de carga **alta** es la que da 4-5 durante y 5-6 después o al día siguiente, con 3 días entre sesiones.
+- **Uso en Forja:** respalda que hasta 5 durante el ejercicio entre en el modelo. Es nivel D, solo en tendinopatía de Aquiles; aplicarlo a cualquier ejercicio y el «2 de 3 sesiones» siguen siendo propuesta.
+
 ## Límites de volumen, frecuencia y recuperación (ADR 0010)
 
 Comprobadas el 2026-11-28 contra el registro y el resumen de PubMed (E-utilities); no se ha leído el texto completo. **Ninguna fija un máximo de series recuperable ni un tope de carga axial:** los topes duros del [ADR 0010](adr/0010-limites-y-arquitectura-vision-ia.md) son heurísticas o propuestas propias, y estas citas solo dicen hasta dónde llega la evidencia.
