@@ -73,7 +73,8 @@ jobs:
           cache: maven
       - name: Verificar
         if: steps.codigo.outputs.existe == 'true'
-        run: ./mvnw -B verify
+        # Dos JVM de pruebas a la vez: en una sola, el job tardaba 15 min.
+        run: ./mvnw -B verify -DforkCount=2
       - name: El OpenAPI commiteado coincide con el generado
         # Lo escribe EspecificacionOpenApiTest durante verify; de él sale el cliente del frontend.
         if: steps.codigo.outputs.existe == 'true'
