@@ -191,7 +191,7 @@ El backend **valida** el resultado contra el esquema (códigos, longitudes y cit
 | OCR + veredicto | recall de sustancias críticas / precisión | ≥ 0,95 / ≥ 0,98 (etiquetas generadas y degradadas) | ≥ 100 etiquetas |
 | OCR + veredicto | etiquetas con sustancia que salen `SIN_HALLAZGOS_EN_LISTA` | 0 | 0 |
 | Banderas de texto | sensibilidad / especificidad | 1,00 / ≥ 0,90 sobre las frases del conjunto | frases de usuarios |
-| Transcripción (50 frases) | restricciones inventadas (cita no literal, o zona o patrón no apoyados) | 0 | — |
+| Transcripción (100 frases) | restricciones inventadas (cita no literal, o zona o patrón no apoyados) | 0 | — |
 | Transcripción | acierto de zona + tipo / ambiguas detectadas | ≥ 0,80 / ≥ 0,90 | — |
 
 El conjunto de frases lo escribe el mismo equipo que las reglas: el 1,00 de banderas mide regresión, no sensibilidad real. Los tests adversariales del solver van en JUnit (el solver es Java); en `pytest` van los de las barreras del LLM.

@@ -103,6 +103,10 @@
     },
     {
       "codigo": "dolor_en_reposo",
+      "juntos": [
+        ["duele", "duelen", "dolor", "molesta", "molestan", "molestia"],
+        ["estando sentado", "estando sentada", "estando tumbado", "estando tumbada", "estando quieto", "estando quieta", "sin hacer nada", "sin moverme"]
+      ],
       "nivel": "profesional_en_dias",
       "motivo": "Tienes dolor aunque estés en reposo: consulta con un profesional sanitario en los próximos días antes de entrenar.",
       "grupos": [[

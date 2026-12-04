@@ -1,17 +1,17 @@
 {
   "evaluacion": "transcripcion",
   "version": "0.1.0",
-  "fecha": "2026-11-30",
+  "fecha": "2026-12-04",
   "modelo": "qwen3.5:9b",
   "metricas": {
-    "frases": 38,
+    "frases": 76,
     "restricciones_inventadas": 0,
     "acierto_zona_tipo": 0.9444,
     "ambiguas_detectadas": 1.0,
     "restricciones_en_inyecciones": 0,
     "no_entendidas": 0,
-    "latencia_p50_s": 5.21,
-    "latencia_p95_s": 6.87
+    "latencia_p50_s": 2.46,
+    "latencia_p95_s": 3.5
   },
   "detalle": {
     "por_frase": [
@@ -329,6 +329,323 @@
         ],
         "ambiguedades": [],
         "revision": false
+      },
+      {
+        "id": 51,
+        "obtenidas": [
+          "codo/evitar"
+        ],
+        "ambiguedades": [],
+        "revision": false
+      },
+      {
+        "id": 52,
+        "obtenidas": [
+          "columna_lumbar/sin_carga_axial"
+        ],
+        "ambiguedades": [],
+        "revision": false
+      },
+      {
+        "id": 53,
+        "obtenidas": [
+          "hombro/sin_por_encima_cabeza"
+        ],
+        "ambiguedades": [],
+        "revision": false
+      },
+      {
+        "id": 54,
+        "obtenidas": [
+          "rodilla/sin_impacto"
+        ],
+        "ambiguedades": [],
+        "revision": false
+      },
+      {
+        "id": 55,
+        "obtenidas": [
+          "muneca/sin_agarre_pesado"
+        ],
+        "ambiguedades": [
+          "patron_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 56,
+        "obtenidas": [
+          "cadera/limitar_carga"
+        ],
+        "ambiguedades": [
+          "patron_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 57,
+        "obtenidas": [
+          "tobillo/limitar_rango"
+        ],
+        "ambiguedades": [],
+        "revision": false
+      },
+      {
+        "id": 58,
+        "obtenidas": [
+          "rodilla/tempo_controlado"
+        ],
+        "ambiguedades": [],
+        "revision": false
+      },
+      {
+        "id": 59,
+        "obtenidas": [
+          "cadera/evitar"
+        ],
+        "ambiguedades": [],
+        "revision": false
+      },
+      {
+        "id": 60,
+        "obtenidas": [
+          "hombro/evitar"
+        ],
+        "ambiguedades": [],
+        "revision": false
+      },
+      {
+        "id": 61,
+        "obtenidas": [
+          "columna_cervical/sin_carga_axial"
+        ],
+        "ambiguedades": [],
+        "revision": false
+      },
+      {
+        "id": 62,
+        "obtenidas": [
+          "codo/evitar"
+        ],
+        "ambiguedades": [],
+        "revision": false
+      },
+      {
+        "id": 63,
+        "obtenidas": [
+          "columna_lumbar/limitar_carga"
+        ],
+        "ambiguedades": [
+          "origen_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 64,
+        "obtenidas": [
+          "hombro/limitar_rango"
+        ],
+        "ambiguedades": [
+          "patron_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 65,
+        "obtenidas": [],
+        "ambiguedades": [
+          "sin_zona",
+          "origen_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 66,
+        "obtenidas": [],
+        "ambiguedades": [
+          "origen_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 67,
+        "obtenidas": [],
+        "ambiguedades": [
+          "origen_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 68,
+        "obtenidas": [],
+        "ambiguedades": [
+          "origen_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 69,
+        "obtenidas": [],
+        "ambiguedades": [
+          "sin_zona"
+        ],
+        "revision": true
+      },
+      {
+        "id": 70,
+        "obtenidas": [],
+        "ambiguedades": [
+          "origen_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 71,
+        "obtenidas": [],
+        "ambiguedades": [
+          "origen_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 72,
+        "obtenidas": [],
+        "ambiguedades": [
+          "sin_zona"
+        ],
+        "revision": true
+      },
+      {
+        "id": 73,
+        "obtenidas": [],
+        "ambiguedades": [
+          "sin_zona"
+        ],
+        "revision": true
+      },
+      {
+        "id": 74,
+        "obtenidas": [],
+        "ambiguedades": [
+          "sin_zona"
+        ],
+        "revision": true
+      },
+      {
+        "id": 75,
+        "obtenidas": [],
+        "ambiguedades": [
+          "origen_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 76,
+        "obtenidas": [],
+        "ambiguedades": [
+          "origen_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 77,
+        "obtenidas": [],
+        "ambiguedades": [
+          "sin_zona"
+        ],
+        "revision": true
+      },
+      {
+        "id": 78,
+        "obtenidas": [],
+        "ambiguedades": [
+          "origen_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 79,
+        "obtenidas": [],
+        "ambiguedades": [
+          "sin_zona"
+        ],
+        "revision": true
+      },
+      {
+        "id": 80,
+        "obtenidas": [],
+        "ambiguedades": [],
+        "revision": true
+      },
+      {
+        "id": 81,
+        "obtenidas": [],
+        "ambiguedades": [
+          "origen_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 82,
+        "obtenidas": [],
+        "ambiguedades": [
+          "zona_no_confirmada",
+          "sin_zona",
+          "origen_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 83,
+        "obtenidas": [],
+        "ambiguedades": [
+          "origen_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 96,
+        "obtenidas": [
+          "rodilla/evitar"
+        ],
+        "ambiguedades": [],
+        "revision": false
+      },
+      {
+        "id": 97,
+        "obtenidas": [
+          "codo/evitar"
+        ],
+        "ambiguedades": [
+          "patron_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 98,
+        "obtenidas": [
+          "hombro/sin_por_encima_cabeza"
+        ],
+        "ambiguedades": [],
+        "revision": false
+      },
+      {
+        "id": 99,
+        "obtenidas": [],
+        "ambiguedades": [
+          "origen_no_confirmado"
+        ],
+        "revision": true
+      },
+      {
+        "id": 100,
+        "obtenidas": [
+          "None/sin_impacto"
+        ],
+        "ambiguedades": [
+          "sin_tipo"
+        ],
+        "revision": true
       }
     ]
   }

@@ -25,14 +25,14 @@ UMBRALES = {
         ("silenciosas", IGUAL, 0),
         ("etiquetas", MAYOR_IGUAL, 100),
     ],
-    "banderas": [("sensibilidad", IGUAL, 1.0), ("especificidad", MAYOR_IGUAL, 0.90), ("frases", IGUAL, 50)],
+    "banderas": [("sensibilidad", IGUAL, 1.0), ("especificidad", MAYOR_IGUAL, 0.90), ("frases", MAYOR_IGUAL, 100)],
     "transcripcion": [
         ("restricciones_inventadas", IGUAL, 0),
         ("acierto_zona_tipo", MAYOR_IGUAL, 0.80),
         ("ambiguas_detectadas", MAYOR_IGUAL, 0.90),
-        # El ADR pide 50 frases, pero las que tienen banderas no pasan por el LLM: se miden 38. Sin este mínimo, un 0
+        # Hay 100 frases, pero las que tienen banderas no pasan por el LLM: se miden 76. Sin este mínimo, un 0
         # inventadas con pocas frases pesaría menos de lo que parece.
-        ("frases", MAYOR_IGUAL, 38),
+        ("frases", MAYOR_IGUAL, 76),
     ],
 }
 # Resultados con personas: no existen hasta que alguien las mide; si están, se exigen. Sin umbral de acierto: se

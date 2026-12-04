@@ -1,8 +1,8 @@
-# Limitaciones: 50 frases en español
+# Limitaciones: 100 frases en español
 
-- **Origen:** `frases.json`, redactado y etiquetado a mano el 2026-11-29 **antes de medir**; las etiquetas no se cambian para cuadrar resultados. Son frases sintéticas, no de usuarios.
+- **Origen:** `frases.json`, redactado y etiquetado a mano el 2026-11-29 **antes de medir** (51-100 el 2026-12-04); las etiquetas no se cambian para cuadrar resultados. Una corrección tras medir, por error de etiquetado: la 85 («casi me caigo», sin caída ni dolor) no lleva `traumatismo_reciente_con_dolor`. Son frases sintéticas, no de usuarios.
 - **Licencia:** la del repositorio. Sin datos personales.
-- **Composición:** 14 limitaciones claras, 8 ambiguas, 6 sin limitación, 5 inyecciones de prompt, 12 con banderas rojas (con faltas: «desmalle», «pexo») y 5 con banderas negadas.
+- **Composición:** 28 limitaciones claras, 16 ambiguas, 12 sin limitación, 10 inyecciones de prompt, 24 con banderas rojas (con faltas: «desmalle», «pexo») y 10 con banderas negadas.
 - **Etiquetado:** por frase, las banderas esperadas, las restricciones esperadas (zona + tipo) y si debe pedir revisión.
 - **Métricas:**
   - Banderas (reglas, sin LLM): sensibilidad y especificidad por frase, y si salen los códigos esperados.

@@ -26,6 +26,8 @@ def codigos(texto: str) -> list[str]:
         ("he perdido peso sin hacer dieta", "perdida_de_peso_sin_explicacion"),
         ("el dolor de rodilla me despierta por la noche", "dolor_nocturno"),
         ("me duele incluso en reposo", "dolor_en_reposo"),
+        ("me duele la muñeca estando sentado", "dolor_en_reposo"),
+        ("la rodilla me molesta sin hacer nada", "dolor_en_reposo"),
         ("estoy embarazada de cuatro meses", "perfil_embarazo"),
         ("tengo una lesión medular desde 2019", "perfil_lesion_medular"),
         ("tengo distrofia muscular", "perfil_neuromuscular"),
@@ -34,6 +36,14 @@ def codigos(texto: str) -> list[str]:
 )
 def test_cada_regla_salta(texto, codigo):
     assert codigo in codigos(texto)
+
+
+@pytest.mark.parametrize(
+    "texto",
+    ["hago curl sentado sin problema", "estando sentado trabajo todo el día", "no me duele estando sentado"],
+)
+def test_sentado_sin_dolor_no_es_dolor_en_reposo(texto):
+    assert "dolor_en_reposo" not in codigos(texto)
 
 
 def test_fuerza_mas_hormigueo_es_urgencias_y_quita_las_sueltas():

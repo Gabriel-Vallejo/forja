@@ -25,6 +25,8 @@ class Regla:
     motivo: str
     grupos: tuple[tuple[tuple[str, ...], ...], ...]
     excluye_si: tuple[str, ...]
+    juntos: tuple[tuple[tuple[str, ...], ...], ...] = ()
+    """Otra vía: grupos que tienen que aparecer todos en la misma cláusula (p. ej. dolor y «estando sentado»)."""
 
 
 @dataclass(frozen=True)
@@ -37,6 +39,10 @@ class Reglas:
     dudas: tuple[tuple[str, ...], ...]
 
 
+def _grupos(datos: list[list[str]]) -> tuple[tuple[tuple[str, ...], ...], ...]:
+    return tuple(tuple(tuple(normalizar(p).split()) for p in g) for g in datos)
+
+
 def cargar(ruta: Path = DIR_DATOS / "banderas.json") -> Reglas:
     datos = json.loads(ruta.read_text(encoding="utf-8"))
     negacion = datos["negacion"]
@@ -47,7 +53,8 @@ def cargar(ruta: Path = DIR_DATOS / "banderas.json") -> Reglas:
                 codigo=r["codigo"],
                 nivel=r["nivel"],
                 motivo=r["motivo"],
-                grupos=tuple(tuple(tuple(normalizar(p).split()) for p in g) for g in r["grupos"]),
+                grupos=_grupos(r["grupos"]),
+                juntos=_grupos(r.get("juntos", [])),
                 excluye_si=tuple(r.get("excluye_si", [])),
             )
             for r in datos["reglas"]
@@ -98,13 +105,19 @@ def _aparece_sin_negar(trozos: list[list[str]], frase: tuple[str, ...], reglas: 
     return False
 
 
+def _cumple(trozos: list[list[str]], grupos: tuple[tuple[tuple[str, ...], ...], ...], reglas: Reglas) -> bool:
+    return all(any(_aparece_sin_negar(trozos, f, reglas) for f in grupo) for grupo in grupos)
+
+
 def evaluar(texto: str, reglas: Reglas | None = None) -> list[Bandera]:
     """Banderas del texto, primero las de urgencias. Cada grupo de una regla tiene que aparecer sin negar."""
     reglas = reglas or reglas_por_defecto()
     trozos = clausulas(texto)
     activas: dict[str, Regla] = {}
     for regla in reglas.reglas:
-        if all(any(_aparece_sin_negar(trozos, f, reglas) for f in grupo) for grupo in regla.grupos):
+        if _cumple(trozos, regla.grupos, reglas) or (
+            regla.juntos and any(_cumple([t], regla.juntos, reglas) for t in trozos)
+        ):
             activas[regla.codigo] = regla
     banderas = [
         Bandera(codigo=r.codigo, nivel=r.nivel, motivo=r.motivo)
