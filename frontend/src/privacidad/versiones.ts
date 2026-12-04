@@ -3,8 +3,9 @@
 import type { Consentimiento, TipoConsentimiento } from '../api/esquemas';
 
 export const VERSIONES_VIGENTES = {
-  limitaciones: 'v2',
+  limitaciones: 'v3',
   medidas_salud: 'v2',
+  fotos_cuerpo: 'v1',
 } as const satisfies Partial<Record<TipoConsentimiento, string>>;
 
 export type TipoConTexto = keyof typeof VERSIONES_VIGENTES;

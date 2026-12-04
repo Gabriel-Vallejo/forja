@@ -125,6 +125,7 @@ export function Perfil() {
     },
     { etiqueta: 'Limitaciones', ...limitaciones, ruta: '/limitaciones' },
     { etiqueta: 'Tests de movilidad', ...movilidad, ruta: '/movilidad' },
+    { etiqueta: 'Proporciones', valor: 'Foto o cinta', ruta: '/proporciones' },
   ];
   const r = resumen.data;
   const carga = formatoCarga(r?.kgMovidos ?? 0);
@@ -170,6 +171,7 @@ export function Perfil() {
         opciones={[
           { etiqueta: 'Consentimientos y dispositivos', valor: privacidad, ruta: '/privacidad' },
           { etiqueta: 'Descargar mis datos', valor: 'JSON', ruta: '/privacidad?seccion=datos' },
+          { etiqueta: 'Datos y licencias', valor: 'Fuentes', ruta: '/licencias' },
         ]}
         peligro={{ etiqueta: 'Borrar mi cuenta', ruta: '/borrar-cuenta' }}
       />

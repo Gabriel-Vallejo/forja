@@ -51,7 +51,7 @@ Lo de la fase 2 ([ADR 0010](docs/adr/0010-limites-y-arquitectura-vision-ia.md)) 
 Los resultados versionados están en `eval/resultados/` y el CI falla si un umbral del ADR 0010 no se cumple (`python3 eval/comprobar.py`). **Hoy todo es sintético o redactado: no demuestra la precisión con personas ni con envases reales.** Cómo se ejecuta cada una: [eval/README.md](eval/README.md).
 - Acierto del tramo de cada proporción (corto, medio, largo): falta medirlo contra cinta métrica con personas reales
 - Precisión y recall de ingredientes extraídos por OCR: etiquetas generadas; faltan etiquetas reales
-- Banderas rojas (50 frases) y transcripción de limitaciones (38, las que no tienen bandera): escritas por el propio equipo
+- Banderas rojas (100 frases) y transcripción de limitaciones (76, las que no tienen bandera): escritas por el propio equipo
 - Coste de la cesta frente a una cesta manual: pendiente
 
 ## ◆ Descargar

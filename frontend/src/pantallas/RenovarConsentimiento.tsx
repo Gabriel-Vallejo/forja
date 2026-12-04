@@ -15,11 +15,13 @@ import { type TipoConTexto, VERSIONES_VIGENTES } from '../privacidad/versiones';
 import { useSesion } from '../sesion/sesion';
 import { type Theme, useTheme } from '../theme';
 import { PUNTOS_LIMITACIONES } from './ConsentimientoLimitaciones';
+import { PUNTOS_FOTOS } from './ConsentimientoFotos';
 import { PUNTOS_MEDIDAS } from './ConsentimientoMedidas';
 
 const PUNTOS: Record<TipoConTexto, readonly { titulo: string; texto: string }[]> = {
   limitaciones: PUNTOS_LIMITACIONES,
   medidas_salud: PUNTOS_MEDIDAS,
+  fotos_cuerpo: PUNTOS_FOTOS,
 };
 
 interface PropsRenovar {
@@ -39,8 +41,14 @@ export function RenovarConsentimiento({ tipo }: PropsRenovar) {
   const info = CONSENTIMIENTOS.find((c) => c.tipo === tipo);
   const version = VERSIONES_VIGENTES[tipo];
   const dar = useMutation({
-    mutationFn: () =>
-      tipo === 'limitaciones' ? api.darConsentimientoLimitaciones(version) : api.darConsentimientoMedidas(version),
+    mutationFn: () => {
+      const dar = {
+        limitaciones: api.darConsentimientoLimitaciones,
+        medidas_salud: api.darConsentimientoMedidas,
+        fotos_cuerpo: api.darConsentimientoFotos,
+      }[tipo];
+      return dar(version);
+    },
     onSuccess: () => consultas.invalidateQueries({ queryKey: CLAVE_CONSENTIMIENTOS }),
   });
   const retirar = useRetirarConsentimiento();

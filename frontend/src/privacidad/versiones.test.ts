@@ -4,14 +4,18 @@ import { porRenovar } from './versiones';
 describe('porRenovar', () => {
   test('pide de nuevo los que se dieron con un texto anterior y deja los vigentes', () => {
     const lista = [
-      consentimiento('limitaciones', { versionTexto: 'v2' }),
+      consentimiento('limitaciones', { versionTexto: 'v3' }),
       consentimiento('medidas_salud', { versionTexto: 'v1' }),
     ];
 
     expect(porRenovar(lista)).toEqual(['medidas_salud']);
   });
 
-  test('los tipos sin texto propio en la app (fotos, lesiones…) no se piden', () => {
+  test('limitaciones va por la v3: el de la v2 se pide de nuevo', () => {
+    expect(porRenovar([consentimiento('limitaciones', { versionTexto: 'v2' })])).toEqual(['limitaciones']);
+  });
+
+  test('los tipos sin texto propio en la app (lesiones, suplementos) no se piden', () => {
     expect(porRenovar([consentimiento('lesiones', { versionTexto: 'v0' })])).toEqual([]);
   });
 

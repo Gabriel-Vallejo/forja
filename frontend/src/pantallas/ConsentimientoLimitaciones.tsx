@@ -21,6 +21,7 @@ export const VERSION_TEXTO = VERSIONES_VIGENTES.limitaciones;
 
 // v2 (2026-11-21): revisión preliminar (docs/legal/revision-consentimiento.md); una asesoría la dio por buena el
 // mismo día (RF-45, ADR 0004).
+// v3 (2026-12-04): añade «Cuéntame». Pendiente de que la asesoría la vea antes de desplegarla.
 export const PUNTOS_LIMITACIONES = [
   {
     titulo: 'Qué se guarda',
@@ -31,6 +32,11 @@ export const PUNTOS_LIMITACIONES = [
     titulo: 'Cómo se guarda',
     texto:
       'Cifrado y ligado a tu cuenta, hasta que lo retires o borres la cuenta. No sale en los registros técnicos (logs) ni se comparte con nadie.',
+  },
+  {
+    titulo: 'Si usas «Cuéntame»',
+    texto:
+      'Lo que escribas se guarda cifrado en una cola y lo lee un modelo que corre en un equipo del responsable de Forja, no en la nube de un tercero. Propone limitaciones y tú las confirmas. El texto se borra con el trabajo, como mucho dos días después.',
   },
   {
     titulo: 'Si no lo das',

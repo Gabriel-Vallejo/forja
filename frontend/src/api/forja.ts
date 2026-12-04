@@ -11,6 +11,9 @@ import {
   esquemaDolorRepetido,
   type ResumenProgreso,
   esquemaEstandares,
+  type EntradaProporcion,
+  esquemaProporciones,
+  type Proporcion,
   esquemaMarcas,
   esquemaResumenProgreso,
   type EfectoEjercicio,
@@ -69,6 +72,8 @@ import {
 const NO_ENCONTRADO = 404;
 const TIPO_LIMITACIONES = 'limitaciones';
 const TIPO_MEDIDAS = 'medidas_salud';
+const TIPO_FOTOS = 'fotos_cuerpo';
+const RUTA_PROPORCIONES = '/api/v1/perfil/proporciones';
 
 export interface Dispositivo {
   nombre: string;
@@ -142,6 +147,14 @@ export interface ApiForja {
   // Tests de movilidad (RF-08), con el consentimiento de medidas de salud (ADR 0004). Igual: solo en memoria.
   tieneConsentimientoMedidas(): Promise<boolean>;
   darConsentimientoMedidas(versionTexto: string): Promise<void>;
+  tieneConsentimientoFotos(): Promise<boolean>;
+  darConsentimientoFotos(versionTexto: string): Promise<void>;
+  /** Borra también los tramos guardados (lo hace el backend). */
+  retirarConsentimientoFotos(): Promise<void>;
+  proporciones(): Promise<Proporcion[]>;
+  /** Reemplaza todos los tramos; la lista no puede ir vacía (para eso, `borrarProporciones`). */
+  guardarProporciones(entradas: EntradaProporcion[]): Promise<Proporcion[]>;
+  borrarProporciones(): Promise<void>;
   /** Borra también los tests de movilidad guardados (lo hace el backend). */
   retirarConsentimientoMedidas(): Promise<void>;
   movilidad(): Promise<Movilidad>;
@@ -274,6 +287,15 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
     tieneConsentimientoMedidas: () => tieneConsentimiento(TIPO_MEDIDAS),
     darConsentimientoMedidas: (versionTexto) => darConsentimiento(TIPO_MEDIDAS, versionTexto),
     retirarConsentimientoMedidas: () => retirarConsentimiento(TIPO_MEDIDAS),
+    tieneConsentimientoFotos: () => tieneConsentimiento(TIPO_FOTOS),
+    darConsentimientoFotos: (versionTexto) => darConsentimiento(TIPO_FOTOS, versionTexto),
+    retirarConsentimientoFotos: () => retirarConsentimiento(TIPO_FOTOS),
+    proporciones: async () => (await cliente.pedir({ ruta: RUTA_PROPORCIONES, esquema: esquemaProporciones })).proporciones,
+    guardarProporciones: async (proporciones) =>
+      (await cliente.pedir({ metodo: 'PUT', ruta: RUTA_PROPORCIONES, cuerpo: { proporciones }, esquema: esquemaProporciones })).proporciones,
+    async borrarProporciones() {
+      await cliente.pedir({ metodo: 'DELETE', ruta: RUTA_PROPORCIONES });
+    },
     movilidad: () => cliente.pedir({ ruta: '/api/v1/movilidad', esquema: esquemaMovilidad }),
     guardarMovilidad: (tramos) =>
       cliente.pedir({ metodo: 'PUT', ruta: '/api/v1/movilidad', cuerpo: tramos, esquema: esquemaMovilidad }),

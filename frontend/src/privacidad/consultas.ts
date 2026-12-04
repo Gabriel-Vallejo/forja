@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { DatosExportados, TipoConsentimiento } from '../api/esquemas';
 import { olvidarLimitaciones } from '../limitaciones/consultas';
 import { olvidarMovilidad } from '../movilidad/consultas';
+import { olvidarProporciones } from '../proporciones/consultas';
 import { useSincronizacion } from '../registro/sincronizacion';
 import { useSesion } from '../sesion/sesion';
 import { guardarJson } from './archivo';
@@ -33,7 +34,9 @@ export function useRetirarConsentimiento() {
         ? olvidarLimitaciones(consultas, outbox)
         : tipo === 'medidas_salud'
           ? olvidarMovilidad(consultas)
-          : consultas.invalidateQueries({ queryKey: CLAVE_CONSENTIMIENTOS }),
+          : tipo === 'fotos_cuerpo'
+            ? olvidarProporciones(consultas)
+            : consultas.invalidateQueries({ queryKey: CLAVE_CONSENTIMIENTOS }),
   });
 }
 

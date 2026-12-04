@@ -431,3 +431,15 @@ export const esquemaPreferencias = z.object({
   variedad: z.boolean(),
 }) satisfies z.ZodType<Lectura<Esquemas['PreferenciasGuardadas']>>;
 export type PreferenciasGuardadas = z.infer<typeof esquemaPreferencias>;
+
+/** Proporciones en tramos (`/perfil/proporciones`, ADR 0010 §5.4). Nunca un ratio. */
+export const PROPORCIONES = ['femur_torso', 'humero_antebrazo', 'envergadura_altura'] as const;
+export type NombreProporcion = (typeof PROPORCIONES)[number];
+export const TRAMOS_PROPORCION = ['corto', 'medio', 'largo'] as const;
+export type TramoProporcion = (typeof TRAMOS_PROPORCION)[number];
+
+export const esquemaProporciones = z.object({
+  proporciones: z.array(z.object({ nombre: z.enum(PROPORCIONES), tramo: z.enum(TRAMOS_PROPORCION), origen: z.string() })),
+}) satisfies z.ZodType<Lectura<Esquemas['ProporcionesGuardadas']>>;
+export type Proporcion = z.infer<typeof esquemaProporciones>['proporciones'][number];
+export type EntradaProporcion = Pick<Proporcion, 'nombre' | 'tramo'>;

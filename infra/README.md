@@ -1,6 +1,6 @@
 # infra
 
-Despliegue del backend en Azure (Azure for Students).
+Despliegue en Azure (Azure for Students).
 
 ## ◆ Qué se crea
 | Recurso | Para qué | Tamaño |
@@ -22,8 +22,16 @@ infra/azure/desplegar.sh      # crea lo que falte, sube la versión del commit a
 - Una réplica siempre encendida (~10 $/mes del crédito). Con `REPLICAS_MINIMAS=0 infra/azure/desplegar.sh` se duerme sin uso y sale casi gratis, pero tarda ~32 s en despertar y la primera petición da 503.
 - Logs: `az containerapp logs show -g forja -n forja-api --tail 100`.
 
-## ◆ Lo que no está desplegado
-`vision-service` y el worker de GPU ([ADR 0010](../docs/adr/0010-limites-y-arquitectura-vision-ia.md)) no están en Azure. El backend sí trae sus rutas: las de foto, etiqueta y texto libre responden 503 mientras `FORJA_VISION_URL` y `FORJA_VISION_TOKEN` estén vacías (falla cerrado). `FORJA_VISION_URL` tiene que ser `https://`, salvo en la máquina o en la red del compose. El worker corre en el portátil con la GPU y llama al backend con `FORJA_WORKER_TOKEN`.
+## ◆ vision-service y worker ([ADR 0010](../docs/adr/0010-limites-y-arquitectura-vision-ia.md))
+`desplegar.sh` crea `forja-vision`: Container App solo interna, 0-1 réplicas, 1 vCPU y 2 GiB. El backend no la llama (foto, etiqueta y texto libre responden 503) salvo con `ACTIVAR_VISION=1`, **que hay que repetir en cada despliegue**.
+
+El worker corre en el portátil con la GPU y tira de la cola por HTTPS:
+```bash
+set -a; . infra/azure/.env.azure; set +a
+FORJA_BACKEND_URL=https://<url-del-backend> docker compose --profile gpu up -d ollama worker
+docker compose exec ollama ollama pull qwen3.5:9b   # la primera vez
+```
+El compose pide además las variables del perfil `dev` en `.env` aunque no se levanten.
 
 ## ◆ Límites conocidos
 - MySQL acepta conexiones de cualquier servicio de Azure (regla `0.0.0.0`), con TLS y contraseña larga. La red privada (VNet) llega con la IaC en la fase 5.

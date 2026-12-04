@@ -56,10 +56,18 @@ describe('Privacidad: consentimientos', () => {
     await renderizar(<Privacidad />);
     await screen.findByLabelText('Consentimiento: Suplementos');
 
-    for (const nombre of ['Fotos de cuerpo', 'Lesiones', 'Suplementos']) {
+    for (const nombre of ['Lesiones', 'Suplementos']) {
       expect(tarjeta(nombre).getByText('Sin usar todavía')).toBeOnTheScreen();
       expect(tarjeta(nombre).queryByRole('button')).toBeNull();
     }
+  });
+
+  test('fotos de cuerpo sin dar enlaza a proporciones', async () => {
+    await renderizar(<Privacidad />);
+
+    await fireEvent.press(await screen.findByRole('button', { name: /Dar consentimiento de fotos/i }));
+
+    expect(mockRouter.push).toHaveBeenCalledWith('/proporciones');
   });
 
   test('limitaciones sin dar enlaza a su pantalla de consentimiento', async () => {

@@ -16,6 +16,8 @@ public enum TipoConsentimiento {
 	 * medidas (2026-11-22) dice cuánto se guarda, cómo, y que retirarlo no anula lo hecho antes (art. 7.3).
 	 */
 	public static final String VERSION_V2 = "v2";
+	/** v3: limitaciones dice qué pasa con lo que se escribe en «Cuéntame» (cola cifrada y modelo del responsable). */
+	public static final String VERSION_V3 = "v3";
 
 	public String codigo() {
 		return name().toLowerCase(Locale.ROOT);
@@ -28,7 +30,8 @@ public enum TipoConsentimiento {
 	 */
 	public String versionVigente() {
 		return switch (this) {
-			case LIMITACIONES, MEDIDAS_SALUD -> VERSION_V2;
+			case LIMITACIONES -> VERSION_V3;
+			case MEDIDAS_SALUD -> VERSION_V2;
 			case FOTOS_CUERPO, LESIONES, SUPLEMENTOS -> VERSION_V1;
 		};
 	}

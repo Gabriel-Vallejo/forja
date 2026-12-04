@@ -75,6 +75,7 @@ export function Calculadora() {
           <Texto estilo="cifra">{reps}<Texto estilo="body" peso="700"> reps</Texto></Texto>
           <Regla etiqueta="Repeticiones" valor={reps} {...REPETICIONES} marca={marcaReps} textoValor={`${reps} repeticiones`} alCambiar={setReps} />
           <Texto estilo="data" tono="secundario">{`e1RM ≈ ${e1rmEpley(peso, reps)} kg · Epley`}</Texto>
+          <Boton variante="texto" etiqueta="Cómo se calcula" onPress={() => router.push('/metodo')} />
           <View style={estilos.pie}>
             <Boton
               etiqueta="Obtener mi rango"

@@ -41,13 +41,13 @@ class ConsentimientosApiTest extends SoporteLimitaciones {
 	}
 
 	@Test
-	void elDeLimitacionesVaPorLaV2YConElTextoViejoNoVale() throws Exception {
+	void elDeLimitacionesVaPorLaV3YConElTextoViejoNoVale() throws Exception {
 		Cliente cliente = cuentaConSesion("Pixel");
 
-		enviarAutenticado(RUTA_CONSENTIMIENTOS, cliente, Map.of("tipo", "limitaciones", "versionTexto", "v1"))
+		enviarAutenticado(RUTA_CONSENTIMIENTOS, cliente, Map.of("tipo", "limitaciones", "versionTexto", "v2"))
 				.andExpect(status().isConflict());
 		darConsentimiento(cliente, "limitaciones").andExpect(status().isOk())
-				.andExpect(jsonPath("$.versionTexto").value("v2"));
+				.andExpect(jsonPath("$.versionTexto").value("v3"));
 	}
 
 	@Test

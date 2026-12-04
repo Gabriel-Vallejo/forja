@@ -92,7 +92,7 @@ describe('Consentimiento de limitaciones', () => {
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Acepto' }));
 
-    expect(api.darConsentimientoLimitaciones).toHaveBeenCalledWith('v2');
+    expect(api.darConsentimientoLimitaciones).toHaveBeenCalledWith('v3');
     expect(await screen.findByRole('button', { name: 'Añadir limitación' })).toBeOnTheScreen();
   });
 

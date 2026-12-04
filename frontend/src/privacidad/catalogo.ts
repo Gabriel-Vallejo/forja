@@ -20,9 +20,10 @@ const SIN_DATOS = 'Hoy Forja no guarda nada que dependa de este permiso, así qu
 const INFO: Record<TipoConsentimiento, Omit<InfoConsentimiento, 'tipo'>> = {
   fotos_cuerpo: {
     nombre: 'Fotos de cuerpo',
-    cubre: 'Procesar una foto tuya para sacar tus proporciones. La foto no se guarda: solo quedan los tramos.',
-    alRetirar: SIN_DATOS,
-    etiquetaRetirar: 'Sí, retirar',
+    cubre: 'Guardar tus proporciones en tramos, de una foto o a mano. La foto no se guarda.',
+    rutaParaDar: '/proporciones',
+    alRetirar: 'Se borrarán tus tramos de proporciones. Forja sigue funcionando sin ellos. No se puede deshacer.',
+    etiquetaRetirar: 'Sí, retirar y borrar',
   },
   medidas_salud: {
     nombre: 'Medidas y peso',
