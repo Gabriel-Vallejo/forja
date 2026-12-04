@@ -29,11 +29,19 @@ import { ConConsentimiento } from './ConConsentimiento';
 
 const NUEVA: BorradorRestriccion = { parametro: '', estado: 'actual', profesional: false };
 
-function Formulario({ existente }: { existente?: Restriccion }) {
+interface PropsFormulario {
+  existente?: Restriccion;
+  /** Borrador de partida (una propuesta de «Cuéntame»). */
+  inicial?: BorradorRestriccion;
+  /** Qué hacer tras guardar; sin ello, volver atrás. */
+  alTerminar?: () => void;
+}
+
+export function FormularioRestriccion({ existente, inicial, alTerminar: alGuardar }: PropsFormulario) {
   const router = useRouter();
   const { api } = useSesion();
   const consultas = useQueryClient();
-  const [borrador, setBorrador] = useState<BorradorRestriccion>(existente ? borradorDe(existente) : NUEVA);
+  const [borrador, setBorrador] = useState<BorradorRestriccion>(existente ? borradorDe(existente) : (inicial ?? NUEVA));
   const [errores, setErrores] = useState<ErroresRestriccion>({});
   const [borrando, setBorrando] = useState(false);
 
@@ -42,7 +50,8 @@ function Formulario({ existente }: { existente?: Restriccion }) {
       consultas.invalidateQueries({ queryKey: CLAVE_RESTRICCIONES }),
       consultas.invalidateQueries({ queryKey: CLAVE_EFECTO }),
     ]);
-    router.back();
+    if (alGuardar) alGuardar();
+    else router.back();
   };
   const guardar = useMutation({
     mutationFn: (datos: Parameters<typeof api.crearRestriccion>[0]) =>
@@ -118,7 +127,7 @@ function Contenido({ id }: { id?: string }) {
       {(lista) => {
         const existente = id ? lista.find((r) => r.uuid === id) : undefined;
         if (id && !existente) return <Texto>Esta limitación ya no existe.</Texto>;
-        return <Formulario existente={existente} />;
+        return <FormularioRestriccion existente={existente} />;
       }}
     </ConConsulta>
   );

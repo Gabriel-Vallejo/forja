@@ -450,3 +450,38 @@ export const esquemaAnalisisPose = z.object({
   proporciones: z.array(z.object({ nombre: z.enum(PROPORCIONES), tramo: z.enum([...TRAMOS_PROPORCION, 'indeterminado']), confianza: z.string() })),
 }) satisfies z.ZodType<Lectura<Esquemas['AnalisisPose']>>;
 export type AnalisisPose = z.infer<typeof esquemaAnalisisPose>;
+
+/** «Cuéntame» (`POST /limitaciones/texto`): con banderas no hay trabajo; sin ellas, el de la transcripción. */
+export const esquemaTextoLibre = z.object({
+  banderas: z.array(z.object({ codigo: z.string(), nivel: z.enum(['urgencias_hoy', 'profesional_en_dias']), motivo: z.string() })),
+  trabajo: opcional(z.uuid()),
+}) satisfies z.ZodType<Lectura<Esquemas['RespuestaTextoLibre']>>;
+export type TextoLibre = z.infer<typeof esquemaTextoLibre>;
+
+/** Un trabajo de la cola; `resultado` depende del tipo y se valida donde se usa. */
+export const esquemaTrabajo = z.object({
+  uuid: z.uuid(),
+  tipo: z.string(),
+  estado: z.enum(['pendiente', 'en_curso', 'hecho', 'fallido', 'expirado']),
+  resultado: z.unknown(),
+});
+export type Trabajo = z.infer<typeof esquemaTrabajo>;
+
+/** Lo que propone el modelo (ADR 0010 §5.2): nada de esto se guarda sin que la persona lo confirme. */
+export const esquemaTranscripcion = z.object({
+  restricciones: z.array(
+    z.object({
+      region: opcional(z.enum(codigos(REGIONES))),
+      lado: z.enum(codigos(LADOS)),
+      patron: opcional(z.enum(codigos(PATRONES))),
+      tipo: z.enum(codigos(TIPOS)),
+      estado: z.enum(codigos(ESTADOS)),
+      origen: z.enum(codigos(ORIGENES)),
+      cita: z.string(),
+    }),
+  ),
+  ambiguedades: z.array(z.object({ cita: z.string(), motivo: z.string() })),
+});
+export type Transcripcion = z.infer<typeof esquemaTranscripcion>;
+export type RestriccionPropuesta = Transcripcion['restricciones'][number];
+export type Ambiguedad = Transcripcion['ambiguedades'][number];

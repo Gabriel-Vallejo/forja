@@ -155,6 +155,7 @@ function Contenido() {
           <>
             <ListaLimitaciones restricciones={lista} />
             <View style={estilos.enlaces}>
+              <FilaEnlace etiqueta="Cuéntamelo con tus palabras" detalle="Un modelo propone las limitaciones y tú las confirmas" alPulsar={() => router.push('/cuentame')} />
               <FilaEnlace etiqueta="Qué cambia en mis ejercicios" detalle="Qué ejercicios se excluyen, se sustituyen o llevan aviso" alPulsar={() => router.push('/efecto')} />
               <FilaEnlace etiqueta="Cribado previo al ejercicio" detalle="Siete preguntas de sí o no" alPulsar={() => router.push('/cribado')} />
               <FilaEnlace etiqueta="Cuestionario de dolor" detalle="Dolor por zona y señales de aviso" alPulsar={() => router.push('/dolor')} />

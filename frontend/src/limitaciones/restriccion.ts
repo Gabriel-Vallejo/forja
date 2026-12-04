@@ -1,4 +1,4 @@
-import type { DatosRestriccion, Restriccion } from '../api/esquemas';
+import type { Ambiguedad, DatosRestriccion, Restriccion, RestriccionPropuesta } from '../api/esquemas';
 import type { CodigoEstado, CodigoLado, CodigoPatron, CodigoRegion, CodigoTipo } from './catalogo';
 
 export const MAXIMO_POR_USUARIO = 30; // ServicioRestricciones.MAXIMO_POR_USUARIO
@@ -67,4 +67,14 @@ export function borradorDe(r: Restriccion): BorradorRestriccion {
     profesional: r.origen === 'profesional',
     textoOriginal: r.textoOriginal,
   };
+}
+
+/** Lo que propone el modelo, como borrador: la cita literal queda como texto original (RF-06). */
+export function borradorDePropuesta(p: RestriccionPropuesta): BorradorRestriccion {
+  return { region: p.region, lado: p.lado, patron: p.patron, tipo: p.tipo, parametro: '', estado: p.estado, profesional: p.origen === 'profesional', textoOriginal: p.cita };
+}
+
+/** Lo que quedó ambiguo se completa a mano partiendo de la opción conservadora: ambos lados y actual. */
+export function borradorDeAmbiguedad(a: Ambiguedad): BorradorRestriccion {
+  return { lado: 'ambos', estado: 'actual', parametro: '', profesional: false, textoOriginal: a.cita };
 }

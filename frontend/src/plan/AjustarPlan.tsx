@@ -54,6 +54,7 @@ export function AjustarPlan() {
             etiqueta="Más variedad"
             onPress={() => router.push({ pathname: '/vista-previa', params: { tipo: 'variedad' } })}
           />
+          <Boton variante="secundario" etiqueta="Me molesta algo: cuéntalo" onPress={() => router.push('/cuentame')} />
         </>
       )}
     </View>

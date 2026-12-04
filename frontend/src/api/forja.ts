@@ -13,6 +13,10 @@ import {
   esquemaEstandares,
   type EntradaProporcion,
   esquemaProporciones,
+  esquemaTextoLibre,
+  esquemaTrabajo,
+  type TextoLibre,
+  type Trabajo,
   type AnalisisPose,
   esquemaAnalisisPose,
   type Proporcion,
@@ -134,6 +138,9 @@ export interface ApiForja {
   /** Si el backend recuerda una bandera roja o un cribado urgente (solo el nivel, nunca las respuestas). */
   estadoBloqueo(): Promise<EstadoBloqueo>;
   restricciones(): Promise<Restriccion[]>;
+  /** «Cuéntame»: la misma `clave` con el mismo texto no encola dos trabajos. */
+  contarLimitaciones(texto: string, clave: string): Promise<TextoLibre>;
+  trabajo(uuid: string): Promise<Trabajo>;
   crearRestriccion(datos: DatosRestriccion): Promise<Restriccion>;
   actualizarRestriccion(uuid: string, datos: DatosRestriccion): Promise<Restriccion>;
   borrarRestriccion(uuid: string): Promise<void>;
@@ -316,6 +323,9 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
     evaluarBanderas: (solicitud) =>
       cliente.pedir({ metodo: 'POST', ruta: '/api/v1/banderas', cuerpo: solicitud, esquema: esquemaResultadoBanderas }),
     estadoBloqueo: () => cliente.pedir({ ruta: '/api/v1/banderas/estado', esquema: esquemaEstadoBloqueo }),
+    contarLimitaciones: (texto, clave) =>
+      cliente.pedir({ metodo: 'POST', ruta: '/api/v1/limitaciones/texto', cuerpo: { texto }, cabeceras: { 'Idempotency-Key': clave }, esquema: esquemaTextoLibre }),
+    trabajo: (uuid) => cliente.pedir({ ruta: `/api/v1/trabajos/${encodeURIComponent(uuid)}`, esquema: esquemaTrabajo }),
     restricciones: () => cliente.pedir({ ruta: '/api/v1/restricciones', esquema: esquemaRestricciones }),
     crearRestriccion: (datos) =>
       cliente.pedir({ metodo: 'POST', ruta: '/api/v1/restricciones', cuerpo: datos, esquema: esquemaRestriccion }),
