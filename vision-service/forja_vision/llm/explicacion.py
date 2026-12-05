@@ -2,7 +2,8 @@
 
 Se rechaza (`explicacion_rechazada`) si cita un id no dado, si una referencia trae un DOI fuera de la lista blanca, si
 el texto tiene una cifra que no estaba en `ejercicio` ni en `hechos`, un DOI o una URL, o un término prohibido. Con
-el rechazo, la app enseña los motivos deterministas del solver.
+el rechazo, la app enseña los motivos deterministas del solver. Los ids que el modelo cuela en el texto («(r1)») se
+quitan: la app ya enseña las fuentes aparte.
 """
 
 import json
@@ -18,6 +19,9 @@ from forja_vision.ocr.normalizador import normalizar
 from forja_vision.schemas.trabajos import MAX_EXPLICACION, CargaExplicacion, ResultadoExplicacion
 
 _CIFRA = re.compile(r"\d+(?:[.,]\d+)?")
+_ID = r"r\d{1,2}\b"
+_IDS_ENTRE_SIGNOS = re.compile(rf"\s*[(\[](?:referencias?:?\s*)?{_ID}(?:\s*(?:,|y)\s*{_ID})*[)\]]", re.IGNORECASE)
+_ID_SUELTO = re.compile(rf"\b{_ID}")
 _DOI_O_URL = re.compile(r"10\.\d{4,9}/|https?://|www\.|\bdoi\b", re.IGNORECASE)
 PALABRAS_PROHIBIDAS = frozenset({"cura", "curan", "curar", "trata", "tratan", "tratar", "tratamiento"})
 # Al menos lo mismo que rechaza ValidadorResultados en el backend.
@@ -36,8 +40,9 @@ RAICES_PROHIBIDAS = (
 _FRASES_PROHIBIDAS = re.compile(r"\bseguro para (tu|tus)\b|\blibre de dopaje\b|\bevit\w*\s+(la\s+|las\s+)?lesion")
 
 SISTEMA = """Redactas en español, de tú y en 2-4 frases, por qué se ha elegido un ejercicio en una rutina de
-gimnasio. Usa solo los hechos que se te dan: no añadas cifras, porcentajes, estudios, enlaces ni DOI. Puedes apoyarte
-en las referencias dadas citando su id en "referencias". No hables de salud, lesiones, curar, tratar ni prevenir: es
+gimnasio. Usa solo los hechos que se te dan: no añadas cifras, porcentajes, estudios, enlaces, DOI ni conceptos que no
+estén en ellos (como periodización). Puedes apoyarte en las referencias dadas citando su id en "referencias", nunca en
+el texto. No hables de salud, lesiones, curar, tratar ni prevenir: es
 una app de fitness. Devuelve solo el JSON pedido."""
 
 
@@ -85,18 +90,20 @@ def validar(crudo: Any, carga: CargaExplicacion) -> ResultadoExplicacion:
         resultado = ResultadoExplicacion.model_validate(crudo)
     except ValidationError as error:
         raise ValueError("forma no válida") from error
+    texto = _IDS_ENTRE_SIGNOS.sub("", resultado.texto).strip()
     ids = {r.id for r in carga.referencias}
     permitidas = _cifras(carga.ejercicio) | {c for h in carga.hechos for c in _cifras(h)}
     rechazos = (
+        not texto,
         not set(resultado.referencias) <= ids,
         any(r.doi is not None and r.doi.lower() not in lista_blanca() for r in carga.referencias),
-        not _cifras(resultado.texto) <= permitidas,
-        bool(_DOI_O_URL.search(resultado.texto)),
-        termino_prohibido(resultado.texto),
+        not _cifras(_ID_SUELTO.sub("", texto)) <= permitidas,
+        bool(_DOI_O_URL.search(texto)),
+        termino_prohibido(texto),
     )
     if any(rechazos):
         raise ErrorTrabajo("explicacion_rechazada")
-    return resultado
+    return resultado.model_copy(update={"texto": texto})
 
 
 def explicar(carga: CargaExplicacion, cliente: ClienteOllama) -> ResultadoExplicacion:

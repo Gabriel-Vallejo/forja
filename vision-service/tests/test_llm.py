@@ -216,6 +216,22 @@ def test_explicaciones_maliciosas_se_rechazan(malo):
     assert error.value.codigo == "explicacion_rechazada"
 
 
+@pytest.mark.parametrize(
+    ("texto", "limpio"),
+    [
+        ("Trabaja el pectoral (referencias: r1).", "Trabaja el pectoral."),
+        ("Trabaja el pectoral [r1] con 3 series de 8.", "Trabaja el pectoral con 3 series de 8."),
+        ("Trabaja el pectoral (r1).", "Trabaja el pectoral."),
+    ],
+)
+def test_los_ids_de_referencia_en_el_texto_no_cuentan_como_cifras_y_se_quitan(texto, limpio):
+    assert explicacion.validar({"texto": texto, "referencias": ["r1"]}, CARGA).texto == limpio
+
+
+def test_un_id_suelto_en_la_frase_tampoco_es_cifra():
+    assert explicacion.validar({"texto": "Según r1, trabaja el pectoral.", "referencias": ["r1"]}, CARGA)
+
+
 def test_doi_fuera_de_la_lista_blanca_rechaza():
     carga = CARGA.model_copy(update={"referencias": [CARGA.referencias[0].model_copy(update={"doi": "10.9999/x"})]})
     with pytest.raises(ErrorTrabajo):
