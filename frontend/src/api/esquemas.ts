@@ -481,12 +481,14 @@ export const esquemaTranscripcion = z.object({
     }),
   ),
   ambiguedades: z.array(z.object({ cita: z.string(), motivo: z.string() })),
-});
+}) satisfies z.ZodType<Lectura<Omit<Esquemas['ResultadoTranscripcion'], 'requiereRevision'>>>;
 export type Transcripcion = z.infer<typeof esquemaTranscripcion>;
 export type RestriccionPropuesta = Transcripcion['restricciones'][number];
 export type Ambiguedad = Transcripcion['ambiguedades'][number];
 
 /** La explicación redactada por el modelo; `referencias` son ids `r1`, `r2`… de las fuentes enviadas. */
-export const esquemaExplicacion = z.object({ texto: z.string(), referencias: z.array(z.string()) });
+export const esquemaExplicacion = z.object({ texto: z.string(), referencias: z.array(z.string()) }) satisfies z.ZodType<
+  Lectura<Esquemas['ResultadoExplicacion']>
+>;
 
 export const esquemaTrabajoEncolado = z.object({ trabajo: z.uuid() }) satisfies z.ZodType<Lectura<Esquemas['TrabajoEncolado']>>;
