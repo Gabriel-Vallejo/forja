@@ -6,6 +6,7 @@ from typing import Any, Protocol
 from forja_vision.core.imagen import Imagen
 
 VERSION_RAPIDOCR = "rapidocr-3.10.0-ppocrv6-small"
+HILOS_ONNX = 1
 
 
 @dataclass(frozen=True)
@@ -28,7 +29,15 @@ class MotorRapidOcr:
     def __init__(self) -> None:
         from rapidocr import RapidOCR
 
-        self._motor: Any = RapidOCR(params={"Global.log_level": "error"})
+        # Un hilo: onnxruntime abre uno por núcleo del nodo, no del límite del contenedor, y con 1 vCPU se pisan
+        # (42-46 s por lectura frente a ~6 s). La concurrencia la dan las peticiones.
+        self._motor: Any = RapidOCR(
+            params={
+                "Global.log_level": "error",
+                "EngineConfig.onnxruntime.intra_op_num_threads": HILOS_ONNX,
+                "EngineConfig.onnxruntime.inter_op_num_threads": HILOS_ONNX,
+            }
+        )
 
     def leer(self, imagen_bgr: Imagen) -> list[Linea]:
         resultado = self._motor(imagen_bgr)

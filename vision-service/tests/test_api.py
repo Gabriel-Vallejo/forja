@@ -188,3 +188,36 @@ def test_privacidad_ni_ficheros_temporales_ni_logs_con_contenido(
     assert "TEXTO-PRIVADO" not in caplog.text
     metricas = cliente.get("/metrics").text
     assert "TEXTO-PRIVADO" not in metricas and "sibutramina" not in metricas
+
+
+def test_los_escaneos_van_de_uno_en_uno(cliente, motor):
+    # Con 1 vCPU, cuatro OCR a la vez tardaban 65 s cada uno (todos por encima de los 30 s del backend) y la RAM
+    # llegaba a 1,7 GiB de 2; en cola acaban a los 14, 28, 42… s.
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    dentro, maximo, cerrojo = 0, 0, threading.Lock()
+
+    def leer_despacio(_):
+        nonlocal dentro, maximo
+        with cerrojo:
+            dentro += 1
+            maximo = max(maximo, dentro)
+        time.sleep(0.05)
+        with cerrojo:
+            dentro -= 1
+        return []
+
+    motor.leer = leer_despacio
+    foto = codificar(imagen_nitida(), ".jpg")
+
+    def enviar(_: int) -> int:
+        return cliente.post("/v1/suplementos/escanear", content=foto, headers=OCTETOS).status_code
+
+    # Con `with`, un solo bucle de eventos para todas las peticiones, como en uvicorn.
+    with cliente, ThreadPoolExecutor(3) as ex:
+        codigos = list(ex.map(enviar, range(3)))
+
+    assert codigos == [200, 200, 200]
+    assert maximo == 1

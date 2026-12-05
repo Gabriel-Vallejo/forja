@@ -149,3 +149,19 @@ def test_preprocesado_endereza_y_recorta():
 @pytest.mark.parametrize("texto", ["inulina 5", "inulina 5 g", "5 g inulina", "Inulina (fibra) 3"])
 def test_una_palabra_inocua_con_un_numero_no_se_empareja_con_insulina(texto):
     assert buscar(texto) == {}
+
+
+def test_el_motor_fija_un_hilo_de_onnxruntime(monkeypatch):
+    # Caso real (2026-12-05): con 1 vCPU y los núcleos del nodo a la vista, onnxruntime abría un hilo por núcleo y
+    # cada lectura tardaba 42-46 s; con un hilo, unos 6 s.
+    import rapidocr
+
+    from forja_vision.ocr.motor import MotorRapidOcr
+
+    recibidos = {}
+    monkeypatch.setattr(rapidocr, "RapidOCR", lambda params: recibidos.update(params))
+
+    MotorRapidOcr()
+
+    assert recibidos["EngineConfig.onnxruntime.intra_op_num_threads"] == 1
+    assert recibidos["EngineConfig.onnxruntime.inter_op_num_threads"] == 1

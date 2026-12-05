@@ -4,6 +4,7 @@ Privacidad: ni cuerpos, ni texto, ni OCR, ni excepciones serializadas en logs o 
 `codigo` y nunca repiten la entrada (tampoco el 422 de validación, que en FastAPI la devuelve por defecto).
 """
 
+import asyncio
 import hmac
 import logging
 import time
@@ -165,6 +166,8 @@ def _rutas_v1(estado: Estado) -> APIRouter:
     verificar_token = _verificador(estado)
 
     v1 = APIRouter(prefix="/v1", dependencies=[Depends(verificar_token)])
+    # El OCR va de uno en uno: con 1 vCPU, en paralelo no acaba antes y la RAM se acerca al límite (medido 2026-12-05).
+    turno_ocr = asyncio.Semaphore(1)
 
     def no_disponible() -> ErrorServicio:
         return ErrorServicio(503, "modelo_no_disponible", "El modelo no está cargado")
@@ -183,7 +186,8 @@ def _rutas_v1(estado: Estado) -> APIRouter:
         motor = estado.motor
         if motor is None:
             raise no_disponible()
-        respuesta = await run_in_threadpool(escanear, imagen, motor, estado.lista, estado.emparejador)
+        async with turno_ocr:
+            respuesta = await run_in_threadpool(escanear, imagen, motor, estado.lista, estado.emparejador)
         estado.metricas.veredictos.labels(veredicto=respuesta.veredicto).inc()
         return respuesta
 
