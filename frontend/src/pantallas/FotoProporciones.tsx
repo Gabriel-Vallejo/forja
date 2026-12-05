@@ -50,13 +50,14 @@ function Camara({ alDisparar, alCerrar }: { alDisparar: (foto: Foto) => void; al
 
   return (
     <View style={estilos.camara}>
+      {/* Arriba: bajo el visor quedaba fuera de la pantalla del móvil. */}
+      <Boton etiqueta={cuenta === null ? `Disparar en ${SEGUNDOS} s` : `Quedan ${cuenta} s`} deshabilitado={cuenta !== null} onPress={() => setCuenta(SEGUNDOS)} />
       <View style={estilos.visor}>
         <CameraView ref={camara} style={StyleSheet.absoluteFill} facing="back" />
         <View style={estilos.guia} pointerEvents="none" />
       </View>
       <Texto estilo="nota" tono="secundario">Mete la figura entera dentro del marco.</Texto>
       {fallo ? <Aviso tipo="error" mensaje="La cámara no ha podido hacer la foto. Repite o sube un archivo." /> : null}
-      <Boton etiqueta={cuenta === null ? `Disparar en ${SEGUNDOS} s` : `Quedan ${cuenta} s`} deshabilitado={cuenta !== null} onPress={() => setCuenta(SEGUNDOS)} />
       <Boton variante="texto" etiqueta="Cerrar la cámara" onPress={alCerrar} />
     </View>
   );
