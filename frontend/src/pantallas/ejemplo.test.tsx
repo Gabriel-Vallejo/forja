@@ -65,6 +65,8 @@ describe('Progreso', () => {
 
     expect(screen.getByText('Entre Plata I y Oro I')).toBeOnTheScreen();
     expect(screen.getByText('Estimado desde la sentadilla (Ray 2017, solo hombres)')).toBeOnTheScreen();
+    // Hay un ejercicio en la lista: «Sin datos todavía» diría lo contrario.
+    expect(screen.getByText('Sin ejercicio con estándar')).toBeOnTheScreen();
   });
 
   test('con marcas de banca pero sin peso, pide completar el perfil', async () => {
