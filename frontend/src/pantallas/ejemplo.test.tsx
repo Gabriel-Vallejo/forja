@@ -51,6 +51,22 @@ describe('Progreso', () => {
     expect(screen.getByRole('header', { name: 'Cuádriceps' })).toBeOnTheScreen();
   });
 
+  test('la sentadilla frontal enseña una franja estimada y de dónde sale', async () => {
+    const sentadilla = { levantamiento: 'sentadilla', metrica: 'kg_1rm', sexo: 'hombre', pesoDesdeKg: 80, pesoHastaKg: 90, muestra: 1000, kg: Array.from({ length: 99 }, (_, i) => 50 + i) };
+    await renderizar(<Progreso />, apiFalsa({
+      ...conMarcas(),
+      marcas: jest.fn().mockResolvedValue([
+        { idExterno: 'Front_Barbell_Squat', nombre: 'Sentadilla frontal con barra', grupos: ['cuadriceps'], pesoKg: 70, repeticiones: 6, e1rmKg: 84, levantamiento: null },
+      ]),
+      estandares: jest.fn().mockResolvedValue([sentadilla]),
+    }));
+
+    await fireEvent.press((await screen.findAllByTestId('grupo-cuadriceps-frente'))[0]!);
+
+    expect(screen.getByText('Entre Plata I y Oro I')).toBeOnTheScreen();
+    expect(screen.getByText('Estimado desde la sentadilla (Ray 2017, solo hombres)')).toBeOnTheScreen();
+  });
+
   test('con marcas de banca pero sin peso, pide completar el perfil', async () => {
     await renderizar(<Progreso />, apiFalsa({ marcas: conMarcas().marcas }));
 

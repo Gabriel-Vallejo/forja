@@ -35,6 +35,8 @@ export interface MarcaEjercicio {
   serie: string;
   tipo: RangoMusculo;
   grado: Grado;
+  /** Franja estimada desde otro levantamiento cuando el ejercicio no tiene tabla propia (`rango/relaciones.ts`). */
+  estimado?: string;
 }
 
 export interface RangoDeMusculo {

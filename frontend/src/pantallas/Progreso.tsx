@@ -14,6 +14,7 @@ import { Texto } from '../componentes/Texto';
 import { NIVELES_DE_ARRIBA_ABAJO, ZONAS } from '../datos/ejemplo';
 import { useResumenProgreso } from '../progreso/resumen';
 import { useRangos } from '../rango/consultas';
+import { NOTA_ESTIMADO } from '../rango/relaciones';
 import { nombreRango, nombreRangoMayusculas, tipoEmblema } from '../rango/rango';
 import type { Rangos } from '../rango/rangos';
 import { type Theme, useTheme } from '../theme';
@@ -80,8 +81,9 @@ function Panel({ grupo, musculos }: { grupo: Grupo; musculos: Rangos['musculos']
             <View style={estilos.flex}>
               <Texto estilo="texto" peso="700">{e.nombre}</Texto>
               <Texto estilo="dataMini" tono="secundario">{e.serie}</Texto>
+              {e.estimado ? <Texto estilo="mini" tono="secundario">{NOTA_ESTIMADO}</Texto> : null}
             </View>
-            <Texto estilo="nota" peso="700" color={tema.rango[e.tipo].texto}>{nombreRango(e.tipo, e.grado)}</Texto>
+            <Texto estilo="nota" peso="700" color={tema.rango[e.tipo].texto}>{e.estimado ?? nombreRango(e.tipo, e.grado)}</Texto>
           </View>
         ))}
       </View>

@@ -22,6 +22,10 @@ export const LICENCIAS: readonly Apartado[] = [
     ],
   },
   { titulo: 'OpenStreetlifting', textos: ['https://openstreetlifting.org · datos CC0: dominada y fondo con lastre.'] },
+  {
+    titulo: 'Ray, Adams y DeBeliso 2017',
+    textos: ['International Journal of Kinesiology & Sports Science · CC BY 4.0: la sentadilla frontal es 0,84 ± 0,06 de la sentadilla (21 hombres), para estimar su franja.'],
+  },
   { titulo: 'free-exercise-db', textos: ['https://github.com/yuhonas/free-exercise-db · Unlicense: catálogo de ejercicios.'] },
   { titulo: 'BOE', textos: ['Lista de sustancias y métodos prohibidos en el deporte, BOE-A-2025-25042.'] },
   {

@@ -4,6 +4,7 @@ import type { Grado } from '../componentes/Emblema';
 import { GRUPOS, type Grupo } from '../componentes/cuerpoTrazados';
 import type { MarcaEjercicio, Nivel, RangoDeMusculo, RangoMusculo } from '../datos/ejemplo';
 import { kgConComa } from './e1rm';
+import { franjaEstimada } from './relaciones';
 import { estimar, type Levantamiento, rangoDeTop, type SexoEstandar, type TablaEstandar, tablaPara } from './estandares';
 
 export interface Marca {
@@ -63,12 +64,17 @@ export function calcularRangos(
   const musculos = Object.fromEntries(
     GRUPOS.map((g) => {
       const suyas = conRango.filter(({ m }) => m.grupos.filter(esGrupo).includes(g));
-      const ejercicios: MarcaEjercicio[] = suyas.map(({ m, e }) => ({
-        nombre: m.nombre,
-        serie: serieDe(m),
-        tipo: (e ? e.tipo : 'sin') as RangoMusculo,
-        grado: e ? e.grado : 1,
-      }));
+      const ejercicios: MarcaEjercicio[] = suyas.map(({ m, e }) => {
+        // Sin tabla propia, puede haber una franja estimada; no cuenta para el músculo ni para el global.
+        const estimado = !e && comparable ? franjaEstimada(m.idExterno, m.e1rmKg, tablas, sexo as SexoEstandar, pesoKg as number) : null;
+        return {
+          nombre: m.nombre,
+          serie: serieDe(m),
+          tipo: (e ? e.tipo : 'sin') as RangoMusculo,
+          grado: e ? e.grado : 1,
+          ...(estimado ? { estimado } : {}),
+        };
+      });
       const mejor = suyas.map(({ e }) => e).filter((e) => e !== null).sort((a, b) => a.top - b.top)[0];
       return [g, {
         nombre: NOMBRES_GRUPO[g],

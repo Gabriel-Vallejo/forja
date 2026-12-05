@@ -12,7 +12,7 @@ Cuatro investigaciones en paralelo, una por cada tipo de fuente del encargo: (1)
 |---|---|---|---|---|
 | **Percentiles propios, como con OpenPowerlifting** | Dominada con lastre, fondo con lastre | [OpenStreetlifting](https://github.com/openstreetlifting/openstreetlifting) ✔ | Datos CC0 1.0 ✔ (el código es AGPLv3 y no se usa) | **Ya**: mismo cálculo que `database/estandares` |
 | **Percentiles publicados** | Plancha (segundos) | Strand et al. 2014, *J Hum Kinet* ([PMC4096102](https://pmc.ncbi.nlm.nih.gov/articles/PMC4096102/)) ✔ | CC BY ✔ | **Con trabajo**: la app aún no registra series por tiempo |
-| **Rango estimado a partir de otro levantamiento** | Sentadilla frontal (×0,84 de la sentadilla, r = 0,93, nivel B) | Ray et al. 2017 | CC BY | **Con aviso**: solo hombres; franja, no percentil |
+| **Rango estimado a partir de otro levantamiento** | Sentadilla frontal (×0,84 ± 0,06 de la sentadilla, nivel B; la r = 0,93 no está en el resumen y no se ha comprobado) | Ray et al. 2017 | CC BY 4.0 | **Con aviso**: solo hombres; franja, no percentil |
 | Lo mismo, con menos base (nivel C) | Press inclinado, press con mancuernas, press militar, curl | Estudios de 12 a 123 personas | Varias | **Esperar**: las cifras se contradicen o cambian mucho por sexo |
 | **Baremos de puntos, no percentiles** | Dominadas y flexiones con el peso corporal | Marines de EE. UU. (MCO 6100.13A), ejército de EE. UU. (AFT 2025), Orden DEF/15/2026 | Dominio público / BOE reutilizable | **No como rango**: son umbrales de aprobado. Como mucho, «equivale a X puntos del baremo militar» |
 | **Sin estándar** | Prensa, peso muerto rumano, hip thrust, remo con barra, jalón, extensiones, elevaciones, fondos y dominadas sin lastre, elevación de piernas colgado | — | — | No hay fuente que aguante. La prensa además depende de la máquina |
@@ -32,7 +32,7 @@ Niveles de evidencia como en [docs/referencias.md](../referencias.md): A (ensayo
 | Dominadas (prono y supino) con lastre | OpenStreetlifting: 6 897 entradas H / 1 938 M | kg de lastre, 1RM de competición | Percentiles 1-99 por sexo y franja de peso | B (población de competidores) | **Usar con aviso** |
 | Fondos con lastre | OpenStreetlifting: 6 590 H / 1 864 M | kg de lastre | Igual | B | **Usar con aviso** |
 | Plancha | Strand 2014: 471 universitarios, mediana 110 s H / 72 s M | Segundos | Percentiles publicados por sexo; hace falta registrar tiempo | B | **Usar con aviso** (población joven de EE. UU.) |
-| Sentadilla frontal | Ray 2017: 0,84 ± 0,06 de la trasera, n = 21 hombres | Relación | Franja «estimada a partir de tu sentadilla» | B | **Usar con aviso** (sin dato de mujeres) |
+| Sentadilla frontal | Ray 2017: 0,84 ± 0,06 de la trasera, n = 21 hombres | Relación | Franja «estimada a partir de tu sentadilla» | B | **Hecho** (2026-12-05, `frontend/src/rango/relaciones.ts`; sin dato de mujeres) |
 | Press de banca con agarre cerrado | Lockie 2017: 0,94, r = 0,982, n = 20 | Relación | Igual | B | Usar con aviso; no está en el catálogo curado |
 | Press inclinado | Rodríguez-Ridao 2020 (0,71 entrenados, 45°) frente a Marques 2025 (0,97 novatos) | Relación | Franja muy ancha | C | Esperar |
 | Press con mancuernas | Saeterbakken 2011: 0,83, n = 12 | Relación | — | C | Esperar (falta confirmar si es la suma de las dos mancuernas) |

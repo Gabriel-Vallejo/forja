@@ -84,6 +84,14 @@ Releídos los resúmenes en PubMed el 2026-12-04: las cinco afirmaciones se sost
 - Muestra militar y joven; puede no valer para otra población.
 - **Uso en Forja:** el ±4 es un error típico, no un máximo. La app no la presenta como medición ni dice que sirva para seguir cambios pequeños.
 
+## Sentadilla frontal frente a sentadilla (RF-30)
+
+**Ray T, Adams KJ, DeBeliso M (2017).** The relationship between core stability & squat ratio in resistance-trained males. *International Journal of Kinesiology & Sports Science*, abril de 2017. [Repositorio de la CSUMB](https://digitalcommons.csumb.edu/kin_fac/28) · CC BY 4.0. Sin DOI en el repositorio. Solo el resumen, leído el 2026-12-05 a través de un lector automático (el PDF dio 403).
+
+- 21 hombres entrenados (28 ± 6 años, 93 ± 13 kg): sentadilla 157,5 ± 29,7 kg, frontal 132,2 ± 24,3 kg, cociente 0,84 ± 0,06.
+- El resumen habla de una relación «muy fuerte» entre las dos, sin dar la r. La r = 0,93 de `docs/investigacion/estandares-fuerza.md` no se ha podido comprobar.
+- **Uso en Forja:** la frontal da una franja (cociente ± 1 desviación frente a la tabla de sentadilla), no un percentil, y solo en hombres. No cuenta para el rango del músculo ni el global. Nivel B.
+
 ## Dolor repetido (RF-27)
 
 **Silbernagel KG, Thomeé R, Eriksson BI, Karlsson J (2007).** Continued sports activity, using a pain-monitoring model, during rehabilitation in patients with Achilles tendinopathy: a randomized controlled study. *Am J Sports Med* 35(6):897-906. [doi:10.1177/0363546506298279](https://doi.org/10.1177/0363546506298279) · PMID 17307888. Solo el resumen (38 pacientes); el texto completo es de pago.

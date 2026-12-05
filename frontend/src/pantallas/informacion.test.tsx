@@ -15,6 +15,7 @@ describe('Datos y licencias', () => {
     /MediaPipe Pose Landmarker \(Apache-2\.0\)/,
     /RapidOCR/,
     /Qwen 3\.5 9B \(Apache-2\.0\)/,
+    /Sports Science · CC BY 4\.0: la sentadilla frontal/,
   ])('dice %s', async (texto) => {
     await renderizar(<Licencias />);
 

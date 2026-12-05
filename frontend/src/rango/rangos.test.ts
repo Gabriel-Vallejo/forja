@@ -71,4 +71,35 @@ describe('calcularRangos', () => {
     // Sin tabla de fondos para su peso: sale sin rango.
     expect(r.musculos.triceps.tipo).toBe('sin');
   });
+
+  describe('sentadilla frontal, estimada desde la sentadilla (Ray 2017)', () => {
+    const frontal = (e1rmKg: number) =>
+      marca({ idExterno: 'Front_Barbell_Squat', nombre: 'Sentadilla frontal con barra', grupos: ['cuadriceps'], e1rmKg });
+
+    test('en hombres da una franja y no cuenta para el rango del músculo ni el global', () => {
+      const r = calcularRangos([frontal(84)], TABLAS, 'hombre', 85);
+
+      // 84/0,90 = 93,3 kg de sentadilla → top 56 % (Plata I); 84/0,78 = 107,7 kg → top 42 % (Oro I).
+      expect(r.musculos.cuadriceps.ejercicios).toEqual([
+        expect.objectContaining({ tipo: 'sin', estimado: 'Entre Plata I y Oro I' }),
+      ]);
+      expect(r.musculos.cuadriceps).toMatchObject({ tipo: 'sin', top: null });
+      expect(r.global).toBeNull();
+      expect(r.faltaPerfil).toBe(false);
+    });
+
+    test('si los dos extremos caen en el mismo escalón lo dice una vez', () => {
+      const r = calcularRangos([frontal(300)], TABLAS, 'hombre', 85);
+
+      expect(r.musculos.cuadriceps.ejercicios[0]?.estimado).toBe('Forjado, estimado');
+    });
+
+    test('en mujeres no hay datos y sale sin estándar', () => {
+      const tablas = TABLAS.map((t) => ({ ...t, sexo: 'mujer' as const }));
+      const r = calcularRangos([frontal(84)], tablas, 'mujer', 85);
+
+      expect(r.musculos.cuadriceps.ejercicios[0]).toMatchObject({ tipo: 'sin' });
+      expect(r.musculos.cuadriceps.ejercicios[0]?.estimado).toBeUndefined();
+    });
+  });
 });
