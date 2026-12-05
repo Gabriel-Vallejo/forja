@@ -2,7 +2,9 @@
 FROM python:3.12.13-slim
 
 # opencv-contrib y MediaPipe cargan libGL, glib, EGL y GLES aunque no abran ventanas ni usen GPU
+# upgrade: la imagen base va por detrás de los parches de Debian y esta está expuesta a internet
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libegl1 libgles2 \
     && rm -rf /var/lib/apt/lists/*
 

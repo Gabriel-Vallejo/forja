@@ -42,20 +42,23 @@ jobs:
           cp .env.example .env
           sed -i -E 's/^([A-Za-z_][A-Za-z0-9_]*)=$/\1=ficticio/' .env
       # Solo informa: son imágenes de terceros para desarrollo local y aun en su último parche traen HIGH que solo
-      # arregla su autor (Go viejo en gosu, mysqlsh, etc.; 2026-11-26). Las versiones las sube Dependabot. La imagen
-      # `forja-vision:local` se construye en local y aquí no existe: fuera hasta que vision-service se despliegue.
+      # arregla su autor (Go viejo en gosu, mysqlsh, etc.; 2026-11-26). Las versiones las sube Dependabot. Las
+      # imágenes propias se escanean aparte, abajo.
       - name: Trivy sobre las imágenes del compose
         run: |
           while read -r imagen; do
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache aquasec/trivy:0.76.2 \
               image --severity HIGH,CRITICAL --ignore-unfixed "$imagen"
           done < <(docker compose --profile dev --profile gpu --profile obs config --images | grep -v '^forja-')
-      # La imagen propia es la que va a Azure: aquí sí bloquea.
-      - name: Trivy sobre la imagen del backend
+      # Las imágenes propias son las que van a Azure: aquí sí bloquea.
+      - name: Trivy sobre las imágenes del backend y de la visión
         run: |
           docker build -q -t forja-backend:ci backend
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache aquasec/trivy:0.76.2 \
-            image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 forja-backend:ci
+          docker build -q -t forja-vision:ci vision-service
+          for imagen in forja-backend:ci forja-vision:ci; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache aquasec/trivy:0.76.2 \
+              image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$imagen"
+          done
       - name: Trivy sobre el repo (secretos y configuración)
         run: >
           docker run --rm -v "$PWD":/repo -w /repo aquasec/trivy:0.76.2
