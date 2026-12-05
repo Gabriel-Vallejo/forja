@@ -232,6 +232,13 @@ def test_un_id_suelto_en_la_frase_tampoco_es_cifra():
     assert explicacion.validar({"texto": "Según r1, trabaja el pectoral.", "referencias": ["r1"]}, CARGA)
 
 
+def test_las_cifras_de_las_fuentes_dadas_no_son_inventadas():
+    # Caso real (emulador, 2026-12-05): el modelo nombraba «Schoenfeld 2017» en el texto y se rechazaba.
+    assert explicacion.validar({"texto": "Lo respalda Schoenfeld 2017.", "referencias": ["r1"]}, CARGA)
+    with pytest.raises(ErrorTrabajo):
+        explicacion.validar({"texto": "Lo respalda Schoenfeld 2018.", "referencias": ["r1"]}, CARGA)
+
+
 def test_doi_fuera_de_la_lista_blanca_rechaza():
     carga = CARGA.model_copy(update={"referencias": [CARGA.referencias[0].model_copy(update={"doi": "10.9999/x"})]})
     with pytest.raises(ErrorTrabajo):

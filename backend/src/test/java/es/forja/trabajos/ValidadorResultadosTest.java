@@ -99,6 +99,22 @@ class ValidadorResultadosTest {
 		assertThat(r.get().referencias()).containsExactly("r1");
 	}
 
+	/**
+	 * Caso real (emulador, 2026-12-05): el modelo nombra las fuentes dadas («Pelland 2026») o escribe su id suelto.
+	 * Esas cifras no son inventadas; antes se rechazaban casi todas las explicaciones.
+	 */
+	@ParameterizedTest
+	@ValueSource(strings = { "Suma series de cuádriceps, como dice Pelland 2026.", "Según r1, suma series.",
+			"Va con la ADR 0002 de Forja." })
+	void lasCifrasDeLasFuentesDadasYLosIdsSueltosNoSonInventadas(String texto) {
+		CargaExplicacion carga = new CargaExplicacion("Prensa", CARGA.hechos(), List.of(
+				new Referencia("r1", "Schoenfeld 2019; Pelland 2026", null),
+				new Referencia("r2", "Propuesta de Forja (ADR 0002)", null)));
+
+		assertThat(ValidadorResultados.explicacion(json("{'texto':'" + texto + "','referencias':[]}"), carga))
+				.isPresent();
+	}
+
 	@ParameterizedTest
 	@ValueSource(strings = { "Este ejercicio rehabilita la rodilla.", "Alivia el dolor de espalda.",
 			"Previene lesiones.", "Es seguro para tu lesión.", "Detecta desequilibrios.", "Lo dice 10.1234/abc.",

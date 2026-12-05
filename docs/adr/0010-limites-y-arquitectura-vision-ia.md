@@ -149,7 +149,7 @@ POST /v1/limitaciones/banderas    {"texto":str (1..2000)}
 {"carga": {"ejercicio": "str", "hechos": ["str"], "referencias": [{"id": "r1", "cita": "str", "doi": "str|null"}]},
  "resultado": {"texto": "str ≤900", "referencias": ["r1"]}}
 ```
-Se rechaza (`fallo` con `explicacion_rechazada`) si cita un id no dado, si hay una referencia con un DOI que no esté en la lista blanca generada desde `docs/referencias.md`, si el texto trae una cifra que no estaba en `ejercicio` ni en `hechos`, un DOI o URL, o un término prohibido (rehabilita, alivia, corrige, previene, cura, trata, diagnostica, detecta, seguro para tu lesión, libre de dopaje).
+Se rechaza (`fallo` con `explicacion_rechazada`) si cita un id no dado, si hay una referencia con un DOI que no esté en la lista blanca generada desde `docs/referencias.md`, si el texto trae una cifra que no estaba en `ejercicio`, en `hechos` ni en las citas dadas (un id como `r1` no cuenta), un DOI o URL, o un término prohibido (rehabilita, alivia, corrige, previene, cura, trata, diagnostica, detecta, seguro para tu lesión, libre de dopaje).
 
 Modelo: `qwen3.5:9b` (configurable), `temperature` 0, semilla fija, sin *thinking*, `num_ctx` 4096, `format` = JSON Schema, un reintento si la salida no cumple el esquema (una explicación rechazada por cifra inventada o término prohibido **no** se reintenta, a propósito) y `keep_alive: 0` cuando la cola se vacía.
 

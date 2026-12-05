@@ -53,6 +53,8 @@ public final class ValidadorResultados {
 			+ "|\\bevit\\w*\\s+(la\\s+|las\\s+)?lesion\\w*");
 	private static final Pattern DOI_O_URL = Pattern.compile("(?i)\\b10\\.\\d{4,9}/|https?://|www\\.|\\bdoi\\b");
 	private static final Pattern CIFRA = Pattern.compile("\\d+(?:[.,]\\d+)?");
+	/** Un id de referencia escrito en el texto («r1») no es una cifra. */
+	private static final Pattern ID_REFERENCIA = Pattern.compile("\\br\\d{1,2}\\b");
 	private static final Pattern MARCAS = Pattern.compile("\\p{M}+");
 	private static final Pattern ESPACIOS = Pattern.compile("\\s+");
 
@@ -111,7 +113,7 @@ public final class ValidadorResultados {
 
 	/**
 	 * {@code explicar_ejercicio}: texto de 1 a 900 caracteres, solo ids de referencia dados y sin repetir, sin términos
-	 * prohibidos, sin DOI ni URL, y sin cifras que no estuvieran en el ejercicio ni en los hechos.
+	 * prohibidos, sin DOI ni URL, y sin cifras que no estuvieran en el ejercicio, los hechos o las citas dadas.
 	 */
 	public static Optional<ResultadoExplicacion> explicacion(JsonNode r, CargaExplicacion carga) {
 		if (!objetoCon(r, CAMPOS_EXPLICACION) || !r.get("texto").isString() || !r.get("referencias").isArray()) {
@@ -134,9 +136,10 @@ public final class ValidadorResultados {
 
 	private static boolean cifrasConocidas(String texto, CargaExplicacion carga) {
 		Set<String> conocidas = new HashSet<>();
-		Stream.concat(Stream.of(carga.ejercicio()), carga.hechos().stream()).forEach(t -> cifras(t, conocidas));
+		Stream.of(Stream.of(carga.ejercicio()), carga.hechos().stream(), carga.referencias().stream().map(Referencia::cita))
+				.flatMap(t -> t).forEach(t -> cifras(t, conocidas));
 		Set<String> usadas = new HashSet<>();
-		cifras(texto, usadas);
+		cifras(ID_REFERENCIA.matcher(texto).replaceAll(""), usadas);
 		return conocidas.containsAll(usadas);
 	}
 

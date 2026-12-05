@@ -1,9 +1,9 @@
 """Explicación de por qué el solver eligió un ejercicio (ADR 0010 §5.2). Solo hechos de la traza: nada del usuario.
 
 Se rechaza (`explicacion_rechazada`) si cita un id no dado, si una referencia trae un DOI fuera de la lista blanca, si
-el texto tiene una cifra que no estaba en `ejercicio` ni en `hechos`, un DOI o una URL, o un término prohibido. Con
-el rechazo, la app enseña los motivos deterministas del solver. Los ids que el modelo cuela en el texto («(r1)») se
-quitan: la app ya enseña las fuentes aparte.
+el texto tiene una cifra que no estaba en `ejercicio`, en `hechos` ni en las citas dadas, un DOI o una URL, o un
+término prohibido. Con el rechazo, la app enseña los motivos deterministas del solver. Los ids que el modelo cuela en el
+texto («(r1)») se quitan: la app ya enseña las fuentes aparte.
 """
 
 import json
@@ -92,7 +92,8 @@ def validar(crudo: Any, carga: CargaExplicacion) -> ResultadoExplicacion:
         raise ValueError("forma no válida") from error
     texto = _IDS_ENTRE_SIGNOS.sub("", resultado.texto).strip()
     ids = {r.id for r in carga.referencias}
-    permitidas = _cifras(carga.ejercicio) | {c for h in carga.hechos for c in _cifras(h)}
+    dados = [carga.ejercicio, *carga.hechos, *(r.cita for r in carga.referencias)]
+    permitidas = {c for t in dados for c in _cifras(t)}
     rechazos = (
         not texto,
         not set(resultado.referencias) <= ids,
