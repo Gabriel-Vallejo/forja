@@ -117,6 +117,14 @@ describe('Cuéntame', () => {
     expect(api.crearRestriccion).not.toHaveBeenCalled();
   });
 
+  test('dos motivos sobre la misma frase salen en una sola tarjeta', async () => {
+    const api = conResultado([], [{ cita: 'Me molesta la pierna', motivo: 'sin_zona' }, { cita: 'Me molesta la pierna', motivo: 'zona_no_confirmada' }]);
+
+    await contar(api);
+
+    expect(await screen.findAllByRole('button', { name: 'Completar' })).toHaveLength(1);
+  });
+
   test.each([
     ['vacío', hecho({ restricciones: [], ambiguedades: [], requiereRevision: true })],
     ['fallido', hecho(null, 'fallido')],

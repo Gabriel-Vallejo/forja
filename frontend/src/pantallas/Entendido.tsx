@@ -70,7 +70,8 @@ export function Entendido({ transcripcion }: { transcripcion: Transcripcion }) {
   const [algunaGuardada, setAlgunaGuardada] = useState(false);
   const elementos: Elemento[] = [
     ...transcripcion.restricciones.map((p) => ({ cita: p.cita, borrador: borradorDePropuesta(p), resumen: resumen(borradorDePropuesta(p)) })),
-    ...transcripcion.ambiguedades.map((a) => ({ cita: a.cita, borrador: borradorDeAmbiguedad(a) })),
+    // Una tarjeta por frase: el backend manda una ambigüedad por cada motivo y aquí el motivo no cambia el formulario.
+    ...[...new Map(transcripcion.ambiguedades.map((a) => [a.cita, a])).values()].map((a) => ({ cita: a.cita, borrador: borradorDeAmbiguedad(a) })),
   ];
   return (
     <>
