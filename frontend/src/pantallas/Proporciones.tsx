@@ -17,8 +17,7 @@ import { FotoProporciones } from './FotoProporciones';
 
 type Elegidos = Partial<Record<NombreProporcion, TramoProporcion>>;
 
-function Formulario({ guardadas }: { guardadas: Proporcion[] }) {
-  const guardar = useGuardarProporciones();
+function Formulario({ guardadas, guardar }: { guardadas: Proporcion[]; guardar: ReturnType<typeof useGuardarProporciones> }) {
   const [elegidos, setElegidos] = useState<Elegidos>(() => Object.fromEntries(guardadas.map((p) => [p.nombre, p.tramo])));
   const enviar = () =>
     guardar.mutate(PROPORCIONES.flatMap((nombre) => {
@@ -69,6 +68,8 @@ function Retirar() {
 
 function Contenido() {
   const guardadas = useProporciones();
+  // Fuera del formulario: al guardar cambia la lista y la clave lo rehace, y el aviso de «Guardado» se perdería.
+  const guardar = useGuardarProporciones();
   return (
     <>
       <ConConsulta consulta={guardadas}>
@@ -76,7 +77,7 @@ function Contenido() {
           <>
             <FotoProporciones />
             {/* La clave rehace el formulario cuando la foto cambia lo guardado. */}
-            <Formulario key={JSON.stringify(lista)} guardadas={lista} />
+            <Formulario key={JSON.stringify(lista)} guardadas={lista} guardar={guardar} />
           </>
         )}
       </ConConsulta>

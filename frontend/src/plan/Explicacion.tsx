@@ -9,12 +9,19 @@ import { Texto } from '../componentes/Texto';
 import { useSesion } from '../sesion/sesion';
 import { useTrabajo } from '../trabajos/consultas';
 
-function Resultado({ uuid, razones }: { uuid: string; razones: readonly Razon[] }) {
+function Resultado({ uuid, razones, otraVez }: { uuid: string; razones: readonly Razon[]; otraVez: () => void }) {
   const { estado, resultado } = useTrabajo(uuid);
   if (estado === 'esperando') return <Texto tono="secundario">Redactando…</Texto>;
   if (estado === 'tarda') return <Texto tono="secundario">Puede tardar: el modelo no siempre está encendido. Las razones de arriba ya lo explican.</Texto>;
   const leido = estado === 'hecho' ? esquemaExplicacion.safeParse(resultado) : undefined;
-  if (!leido?.success) return <Texto tono="secundario">No ha salido la explicación. Las razones de arriba siguen valiendo.</Texto>;
+  if (!leido?.success) {
+    return (
+      <>
+        <Texto tono="secundario">No ha salido la explicación. Las razones de arriba siguen valiendo.</Texto>
+        <Boton variante="texto" etiqueta="Pedirla otra vez" onPress={otraVez} />
+      </>
+    );
+  }
   // El backend numera las fuentes distintas en orden de aparición: r1, r2… (`ServicioExplicacion.carga`).
   const fuentes = [...new Set(razones.map((r) => r.fuente))];
   const citadas = leido.data.referencias.flatMap((id) => fuentes[Number(id.slice(1)) - 1] ?? []);
@@ -30,7 +37,7 @@ function Resultado({ uuid, razones }: { uuid: string; razones: readonly Razon[] 
 export function Explicacion({ dia, idExterno, razones }: { dia: number; idExterno: string; razones: readonly Razon[] }) {
   const { api } = useSesion();
   const pedir = useMutation({ mutationFn: () => api.pedirExplicacion(dia, idExterno), gcTime: 0 });
-  if (pedir.data) return <Resultado uuid={pedir.data} razones={razones} />;
+  if (pedir.data) return <Resultado uuid={pedir.data} razones={razones} otraVez={pedir.reset} />;
   return (
     <>
       {pedir.isError ? <Aviso tipo="error" mensaje={mensajeDeError(pedir.error)} /> : null}

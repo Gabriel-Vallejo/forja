@@ -39,6 +39,15 @@ describe('Explicación de un ejercicio', () => {
     expect(await screen.findByText(/No ha salido la explicación/)).toBeOnTheScreen();
   });
 
+  test('si no sale, se puede volver a pedir', async () => {
+    const api = await montar(apiFalsa({ trabajo: jest.fn().mockResolvedValue(hecho(null, 'fallido')) }));
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Pedirla otra vez' }));
+
+    expect(await screen.findByRole('button', { name: 'Explícamelo' })).toBeOnTheScreen();
+    expect(api.pedirExplicacion).toHaveBeenCalledTimes(1);
+  });
+
   test('a los 60 s avisa de que puede tardar', async () => {
     jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
     await montar();
@@ -54,6 +63,6 @@ describe('Explicación de un ejercicio', () => {
     await montar(apiFalsa({ pedirExplicacion: jest.fn().mockRejectedValue(new ErrorApi(429, 'Demasiadas peticiones.')) }));
 
     expect(await screen.findByText('Demasiadas peticiones.')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Explícamelo' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Explícamelo' })).toBeOnTheScreen();
   });
 });

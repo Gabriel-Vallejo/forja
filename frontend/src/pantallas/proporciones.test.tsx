@@ -67,6 +67,16 @@ describe('Proporciones', () => {
     await waitFor(() => expect(api.guardarProporciones).toHaveBeenCalledWith([{ nombre: 'femur_torso', tramo: 'largo' }]));
   });
 
+  test('tras guardar se sigue viendo la confirmación', async () => {
+    await renderizar(<Proporciones />, conFotos());
+    await screen.findByLabelText(FEMUR);
+
+    await elegir(FEMUR, /^Largo/);
+    await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(await screen.findByText(/Guardado\. Cuenta la próxima vez/)).toBeOnTheScreen();
+  });
+
   test('quitar todos los tramos y guardar los borra', async () => {
     const api = conFotos([{ nombre: 'femur_torso', tramo: 'largo', origen: 'manual' }]);
     await renderizar(<Proporciones />, api);
