@@ -2,8 +2,6 @@
 
 Entrena, come y suplementa según tu cuerpo.
 
-> 🚧 **En desarrollo** · **v0.1** publicada (el entreno) · siguiente: fase **2** (visión, LLM de entrada y explicador)
-
 Te pregunta lo que te limita, mide tu movilidad y arma la rutina con un solver que te explica cada ejercicio con su fuente. Además, la cesta de proteína más barata del súper y un escáner de riesgo de tus suplementos.
 
 ## ◆ Qué hace
