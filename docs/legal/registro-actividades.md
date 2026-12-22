@@ -8,7 +8,7 @@
 | Actividad | Datos | Base | Encargados | Plazo |
 |---|---|---|---|---|
 | Cuenta y acceso | Correo, hash de contraseña, año de nacimiento, dispositivos, tokens | Contrato | Azure (alojamiento y correo) | Mientras haya cuenta. Sin purga de cuentas sin verificar ni inactivas |
-| Entrenamiento | Sexo, experiencia y objetivo (estos dos, sin uso hoy), disponibilidad, material, preferencias, planes, sesiones | Contrato | Azure | Mientras haya cuenta |
+| Entrenamiento | Sexo, experiencia y objetivo (ya no se piden; queda lo guardado antes), disponibilidad, material, preferencias, planes, sesiones | Contrato | Azure | Mientras haya cuenta |
 | Limitaciones y dolor | Limitaciones, dolor por serie, nivel de aviso, texto de «Cuéntame» (aún sin activar) | Consentimiento explícito | Azure. El modelo corre en un equipo del responsable | Hasta retirarlo. El texto, 24 h más otras 24 h de purga |
 | Medidas y movilidad | Altura, peso, circunferencias, tests | Consentimiento explícito | Azure | Hasta retirarlo |
 | Proporciones por foto | Foto en memoria; tramos | Consentimiento explícito | Azure | Foto: no se guarda. Tramos: hasta retirarlo |
@@ -16,7 +16,7 @@
 | Dieta | Productos y precios; sexo, edad, altura, peso y actividad al calcular | Contrato, en duda (L-05) | Azure | Productos: mientras haya cuenta. Lo demás no se guarda |
 | Seguridad | Dirección IP | Interés legítimo | Azure | En memoria, 1 h como mucho |
 | Consentimientos | Tipo, versión y fechas | Obligación legal (6.1.c y 7.1) | Azure | Se borran con la cuenta |
-| Copias de seguridad | Toda la base de datos | La de cada dato | Azure | 7 días, según el script de despliegue |
+| Copias de seguridad | Toda la base de datos | La de cada dato | Azure | 7 días, comprobado en la cuenta |
 
 Fotos, visión, dieta y escáner están en el código pero no en la app publicada (v0.1.11).
 
@@ -33,7 +33,7 @@ Sale de `infra/azure/desplegar.sh` y de la documentación de Microsoft, no del p
 | Container Apps (visión, apagado) | Fotos, en memoria | `spaincentral` | Igual | No activar hasta cerrar la EIPD |
 | MySQL Flexible Server | Toda la base de datos | `spaincentral`, copias de 7 días con redundancia local por defecto | Igual | Retención y redundancia reales. Acceso abierto a servicios de Azure |
 | Communication Services Email | Correo de la persona y mensajes de verificación | Geografía «Europe» | La documentación admite tránsito y proceso en otras zonas. No he visto que «Europe» sea solo la UE | Buscar reemplazo: **Microsoft lo retira el 30-09-2028** |
-| Log Analytics | Los registros de los contenedores, y quizá la IP | El que cree el entorno | Sin comprobar | Qué guarda, si incluye IP y cuánto tiempo |
+| Log Analytics | Los registros de los contenedores, y quizá la IP | El que cree el entorno | Igual | Guarda 30 días. Falta revisar el contenido: una búsqueda por patrones no encontró IP públicas de usuarios |
 | Container Registry | Imágenes del programa, sin datos personales | `spaincentral` | — | — |
 
 - **Encargo (art. 28):** el [anexo de protección de datos](https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA) de Microsoft, edición de noviembre de 2026. Falta comprobar que la suscripción de Gabriel lo incorpora.
