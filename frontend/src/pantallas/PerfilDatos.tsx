@@ -5,11 +5,7 @@ import { mensajeDeError } from '../api/errores';
 import {
   CAMPOS_MEDIDAS,
   type DatosPerfil,
-  EXPERIENCIAS,
-  type Experiencia,
   type Medidas,
-  OBJETIVOS,
-  type ObjetivoPerfil,
   SEXOS,
   type Sexo,
 } from '../api/esquemas';
@@ -26,30 +22,21 @@ import { useGuardarMedidas, useGuardarPerfilDatos, useMedidas, usePerfilDatos } 
 import { type ErroresMedidas, MEDIDAS, validarMedidas, type ValoresMedidas, valoresDe } from '../perfil/medidas';
 import {
   AYUDA_SEXO,
-  DESCRIPCION_EXPERIENCIA,
-  ETIQUETA_EXPERIENCIA,
-  ETIQUETA_OBJETIVO,
   ETIQUETA_SEXO,
   faltaParaGrasa,
   NOTA_GRASA,
-  NOTA_OBJETIVO,
   textoGrasa,
 } from '../perfil/textos';
 import { type Theme, useTheme } from '../theme';
 import { PideConsentimientoMedidas, RetirarConsentimientoMedidas } from './ConsentimientoMedidas';
 
 const OPCIONES_SEXO = SEXOS.map((valor) => ({ valor, etiqueta: ETIQUETA_SEXO[valor] }));
-const OPCIONES_EXPERIENCIA = EXPERIENCIAS.map((valor) => ({ valor, etiqueta: ETIQUETA_EXPERIENCIA[valor] }));
-const OPCIONES_OBJETIVO = OBJETIVOS.map((valor) => ({ valor, etiqueta: ETIQUETA_OBJETIVO[valor] }));
 
 function FormularioDatos({ datos }: { datos: DatosPerfil }) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const guardar = useGuardarPerfilDatos();
   const [sexo, setSexo] = useState<Sexo>(datos.sexo);
-  const [experiencia, setExperiencia] = useState<Experiencia | undefined>(datos.experiencia);
-  const [objetivo, setObjetivo] = useState<ObjetivoPerfil | undefined>(datos.objetivo);
-
   const cambiar = <T,>(poner: (v: T) => void) => (valor: T) => {
     guardar.reset();
     poner(valor);
@@ -59,26 +46,14 @@ function FormularioDatos({ datos }: { datos: DatosPerfil }) {
     <View style={estilos.seccion}>
       <Texto estilo="heading" encabezado>Sobre ti</Texto>
       <Seleccion etiqueta="Sexo" ayuda={AYUDA_SEXO} opciones={OPCIONES_SEXO} valor={sexo} alCambiar={(v) => v && cambiar(setSexo)(v)} />
-      <Seleccion
-        etiqueta="Experiencia"
-        opciones={OPCIONES_EXPERIENCIA}
-        valor={experiencia}
-        alCambiar={cambiar(setExperiencia)}
-        opcional
-      />
-      <View style={estilos.niveles}>
-        {EXPERIENCIAS.map((e) => (
-          <Texto key={e} estilo="nota" tono="secundario">{`${ETIQUETA_EXPERIENCIA[e]}: ${DESCRIPCION_EXPERIENCIA[e]}`}</Texto>
-        ))}
-      </View>
-      <Seleccion etiqueta="Objetivo" ayuda={NOTA_OBJETIVO} opciones={OPCIONES_OBJETIVO} valor={objetivo} alCambiar={cambiar(setObjetivo)} opcional />
       {guardar.isError ? <Aviso tipo="error" mensaje={mensajeDeError(guardar.error)} /> : null}
       {guardar.isSuccess ? <Aviso tipo="exito" mensaje="Guardado." /> : null}
       <Boton
         etiqueta="Guardar"
         etiquetaCargando="Guardando…"
         cargando={guardar.isPending}
-        onPress={() => guardar.mutate({ sexo, experiencia: experiencia ?? null, objetivo: objetivo ?? null })}
+        // Experiencia y objetivo ya no se piden: se devuelve lo guardado para que guardar no lo borre.
+        onPress={() => guardar.mutate({ sexo, experiencia: datos.experiencia ?? null, objetivo: datos.objetivo ?? null })}
       />
     </View>
   );
@@ -183,7 +158,7 @@ function Contenido() {
   );
 }
 
-/** Perfil manual: sexo, experiencia, objetivo y medidas (con consentimiento), con el % de grasa estimado. */
+/** Perfil manual: sexo y medidas (con consentimiento), con el % de grasa estimado. */
 export function PerfilDatos() {
   return (
     <Pantalla hueco="s4">
@@ -196,7 +171,6 @@ export function PerfilDatos() {
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     seccion: { gap: tema.space.s4 },
-    niveles: { gap: tema.space.s1 },
     grasa: { gap: tema.space.s2, padding: tema.space.s4, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
   });
 }

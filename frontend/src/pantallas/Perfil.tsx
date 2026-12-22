@@ -13,8 +13,7 @@ import { useRangos } from '../rango/consultas';
 import { formatoCarga, useResumenProgreso } from '../progreso/resumen';
 import { useResumenLimitaciones } from '../limitaciones/consultas';
 import { useResumenMovilidad } from '../movilidad/consultas';
-import { usePerfilDatos, useResumenMedidas } from '../perfil/consultas';
-import { resumenPerfil, valorExperiencia, valorObjetivo } from '../perfil/textos';
+import { useResumenMedidas } from '../perfil/consultas';
 import { useResumenPrivacidad } from '../privacidad/consultas';
 import { resumenDiasYMinutos, resumenMaterial, usePerfilEntreno } from '../plan/ajustes';
 import { nombreRangoMayusculas } from '../rango/rango';
@@ -89,23 +88,10 @@ export function Perfil() {
   const movilidad = useResumenMovilidad();
   const ajustes = usePerfilEntreno();
   const privacidad = useResumenPrivacidad();
-  const datos = usePerfilDatos();
   const resumen = useResumenProgreso();
   const medidas = useResumenMedidas();
   // Las filas de Entreno son datos reales; de ejemplo quedan las estadísticas, «Personaliza» y la descarga de datos.
   const entreno: readonly Opcion[] = [
-    {
-      etiqueta: 'Objetivo',
-      valor: datos.data ? valorObjetivo(datos.data) : textoSinAjustes(datos.isError),
-      pendiente: datos.data?.objetivo === undefined && datos.isSuccess,
-      ruta: RUTA_DATOS,
-    },
-    {
-      etiqueta: 'Experiencia',
-      valor: datos.data ? valorExperiencia(datos.data) : textoSinAjustes(datos.isError),
-      pendiente: datos.data?.experiencia === undefined && datos.isSuccess,
-      ruta: RUTA_DATOS,
-    },
     { etiqueta: 'Medidas', ...medidas, ruta: RUTA_DATOS },
     {
       etiqueta: 'Días y minutos',
@@ -147,7 +133,6 @@ export function Perfil() {
             <Texto estilo="texto" peso="700" color={g ? tema.rango[g.tipo].texto : tema.color.onSurfaceVariant}>
               {g ? `${nombreRangoMayusculas(g.tipo, g.grado)} · top ${g.top} %` : 'Sin rango todavía'}
             </Texto>
-            <Texto estilo="mini" tono="secundario">{datos.data ? resumenPerfil(datos.data) : textoSinAjustes(datos.isError)}</Texto>
           </View>
         </View>
         <View style={estilos.estadisticas}>

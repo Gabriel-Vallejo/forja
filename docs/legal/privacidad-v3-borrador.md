@@ -15,10 +15,10 @@ Gabriel Vallejo García (NIF 70921460V). Contacto: gabrivallejo@hotmail.com.
 | Dispositivos con sesión: nombre, plataforma y última actividad | Ver y cerrar tus sesiones abiertas | Contrato (art. 6.1.b) |
 | Días, minutos por sesión y material | Armar tu plan | Contrato (art. 6.1.b) |
 | Sexo (puedes poner que no lo indicas) | Comparar tu fuerza con la de gente de tu sexo y estimar tu % de grasa | Contrato (art. 6.1.b) |
-| Experiencia y objetivo (opcionales) | Hoy solo se guardan en tu perfil: no cambian el plan | Contrato (art. 6.1.b), pendiente de que lo confirme la asesoría |
+| Experiencia y objetivo, solo si los pusiste antes de que la app dejara de pedirlos | Para nada: siguen guardados con tu cuenta y salen en «Descargar mis datos». Escribe al responsable si quieres cambiarlos o borrarlos | Contrato (art. 6.1.b), pendiente de que lo confirme la asesoría |
 | Preferencias de músculos y ejercicios, y los planes que te genera Forja | Armar y enseñarte tu plan | Contrato (art. 6.1.b) |
 | Qué consentimientos diste o retiraste, con su versión y su fecha | Demostrar que nos diste permiso | Obligación legal (arts. 6.1.c y 7.1) |
-| Sesiones registradas: series, peso, repeticiones y esfuerzo | La progresión de tu plan, tu racha y tu rango | Contrato (art. 6.1.b) |
+| Sesiones registradas: series, peso, repeticiones y esfuerzo | La progresión de tu plan, tu racha, tu rango y tus días hechos frente a los previstos. Esto último solo lo ves tú | Contrato (art. 6.1.b) |
 | Limitaciones, dolor de las series y nivel de aviso (cifrados) | Elegir ejercicios compatibles y avisarte si algo duele | Consentimiento explícito (art. 9.2.a), aparte y retirable |
 | Texto libre de «Cuéntame», **todavía no disponible**: lo que escribes sobre tus limitaciones (cifrado en una cola) | Proponerte limitaciones que tú confirmas. Lo lee un modelo que corre en un equipo del responsable | Consentimiento explícito de limitaciones (art. 9.2.a) |
 | «Explícamelo»: las razones de un ejercicio de tu plan, que pueden mencionar limitaciones, movilidad o tramos de proporciones (cifradas en la cola) | Redactarlas en lenguaje corriente. Lo hace un modelo en un equipo del responsable | Los consentimientos de los datos que mencionen (art. 9.2.a) |

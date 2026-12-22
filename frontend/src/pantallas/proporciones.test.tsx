@@ -77,7 +77,7 @@ describe('Proporciones', () => {
     expect(await screen.findByText(/Guardado\. Cuenta la próxima vez/)).toBeOnTheScreen();
   });
 
-  test('no pregunta por el fémur, y guardar conserva lo que hubiera guardado', async () => {
+  test('no pregunta por el fémur ni lo manda: el servidor conserva el que hubiera', async () => {
     const api = conFotos([{ nombre: 'femur_torso', tramo: 'largo', origen: 'manual' }]);
     await renderizar(<Proporciones />, api);
     await screen.findByLabelText(BRAZO);
@@ -87,10 +87,7 @@ describe('Proporciones', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
 
     await waitFor(() =>
-      expect(api.guardarProporciones).toHaveBeenCalledWith([
-        { nombre: 'femur_torso', tramo: 'largo' },
-        { nombre: 'humero_antebrazo', tramo: 'largo' },
-      ]),
+      expect(api.guardarProporciones).toHaveBeenCalledWith([{ nombre: 'humero_antebrazo', tramo: 'largo' }]),
     );
   });
 

@@ -10,6 +10,7 @@ Comprobaciones hechas el 2026-12-22 sobre el código de `main` (f19e892). Todo e
 | `arreglos-rutinas.csv` | 20 configuraciones con curl nórdico, con y sin descansos por tipo dentro del solver | `codigo/ExperimentoArreglosTest.java.txt` y el `.diff` |
 | `descarga-simulada.csv` | Avisos de descarga con la `MaquinaProgresion` real y un deportista simulado, 400 casos por fila | `codigo/ExperimentoDescargaTest.java.txt` y el `.diff` |
 | `isquios-seguimiento.csv`, `descarga-seguimiento.csv` | Lo mismo tras los arreglos del PR 6, ver [seguimiento.md](../seguimiento.md) | Los `.seguimiento.java.txt`, con `catalogo-pr6.tsv` y sin aplicar el `.diff` |
+| `palancas-femur.csv` | 20 planes con y sin la regla de fémur y torso (INV-13) | `codigo/ExperimentoPalancasTest.java.txt`, con `catalogo-pr6.tsv` y sin el `.diff`; `resto` elige 45 o 60 min |
 | `gasto-seguimiento.csv` | Gasto que devuelve el código del PR 6 en 1.125 casos | `codigo/ExperimentoGastoTest.java.txt` |
 | `banderas-frases-nuevas.json` | 50 frases con señal de alarma y 25 sin ella, escritas sin leer el léxico | `POST` a las reglas de `vision-service` |
 | `suplementos-nombres-nuevos.json` | Nombres comerciales y sinónimos que puede traer una etiqueta | Emparejador de `vision-service` |

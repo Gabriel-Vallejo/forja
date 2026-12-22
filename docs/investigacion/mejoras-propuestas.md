@@ -6,18 +6,23 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 
 | Grupo | Propuestas | Quién decide |
 |---|---|---|
-| **A. Seguras y de bajo riesgo** | INV-01 a INV-08 | Desarrollo, con revisión normal |
+| **A. Seguras y de bajo riesgo** | INV-01 a INV-08, INV-27 a INV-29 | Desarrollo, con revisión normal |
 | **B. Decisión de producto** | INV-09 a INV-17, INV-24, INV-25 | Gabriel |
 | **C. Con profesional sanitario** | INV-18 a INV-21, INV-26 | Gabriel y un profesional |
 | **D. Con datos reales** | INV-22, INV-23 | Gabriel, con consentimientos |
 
-**Estado a 2026-12-22, 14:45 UTC.** Nada de esto está fusionado; las ramas son del thread de desarrollo.
+**Estado a 2026-12-22, 16:06 UTC.** Los PR 6, 11, 15, 16, 19, 20 y 21 están fusionados en `main`. Eso no significa publicado ni desplegado.
 
 | Propuesta | Estado |
 |---|---|
-| INV-01, INV-02, INV-03 | Implementadas en el PR 6 |
-| INV-09, INV-10, INV-11 | Implementadas en el PR 6 y medidas en [seguimiento.md](seguimiento.md) |
-| INV-04 | Intentada en el PR 11: 23 de 44 en el lote ciego, **no llega a la meta**. «Cuéntame» sigue oculta |
+| INV-01, INV-02, INV-03 | En `main` (PR 6) |
+| INV-09, INV-10, INV-11 | En `main` (PR 6) y medidas en [seguimiento.md](seguimiento.md) |
+| INV-04 | En `main` (PR 11), pero sin cumplir: 23 de 44 en el lote ciego, **no llega a la meta**. «Cuéntame» sigue oculta |
+| INV-26 | Elegida por Gabriel el 2026-12-22. [Diseño](diseno-cuentame.md) en `main` (PR 15), oculto y desactivado; falta el sanitario |
+| INV-27 | En `main` (PR 16), con un test sobre el catálogo real |
+| INV-13 | Aprobada por Gabriel el 2026-12-22. En `main` (PR 19). Un tramo de fémur ya guardado se conserva sin usarse; queda por cerrar que el servidor todavía lo acepta si se le envía a mano |
+| INV-24 | Aprobada, solo para que cada persona vea lo suyo. **Ya existía en parte:** la racha enseña «Días cumplidos». En `main` (PR 21) la racha enseña las dos: el porcentaje desde el principio y la cuenta de las últimas semanas completas |
+| Experiencia y objetivo | Aprobado dejar de pedirlos, sin borrar lo guardado. En `main` (PR 20). No tiene número INV: aquí INV-27 es la del hombro |
 | Resto | Sin empezar |
 
 **Orden recomendado:** INV-01 (antes del 1 de enero), INV-02 y INV-03, INV-04, INV-09, INV-10, INV-11.
@@ -94,6 +99,27 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 - **Beneficio:** cobertura. **Riesgos:** quedarse anticuado. **Complejidad:** media.
 - **Medir:** número de alertas y días desde la última revisión. **Dependencias:** acceso a las webs oficiales. **Prioridad:** media.
 
+### INV-27 · «Por encima de la cabeza» con el hombro
+- **Problema:** con esa limitación se seguían permitiendo dos extensiones de tríceps por encima de la cabeza y la elevación de piernas colgado.
+- **Evidencia:** `FiltroRestricciones.cumple` sobre el catálogo curado: 3 de 11 ejercicios marcados así pasaban, porque no declaran la región hombro.
+- **Mejora:** que la limitación alcance a todo ejercicio marcado por encima de la cabeza. **Componentes:** `Reglas`.
+- **Beneficio:** se respeta lo que la persona declara. **Riesgos:** menos variedad para ella. **Complejidad:** baja.
+- **Medir:** 0 de 11 permitidos, con un test sobre el catálogo real. **Dependencias:** ninguna. **Prioridad:** alta.
+
+### INV-28 · Sustituciones que cambian de músculo
+- **Problema:** con «limitar rango» en rodilla, la app dice «elevación de talones sentado en vez de curl femoral sentado». Comparten patrón, no músculo.
+- **Evidencia:** tres casos en una rutina de prueba: curl femoral, extensión de cuádriceps y GHR.
+- **Mejora:** exigir un músculo principal en común en el último escalón; si no lo hay, decir que no hay variante.
+- **Componentes:** `FiltroRestricciones`. **Beneficio:** motivos creíbles. **Riesgos:** más ejercicios sin sustituto. **Complejidad:** baja.
+- **Medir:** 0 sustituciones sin músculo principal en común en el catálogo. **Dependencias:** ninguna. **Prioridad:** media.
+
+### INV-29 · Aviso de volumen que se lee al revés
+- **Problema:** «No llegas a 10 series de cuádriceps; te quedan 0» parece decir que no falta ninguna. Significa que haces 0.
+- **Evidencia:** lectura del texto generado; no se ha probado con personas.
+- **Mejora:** «haces 0 de 10 series». **Componentes:** mensajes del solver.
+- **Beneficio:** claridad. **Riesgos:** ninguno relevante. **Complejidad:** baja.
+- **Medir:** test del texto. **Dependencias:** ninguna. **Prioridad:** media.
+
 ---
 
 ## B. Decisión de producto
@@ -140,7 +166,8 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 - **Mejora:** retirarla y conservar la de envergadura, que se puede medir con una cinta.
 - **Componentes:** `ReglasPalancas`, `ReglasExplicadas`, ADR 0007 y 0010.
 - **Beneficio:** menos datos sensibles. **Riesgos:** perder un rasgo distintivo del producto. **Complejidad:** baja.
-- **Medir:** cuántos planes cambian sin la regla. **Dependencias:** ninguna. **Prioridad:** media. **Recomendación:** retirarla.
+- **Medido el 2026-12-22:** en 20 planes de gimnasio (2 a 6 días, 45 y 60 min, tramo largo y corto) la regla no cambió **ninguno**. Son configuraciones sin limitaciones; en otras podría cambiar algo. Datos: [palancas-femur.csv](experimentos/palancas-femur.csv).
+- **Ojo:** retirarla no elimina la foto por sí sola, porque también mide húmero y antebrazo. **Dependencias:** ninguna. **Prioridad:** media. **Recomendación:** retirarla.
 
 ### INV-14 · Tope de peso para la proteína
 - **Problema:** con 170 cm y 120 kg salen 192 g; con el tope, 139 g.
@@ -172,6 +199,7 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 
 ### INV-24 · Medir si se completan los planes
 - **Problema:** no se sabe si la gente termina lo que Forja propone.
+- _Corrección del 2026-12-22: cada persona ya veía en la racha su porcentaje de días cumplidos desde la primera sesión (`ResumenProgreso.porcentaje`). No lo vi al proponerlo. Lo que falta es la cifra de varias personas, que exige revisión legal._
 - **Evidencia:** ACSM 2026, Rhodes 2017 (correlación).
 - **Mejora:** calcular en el propio registro sesiones hechas frente a previstas, sin datos nuevos.
 - **Componentes:** estadísticas de sesiones. **Beneficio:** permite juzgar el resto de mejoras. **Riesgos:** usarlo para otra finalidad exige revisar el consentimiento. **Complejidad:** baja.
@@ -225,7 +253,7 @@ No se implementa nada de este grupo sin Gabriel y sin esa revisión. Las pregunt
 - **Componentes:** `Cuentame.tsx`, flujo de limitaciones, contrato, ADR 0007 y 0010.
 - **Beneficio:** la seguridad no depende de adivinar frases. **Riesgos:** más pasos; que se contesten sin leer. **Complejidad:** media.
 - **Medir:** 0 propuestas generadas sin las preguntas contestadas, con un test en el servidor.
-- **Dependencias:** decisión de Gabriel, porque cambia sus condiciones para mostrar la función, y revisión sanitaria. **Prioridad:** alta si se quiere recuperar «Cuéntame».
+- **Dependencias:** revisión sanitaria y orden de Gabriel antes de activarla. Diseño en [diseno-cuentame.md](diseno-cuentame.md). **Prioridad:** alta si se quiere recuperar «Cuéntame».
 
 ---
 
