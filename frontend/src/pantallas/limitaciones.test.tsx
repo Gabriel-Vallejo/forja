@@ -82,17 +82,20 @@ describe('Consentimiento de limitaciones', () => {
     expect(screen.getByText(/sigue siendo válido/)).toBeOnTheScreen();
     expect(screen.getByText(/sigue funcionando sin que lo des/)).toBeOnTheScreen();
     expect(screen.getByText(/borra todo lo guardado/)).toBeOnTheScreen();
+    // v4: «Cuéntame» está oculta y no se pide permiso para ella.
+    expect(screen.getByText('Si pides «Explícamelo»')).toBeOnTheScreen();
+    expect(textoVisible()).not.toContain('Cuéntame');
     expect(api.restricciones).not.toHaveBeenCalled();
     expect(textoVisible()).not.toMatch(PROHIBIDAS);
   });
 
-  test('«Acepto» lo da con la versión v1 y pasa a la lista', async () => {
+  test('«Acepto» lo da con la versión vigente y pasa a la lista', async () => {
     const api = apiFalsa();
     await renderizar(<Limitaciones />, api);
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Acepto' }));
 
-    expect(api.darConsentimientoLimitaciones).toHaveBeenCalledWith('v3');
+    expect(api.darConsentimientoLimitaciones).toHaveBeenCalledWith('v4');
     expect(await screen.findByRole('button', { name: 'Añadir limitación' })).toBeOnTheScreen();
   });
 

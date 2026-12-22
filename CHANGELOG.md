@@ -5,6 +5,7 @@
 ### Privacidad y licencias
 - Al cerrar sesión se borran del móvil tus entrenos ya enviados y el plan guardado.
 - Si te quedan entrenos sin enviar al cerrar sesión, la app te avisa y eliges: conservarlos en el móvil para cuando vuelvas a entrar, borrarlos o cancelar.
+- El consentimiento de limitaciones ya no nombra «Cuéntame», que aún no está disponible. Si ya lo diste, la app te enseña el texto nuevo.
 - Si retiras el consentimiento de limitaciones, también se borra el plan guardado en el móvil. Si lo retiras en otro, este borra el dolor anotado al volver a tener conexión.
 - Sin ese consentimiento, el dolor de tus series ya no se envía al servidor. Si la app no puede comprobarlo, los entrenos con dolor anotado esperan en el móvil y los demás se envían.
 - Si la app se cierra a mitad de una foto, la foto se borra al volver a abrirla.
