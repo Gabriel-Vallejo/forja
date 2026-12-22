@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { IA_DISPONIBLE } from '../ia/disponible';
 import { letra, texto, type Theme, useTheme } from '../theme';
 import { Icono, type NombreIcono } from './Icono';
 
@@ -10,7 +11,7 @@ export type IdPestana = 'hoy' | 'entreno' | 'ia' | 'progreso' | 'perfil';
 export const PESTANAS: readonly { id: IdPestana; etiqueta: string }[] = [
   { id: 'hoy', etiqueta: 'Hoy' },
   { id: 'entreno', etiqueta: 'Entreno' },
-  { id: 'ia', etiqueta: 'Forja IA' },
+  ...(IA_DISPONIBLE ? [{ id: 'ia', etiqueta: 'Forja IA' } as const] : []),
   { id: 'progreso', etiqueta: 'Progreso' },
   { id: 'perfil', etiqueta: 'Perfil' },
 ];
