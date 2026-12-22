@@ -393,6 +393,12 @@
           "preferenciasPlan" : {
             "$ref" : "#/components/schemas/PreferenciasGuardadas"
           },
+          "productosDieta" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProductoExportado"
+            },
+            "type" : "array"
+          },
           "proporciones" : {
             "anyOf" : [ {
               "$ref" : "#/components/schemas/ProporcionesGuardadas"
@@ -407,7 +413,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "bloqueos", "consentimientos", "cuenta", "dispositivos", "formato", "generadoEn", "limitaciones", "medidas", "movilidad", "perfilDatos", "perfilEntreno", "planes", "preferenciasPlan", "proporciones", "sesiones" ],
+        "required" : [ "bloqueos", "consentimientos", "cuenta", "dispositivos", "formato", "generadoEn", "limitaciones", "medidas", "movilidad", "perfilDatos", "perfilEntreno", "planes", "preferenciasPlan", "productosDieta", "proporciones", "sesiones" ],
         "type" : "object"
       },
       "DatosObjetivos" : {
@@ -1016,6 +1022,62 @@
         "required" : [ "grupo", "rol" ],
         "type" : "object"
       },
+      "NuevoProducto" : {
+        "properties" : {
+          "cadena" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "carbohidratosPor100g" : {
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "codigoBarras" : {
+            "pattern" : "\\d{8,14}",
+            "type" : "string"
+          },
+          "gramosEnvase" : {
+            "format" : "int32",
+            "maximum" : 20000,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "kcalPor100g" : {
+            "format" : "double",
+            "maximum" : 900,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "maximoEnvases" : {
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "nombre" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "precioCentimos" : {
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "proteinaPor100g" : {
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "nombre" ],
+        "type" : "object"
+      },
       "ObjetivoEjercicio" : {
         "properties" : {
           "cargaKg" : {
@@ -1323,6 +1385,26 @@
         "required" : [ "dia", "idExterno", "porQue" ],
         "type" : "object"
       },
+      "Precio" : {
+        "properties" : {
+          "cadena" : {
+            "type" : [ "string", "null" ]
+          },
+          "centimos" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fecha" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "fuente" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "cadena", "centimos", "fecha", "fuente" ],
+        "type" : "object"
+      },
       "PreferenciasGuardadas" : {
         "properties" : {
           "exclusiones" : {
@@ -1436,6 +1518,86 @@
           }
         },
         "required" : [ "id", "nombre" ],
+        "type" : "object"
+      },
+      "ProductoExportado" : {
+        "properties" : {
+          "carbohidratosPor100g" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "codigoBarras" : {
+            "type" : [ "string", "null" ]
+          },
+          "gramosEnvase" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "kcalPor100g" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "maximoEnvases" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "precios" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Precio"
+            },
+            "type" : "array"
+          },
+          "proteinaPor100g" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "required" : [ "carbohidratosPor100g", "codigoBarras", "gramosEnvase", "kcalPor100g", "maximoEnvases", "nombre", "precios", "proteinaPor100g" ],
+        "type" : "object"
+      },
+      "ProductoGuardado" : {
+        "properties" : {
+          "carbohidratosPor100g" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "codigoBarras" : {
+            "type" : [ "string", "null" ]
+          },
+          "gramosEnvase" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "kcalPor100g" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "maximoEnvases" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "precios" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Precio"
+            },
+            "type" : "array"
+          },
+          "proteinaPor100g" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "required" : [ "carbohidratosPor100g", "codigoBarras", "gramosEnvase", "id", "kcalPor100g", "maximoEnvases", "nombre", "precios", "proteinaPor100g" ],
         "type" : "object"
       },
       "ProgresionEjercicio" : {
@@ -2218,11 +2380,11 @@
               "$ref" : "#/components/schemas/ProductoCesta"
             },
             "maxItems" : 100,
-            "minItems" : 0,
+            "minItems" : 1,
             "type" : "array"
           }
         },
-        "required" : [ "limites", "productos" ],
+        "required" : [ "limites" ],
         "type" : "object"
       },
       "SolicitudConsentimiento" : {
@@ -2771,7 +2933,7 @@
     },
     "/api/v1/consentimientos" : {
       "get" : {
-        "operationId" : "listar_1",
+        "operationId" : "listar_2",
         "responses" : {
           "200" : {
             "content" : {
@@ -2882,7 +3044,7 @@
     },
     "/api/v1/cuenta" : {
       "delete" : {
-        "operationId" : "borrar_2",
+        "operationId" : "borrar_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2975,9 +3137,111 @@
         "tags" : [ "dieta-controlador" ]
       }
     },
+    "/api/v1/dieta/productos" : {
+      "get" : {
+        "operationId" : "listar_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProductoGuardado"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "dieta-controlador" ]
+      },
+      "post" : {
+        "operationId" : "crear_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NuevoProducto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductoGuardado"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "dieta-controlador" ]
+      }
+    },
+    "/api/v1/dieta/productos/{id}" : {
+      "delete" : {
+        "operationId" : "borrar_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "dieta-controlador" ]
+      },
+      "put" : {
+        "operationId" : "cambiar",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NuevoProducto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductoGuardado"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "dieta-controlador" ]
+      }
+    },
     "/api/v1/dispositivos" : {
       "get" : {
-        "operationId" : "listar_3",
+        "operationId" : "listar_4",
         "responses" : {
           "200" : {
             "content" : {
@@ -3746,7 +4010,7 @@
     },
     "/api/v1/sesiones" : {
       "get" : {
-        "operationId" : "listar_2",
+        "operationId" : "listar_3",
         "parameters" : [ {
           "in" : "query",
           "name" : "desde",

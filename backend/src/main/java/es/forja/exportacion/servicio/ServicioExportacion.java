@@ -13,6 +13,7 @@ import es.forja.consentimiento.servicio.ServicioConsentimientos;
 import es.forja.cuenta.servicio.LimitadorIntentos;
 import es.forja.cuenta.servicio.ServicioCuenta;
 import es.forja.cuenta.servicio.ServicioDispositivos;
+import es.forja.dieta.servicio.ServicioProductos;
 import es.forja.entreno.movilidad.servicio.ServicioMovilidad;
 import es.forja.entreno.perfil.servicio.ServicioMedidas;
 import es.forja.entreno.perfil.servicio.ServicioPerfilDatos;
@@ -23,6 +24,7 @@ import es.forja.entreno.proporciones.servicio.ServicioProporciones;
 import es.forja.exportacion.modelo.DatosExportados;
 import es.forja.exportacion.modelo.DatosExportados.ConsentimientoExportado;
 import es.forja.exportacion.modelo.DatosExportados.DispositivoExportado;
+import es.forja.exportacion.modelo.DatosExportados.ProductoExportado;
 import es.forja.restricciones.api.RestriccionesControlador.RespuestaRestriccion;
 import es.forja.restricciones.bloqueo.ServicioBloqueo;
 import es.forja.restricciones.servicio.ServicioRestricciones;
@@ -54,13 +56,15 @@ public class ServicioExportacion {
 	private final ServicioPlan planes;
 	private final ServicioSesiones sesiones;
 	private final ServicioProporciones proporciones;
+	private final ServicioProductos productos;
 	private final Clock reloj;
 
 	public ServicioExportacion(LimitadorIntentos limitador, ServicioCuenta cuenta, ServicioDispositivos dispositivos,
 			ServicioConsentimientos consentimientos, ServicioPerfilDatos perfilDatos, ServicioMedidas medidas,
 			ServicioPerfilEntreno perfilEntreno, ServicioMovilidad movilidad, ServicioRestricciones restricciones,
 			ServicioBloqueo bloqueos, ServicioAjustes ajustes, ServicioPlan planes, ServicioSesiones sesiones,
-			ServicioProporciones proporciones, Clock reloj) {
+			ServicioProporciones proporciones, ServicioProductos productos, Clock reloj) {
+		this.productos = productos;
 		this.proporciones = proporciones;
 		this.limitador = limitador;
 		this.cuenta = cuenta;
@@ -91,7 +95,8 @@ public class ServicioExportacion {
 				conLimitaciones ? restricciones.listar(usuario).stream().map(RespuestaRestriccion::de).toList()
 						: List.of(),
 				bloqueos.activos(usuario), ajustes.preferencias(usuario), planes.versiones(usuario),
-				sesiones.historial(usuario), conFotos ? proporciones.obtener(usuario) : null);
+				sesiones.historial(usuario), conFotos ? proporciones.obtener(usuario) : null,
+				productos.listar(usuario).stream().map(ProductoExportado::de).toList());
 	}
 
 	private List<DispositivoExportado> dispositivosDe(UUID usuario) {

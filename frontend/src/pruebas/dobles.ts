@@ -171,6 +171,7 @@ export function datosExportados(cambios: Partial<DatosExportados> = {}): DatosEx
     preferenciasPlan: { exclusiones: [], prioritarios: [], series: [], variedad: false },
     planes: [],
     sesiones: [],
+    productosDieta: [],
     ...cambios,
   };
 }
