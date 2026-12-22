@@ -88,5 +88,16 @@ class FiltroCatalogoRealTest {
 						.filter(e -> e.idExterno().equals(s.porIdExterno())).findFirst().orElseThrow().patron())
 						.isNotEqualTo(Patron.EMPUJE_VERTICAL));
 	}
+	@Test
+	void sinPorEncimaDeLaCabezaEnElHombroNoPermiteNingunEjercicioMarcadoAsi() {
+		List<EjercicioCandidato> catalogo = catalogo();
+		var hombro = new Restriccion(Region.HOMBRO, Lado.AMBOS, null, TipoRestriccion.SIN_POR_ENCIMA_CABEZA, null,
+				Estado.ACTUAL, Origen.USUARIO, null);
+
+		Map<String, Decision> r = filtro.aplicar(catalogo, List.of(hombro));
+
+		assertThat(catalogo.stream().filter(e -> e.curado() && e.porEncimaCabeza())
+				.filter(e -> r.get(e.idExterno()) instanceof Permitido).map(EjercicioCandidato::nombre)).isEmpty();
+	}
 
 }
