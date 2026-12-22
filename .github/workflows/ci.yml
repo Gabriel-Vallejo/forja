@@ -34,6 +34,8 @@ jobs:
           sed -i -E 's/^([A-Za-z_][A-Za-z0-9_]*)=$/\1=ficticio/' .env
       - name: Validar docker-compose.yml con todos los perfiles
         run: docker compose --profile dev --profile gpu --profile obs config -q
+      - name: Comprobar las alertas de Prometheus
+        run: docker run --rm -v "$PWD/ops/prometheus":/p -w /p --entrypoint promtool prom/prometheus:v3.17.0 test rules alertas.test.yml
 
   actionlint:
     runs-on: ubuntu-latest

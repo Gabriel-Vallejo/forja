@@ -1,0 +1,32 @@
+# promtool test rules alertas.test.yml
+rule_files: [alertas.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: up{job="backend"}
+        values: '0x20'
+      - series: http_server_requests_seconds_count{job="backend",status="500"}
+        values: '0+10x20'
+      - series: http_server_requests_seconds_count{job="backend",status="200"}
+        values: '0+90x20'
+      - series: forja_trabajos{estado="pendiente"}
+        values: '2x20'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: BackendCaido
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: BackendCaido
+        exp_alerts:
+          - exp_labels: {job: backend}
+            exp_annotations: {resumen: Prometheus no llega al backend}
+      - eval_time: 19m
+        alertname: ErroresDelBackend
+        exp_alerts:
+          - exp_annotations: {resumen: Más del 5 % de las peticiones acaban en 5xx}
+      - eval_time: 19m
+        alertname: ColaAtascada
+        exp_alerts:
+          - exp_labels: {estado: pendiente}
+            exp_annotations: {resumen: Hay trabajos esperando al worker de GPU desde hace 15 minutos}

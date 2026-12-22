@@ -293,8 +293,8 @@ sequenceDiagram
 - **Azure (desde la v0.1; IaC en la fase 5):** Container Apps para el backend y el `vision-service` de CPU, y Azure Database for MySQL, con IaC en Bicep o Terraform.
 
 ### `ops/`
-- **Hoy:** Prometheus raspa el `vision-service` y el backend (solo si arranca con `FORJA_ACTUATOR=health,prometheus`; ese endpoint va sin autenticación, así que solo en local o red privada). Grafana carga `ops/grafana/dashboards/forja.json`: latencia y errores del backend, longitud de la cola, latencia y rechazos del `vision-service`.
-- **Pendiente:** alertas, OpenTelemetry entre el backend y el `vision-service`, y métricas en Azure.
+- **Hoy:** Prometheus raspa el `vision-service` y el backend (solo si arranca con `FORJA_ACTUATOR=health,prometheus`; ese endpoint va sin autenticación, así que solo en local o red privada). Grafana carga `ops/grafana/dashboards/forja.json`: latencia y errores del backend, longitud de la cola, latencia y rechazos del `vision-service`. Hay tres alertas locales (`ops/prometheus/alertas.yml`: backend caído, más del 5 % de 5xx y cola atascada), sin Alertmanager.
+- **Pendiente:** avisos de las alertas, OpenTelemetry entre el backend y el `vision-service`, y métricas en Azure.
 
 ## 4. Modelo de datos
 
