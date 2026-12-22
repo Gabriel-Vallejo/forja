@@ -1,6 +1,6 @@
 # Matriz de tratamientos
 
-> **Borrador interno**, pendiente de asesoría. Sale de leer el código el 2026-12-22 (rama del [PR 9](https://github.com/Gabriel-Vallejo/forja/pull/9)). Lo que se dice de Azure sale de los scripts, no del portal.
+> **Borrador interno**, pendiente de asesoría. Sale de leer el código el 2026-12-22 (rama del [PR 9](https://github.com/Gabriel-Vallejo/forja/pull/9)). Los plazos de copias y registros se comprobaron en la cuenta de Azure; el resto de lo que se dice de Azure sale de los scripts.
 
 **Certeza:** *alta* si lo he comprobado en el código o en la norma; *media* si es una interpretación razonable; *baja* si depende de una asesoría o de algo que no he podido ver.
 
@@ -13,22 +13,22 @@
 | T1 | Correo, hash Argon2id de la contraseña, año de nacimiento | Entrar, verificar, recuperar la cuenta, comprobar los 18 años. La fecha completa solo se usa al registrarse | Servidor, en claro salvo el hash. Mientras haya cuenta. **Sin purga de cuentas sin verificar ni inactivas** | `V2__cuenta.sql`, `ReglasCuenta`, `ServicioRegistro` |
 | T2 | Dispositivos (nombre, plataforma, última actividad) y tokens (solo su hash) | Ver y cerrar sesiones | Servidor, con la cuenta. **Los revocados no se purgan.** Token en el móvil, en SecureStore | `V2__cuenta.sql`, `ServicioDispositivos` |
 | T3 | Sexo (`hombre`, `mujer`, `no_indica`) | Comparar tu fuerza y fórmula de grasa. **No entra en el plan** | Servidor, en claro. Con la cuenta | `DatosPerfil`, `EstandaresControlador`, `GrasaNavy` |
-| T3b | Experiencia y objetivo | **Nada: se guardan y se enseñan.** La pantalla lo dice del objetivo, no de la experiencia | Servidor, en claro. Con la cuenta | `PerfilDatosRepositorio`; `NOTA_OBJETIVO` en `perfil/textos.ts` |
+| T3b | Experiencia y objetivo | **Nada.** El código nuevo ya no los pide ni los enseña (PR 20); la app publicada, la v0.1.11, sí | Servidor, en claro, lo que se guardó antes. Con la cuenta; salen en la exportación | `PerfilDatosRepositorio` |
 | T4 | Días, minutos, material, preferencias de músculos y ejercicios | Armar el plan | Servidor, en claro. Con la cuenta | `AjustesEntreno`, `V6`, `V9` |
-| T5 | Planes, y sesiones con peso, repeticiones y esfuerzo | Seguir el plan, progresión, racha, rango | Servidor, en claro, con la cuenta. Móvil: copia SQLite; lo confirmado se purga a los 7 días al abrir la app con la sesión iniciada | `V4__plan_y_sesiones.sql`, `registro/almacenSqlite.ts` |
+| T5 | Planes, y sesiones con peso, repeticiones y esfuerzo | Seguir el plan, progresión, racha, rango y días hechos frente a previstos, que se calculan en el móvil y solo ve la persona | Servidor, en claro, con la cuenta. Móvil: copia SQLite; lo confirmado se purga a los 7 días al abrir la app con la sesión iniciada | `V4__plan_y_sesiones.sql`, `registro/almacenSqlite.ts` |
 | T6 | Limitación funcional y zona | Retirar o limitar ejercicios | Servidor, cifrada. Hasta retirar el consentimiento. En el móvil, solo en memoria | `V3`, tabla `restriccion` |
 | T7 | Dolor de cada serie (0-10) | Avisar y proponer bajar carga | Servidor, cifrado y solo con consentimiento. Móvil: en la copia de la sesión, sin cifrar por Forja | `registro/almacenSqlite.ts`, `Cifrador` |
 | T8 | Nivel de aviso por señales de alarma y su fecha | Bloquear el plan | Servidor, cifrado. **Las respuestas no se guardan** | `ServicioBloqueo`, `V5` |
-| T9 | Texto de «Cuéntame» (oculta y desactivada, PR 6) | Un modelo local propone limitaciones y la persona las confirma | Cola cifrada: caduca a las 24 h y se purga en las 24 siguientes. Pasa por el portátil del responsable | `ProgramadorTrabajos`, `V15`, ADR 0010 |
+| T9 | Texto de «Cuéntame» (oculta y desactivada, PR 6) | Con las preguntas de alarma contestadas antes con botones, un modelo local propone limitaciones y la persona las confirma | Cola cifrada: caduca a las 24 h y se purga en las 24 siguientes. Pasa por el portátil del responsable | `ProgramadorTrabajos`, `V15`, ADR 0010 |
 | T10 | Razones de «Explícamelo» (pueden nombrar limitaciones, movilidad o proporciones) | Redactarlas en lenguaje corriente | Igual que T9 | `Cargas`, `ResultadoExplicacion` |
 | T11 | Foto de cuerpo | Sacar tramos de proporciones | En memoria, no se guarda. En el móvil, la caché se borra al acabar y, si la app se cerró a medias, al volver a abrirla | `proporciones/foto.ts`, `vision-service/` |
-| T12 | Tramos de proporciones | Desempatar entre ejercicios | Servidor, cifrados. Hasta retirar | `ServicioProporciones`, `V15` |
+| T12 | Tramos de proporciones | Desempatar entre ejercicios. En el código nuevo, el de fémur y torso ya no se usa ni se guarda (PR 19); los antiguos se conservan | Servidor, cifrados. Hasta retirar | `ServicioProporciones`, `V15` |
 | T13 | Altura, peso, cuello, cintura, cadera | Estimar el % de grasa y situar la fuerza | Servidor, cifrados. Hasta retirar | `ServicioMedidas`, `GrasaNavy` |
 | T14 | Tramos de los tests de movilidad | Elegir variantes | Servidor, cifrados desde la migración V16. Hasta retirar | `V16__cifrar_tramos_movilidad` |
 | T15 | Foto y texto de la etiqueta de un suplemento | Buscar ingredientes en listas de riesgo | En memoria; no se guardan ni la foto ni el resultado | `ServicioEscaneo` |
 | T16 | Productos y precios de la cesta | Calcular la cesta | Servidor, en claro, con la cuenta | `V17__dieta_productos.sql` |
 | T17 | Sexo, edad, altura, peso y actividad en «Dieta» | Estimar energía y proteína | No se guardan | `CalculoObjetivos`, ADR 0011 |
-| T18 | Dirección IP | Limitar intentos de entrar | Memoria del servidor, 1 h como mucho. **Lo que registre Azure por su cuenta no lo he visto** | `LimitadorIntentos`, `FallosLogin` |
+| T18 | Dirección IP | Limitar intentos de entrar | Memoria del servidor, 1 h como mucho. Los registros de Azure duran 30 días; una búsqueda por patrones no encontró IP públicas de usuarios, y eso no descarta otros datos | `LimitadorIntentos`, `FallosLogin` |
 | T19 | Consentimientos: tipo, versión, fecha en que se da y se retira | Demostrar el permiso | Servidor, en claro. Se borra con la cuenta | `V3`, tabla `consentimiento` |
 | T20 | «Descargar mis datos» (JSON con todo lo anterior) | Acceso y portabilidad | Caché del móvil hasta exportar otra vez, salir o borrar la cuenta. Donde lo guarde la persona, ya no lo controla Forja | `privacidad/archivo.native.ts`, `ServicioExportacion` |
 
@@ -41,7 +41,7 @@ Fotos, «Cuéntame», «Explícamelo», dieta y escáner están en el código, p
 | T1 | Personal | 6.1.b: sin cuenta no hay servicio | No | Al registrarse; se retira borrando la cuenta | Sí | Alta | ¿Qué plazo para cuentas sin verificar e inactivas? |
 | T2 | Personal | 6.1.b; la seguridad también podría ir por 6.1.f | No | «Cerrar sesión» en cada dispositivo | Sí | Alta | — |
 | T3 | Personal; no es salud por sí solo | 6.1.b, para quien use la comparación de fuerza | No | Se cambia en el perfil | No: vale «no indica» | Media | ¿Contrato o consentimiento, siendo opcional? |
-| T3b | Personal | 6.1.b **no se sostiene bien**: un dato que no se usa no es necesario (art. 5.1.c; Directrices 2/2019 del CEPD, §30-33) | No | Se dejan en blanco en el perfil | No | Alta en el uso, media en la base | Decide Gabriel: dejar de pedirlos hasta que se usen, o usarlos (L-27) |
+| T3b | Personal | 6.1.b **no se sostiene bien**: un dato que no se usa no es necesario (art. 5.1.c; Directrices 2/2019 del CEPD, §30-33) | No | En el código nuevo ya no se cambian en la app: por correo | No | Alta en el uso, media en la base | Lo guardado no tiene finalidad: conservarlo o borrarlo es decisión pendiente de Gabriel y de la asesoría (L-27) |
 | T4 | Personal | 6.1.b | No, salvo que alguien use «evitar» para contar una lesión | Se cambian en ajustes | Días, minutos y material sí; preferencias no | Media | ¿Excluir un músculo puede revelar salud? |
 | T5 | Personal. Peso y repeticiones no son salud por sí solos. **Un plan hecho con limitaciones puede dejar deducirlas** | 6.1.b | Dudosa: el plan que deriva de T6 | Con la cuenta. **Al retirar T6, el plan viejo sigue en el servidor** hasta generar otro | Sí para seguir el plan | Media | ¿Hay que borrar o regenerar el plan al retirar limitaciones? |
 | T6 | Salud | 6.1.a | 9.2.a | Pantalla aparte y «Acepto». Se retira en la misma pantalla y borra | No | Alta | ¿Vale el texto v3 y el v4 propuesto? |
@@ -93,7 +93,7 @@ Se guardan cuatro cosas: tipo, versión del texto, cuándo se dio y cuándo se r
 | Capturas y exportaciones | Fuera del control de Forja | — |
 
 ## Copias de seguridad del servidor
-- **Qué dice el script:** copias automáticas de Azure Database for MySQL, 7 días, sin redundancia geográfica pedida. No he visto la configuración real.
+- **Comprobado en la cuenta el 2026-12-22:** copias automáticas de Azure Database for MySQL, 7 días, sin copia en otra región.
 - **Qué contienen:** la base de datos entera. Lo cifrado por columna sigue cifrado; correo, sexo, planes y sesiones van en claro para Forja.
 - **Si se restaura una copia, vuelven** las cuentas borradas y los datos de salud retirados en ese tiempo. Nada lo evita hoy.
 - **Propuesta, sin implementar:** una lista fuera de la base de datos con el identificador interno de cada cuenta borrada, y de cada consentimiento retirado, durante 8 días. Al restaurar, se repiten esos borrados antes de abrir el servicio. Hay que elegir dónde se guarda, porque puede tener coste.
