@@ -53,7 +53,7 @@ Horas de [CONTEXT](../CONTEXT.md) §1.8 **[estimación]**. Cada versión es publ
 |---|---|
 | Cuenta, consentimiento, cifrado y borrado | Un test crea un usuario con datos de salud, lo borra y no queda ninguna fila suya |
 | Catálogo de ejercicios etiquetado | Cada ejercicio de free-exercise-db cargado tiene patrones, regiones cargadas, carga axial, impacto, agarre, uni o bilateral, por encima de la cabeza y familia de sustitución |
-| Perfil manual | Guarda sexo, año de nacimiento, altura, peso, experiencia, días, material, objetivo y circunferencias; el % de grasa sale con la fórmula de la US Navy |
+| Perfil manual | Guarda sexo, año de nacimiento, altura, peso, días, material y circunferencias (experiencia y objetivo ya no se piden desde 2026-12-22: nada los usaba); el % de grasa sale con la fórmula de la US Navy |
 | Cribado con botones y preguntas guiadas | Cualquier «sí» relevante muestra la recomendación de hablar con un profesional antes de seguir |
 | Banderas rojas por reglas | Con una bandera roja, la app no genera la rutina y recomienda urgencias hoy o un profesional en unos días |
 | Tests de movilidad a mano | Los tres tests dan un tramo y el tramo cambia al menos una variante del plan (p. ej., talonera o goblet) |
