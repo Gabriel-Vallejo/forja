@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.forja.comun.api.ErrorNegocio;
 import es.forja.comun.seguridad.UsuarioAutenticado;
 import es.forja.comun.vision.ContratoVision.BanderaTexto;
+import es.forja.restricciones.api.EvaluacionControlador.SolicitudBanderas;
 import es.forja.restricciones.servicio.ServicioTextoLibre;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -34,7 +35,8 @@ public class TextoLibreControlador {
 
 	public record SolicitudTextoLibre(
 			@NotNull(message = "Falta el texto.") @NotBlank(message = "Falta el texto.")
-			@Size(max = LARGO_MAXIMO, message = "El texto pasa de 2000 caracteres.") String texto) {
+			@Size(max = LARGO_MAXIMO, message = "El texto pasa de 2000 caracteres.") String texto,
+			@NotNull(message = "Faltan las respuestas a las señales de alarma.") SolicitudBanderas senales) {
 	}
 
 	/**
@@ -51,6 +53,7 @@ public class TextoLibreControlador {
 	}
 
 	/**
+	 * El texto viaja siempre con las diez señales de alarma (INV-26): sin alguna, 400 y no se mira nada.
 	 * 200 con las banderas (y {@code trabajo} nulo) o 202 con el trabajo de transcripción. 403 sin el consentimiento de
 	 * {@code limitaciones}; 503 {@code vision_no_disponible}; 429 con demasiados trabajos o peticiones. La cabecera
 	 * {@code Idempotency-Key} (8-64 caracteres {@code [A-Za-z0-9_-]}) es opcional: reenviar con la misma clave devuelve
@@ -64,7 +67,8 @@ public class TextoLibreControlador {
 		if (clave != null && !CLAVE.matcher(clave).matches()) {
 			throw ErrorNegocio.datosNoValidos("La clave de idempotencia no es válida.");
 		}
-		ServicioTextoLibre.Resultado r = texto.evaluar(actual.usuario(), cuerpo.texto(), clave);
+		ServicioTextoLibre.Resultado r = texto.evaluar(actual.usuario(), cuerpo.texto(), cuerpo.senales().aDominio(),
+				clave);
 		HttpStatus estado = r.trabajo() == null ? HttpStatus.OK : HttpStatus.ACCEPTED;
 		return ResponseEntity.status(estado).body(new RespuestaTextoLibre(r.banderas(), r.trabajo()));
 	}

@@ -1598,6 +1598,7 @@ export interface components {
             prioritarios?: string[];
         };
         SolicitudTextoLibre: {
+            senales: components["schemas"]["SolicitudBanderas"];
             texto: string;
         };
         Sustituto: {

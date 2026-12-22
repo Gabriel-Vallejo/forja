@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -16,11 +17,15 @@ import es.forja.comun.api.ErrorNegocio;
 import es.forja.comun.vision.ClienteVision;
 import es.forja.consentimiento.servicio.ServicioConsentimientos;
 import es.forja.cuenta.servicio.LimitadorIntentos;
+import es.forja.restricciones.banderas.RespuestasGuiadas;
 import es.forja.restricciones.bloqueo.ServicioBloqueo;
 import es.forja.trabajos.servicio.ServicioTrabajos;
 
 /** Un texto que no llega a encolarse no puede levantar el bloqueo que puso el anterior. */
 class ServicioTextoLibreOrdenTest {
+
+	private static final RespuestasGuiadas SIN_SENALES = new RespuestasGuiadas(Map.of(), false, false, false, false,
+			false, false, false, false, false, false);
 
 	@Test
 	void siNoSePuedeEncolarElBloqueoNoSeToca() {
@@ -33,7 +38,7 @@ class ServicioTextoLibreOrdenTest {
 		ServicioTextoLibre servicio = new ServicioTextoLibre(mock(ServicioConsentimientos.class),
 				mock(LimitadorIntentos.class), vision, bloqueo, trabajos, true);
 
-		assertThatThrownBy(() -> servicio.evaluar(UUID.randomUUID(), "molestia leve", null))
+		assertThatThrownBy(() -> servicio.evaluar(UUID.randomUUID(), "molestia leve", SIN_SENALES, null))
 				.isInstanceOf(IllegalStateException.class);
 		verifyNoInteractions(bloqueo);
 	}
@@ -46,7 +51,7 @@ class ServicioTextoLibreOrdenTest {
 		ServicioTextoLibre servicio = new ServicioTextoLibre(mock(ServicioConsentimientos.class),
 				mock(LimitadorIntentos.class), vision, bloqueo, trabajos, false);
 
-		assertThatThrownBy(() -> servicio.evaluar(UUID.randomUUID(), "molestia leve", null))
+		assertThatThrownBy(() -> servicio.evaluar(UUID.randomUUID(), "molestia leve", SIN_SENALES, null))
 				.isInstanceOfSatisfying(ErrorNegocio.class,
 						e -> assertThat(e.codigo()).isEqualTo("vision_no_disponible"));
 		verifyNoInteractions(vision, bloqueo, trabajos);

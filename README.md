@@ -2,7 +2,7 @@
 
 Entrena, come y suplementa según tu cuerpo.
 
-> 🚧 **En desarrollo** · **v0.1** publicada (el entreno) · siguiente: fase **2** (visión, LLM de entrada y explicador)
+> 🚧 **En desarrollo** · publicada: **v0.1.11** (el entreno) · en `main`, sin publicar ni desplegar: visión, dieta y escáner de suplementos
 
 Te pregunta lo que te limita, mide tu movilidad y arma la rutina con un solver que te explica cada ejercicio con su fuente. Además, la cesta de proteína más barata del súper y un escáner de riesgo de tus suplementos.
 
@@ -10,15 +10,20 @@ Te pregunta lo que te limita, mide tu movilidad y arma la rutina con un solver q
 Una rutina genérica no sabe qué movimientos no puedes hacer, y cuando una app cambia un ejercicio no suele decirte por qué. Forja parte de las limitaciones que tú declaras, decide con reglas y un solver (no con un chat) y enseña la fuente y el nivel de evidencia de cada elección.
 
 ## ◆ Estado
-| Módulo | Implementado | Pruebas automáticas | Desplegado | Publicado en la app |
+A 2026-12-22 hay tres cosas distintas: lo publicado (APK v0.1.11), lo desplegado (backend en el commit `355dcc7`) y lo que hay en `main`, que va por delante de las dos.
+
+| Módulo | En `main` | Pruebas automáticas | En el backend desplegado | En el APK publicado |
 |---|---|---|---|---|
-| Cuenta, limitaciones, rutina y registro | Sí | Sí | Sí (Azure) | Sí (v0.1.11) |
-| Cola, proporciones, banderas de texto y LLM | Sí | Sí, con datos sintéticos | En parte: `vision-service` sin activar en el backend | No |
+| Cuenta, limitaciones, rutina y registro | Sí | Sí | Sí | Sí |
+| Proporciones por foto | Sí | Sí, con datos sintéticos | Sí, apagado (responde 503) | No |
 | Dieta | Sí | Sí | No | No |
-| Escáner de suplementos | Sí | Sí, con etiquetas generadas | No | No |
+| Escáner de suplementos | Sí | Sí, con etiquetas generadas | Sí, apagado (responde 503) | No |
+| «Cuéntame» (texto libre) | Sí, oculta y desactivada | Sí, con frases del equipo | Versión anterior, apagada (responde 503) | No |
 | Versión de PC | Sí | Probada solo en Linux | No aplica | No |
 
-«Desplegado» sale de la documentación del proyecto a 2026-12-22; no es una comprobación en vivo.
+«Desplegado» sale de una revisión en solo lectura del 2026-12-22, no de este repositorio. Ninguna prueba es con personas ni envases reales, y la prueba de `main` en un móvil físico está pendiente.
+
+**Fallo conocido de la v0.1.11:** no puede conceder los permisos de limitaciones ni de medidas, porque el backend desplegado pide una versión más nueva del texto. Se resolverá publicando a la vez el backend y el APK siguientes.
 
 ## ◆ Qué hace
 El plan completo. La v0.1 cubre el entreno (ver la sección siguiente); dieta, suplementos y visión llegan en las próximas fases.
@@ -38,20 +43,13 @@ El plan completo. La v0.1 cubre el entreno (ver la sección siguiente); dieta, s
 - Registro de series sin conexión: RPE, dolor (con aviso desde 7), deshacer, progresión doble con deload y aviso si un ejercicio te duele en 2 de sus 3 últimas sesiones.
 - Racha semanal y cifras del perfil con tus sesiones. Rango global y mapa por músculo con tus marcas reales: percentiles de OpenPowerlifting en sentadilla, banca y peso muerto (también en la calculadora) y de OpenStreetlifting en dominadas y fondos con lastre; una cuenta nueva sale sin rango.
 
-## ◆ Hecho en el código, aún sin pantalla
-Lo de la fase 2 ([ADR 0010](docs/adr/0010-limites-y-arquitectura-vision-ia.md)) está en el repo, **pero no llega a la app ni está desplegado**: hace falta un APK con la cámara y desplegar `vision-service`.
-- **Cola de trabajos** en MySQL con worker de GPU (cargas y resultados cifrados, reintentos y caducidad) y rutas del worker con su propio token.
-- **`vision-service`:** pose para proporciones, OCR de etiquetas de suplementos, banderas rojas de texto libre y transcripción de limitaciones y explicación con un LLM local. Las imágenes se procesan en memoria y no se guardan.
-- **Palancas** como desempate del solver (no cambian el volumen) y topes duros por sesión.
-
-## ◆ En desarrollo: dieta (v0.3)
-En el repo y sin publicar: objetivos de energía y proteína (Mifflin-St Jeor y Morton 2018), tus productos con su precio y la cesta semanal más barata que llega a tu proteína ([ADR 0011](docs/adr/0011-dieta.md), en propuesta). Todavía no está en el APK ni desplegado.
-
-## ◆ En desarrollo: escáner de suplementos (v0.4)
-En el repo y sin publicar: foto de la etiqueta y ficha de riesgo por ingredientes declarados, frente a la lista del BOE y las alertas cargadas (solo 3 de la AESAN por ahora). La foto no se guarda. Necesita `vision-service`, que no está desplegado.
-
-## ◆ En desarrollo: versión de PC
-La misma app en Tauri 2 ([ADR 0006](docs/adr/0006-version-de-pc.md)): `API=<url del backend> frontend/scripts/pc-release.sh`. Probada en Linux, falta Windows. Sin firma de código, así que Windows avisará al instalar.
+## ◆ En `main`, sin publicar
+Nada de esto está en el APK publicado. El detalle de cada cambio está en el [CHANGELOG](CHANGELOG.md).
+- **Visión e IA** ([ADR 0010](docs/adr/0010-limites-y-arquitectura-vision-ia.md)): proporciones por foto, que solo desempatan en el solver; cola de trabajos cifrada con worker de GPU; y «Explícamelo», que redacta las razones que ya han calculado las reglas. Las imágenes se procesan en memoria y no se guardan. `vision-service` no está activado en producción.
+- **«Cuéntame»** está oculta y desactivada hasta que reconozca mejor las señales de alarma y la revise un profesional sanitario.
+- **Dieta (v0.3):** gasto diario como rango (NASEM 2023), objetivo de proteína, tus productos con su precio y la cesta semanal más barata que llega a tu proteína ([ADR 0011](docs/adr/0011-dieta.md), en propuesta).
+- **Escáner de suplementos (v0.4):** foto de la etiqueta y riesgo por ingredientes declarados, frente a la lista del BOE de 2027 y las alertas cargadas (solo 3 de la AESAN por ahora).
+- **Versión de PC:** la misma app en Tauri 2 ([ADR 0006](docs/adr/0006-version-de-pc.md)): `API=<url del backend> frontend/scripts/pc-release.sh`. Probada en Linux, falta Windows. Sin firma de código, así que Windows avisará al instalar.
 
 ## ◆ Arquitectura
 ```mermaid
@@ -139,7 +137,7 @@ Qué datos guarda Forja, para qué y cómo borrarlos: [política de privacidad](
 
 ## ◆ Límites
 - No es un producto sanitario: no diagnostica ni trata nada.
-- El escáner informa del riesgo por los ingredientes declarados que consigue leer. No garantiza el contenido del bote, y la lista del BOE cargada es la de 2027.
+- El escáner informa del riesgo por los ingredientes declarados que consigue leer. No garantiza el contenido del bote, y la lista del BOE que carga `main` es la de 2027.
 - Las banderas rojas en texto libre son reglas de palabras y se escapan frases; el cribado guiado es el camino principal.
 - Las reglas propias están pendientes de revisión por profesionales (fisioterapia y asesoría legal).
 

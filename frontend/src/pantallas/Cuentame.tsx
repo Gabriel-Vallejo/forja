@@ -4,12 +4,13 @@ import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 
 import { mensajeDeError } from '../api/errores';
-import { esquemaTranscripcion } from '../api/esquemas';
+import { esquemaTranscripcion, type SolicitudBanderas } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { CampoTexto } from '../componentes/CampoTexto';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
+import { usePreguntasDolor } from '../componentes/PreguntasDolor';
 import { Texto } from '../componentes/Texto';
 import { CLAVE_BLOQUEO } from '../limitaciones/consultas';
 import { uuidv7 } from '../registro/uuidv7';
@@ -55,18 +56,22 @@ function Contenido() {
   // Mismo texto, misma clave: un doble toque o un reintento no encolan dos trabajos.
   const clave = useRef<{ texto: string; clave: string } | null>(null);
   const contar = useMutation({
-    mutationFn: (limpio: string) => {
+    mutationFn: ({ limpio, senales }: { limpio: string; senales: SolicitudBanderas }) => {
       if (clave.current?.texto !== limpio) clave.current = { texto: limpio, clave: uuidv7() };
-      return api.contarLimitaciones(limpio, clave.current.clave);
+      return api.contarLimitaciones(limpio, senales, clave.current.clave);
     },
     // Con bandera o sin ella, el bloqueo que recuerda el backend puede haber cambiado.
     onSuccess: () => consultas.invalidateQueries({ queryKey: CLAVE_BLOQUEO }),
     gcTime: 0,
   });
+  // Las diez preguntas van en el mismo envío que el texto (INV-26): el texto solo puede añadir un aviso.
+  const preguntas = usePreguntasDolor(() => contar.reset());
   const limpio = texto.trim();
   return (
     <>
       <Texto estilo="mini" tono="secundario">Te responde una IA: propone limitaciones y tú las confirmas.</Texto>
+      <Texto tono="secundario">Primero contesta estas preguntas. No se guardan: solo sirven para saber si puedo proponerte algo.</Texto>
+      {preguntas.vista}
       <CampoTexto
         etiqueta="Cuéntame qué te limita"
         ayuda="Con tus palabras: qué zona, qué lado y qué no puedes hacer. Sin nombres de nadie."
@@ -84,7 +89,7 @@ function Contenido() {
           <Formulario />
         </>
       ) : null}
-      <Boton etiqueta="Enviar" etiquetaCargando="Enviando…" cargando={contar.isPending} deshabilitado={limpio === ''} onPress={() => contar.mutate(limpio)} />
+      <Boton etiqueta="Enviar" etiquetaCargando="Enviando…" cargando={contar.isPending} deshabilitado={limpio === '' || !preguntas.solicitud} onPress={() => preguntas.solicitud && contar.mutate({ limpio, senales: preguntas.solicitud })} />
       {contar.data?.banderas.map((b) => <Aviso key={b.codigo} tipo="aviso" mensaje={b.motivo} />)}
       {contar.data && contar.data.banderas.length === 0 && contar.data.trabajo ? <Espera key={contar.data.trabajo} uuid={contar.data.trabajo} /> : null}
     </>

@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Sin publicar]
+
+## [0.1.12] - sin publicar
 - La dieta enseña tu gasto diario como un rango, calculado con las ecuaciones de NASEM 2023.
 - El aviso de descarga ya no salta si mantienes o mejoras tus marcas.
 - Sentadillas, prensa, zancadas y hip thrust ya no cuentan series de isquiotibiales. Regenera tu plan para notarlo.
@@ -11,6 +13,7 @@
 - La app indica que las respuestas de «Explícamelo» son de una IA.
 - El APK deja de incluir los escáneres de Google (ML Kit) y tres permisos que no usaba.
 - Los errores de formulario salen siempre en el mismo orden.
+- «Sin trabajo por encima de la cabeza» en el hombro ya excluye también las extensiones de tríceps sobre la cabeza y la elevación de piernas colgado. Regenera tu plan para notarlo.
 
 ### Privacidad y licencias
 - Al cerrar sesión se borran del móvil tus entrenos ya enviados y el plan guardado.
