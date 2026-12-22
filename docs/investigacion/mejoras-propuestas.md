@@ -18,7 +18,7 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 | INV-01, INV-02, INV-03 | En `main` (PR 6) |
 | INV-09, INV-10, INV-11 | En `main` (PR 6) y medidas en [seguimiento.md](seguimiento.md) |
 | INV-04 | En `main` (PR 11), pero sin cumplir: 23 de 44 en el lote ciego, **no llega a la meta**. «Cuéntame» sigue oculta |
-| INV-26 | Elegida por Gabriel el 2026-12-22. [Diseño](diseno-cuentame.md) implementado en el PR 15, sin fusionar; falta el sanitario |
+| INV-26 | Elegida por Gabriel el 2026-12-22. [Diseño](diseno-cuentame.md) en `main` (PR 15), oculto y desactivado; falta el sanitario |
 | INV-27 | En `main` (PR 16), con un test sobre el catálogo real |
 | INV-13 | Aprobada por Gabriel el 2026-12-22. En el PR 19, sin fusionar |
 | INV-24 | Aprobada, solo para que cada persona vea lo suyo. **Ya existía en parte:** la racha enseña «Días cumplidos». Se queda esa cifra; el PR 21, que añadía la cuenta de las últimas semanas, está aparcado |
