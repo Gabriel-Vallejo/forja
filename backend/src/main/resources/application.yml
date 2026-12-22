@@ -26,6 +26,9 @@ forja:
   # «Cuéntame» desactivado por decisión de producto, haya o no vision-service (ADR 0010 §4).
   texto-libre:
     activo: ${FORJA_TEXTO_LIBRE_ACTIVO:false}
+  # «Explícamelo» desactivada hasta cerrar la evaluación de impacto (docs/legal/eipd.md).
+  explicacion:
+    activa: ${FORJA_EXPLICACION_ACTIVA:false}
   # Worker GPU (ADR 0010 §5.3): sin token, sus rutas responden 401.
   worker:
     token: ${FORJA_WORKER_TOKEN:}

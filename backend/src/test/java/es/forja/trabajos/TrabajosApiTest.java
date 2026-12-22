@@ -19,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.ResultActions;
 
 import es.forja.PruebaConMysql;
@@ -30,6 +31,7 @@ import es.forja.trabajos.servicio.ServicioTrabajos;
 import tools.jackson.databind.JsonNode;
 
 /** Cola de trabajos (ADR 0010 §5.3 y §5.4): rutas del worker con su token, validación, leases y rutas de la app. */
+@TestPropertySource(properties = "forja.explicacion.activa=true")
 class TrabajosApiTest extends SoporteSesiones {
 
 	private static final String WORKER = "/api/v1/worker/trabajos";

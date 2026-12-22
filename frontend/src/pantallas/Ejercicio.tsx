@@ -15,6 +15,7 @@ import { cabeJuntoAlCuerpo } from '../plan/anchoFicha';
 import { etiquetaMusculo } from '../plan/musculos';
 import { NOMBRE_ESTADO, numeroDeOrden, prescripcion } from '../plan/plan';
 import { textoDolorRepetido, useDolorRepetido } from '../plan/dolorRepetido';
+import { EXPLICACION_DISPONIBLE } from '../ia/disponible';
 import { Explicacion } from '../plan/Explicacion';
 import { usePorQue } from '../plan/porQue';
 import { trozosFuente } from '../plan/referencias';
@@ -126,7 +127,7 @@ function PorQue({ plan, dia, idExterno }: PropsEjercicio & { plan: string }) {
           ) : (
             <>
               {razones.map((r) => <FilaRazon key={`${r.codigo}-${r.texto}`} razon={r} />)}
-              <Explicacion dia={dia} idExterno={idExterno} razones={razones} />
+              {EXPLICACION_DISPONIBLE ? <Explicacion dia={dia} idExterno={idExterno} razones={razones} /> : null}
             </>
           )
         }

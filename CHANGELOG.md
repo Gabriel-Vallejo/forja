@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- «Explícamelo» queda oculta y apagada hasta cerrar la evaluación de impacto sobre tus datos.
 
 ## [0.1.12] - 2026-12-22
 - La pestaña «Forja IA» queda oculta: todavía no hacía nada.
