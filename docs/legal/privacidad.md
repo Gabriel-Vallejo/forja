@@ -20,7 +20,7 @@ Gabriel Vallejo García (NIF 70921460V). Contacto: gabrivallejo@hotmail.com.
 | Qué consentimientos diste o retiraste, con su versión y su fecha | Demostrar que nos diste permiso | Obligación legal (arts. 6.1.c y 7.1) |
 | Sesiones registradas: series, peso, repeticiones y esfuerzo | La progresión de tu plan, tu racha y tu rango | Contrato (art. 6.1.b) |
 | Limitaciones, dolor de las series y nivel de aviso (cifrados) | Elegir ejercicios compatibles y avisarte si algo duele | Consentimiento explícito (art. 9.2.a), aparte y retirable |
-| Texto libre de «Cuéntame»: lo que escribes sobre tus limitaciones (cifrado en una cola) | Proponerte limitaciones que tú confirmas. Lo lee un modelo que corre en un equipo del responsable | Consentimiento explícito de limitaciones (art. 9.2.a) |
+| Texto libre de «Cuéntame», **todavía no disponible**: lo que escribes sobre tus limitaciones (cifrado en una cola) | Proponerte limitaciones que tú confirmas. Lo lee un modelo que corre en un equipo del responsable | Consentimiento explícito de limitaciones (art. 9.2.a) |
 | «Explícamelo»: las razones de un ejercicio de tu plan, que pueden mencionar limitaciones, movilidad o tramos de proporciones (cifradas en la cola) | Redactarlas en lenguaje corriente. Lo hace un modelo en un equipo del responsable | Los consentimientos de los datos que mencionen (art. 9.2.a) |
 | Foto de cuerpo: se procesa en memoria en Azure y no se guarda | Sacar tus tramos de proporciones | Consentimiento explícito de fotos del cuerpo (art. 9.2.a), aparte y retirable |
 | Proporciones en tramos, de la foto o a mano (cifradas) | Desempatar entre ejercicios | El mismo consentimiento de fotos del cuerpo |

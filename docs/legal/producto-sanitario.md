@@ -29,7 +29,7 @@ La reforma del Reglamento sigue en negociación. Lo leído cambiaría la clase, 
 | Tests de movilidad | Eligen variantes de ejercicio | «Medir» puede sonar a valoración clínica | Baja |
 | Proporciones | Heurística de entrenadores | — | Baja |
 | % de grasa | Dato habitual en fitness | Si se presentara como riesgo de enfermedad | Baja |
-| «Cuéntame» | Transcribe; no decide y la persona confirma | Interpreta texto clínico libre | Media |
+| «Cuéntame» (oculta y desactivada, PR 6) | Transcribe; no decide y la persona confirma | Interpreta texto clínico libre | Media |
 | «Explícamelo» | Redacta razones ya calculadas | — | Baja |
 | Dieta y suplementos | Ni tratan ni diagnostican | Una dieta para una enfermedad | Baja |
 

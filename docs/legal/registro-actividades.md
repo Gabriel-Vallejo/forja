@@ -9,7 +9,7 @@
 |---|---|---|---|---|
 | Cuenta y acceso | Correo, hash de contraseña, año de nacimiento, dispositivos, tokens | Contrato | Azure (alojamiento y correo) | Mientras haya cuenta. Sin purga de cuentas sin verificar ni inactivas |
 | Entrenamiento | Sexo, experiencia y objetivo (estos dos, sin uso hoy), disponibilidad, material, preferencias, planes, sesiones | Contrato | Azure | Mientras haya cuenta |
-| Limitaciones y dolor | Limitaciones, dolor por serie, nivel de aviso, texto de «Cuéntame» | Consentimiento explícito | Azure. El modelo corre en un equipo del responsable | Hasta retirarlo. El texto, 24 h más otras 24 h de purga |
+| Limitaciones y dolor | Limitaciones, dolor por serie, nivel de aviso, texto de «Cuéntame» (aún sin activar) | Consentimiento explícito | Azure. El modelo corre en un equipo del responsable | Hasta retirarlo. El texto, 24 h más otras 24 h de purga |
 | Medidas y movilidad | Altura, peso, circunferencias, tests | Consentimiento explícito | Azure | Hasta retirarlo |
 | Proporciones por foto | Foto en memoria; tramos | Consentimiento explícito | Azure | Foto: no se guarda. Tramos: hasta retirarlo |
 | Etiquetas de suplementos | Foto en memoria | Consentimiento explícito | Azure | No se guarda |

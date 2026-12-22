@@ -10,7 +10,7 @@ Dato a dato, en la [matriz de tratamientos](matriz-tratamientos.md). El recorrid
 
 1. La persona declara limitaciones, dolor y medidas. Van por TLS al backend y se cifran por columna.
 2. Una foto de cuerpo o de etiqueta va al servicio de visión en Azure, se analiza en memoria y se descarta. Vuelven tramos o ingredientes.
-3. Un texto de «Cuéntame» espera cifrado en una cola. Un worker en el equipo del responsable lo recoge y un modelo local propone limitaciones, que la persona confirma.
+3. Cuando se active, un texto de «Cuéntame» (oculta y desactivada desde el 2026-12-22) espera cifrado en una cola. Un worker en el equipo del responsable lo recoge y un modelo local propone limitaciones, que la persona confirma.
 4. Unas reglas y un solver arman el plan. Ningún modelo decide ejercicios, restricciones ni avisos.
 
 ## ¿Es necesario y proporcionado?

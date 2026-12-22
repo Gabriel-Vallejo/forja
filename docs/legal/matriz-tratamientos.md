@@ -19,7 +19,7 @@
 | T6 | Limitación funcional y zona | Retirar o limitar ejercicios | Servidor, cifrada. Hasta retirar el consentimiento. En el móvil, solo en memoria | `V3`, tabla `restriccion` |
 | T7 | Dolor de cada serie (0-10) | Avisar y proponer bajar carga | Servidor, cifrado y solo con consentimiento. Móvil: en la copia de la sesión, sin cifrar por Forja | `registro/almacenSqlite.ts`, `Cifrador` |
 | T8 | Nivel de aviso por señales de alarma y su fecha | Bloquear el plan | Servidor, cifrado. **Las respuestas no se guardan** | `ServicioBloqueo`, `V5` |
-| T9 | Texto de «Cuéntame» | Un modelo local propone limitaciones y la persona las confirma | Cola cifrada: caduca a las 24 h y se purga en las 24 siguientes. Pasa por el portátil del responsable | `ProgramadorTrabajos`, `V15`, ADR 0010 |
+| T9 | Texto de «Cuéntame» (oculta y desactivada, PR 6) | Un modelo local propone limitaciones y la persona las confirma | Cola cifrada: caduca a las 24 h y se purga en las 24 siguientes. Pasa por el portátil del responsable | `ProgramadorTrabajos`, `V15`, ADR 0010 |
 | T10 | Razones de «Explícamelo» (pueden nombrar limitaciones, movilidad o proporciones) | Redactarlas en lenguaje corriente | Igual que T9 | `Cargas`, `ResultadoExplicacion` |
 | T11 | Foto de cuerpo | Sacar tramos de proporciones | En memoria, no se guarda. En el móvil, la caché se borra al acabar y, si la app se cerró a medias, al volver a abrirla | `proporciones/foto.ts`, `vision-service/` |
 | T12 | Tramos de proporciones | Desempatar entre ejercicios | Servidor, cifrados. Hasta retirar | `ServicioProporciones`, `V15` |
