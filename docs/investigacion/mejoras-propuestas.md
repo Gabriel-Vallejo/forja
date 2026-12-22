@@ -8,16 +8,16 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 |---|---|---|
 | **A. Seguras y de bajo riesgo** | INV-01 a INV-08 | Desarrollo, con revisión normal |
 | **B. Decisión de producto** | INV-09 a INV-17, INV-24, INV-25 | Gabriel |
-| **C. Con profesional sanitario** | INV-18 a INV-21 | Gabriel y un profesional |
+| **C. Con profesional sanitario** | INV-18 a INV-21, INV-26 | Gabriel y un profesional |
 | **D. Con datos reales** | INV-22, INV-23 | Gabriel, con consentimientos |
 
-**Estado a 2026-12-22, 14:30 UTC.** Nada de esto está fusionado; las ramas son del thread de desarrollo.
+**Estado a 2026-12-22, 14:45 UTC.** Nada de esto está fusionado; las ramas son del thread de desarrollo.
 
 | Propuesta | Estado |
 |---|---|
 | INV-01, INV-02, INV-03 | Implementadas en el PR 6 |
 | INV-09, INV-10, INV-11 | Implementadas en el PR 6 y medidas en [seguimiento.md](seguimiento.md) |
-| INV-04 | Pendiente. Es condición para mostrar «Cuéntame» |
+| INV-04 | Intentada en el PR 11: 23 de 44 en el lote ciego, **no llega a la meta**. «Cuéntame» sigue oculta |
 | Resto | Sin empezar |
 
 **Orden recomendado:** INV-01 (antes del 1 de enero), INV-02 y INV-03, INV-04, INV-09, INV-10, INV-11.
@@ -217,6 +217,15 @@ No se implementa nada de este grupo sin Gabriel y sin esa revisión. Las pregunt
 - **Mejora:** **mantenerlo como está** y que el profesional revise el texto. **Componentes:** cribado.
 - **Beneficio:** prudencia. **Riesgos:** resultar excluyente. **Complejidad:** baja.
 - **Medir:** visto bueno del texto. **Dependencias:** profesional. **Prioridad:** baja.
+
+### INV-26 · El texto libre no sustituye a las preguntas
+- **Problema:** ampliar el léxico llevó las frases conocidas al 100 % y las ciegas solo al 52 %.
+- **Evidencia:** I-04, en [seguimiento.md](seguimiento.md) (P); Zhou y Li 2026 encuentran entre el 42 y el 65 % en modelos de lenguaje (preprint).
+- **Mejora:** en «Cuéntame», enseñar siempre las preguntas de alarma con botones y no proponer nada hasta que se contesten. El léxico solo puede añadir un aviso, nunca dar vía libre.
+- **Componentes:** `Cuentame.tsx`, flujo de limitaciones, contrato, ADR 0007 y 0010.
+- **Beneficio:** la seguridad no depende de adivinar frases. **Riesgos:** más pasos; que se contesten sin leer. **Complejidad:** media.
+- **Medir:** 0 propuestas generadas sin las preguntas contestadas, con un test en el servidor.
+- **Dependencias:** decisión de Gabriel, porque cambia sus condiciones para mostrar la función, y revisión sanitaria. **Prioridad:** alta si se quiere recuperar «Cuéntame».
 
 ---
 

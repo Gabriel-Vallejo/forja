@@ -18,4 +18,6 @@ Comprobaciones hechas el 2026-12-22 sobre el código de `main` (f19e892). Todo e
 
 **Límite:** el solver tiene tiempo máximo. Casi todos los planes salen `FEASIBLE`, no `OPTIMAL`, así que no son los mejores posibles. El límite y la semilla son deterministas: repetir con el mismo catálogo dio las mismas medias. Un cambio pequeño en el catálogo puede mover filas sueltas; mira las medias.
 
+`lote_ciego.py` mide un lote contra uno o varios léxicos y solo escribe totales.
+
 Hay un segundo lote de frases para banderas rojas que **no está en el repo a propósito**: si quien amplía el léxico lo lee, deja de servir para medir.
