@@ -220,6 +220,12 @@ describe('Racha', () => {
     expect(screen.getByText('31 ago – 22 nov')).toBeOnTheScreen();
   });
 
+  test('enseña los días hechos frente a los previstos (INV-24)', async () => {
+    await renderizar(<Racha />);
+
+    expect(await screen.findByText('33 de 33 días previstos en tus últimas 11 semanas completas, contando con tus 3 días de ahora.')).toBeOnTheScreen();
+  });
+
   test('si no se puede cargar lo dice y deja reintentar', async () => {
     await renderizar(<Racha />, apiFalsa({ resumenProgreso: jest.fn().mockRejectedValue(new ErrorApi(0, 'Sin conexión.')) }));
 

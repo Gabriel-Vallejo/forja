@@ -6,6 +6,7 @@ import { BotonIcono } from '../componentes/BotonIcono';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
+import { cumplimiento } from '../progreso/cumplimiento';
 import { useResumenProgreso } from '../progreso/resumen';
 import { type Theme, useTheme } from '../theme';
 
@@ -46,6 +47,7 @@ function Contenido({ resumen }: { resumen: ResumenProgreso }) {
   const enMapa = columnas.flat().filter(Boolean).length;
   const primera = resumen.ultimasSemanas.at(0);
   const ultima = resumen.ultimasSemanas.at(-1);
+  const hecho = cumplimiento(resumen);
   const periodo = primera && ultima ? `${diaMes(primera.lunes)} – ${diaMes(ultima.lunes, DOMINGO)}` : '';
   const estadisticas = [
     { valor: String(resumen.mejorRacha), texto: 'Mejor racha' },
@@ -69,6 +71,11 @@ function Contenido({ resumen }: { resumen: ResumenProgreso }) {
             <View key={i} style={[estilos.barra, i < resumen.hechosEstaSemana ? estilos.hecha : estilos.pendiente]} />
           ))}
         </View>
+        {hecho ? (
+          <Texto estilo="nota" tono="secundario">
+            {`${hecho.hechos} de ${hecho.previstos} días previstos en ${hecho.semanas === 1 ? 'tu última semana completa' : `tus últimas ${hecho.semanas} semanas completas`}, contando con tus ${objetivo} días de ahora.`}
+          </Texto>
+        ) : null}
       </View>
       <View style={estilos.estadisticas}>
         {estadisticas.map((e) => (
