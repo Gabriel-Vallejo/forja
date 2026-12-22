@@ -11,7 +11,7 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 | **C. Con profesional sanitario** | INV-18 a INV-21 | Gabriel y un profesional |
 | **D. Con datos reales** | INV-22, INV-23 | Gabriel, con consentimientos |
 
-**Estado a 2026-12-22, 13:15 UTC:** INV-01 está cargada en el PR 6, sin fusionar. INV-02 está en curso allí. Gabriel ha aprobado INV-03 (mantener la carga y pedir más repeticiones). El resto, sin empezar.
+**Estado a 2026-12-22, 13:15 UTC:** INV-01 está cargada en el PR 6, sin fusionar. INV-02 está en curso allí. Gabriel ha aprobado INV-03 (mantener la carga y pedir más repeticiones), INV-09, INV-10 e INV-11. El resto, sin empezar.
 
 **Orden recomendado:** INV-01 (antes del 1 de enero), INV-02 y INV-03, INV-04, INV-09, INV-10, INV-11.
 
