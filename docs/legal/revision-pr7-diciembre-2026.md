@@ -27,7 +27,7 @@ El código de este PR no depende de esas respuestas. Se puede separar en otro PR
 ## Qué se ha corregido
 | Hallazgo | Evidencia | Cambio | Prueba |
 |---|---|---|---|
-| El dolor se enviaba sin permiso | `FilaSerie` no mira el consentimiento | Se borra antes de sincronizar si el servidor dice que no lo hay. Sin conexión no se sabe y se conserva | `registro/`, tests de sincronización |
+| El dolor se enviaba sin permiso | `FilaSerie` no mira el consentimiento | Se borra antes de sincronizar si el servidor dice que no lo hay. Si no se puede comprobar, el entreno que lleva dolor espera en el móvil y los demás se envían | `registro/`, tests de sincronización |
 | El plan quedaba al retirar limitaciones | `olvidarLimitaciones` | Borra también el plan guardado | `limitaciones/consultas.test.ts` |
 | Cerrar sesión dejaba la copia entera | `sesion.tsx` | Borra lo enviado y el plan | `sesion/`, `registro/` |
 | Lo borrado seguía en el archivo de SQLite | Sin `secure_delete` y con diario WAL | Se pone a cero y se vacía el diario | Con SQLite real; al quitar cada línea, falla un test |

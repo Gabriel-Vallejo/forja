@@ -115,9 +115,10 @@ export function ProveedorSincronizacion({ abrirAlmacen, escucharRed, children }:
       try {
         if (dentroRef.current) {
           // El consentimiento pudo retirarse en otro dispositivo, o no darse nunca: sin él, el dolor ni se guarda ni se
-          // manda. Sin red no se sabe, así que se deja para la próxima vuelta (el servidor tampoco lo guardaría).
-          if (!(await api.tieneConsentimientoLimitaciones().catch(() => true))) await outbox.olvidarDolor();
-          const resultado = await sincronizador.sincronizar({ forzar });
+          // manda. Si no se puede comprobar, ni se borra ni se envía: los entrenos con dolor esperan a la próxima vuelta.
+          const consentimiento = await api.tieneConsentimientoLimitaciones().catch(() => null);
+          if (consentimiento === false) await outbox.olvidarDolor();
+          const resultado = await sincronizador.sincronizar({ forzar, retenerDolor: consentimiento === null });
           if (resultado.cuentaEliminada) setCuentaEliminada(true);
           if (resultado.confirmadas > 0) {
             void consultas.invalidateQueries({ queryKey: CLAVE_PLAN_ACTUAL });
