@@ -17,7 +17,8 @@ import es.forja.restricciones.modelo.Restriccion;
  *
  * <p>Solo {@code evitar} y las restricciones de origen profesional excluyen. Las demás sustituyen
  * por la escalera: misma familia y menos rango; misma familia y otro implemento; otro curado del
- * mismo patrón; y si no hay nada compatible, se excluye con el motivo «sin variante compatible».
+ * mismo patrón; en los tres escalones el sustituto comparte algún músculo primario; y si no hay nada
+ * compatible, se excluye con el motivo «sin variante compatible».
  * Es una función pura y determinista: ante un empate manda el menor {@code idExterno}.
  */
 public class FiltroRestricciones {
@@ -71,9 +72,11 @@ public class FiltroRestricciones {
 	private static Optional<EjercicioCandidato> escalera(EjercicioCandidato e, List<EjercicioCandidato> validos) {
 		Predicate<EjercicioCandidato> mismaFamilia = v -> e.familiaSustitucion() != null
 				&& e.familiaSustitucion().equals(v.familiaSustitucion());
-		return primero(validos, mismaFamilia.and(v -> v.rango().esMasCortoQue(e.rango())))
-				.or(() -> primero(validos, mismaFamilia.and(v -> !v.implemento().equals(e.implemento()))))
-				.or(() -> primero(validos, v -> v.patron() == e.patron()));
+		List<EjercicioCandidato> delMismoMusculo = validos.stream()
+				.filter(v -> !Collections.disjoint(v.musculosPrimarios(), e.musculosPrimarios())).toList();
+		return primero(delMismoMusculo, mismaFamilia.and(v -> v.rango().esMasCortoQue(e.rango())))
+				.or(() -> primero(delMismoMusculo, mismaFamilia.and(v -> !v.implemento().equals(e.implemento()))))
+				.or(() -> primero(delMismoMusculo, v -> v.patron() == e.patron()));
 	}
 
 	private static Optional<EjercicioCandidato> primero(List<EjercicioCandidato> candidatos,

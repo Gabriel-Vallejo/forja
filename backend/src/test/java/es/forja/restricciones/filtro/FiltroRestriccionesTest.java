@@ -4,6 +4,7 @@ import static es.forja.restricciones.filtro.Candidatos.axial;
 import static es.forja.restricciones.filtro.Candidatos.base;
 import static es.forja.restricciones.filtro.Candidatos.conEstado;
 import static es.forja.restricciones.filtro.Candidatos.conParametro;
+import static es.forja.restricciones.filtro.Candidatos.conPrimarios;
 import static es.forja.restricciones.filtro.Candidatos.conRegiones;
 import static es.forja.restricciones.filtro.Candidatos.deProfesional;
 import static es.forja.restricciones.filtro.Candidatos.noCurado;
@@ -165,6 +166,38 @@ class FiltroRestriccionesTest {
 	}
 
 	@Test
+	void ningunEscalonCambiaAUnEjercicioSinMusculoPrimarioEnComun() {
+		var barra = axial(conPrimarios(base("a_barra", Patron.SENTADILLA, "sentadilla", "barra"), "cuadriceps"));
+		// Menos rango, otro implemento y mismo patrón: cada uno ganaría un escalón, pero trabajan otra cosa.
+		var cajon = reducido(conPrimarios(base("b_cajon", Patron.SENTADILLA, "sentadilla", "barra"), "gluteos"));
+		var goblet = conPrimarios(base("c_goblet", Patron.SENTADILLA, "sentadilla", "kettlebell"), "aductores");
+		var zancada = conPrimarios(base("d_zancada", Patron.SENTADILLA, "zancada", "mancuerna"), "gluteos");
+		var bulgara = conPrimarios(base("e_bulgara", Patron.SENTADILLA, "zancada", "mancuerna"), "gluteos",
+				"cuadriceps");
+
+		Map<String, Decision> r = aplicar(List.of(barra, cajon, goblet, zancada, bulgara),
+				sobrePatron(Patron.SENTADILLA, TipoRestriccion.SIN_CARGA_AXIAL));
+
+		assertThat(r.get("a_barra")).isInstanceOfSatisfying(Sustituido.class,
+				s -> assertThat(s.porIdExterno()).isEqualTo("e_bulgara"));
+	}
+
+	@Test
+	void sinSustitutoConMusculoPrimarioEnComunSeRetiraYSeDice() {
+		var femoral = axial(conPrimarios(base("a_femoral", Patron.AISLAMIENTO_PIERNA, "femoral", "maquina"),
+				"isquiotibiales"));
+		var extension = conPrimarios(
+				base("b_extension", Patron.AISLAMIENTO_PIERNA, "extension", "maquina"), "cuadriceps");
+
+		Map<String, Decision> r = aplicar(List.of(femoral, extension),
+				sobrePatron(Patron.AISLAMIENTO_PIERNA, TipoRestriccion.SIN_CARGA_AXIAL));
+
+		assertThat(r.get("a_femoral")).isInstanceOfSatisfying(Excluido.class,
+				e -> assertThat(e.motivo()).isEqualTo(
+						"Sin carga axial en aislamiento de pierna: sin variante compatible para ejercicio a_femoral"));
+	}
+
+	@Test
 	void unSustitutoNoCuradoNuncaEntra() {
 		var barra = axial(base("a_barra", Patron.SENTADILLA, "sentadilla", "barra"));
 		var derivado = noCurado(base("b_derivado", Patron.SENTADILLA, "sentadilla", "maquina"));
@@ -221,13 +254,13 @@ class FiltroRestriccionesTest {
 	@Test
 	void sinImpactoSinAgarrePesadoYSinPorEncimaDeLaCabezaSustituyenElQueLosViola() {
 		var salto = new EjercicioCandidato("a_salto", "Salto", Patron.SENTADILLA, Set.of(), false, true,
-				Agarre.NINGUNO, false, "salto", RangoMovimiento.COMPLETO, "peso_corporal", true);
+				Agarre.NINGUNO, false, "salto", RangoMovimiento.COMPLETO, "peso_corporal", true, Set.of("cuadriceps"));
 		var saltoSuave = base("b_suave", Patron.SENTADILLA, "salto", "peso_corporal");
 		var colgado = new EjercicioCandidato("c_colgado", "Colgado", Patron.TRACCION_VERTICAL, Set.of(), false,
-				false, Agarre.PESADO, false, "dominada", RangoMovimiento.COMPLETO, "peso_corporal", true);
+				false, Agarre.PESADO, false, "dominada", RangoMovimiento.COMPLETO, "peso_corporal", true, Set.of("cuadriceps"));
 		var colgadoLigero = base("d_ligero", Patron.TRACCION_VERTICAL, "dominada", "banda");
 		var encima = new EjercicioCandidato("e_encima", "Encima", Patron.EMPUJE_VERTICAL, Set.of(), false, false,
-				Agarre.NINGUNO, true, "press_vertical", RangoMovimiento.COMPLETO, "barra", true);
+				Agarre.NINGUNO, true, "press_vertical", RangoMovimiento.COMPLETO, "barra", true, Set.of("cuadriceps"));
 		var inclinado = base("f_inclinado", Patron.EMPUJE_VERTICAL, "press_vertical", "mancuerna");
 		List<EjercicioCandidato> catalogo = List.of(salto, saltoSuave, colgado, colgadoLigero, encima, inclinado);
 
@@ -263,7 +296,7 @@ class FiltroRestriccionesTest {
 	@Test
 	void limitarCargaIncumpleConAgarrePesadoYConBarraEz() {
 		var colgado = new EjercicioCandidato("a_colgado", "Colgado", Patron.TRACCION_VERTICAL, java.util.Set.of(),
-				false, false, Agarre.PESADO, false, null, RangoMovimiento.COMPLETO, "peso_corporal", true);
+				false, false, Agarre.PESADO, false, null, RangoMovimiento.COMPLETO, "peso_corporal", true, Set.of("cuadriceps"));
 		var curlEz = base("b_curl_ez", Patron.AISLAMIENTO_BRAZO, null, "barra_ez");
 		var curlMancuerna = base("c_curl_mancuerna", Patron.AISLAMIENTO_BRAZO, null, "mancuerna");
 		var limitar = List.of(sobrePatron(Patron.TRACCION_VERTICAL, TipoRestriccion.LIMITAR_CARGA),
@@ -288,7 +321,7 @@ class FiltroRestriccionesTest {
 	@Test
 	void tempoControladoSustituyeLoQueTieneImpacto() {
 		var salto = new EjercicioCandidato("a_salto", "Salto", Patron.SENTADILLA, java.util.Set.of(), false, true,
-				Agarre.NINGUNO, false, "sentadilla", RangoMovimiento.COMPLETO, "peso_corporal", true);
+				Agarre.NINGUNO, false, "sentadilla", RangoMovimiento.COMPLETO, "peso_corporal", true, Set.of("cuadriceps"));
 
 		Map<String, Decision> r = aplicar(List.of(salto, PRENSA),
 				sobrePatron(Patron.SENTADILLA, TipoRestriccion.TEMPO_CONTROLADO));

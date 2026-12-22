@@ -105,7 +105,7 @@ final class CasosEstres {
 		String material = elegir(azar, MATERIALES);
 		EjercicioCandidato candidato = new EjercicioCandidato(id, "Ejercicio " + id, patron, regiones,
 				azar.nextBoolean(), azar.nextInt(8) == 0, elegir(azar, List.of(Agarre.values())), azar.nextInt(4) == 0,
-				"f" + patron.ordinal(), elegir(azar, List.of(RangoMovimiento.values())), material, true);
+				"f" + patron.ordinal(), elegir(azar, List.of(RangoMovimiento.values())), material, true, Set.of());
 		Map<String, Integer> musculos = new LinkedHashMap<>();
 		musculos.put(elegir(azar, MUSCULOS), EjercicioRutina.PESO_PRIMARIO);
 		if (azar.nextBoolean()) {
@@ -116,8 +116,8 @@ final class CasosEstres {
 		}
 		boolean compuesto = patron != Patron.AISLAMIENTO_BRAZO && patron != Patron.AISLAMIENTO_PIERNA
 				&& azar.nextInt(4) > 0;
-		return new EjercicioRutina(candidato, azar.nextInt(10) > 0, compuesto, azar.nextInt(3) == 0, material,
-				musculos);
+		return new EjercicioRutina(Primarios.en(candidato, musculos), azar.nextInt(10) > 0, compuesto,
+				azar.nextInt(3) == 0, material, musculos);
 	}
 
 	private static Set<String> material(Random azar) {
