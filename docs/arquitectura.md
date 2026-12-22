@@ -290,7 +290,7 @@ sequenceDiagram
 
 ### `infra/`
 - **VPS:** `docker compose -f infra/compose.prod.yml` con Caddy delante. El archivo aún no existe, y Caddy no tiene versión fijada todavía.
-- **Azure (desde la v0.1; IaC en la fase 5):** Container Apps para el backend y el `vision-service` de CPU, y Azure Database for MySQL, con IaC en Bicep o Terraform.
+- **Azure (desde la v0.1; IaC en la fase 5):** Container Apps para el backend y el `vision-service` de CPU, y Azure Database for MySQL. `infra/azure/main.bicep` lo describe, todavía sin aplicar.
 
 ### `ops/`
 - **Hoy:** Prometheus raspa el `vision-service` y el backend (solo si arranca con `FORJA_ACTUATOR=health,prometheus`; ese endpoint va sin autenticación, así que solo en local o red privada). Grafana carga `ops/grafana/dashboards/forja.json`: latencia y errores del backend, longitud de la cola, latencia y rechazos del `vision-service`. Hay tres alertas locales (`ops/prometheus/alertas.yml`: backend caído, más del 5 % de 5xx y cola atascada), sin Alertmanager.

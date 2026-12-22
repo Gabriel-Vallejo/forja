@@ -36,6 +36,8 @@ jobs:
         run: docker compose --profile dev --profile gpu --profile obs config -q
       - name: Comprobar las alertas de Prometheus
         run: docker run --rm -v "$PWD/ops/prometheus":/p -w /p --entrypoint promtool prom/prometheus:v3.17.0 test rules alertas.test.yml
+      - name: Compilar el Bicep
+        run: az bicep build --file infra/azure/main.bicep --stdout > /dev/null
 
   actionlint:
     runs-on: ubuntu-latest
