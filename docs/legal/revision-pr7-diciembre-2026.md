@@ -5,7 +5,7 @@ Segunda ronda, 2026-12-22. Vuelve a comprobar la auditoría anterior contra el c
 > **No es asesoría legal ni dice que Forja cumpla la ley.** Los documentos de esta carpeta son borradores: escritos, no aprobados. «Probado en el código» no significa «cumplimiento confirmado».
 
 ## Recomendación
-**No publicar todavía la política v3.** El texto cuadra con el código de esta rama, pero:
+**No publicar todavía la política v3.** El texto cuadra con el código del PR 9, pero:
 1. No lo ha visto una asesoría, y la EIPD deja riesgos en «muy alto».
 2. Faltan datos que solo están en el portal de Azure: región real, copias, registros y contrato.
 3. Fusionar el PR la publica al momento, porque la app enlaza el archivo de `main`. Quien use la v0.1.11 leería cosas que solo hace el próximo APK.
