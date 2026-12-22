@@ -19,7 +19,7 @@ from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from forja_vision.api.cuerpo import leer_imagen
+from forja_vision.api.cuerpo import RUTAS_DE_IMAGEN, acotar_json, leer_imagen
 from forja_vision.api.metricas import Metricas
 from forja_vision.core.config import VERSION, Ajustes
 from forja_vision.core.errores import ErrorServicio
@@ -99,6 +99,7 @@ def crear_app(
         title="forja-vision", version=VERSION, lifespan=ciclo, docs_url=None, redoc_url=None, openapi_url=None
     )
     app.state.forja = estado
+    _exigir_token_antes_del_cuerpo(app, estado)
     _manejadores(app, estado.metricas)
     _rutas_publicas(app, estado)
     app.include_router(_rutas_v1(estado))
@@ -134,6 +135,23 @@ def _manejadores(app: FastAPI, metricas: Metricas) -> None:
         metricas.latencia.labels(ruta=ruta).observe(time.perf_counter() - inicio)
         respuesta.headers["Cache-Control"] = "no-store"
         return respuesta
+
+
+def _exigir_token_antes_del_cuerpo(app: FastAPI, estado: Estado) -> None:
+    """FastAPI lee y decodifica el JSON antes de resolver las dependencias: en `/v1` token y tamaño se miran antes."""
+    verificar_token = _verificador(estado)
+
+    @app.middleware("http")
+    async def token(request: Request, siguiente: Callable[[Request], Awaitable[Response]]) -> Response:
+        if request.url.path.startswith("/v1/"):
+            try:
+                verificar_token(request)
+                if request.url.path not in RUTAS_DE_IMAGEN:
+                    await acotar_json(request)
+            except ErrorServicio as e:
+                estado.metricas.rechazos.labels(codigo=e.codigo).inc()
+                return problema(e.estado, e.codigo, e.titulo)
+        return await siguiente(request)
 
 
 def _rutas_publicas(app: FastAPI, estado: Estado) -> None:
