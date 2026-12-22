@@ -10,20 +10,20 @@ Te pregunta lo que te limita, mide tu movilidad y arma la rutina con un solver q
 Una rutina genérica no sabe qué movimientos no puedes hacer, y cuando una app cambia un ejercicio no suele decirte por qué. Forja parte de las limitaciones que tú declaras, decide con reglas y un solver (no con un chat) y enseña la fuente y el nivel de evidencia de cada elección.
 
 ## ◆ Estado
-A 2026-12-22 hay tres cosas distintas: lo publicado (APK v0.1.11), lo desplegado (backend en el commit `355dcc7`) y lo que hay en `main`, que va por delante de las dos.
+A 2026-12-22 lo publicado (APK v0.1.12) y lo desplegado (backend y `vision-service`) salen del mismo commit, `9872632`.
 
 | Módulo | En `main` | Pruebas automáticas | En el backend desplegado | En el APK publicado |
 |---|---|---|---|---|
 | Cuenta, limitaciones, rutina y registro | Sí | Sí | Sí | Sí |
-| Proporciones por foto | Sí | Sí, con datos sintéticos | Sí, apagado (responde 503) | No |
-| Dieta | Sí | Sí | No | No |
-| Escáner de suplementos | Sí | Sí, con etiquetas generadas | Sí, apagado (responde 503) | No |
-| «Cuéntame» (texto libre) | Sí, oculta y desactivada | Sí, con frases del equipo | Versión anterior, apagada (responde 503) | No |
+| Proporciones por foto | Sí | Sí, con datos sintéticos | Sí, apagado (responde 503) | Sí, avisa de que no está disponible |
+| Dieta | Sí | Sí | Sí | No, oculta |
+| Escáner de suplementos | Sí | Sí, con etiquetas generadas | Sí, apagado (responde 503) | Sí, avisa de que no está disponible |
+| «Cuéntame» (texto libre) | Sí, oculta y desactivada | Sí, con frases del equipo | Sí, apagado (responde 503) | No, oculta |
 | Versión de PC | Sí | Probada solo en Linux | No aplica | No |
 
 «Desplegado» sale de una revisión en solo lectura del 2026-12-22, no de este repositorio. Ninguna prueba es con personas ni envases reales, y la prueba de `main` en un móvil físico está pendiente.
 
-**Fallo conocido de la v0.1.11:** no puede conceder los permisos de limitaciones ni de medidas, porque el backend desplegado pide una versión más nueva del texto. Se resolverá publicando a la vez el backend y el APK siguientes.
+**Si sigues en la v0.1.11, actualiza:** no puede conceder los permisos de limitaciones ni de medidas, porque el backend pide una versión más nueva del texto.
 
 ## ◆ Qué hace
 El plan completo. La v0.1 cubre el entreno (ver la sección siguiente); dieta, suplementos y visión llegan en las próximas fases.
@@ -43,8 +43,8 @@ El plan completo. La v0.1 cubre el entreno (ver la sección siguiente); dieta, s
 - Registro de series sin conexión: RPE, dolor (con aviso desde 7), deshacer, progresión doble con deload y aviso si un ejercicio te duele en 2 de sus 3 últimas sesiones.
 - Racha semanal y cifras del perfil con tus sesiones. Rango global y mapa por músculo con tus marcas reales: percentiles de OpenPowerlifting en sentadilla, banca y peso muerto (también en la calculadora) y de OpenStreetlifting en dominadas y fondos con lastre; una cuenta nueva sale sin rango.
 
-## ◆ En `main`, sin publicar
-Nada de esto está en el APK publicado. El detalle de cada cambio está en el [CHANGELOG](CHANGELOG.md).
+## ◆ Visión, IA y dieta
+Están en `main`, pero apagadas u ocultas en el APK publicado. El detalle de cada cambio está en el [CHANGELOG](CHANGELOG.md).
 - **Visión e IA** ([ADR 0010](docs/adr/0010-limites-y-arquitectura-vision-ia.md)): proporciones por foto, que solo desempatan en el solver; cola de trabajos cifrada con worker de GPU; y «Explícamelo», que redacta las razones que ya han calculado las reglas. Las imágenes se procesan en memoria y no se guardan. `vision-service` no está activado en producción.
 - **«Cuéntame»** está oculta y desactivada hasta que reconozca mejor las señales de alarma y la revise un profesional sanitario.
 - **Dieta (v0.3, oculta en la app desde la 0.1.12 hasta que la revise una asesoría):** gasto diario como rango (NASEM 2023), objetivo de proteína, tus productos con su precio y la cesta semanal más barata que llega a tu proteína ([ADR 0011](docs/adr/0011-dieta.md), en propuesta).
@@ -86,7 +86,7 @@ Los resultados versionados están en `eval/resultados/` y el CI falla si un umbr
 - Coste de la cesta frente a una cesta manual: pendiente
 
 ## ◆ Descargar
-- **v0.1.11:** [APK para Android](https://github.com/Gabriel-Vallejo/forja/releases/latest/download/forja-0.1.11.apk) (habla con el backend en Azure). Para instalarlo, permite «instalar apps de origen desconocido».
+- **v0.1.12:** [APK para Android](https://github.com/Gabriel-Vallejo/forja/releases/latest/download/forja-0.1.12.apk) (habla con el backend en Azure). Para instalarlo, permite «instalar apps de origen desconocido».
 - Con la v1.0, también la versión de PC.
 
 ## ◆ Arrancar
