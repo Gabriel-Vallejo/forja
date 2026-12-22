@@ -54,6 +54,8 @@ Se volcó lo que devuelve el código real en 1.125 casos: 75 perfiles por cada o
 1. **El rango promete más de lo que da.** Es ±1 error típico: si los errores siguen una distribución normal, cubre a unas dos de cada tres personas. La app dice «Entre 2607 y 3285 kcal» sin avisar. El intervalo del 95 % sería casi el doble de ancho (unas ±660 kcal en hombres y ±480 en mujeres). Propongo mantener el rango y añadir: «Aproximadamente una de cada tres personas queda fuera».
 2. **En hombres de 150 cm o menos, «Muy alta» puede dar menos que «Alta».** Con 120 cm y 36 kg la diferencia llega a unas 300 kcal. Viene de las ecuaciones, no de un error al copiarlas, y la API acepta desde 120 cm. Propongo no dejar que un nivel dé menos que el anterior.
 
+**Las dos están aplicadas en `4259e14` (PR 6).** He leído el cambio y su test nuevo; no he repetido la medición de los 1.125 casos.
+
 ## I-04 · Señales de alarma en texto libre
 
 | Señal correcta | Léxico de `main` | Léxico del PR 11 |
