@@ -108,15 +108,15 @@ describe('Emblema', () => {
 });
 
 describe('TabBar', () => {
-  test('tiene las cinco pestañas y marca la activa', async () => {
+  test('tiene las pestañas y marca la activa', async () => {
     const alElegir = jest.fn();
     await render(<TabBar activo="progreso" alElegir={alElegir} />);
 
     const pestanas = screen.getAllByRole('tab');
-    expect(pestanas.map((p) => p.props.accessibilityLabel)).toEqual(['Hoy', 'Entreno', 'Forja IA', 'Progreso', 'Perfil']);
+    expect(pestanas.map((p) => p.props.accessibilityLabel)).toEqual(['Hoy', 'Entreno', 'Progreso', 'Perfil']);
     expect(screen.getByRole('tab', { name: 'Progreso' })).toBeSelected();
-    await fireEvent.press(screen.getByRole('tab', { name: 'Forja IA' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Perfil' }));
 
-    expect(alElegir).toHaveBeenCalledWith('ia');
+    expect(alElegir).toHaveBeenCalledWith('perfil');
   });
 });

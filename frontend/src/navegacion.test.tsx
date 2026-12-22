@@ -10,7 +10,7 @@ const rutas = Object.fromEntries(
   PESTANAS.map((p) => [`(tabs)/${p.id}`, () => <Text>{`Pantalla ${p.id}`}</Text>]),
 );
 
-test('las cinco pestañas existen y llevan a su pantalla', async () => {
+test('las pestañas existen y llevan a su pantalla', async () => {
   const app = await renderRouter({ '(tabs)/_layout': Pestanas, ...rutas }, { initialUrl: '/hoy', wrapper: Marco });
 
   expect(screen.getAllByRole('tab').map((t) => t.props.accessibilityLabel)).toEqual(PESTANAS.map((p) => p.etiqueta));

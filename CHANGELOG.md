@@ -3,6 +3,7 @@
 ## [Sin publicar]
 
 ## [0.1.12] - sin publicar
+- La pestaña «Forja IA» queda oculta: todavía no hacía nada.
 - Si usas una versión vieja de la app y el texto de un permiso ha cambiado, el mensaje te pide actualizarla.
 - El tramo de fémur y torso que ya tuvieras guardado se conserva sin usarse, y el servidor no admite uno nuevo.
 - La pantalla de Dieta queda oculta hasta que la revise una asesoría: usa tu altura y tu peso sin pedirte permiso aparte. No se borra nada de lo que guardaste.
