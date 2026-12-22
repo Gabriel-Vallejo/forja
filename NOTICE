@@ -1,0 +1,35 @@
+Forja
+Copyright (c) 2026 Gabriel Vallejo García
+Código bajo licencia MIT (ver LICENSE).
+
+La licencia MIT cubre el código de Forja. Los datos, modelos, fuentes y
+bibliotecas de terceros conservan la suya. El inventario completo está en
+docs/legal/licencias.md y los avisos de los paquetes de la app, en
+docs/legal/avisos-terceros.txt; la app los enseña en «Datos y licencias».
+
+Datos incluidos en este repositorio
+-----------------------------------
+- OpenPowerlifting (dominio público): percentiles agregados de fuerza.
+  This page uses data from the OpenPowerlifting project,
+  https://www.openpowerlifting.org. You may download a copy of the data at
+  https://data.openpowerlifting.org.
+- OpenStreetlifting (CC0): dominada y fondo con lastre.
+  https://openstreetlifting.org
+- free-exercise-db (Unlicense): catálogo de ejercicios.
+  https://github.com/yuhonas/free-exercise-db
+- Ray, Adams y DeBeliso (2017), International Journal of Kinesiology & Sports
+  Science (CC BY 4.0): relación entre sentadilla frontal y sentadilla. Forja usa
+  la cifra para estimar una franja; es una adaptación.
+- SecLists (MIT, Copyright (c) 2018 Daniel Miessler): lista de contraseñas
+  filtradas, filtrada y en minúsculas. Texto en
+  backend/src/main/resources/contrasenas-filtradas.LICENCIA.txt
+- Boletín Oficial del Estado: lista de sustancias y métodos prohibidos en el
+  deporte de 2026 (BOE-A-2025-25042) y la que la sustituye desde el 1 de enero
+  de 2027 (BOE-A-2026-26479). El texto legal no tiene propiedad intelectual (art.
+  13 de la Ley de Propiedad Intelectual). La edición oficial es la del BOE.
+
+Datos incluidos en la app para Android
+--------------------------------------
+- Fuentes Inter, JetBrains Mono y Noto Serif JP (SIL Open Font License 1.1).
+- OkHttp incluye la Public Suffix List (Mozilla Public License 2.0):
+  https://publicsuffix.org/list/public_suffix_list.dat

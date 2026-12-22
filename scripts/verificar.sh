@@ -20,6 +20,10 @@ paso "app (lint, tipos, tests y tipos del OpenAPI)"
 (cd frontend && npm run -s lint && npx tsc --noEmit && npx jest --silent && npm run -s api)
 git diff --exit-code -- frontend/src/api/esquema.d.ts
 
+paso "licencias de npm"
+# Lo nativo del APK lo mira el workflow «Licencias»: necesita el SDK de Android.
+(cd scripts/licencias && npm ci --silent && npm test --silent && node licencias.mjs lock ../../frontend && node licencias.mjs instalados ../../frontend)
+
 for dir in database/catalogo database/estandares vision-service; do
 	[ -f "$dir/pyproject.toml" ] || continue # el CI también se salta las carpetas sin código todavía
 	paso "$dir"
