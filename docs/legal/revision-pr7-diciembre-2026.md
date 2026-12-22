@@ -10,7 +10,7 @@ Segunda ronda, 2026-12-22. Vuelve a comprobar la auditoría anterior contra el c
 2. Faltan datos que solo están en el portal de Azure: región real, copias, registros y contrato.
 3. Fusionar el PR la publica al momento, porque la app enlaza el archivo de `main`. Quien use la v0.1.11 leería cosas que solo hace el próximo APK.
 
-El código no depende de esas respuestas: va aparte, en el [PR 9](https://github.com/Gabriel-Vallejo/forja/pull/9), y se puede fusionar antes. Aquí solo quedan los documentos.
+El código no depende de esas respuestas: fue aparte, en el [PR 9](https://github.com/Gabriel-Vallejo/forja/pull/9), fusionado el 2026-12-22. Aquí solo quedan los documentos.
 
 ## Qué conclusiones anteriores no se sostenían
 | Antes | Ahora |
