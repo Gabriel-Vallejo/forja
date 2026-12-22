@@ -135,6 +135,16 @@ test('Android: nombre exacto del POM, y todas sus licencias', () => {
   assert.equal(revisarAndroid([], politica).fallos.length, 1);
 });
 
+test('Android: ML Kit, Play Services y su telemetría no entran aunque su licencia valga', () => {
+  const m = (modulo) => ({ modulo, version: '1', licencias: [{ nombre: 'The Apache Software License, Version 2.0', url: '' }] });
+  const { fallos } = revisarAndroid([
+    m('com.google.mlkit:common'), m('com.google.android.gms:play-services-base'), m('com.google.android.datatransport:transport-api'),
+    m('com.google.firebase:firebase-components'), m('com.google.mlkitfalso:x'), m('com.google.android.material:material'),
+  ]);
+  assert.equal(fallos.length, 4);
+  assert.match(fallos[0], /^com\.google\.mlkit:common:1: no puede ir en la app/);
+});
+
 test('los avisos juntan los textos iguales, no callan los que faltan y reparten los nativos por licencia', () => {
   const android = [{ modulo: 'g:a', version: '1', licencias: ['MIT'] }, { modulo: 'g:b', version: '2', licencias: ['ISC'] }];
   const textosAndroid = [{ titulo: 'MIT', licencia: 'MIT', texto: 'texto MIT' }, { titulo: 'Hermes', licencia: null, texto: 'texto Hermes' }];

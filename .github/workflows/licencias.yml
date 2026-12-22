@@ -24,7 +24,8 @@ jobs:
     env:
       COMPROBAR: node ${{ github.workspace }}/scripts/licencias/licencias.mjs
       APP: ${{ github.workspace }}/frontend
-      MODULOS: ${{ github.workspace }}/modulos-android.json
+      # La lista de bibliotecas nativas, versionada: si cambia, se ve en el PR.
+      MODULOS: ${{ github.workspace }}/scripts/licencias/modulos-android.json
     steps:
       - uses: actions/checkout@v7
         with:
@@ -66,13 +67,11 @@ jobs:
           cd android
           ./gradlew -q --no-configuration-cache -I "$GITHUB_WORKSPACE/scripts/licencias/android.init.gradle" \
             :app:licenciasAndroid -Psalida="$MODULOS"
-      - uses: actions/upload-artifact@v7
-        with:
-          name: modulos-android
-          path: modulos-android.json
-          retention-days: 14
       - name: Las bibliotecas nativas están permitidas
         run: $COMPROBAR android "$MODULOS"
+      - name: La lista de bibliotecas nativas está al día
+        if: ${{ !cancelled() }}
+        run: git diff --exit-code -- scripts/licencias/modulos-android.json
       - name: Los avisos de terceros están al día
         run: |
           $COMPROBAR avisos "$APP" "$MAPA" "$MODULOS" docs/legal/avisos-terceros.txt frontend/src/datos/avisosTerceros.json

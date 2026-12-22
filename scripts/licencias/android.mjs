@@ -6,10 +6,13 @@ import { motivoDeRechazo, POLITICA } from './politica.mjs';
  * módulo con varias licencias en el POM las cumple todas: el formato no distingue «y» de «o».
  */
 export function revisarAndroid(modulos, politica = POLITICA) {
-  const { nombres, excepciones } = politica.android;
+  const { nombres, excepciones, vetados = [] } = politica.android;
   const fallos = modulos.length === 0 ? ['Gradle no ha dado ninguna biblioteca'] : [];
   const revisados = modulos.map(({ modulo, version, licencias }) => {
     const id = `${modulo}:${version}`;
+    // Aunque su licencia valga: firebase y datatransport son Apache-2.0 y mandan datos.
+    const vetado = vetados.find((v) => modulo.startsWith(`${v.prefijo}:`) || modulo.startsWith(`${v.prefijo}.`));
+    if (vetado) fallos.push(`${id}: no puede ir en la app. ${vetado.motivo}`);
     const excepcion = excepciones.find((e) => e.modulo === modulo);
     if (excepcion) return { modulo, version, licencias: [excepcion.licencia] };
     if (licencias.length === 0) fallos.push(`${id}: su POM no declara licencia`);
