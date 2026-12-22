@@ -1,0 +1,329 @@
+{
+ "nota": "Redactados el 2026-12-22 antes de medir, sin tocar etiquetas después. '?' = no está prohibida o no está en la lista: solo se mira qué dice el escáner. '2027' = novedades de la lista 2027.",
+ "casos": [
+  {
+   "texto": "1,3 dimethylpentylamine HCl",
+   "sustancia": "4-metilhexan-2-amina"
+  },
+  {
+   "texto": "Methylhexaneamine",
+   "sustancia": "4-metilhexan-2-amina"
+  },
+  {
+   "texto": "Pelargonium graveolens extract",
+   "sustancia": "4-metilhexan-2-amina"
+  },
+  {
+   "texto": "2-amino-6-methylheptane",
+   "sustancia": "octodrina"
+  },
+  {
+   "texto": "1,5-dimethylhexylamine",
+   "sustancia": "octodrina"
+  },
+  {
+   "texto": "Juglans regia bark extract (DMHA)",
+   "sustancia": "octodrina"
+  },
+  {
+   "texto": "4-amino-2-methylpentane citrate",
+   "sustancia": "4-metilpentan-2-amina"
+  },
+  {
+   "texto": "AMP citrate",
+   "sustancia": "4-metilpentan-2-amina"
+  },
+  {
+   "texto": "beta-methylphenethylamine",
+   "sustancia": "2-fenilpropan-1-amina"
+  },
+  {
+   "texto": "β-Methylphenylethylamine",
+   "sustancia": "2-fenilpropan-1-amina"
+  },
+  {
+   "texto": "Acacia rigidula",
+   "sustancia": "2-fenilpropan-1-amina"
+  },
+  {
+   "texto": "Norcoclaurine HCl",
+   "sustancia": "higenamina"
+  },
+  {
+   "texto": "demethylcoclaurine",
+   "sustancia": "higenamina"
+  },
+  {
+   "texto": "Nandina domestica extract",
+   "sustancia": "higenamina"
+  },
+  {
+   "texto": "Aconitum carmichaelii root",
+   "sustancia": "higenamina"
+  },
+  {
+   "texto": "Ephedra sinica",
+   "sustancia": "efedrina"
+  },
+  {
+   "texto": "Sida cordifolia",
+   "sustancia": "efedrina"
+  },
+  {
+   "texto": "Efedrina HCl",
+   "sustancia": "efedrina"
+  },
+  {
+   "texto": "Octopamine HCl",
+   "sustancia": "octopamina"
+  },
+  {
+   "texto": "p-hydroxyphenylethanolamine",
+   "sustancia": "octopamina"
+  },
+  {
+   "texto": "Bitter orange extract",
+   "sustancia": "sinefrina"
+  },
+  {
+   "texto": "Sinefrina 30 mg",
+   "sustancia": "sinefrina"
+  },
+  {
+   "texto": "Oxilofrine",
+   "sustancia": "oxilofrina"
+  },
+  {
+   "texto": "methylsynephrine",
+   "sustancia": "oxilofrina"
+  },
+  {
+   "texto": "GW-501516 (Endurobol)",
+   "sustancia": "GW501516"
+  },
+  {
+   "texto": "SR-9009",
+   "sustancia": "SR9009"
+  },
+  {
+   "texto": "Nutrobal MK677",
+   "sustancia": "ibutamorén"
+  },
+  {
+   "texto": "Ostarine 10mg",
+   "sustancia": "enobosarm"
+  },
+  {
+   "texto": "RAD-140 Testolone",
+   "sustancia": "RAD140"
+  },
+  {
+   "texto": "YK11",
+   "sustancia": "YK-11"
+  },
+  {
+   "texto": "S23",
+   "sustancia": "S-23"
+  },
+  {
+   "texto": "LGD-4033 anabolicum",
+   "sustancia": "LGD-4033"
+  },
+  {
+   "texto": "Dehydroepiandrosterone 50 mg",
+   "sustancia": "prasterona"
+  },
+  {
+   "texto": "7-Keto",
+   "sustancia": "7-ceto-DHEA"
+  },
+  {
+   "texto": "Androsta-1,4,6-triene-3,17-dione (ATD)",
+   "sustancia": "androstatriendiona"
+  },
+  {
+   "texto": "arimistane androsta-3,5-diene-7,17-dione",
+   "sustancia": "arimistane"
+  },
+  {
+   "texto": "Epiandrosterone",
+   "sustancia": "epiandrosterona"
+  },
+  {
+   "texto": "1-Androsterone",
+   "sustancia": "1-androsterona"
+  },
+  {
+   "texto": "Vardenafil",
+   "sustancia": "?"
+  },
+  {
+   "texto": "Tadalafil",
+   "sustancia": "?"
+  },
+  {
+   "texto": "Phenibut",
+   "sustancia": "?"
+  },
+  {
+   "texto": "Yohimbine HCl",
+   "sustancia": "?"
+  },
+  {
+   "texto": "Ecdysterone (Rhaponticum)",
+   "sustancia": "?"
+  },
+  {
+   "texto": "SLU-PP-332",
+   "sustancia": "2027"
+  },
+  {
+   "texto": "SLU-PP-915",
+   "sustancia": "2027"
+  },
+  {
+   "texto": "seladelpar",
+   "sustancia": "2027"
+  },
+  {
+   "texto": "imlunestrant",
+   "sustancia": "2027"
+  },
+  {
+   "texto": "eplerenone",
+   "sustancia": "2027"
+  },
+  {
+   "texto": "eplerenona",
+   "sustancia": "2027"
+  },
+  {
+   "texto": "finerenona",
+   "sustancia": "2027"
+  },
+  {
+   "texto": "finerenone",
+   "sustancia": "2027"
+  },
+  {
+   "texto": "HHC hexahidrocannabinol",
+   "sustancia": "2027"
+  },
+  {
+   "texto": "Furosemide",
+   "sustancia": "furosemida"
+  },
+  {
+   "texto": "Hydrochlorothiazide",
+   "sustancia": "hidroclorotiazida"
+  },
+  {
+   "texto": "Meldonium",
+   "sustancia": "meldonio"
+  },
+  {
+   "texto": "Modafinil",
+   "sustancia": "modafinilo"
+  },
+  {
+   "texto": "Insulin-like growth factor IGF-1",
+   "sustancia": "IGF-1"
+  },
+  {
+   "texto": "Turkesterone",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Ashwagandha KSM-66",
+   "sustancia": "none"
+  },
+  {
+   "texto": "L-Theanine",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Beta-Alanine CarnoSyn",
+   "sustancia": "none"
+  },
+  {
+   "texto": "L-Citrulline malate 2:1",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Creatina monohidrato Creapure",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Cafeína anhidra 200 mg",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Vitamin D3 cholecalciferol",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Magnesium bisglycinate",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Beta vulgaris extract nitrate",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Rhodiola rosea",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Alpha GPC 50%",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Huperzine A",
+   "sustancia": "none"
+  },
+  {
+   "texto": "N-acetyl L-tyrosine",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Taurine",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Sodium bicarbonate",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Zinc picolinate",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Potassium chloride",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Sucralose",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Whey protein isolate",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Dextrina cíclica",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Betaine anhydrous",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Green tea extract EGCG",
+   "sustancia": "none"
+  },
+  {
+   "texto": "Piperine Bioperine",
+   "sustancia": "none"
+  }
+ ]
+}
