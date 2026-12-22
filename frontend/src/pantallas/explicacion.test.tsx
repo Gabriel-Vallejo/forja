@@ -24,7 +24,7 @@ describe('Explicación de un ejercicio', () => {
     expect(await screen.findByText('Va bien para empezar el día.')).toBeOnTheScreen();
     expect(screen.getByText('Fuente: Maeo 2023')).toBeOnTheScreen();
     expect(screen.queryByText('Fuente: Pelland 2026')).toBeNull();
-    expect(screen.getByText('Lo redacta un modelo a partir de las reglas de arriba.')).toBeOnTheScreen();
+    expect(screen.getByText('Lo redacta una IA a partir de las reglas de arriba.')).toBeOnTheScreen();
     expect(api.pedirExplicacion).toHaveBeenCalledTimes(1);
     expect(api.pedirExplicacion).toHaveBeenCalledWith(1, 'Barbell_Squat');
   });

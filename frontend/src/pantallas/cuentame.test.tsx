@@ -29,6 +29,12 @@ async function contar(api: ReturnType<typeof apiFalsa>, texto = 'me duele la rod
   await fireEvent.press(screen.getByRole('button', { name: 'Enviar' }));
 }
 
+test('dice que responde una IA', async () => {
+  await renderizar(<Cuentame />, con());
+
+  expect(await screen.findByText(/Te responde una IA/)).toBeOnTheScreen();
+});
+
 describe('Cuéntame', () => {
   test('con bandera roja enseña el motivo y no consulta ningún trabajo', async () => {
     const api = con({ contarLimitaciones: jest.fn().mockResolvedValue({ banderas: [{ codigo: 'dolor_toracico', nivel: 'urgencias_hoy', motivo: 'Notas dolor en el pecho: acude hoy a urgencias.' }] }) });

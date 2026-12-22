@@ -29,7 +29,7 @@ function Resultado({ uuid, razones, otraVez }: { uuid: string; razones: readonly
     <>
       <Texto>{leido.data.texto}</Texto>
       {citadas.map((f) => <Texto key={f} estilo="mini" tono="secundario">{`Fuente: ${f}`}</Texto>)}
-      <Texto estilo="mini" tono="secundario">Lo redacta un modelo a partir de las reglas de arriba.</Texto>
+      <Texto estilo="mini" tono="secundario">Lo redacta una IA a partir de las reglas de arriba.</Texto>
     </>
   );
 }

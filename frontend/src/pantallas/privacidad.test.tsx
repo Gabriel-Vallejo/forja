@@ -49,17 +49,15 @@ describe('Privacidad: consentimientos', () => {
     }
     expect(tarjeta('Limitaciones').getByText('Dado el 17 de noviembre de 2026')).toBeOnTheScreen();
     expect(tarjeta('Limitaciones').getByText(/limitaciones funcionales/i)).toBeOnTheScreen();
-    expect(tarjeta('Suplementos').getByText('Sin usar todavía')).toBeOnTheScreen();
+    expect(tarjeta('Suplementos').getByText('No lo has dado')).toBeOnTheScreen();
   });
 
   test('los que aún no tienen función se enseñan «sin usar todavía», sin botón de darlos', async () => {
     await renderizar(<Privacidad />);
     await screen.findByLabelText('Consentimiento: Suplementos');
 
-    for (const nombre of ['Lesiones', 'Suplementos']) {
-      expect(tarjeta(nombre).getByText('Sin usar todavía')).toBeOnTheScreen();
-      expect(tarjeta(nombre).queryByRole('button')).toBeNull();
-    }
+    expect(tarjeta('Lesiones').getByText('Sin usar todavía')).toBeOnTheScreen();
+    expect(tarjeta('Lesiones').queryByRole('button')).toBeNull();
   });
 
   test('fotos de cuerpo sin dar enlaza a proporciones', async () => {
