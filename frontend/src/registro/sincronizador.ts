@@ -76,7 +76,7 @@ export interface OpcionesSincronizador {
   azar?: () => number;
 }
 
-type Desenlace = 'confirmada' | 'rechazada' | 'retenida' | 'reintentar' | 'parar' | 'cuenta_eliminada';
+type Desenlace = 'confirmada' | 'rechazada' | 'retenida' | 'borrada' | 'reintentar' | 'parar' | 'cuenta_eliminada';
 
 /**
  * Un solo sincronizador por app: al empezar cada vuelta, lo que esté en `enviando` es de una vuelta que no acabó
@@ -100,6 +100,8 @@ export function crearSincronizador({ almacen, api, reloj = Date.now, azar = Math
   }
 
   async function enviar(sesion: SesionLocal, retenerDolor: boolean): Promise<Desenlace> {
+    // La lista de la vuelta es de antes: si se borró del móvil mientras tanto, no se manda ni vacía.
+    if (!(await almacen.leerSesion(sesion.uuid))) return 'borrada';
     const series = await almacen.listarSeries(sesion.uuid);
     // Se retiene entera, sin quitarle el dolor: una serie ya guardada en el servidor no admite cambios.
     if (retenerDolor && series.some((s) => s.dolor !== null)) {

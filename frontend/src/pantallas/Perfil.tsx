@@ -1,9 +1,6 @@
-import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Aviso } from '../componentes/Aviso';
-import { Boton } from '../componentes/Boton';
 import { BotonIcono } from '../componentes/BotonIcono';
 import { Cabecera } from '../componentes/Cabecera';
 import { Emblema } from '../componentes/Emblema';
@@ -13,7 +10,6 @@ import { Texto } from '../componentes/Texto';
 import { PERFIL } from '../datos/ejemplo';
 import { useRangos } from '../rango/consultas';
 import { formatoCarga, useResumenProgreso } from '../progreso/resumen';
-import { mensajeDeError } from '../api/errores';
 import { useResumenLimitaciones } from '../limitaciones/consultas';
 import { useResumenMovilidad } from '../movilidad/consultas';
 import { usePerfilDatos, useResumenMedidas } from '../perfil/consultas';
@@ -21,8 +17,7 @@ import { resumenPerfil, valorExperiencia, valorObjetivo } from '../perfil/textos
 import { useResumenPrivacidad } from '../privacidad/consultas';
 import { resumenDiasYMinutos, resumenMaterial, usePerfilEntreno } from '../plan/ajustes';
 import { nombreRangoMayusculas } from '../rango/rango';
-import { useSincronizacion } from '../registro/sincronizacion';
-import { useSesion } from '../sesion/sesion';
+import { CerrarSesion } from '../sesion/CerrarSesion';
 import { type Theme, useTheme } from '../theme';
 
 const EMBLEMA = 64;
@@ -88,14 +83,6 @@ export function Perfil() {
   const router = useRouter();
   const tema = useTheme();
   const estilos = crearEstilos(tema);
-  const { salir } = useSesion();
-  const { outbox } = useSincronizacion();
-  const cierre = useMutation({
-    mutationFn: () =>
-      salir(async (usuario) => {
-        if (outbox && usuario) await outbox.borrarLoYaEnviadoDe(usuario);
-      }),
-  });
   const g = useRangos().global;
   const limitaciones = useResumenLimitaciones();
   const movilidad = useResumenMovilidad();
@@ -189,14 +176,7 @@ export function Perfil() {
         ]}
         peligro={{ etiqueta: 'Borrar mi cuenta', ruta: '/borrar-cuenta' }}
       />
-      {cierre.isError ? <Aviso tipo="error" mensaje={mensajeDeError(cierre.error)} /> : null}
-      <Boton
-        variante="secundario"
-        etiqueta="Cerrar sesión"
-        etiquetaCargando="Cerrando sesión…"
-        cargando={cierre.isPending}
-        onPress={() => cierre.mutate()}
-      />
+      <CerrarSesion />
     </Pantalla>
   );
 }

@@ -63,6 +63,8 @@ export interface Outbox {
   /** Cerradas sin confirmar (pendientes, en envío y rechazadas), de la más antigua a la más reciente. */
   porRevisar(): Promise<SesionLocal[]>;
   contadores(): Promise<Contadores>;
+  /** Cuántos entrenos del usuario actual no tiene el servidor, también el que esté a medias: lo que se pregunta al cerrar sesión. */
+  sinEnviar(): Promise<number>;
   /** Carga siguiente calculada sin red por ejercicio (`idExterno` → kg). */
   cargasSiguientes(): Promise<Map<string, number>>;
   /** Borra lo local de una cuenta ya eliminada (sesiones pendientes o rechazadas, series, cargas y plan). Recibe el usuario porque al borrar la cuenta ya no hay sesión de la que leerlo. */
@@ -258,6 +260,10 @@ export function crearOutbox({ almacen, usuarioActual, reloj = Date.now, nuevoId 
       const sesiones = await delUsuario(['pendiente', 'enviando', 'rechazada']);
       const rechazadas = sesiones.filter((s) => s.estado === 'rechazada').length;
       return { pendientes: sesiones.length - rechazadas, rechazadas };
+    },
+
+    async sinEnviar() {
+      return (await delUsuario(['en_curso', 'pendiente', 'enviando', 'rechazada'])).length;
     },
 
     async cargasSiguientes() {
