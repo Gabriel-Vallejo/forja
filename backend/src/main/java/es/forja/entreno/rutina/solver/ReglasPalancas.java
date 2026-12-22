@@ -25,8 +25,6 @@ public final class ReglasPalancas {
 	}
 
 	private static final List<Regla> REGLAS = List.of(
-			new Regla(Proporcion.FEMUR_TORSO, TramoProporcion.LARGO, Set.of("Leg_Press", "Hack_Squat", "Goblet_Squat")),
-			new Regla(Proporcion.FEMUR_TORSO, TramoProporcion.CORTO, Set.of("Barbell_Squat")),
 			new Regla(Proporcion.HUMERO_ANTEBRAZO, TramoProporcion.LARGO, Set.of("Dumbbell_Bench_Press")),
 			new Regla(Proporcion.ENVERGADURA_ALTURA, TramoProporcion.LARGO, Set.of("Barbell_Deadlift")),
 			new Regla(Proporcion.ENVERGADURA_ALTURA, TramoProporcion.CORTO, Set.of("Sumo_Deadlift")));

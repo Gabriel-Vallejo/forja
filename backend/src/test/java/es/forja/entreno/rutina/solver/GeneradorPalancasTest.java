@@ -56,12 +56,12 @@ class GeneradorPalancasTest {
 	}
 
 	/**
-	 * Dos sentadillas gemelas (mismos músculos y atributos): el tramo de fémur decide cuál lleva las series, sin
+	 * Dos sentadillas gemelas (mismos músculos y atributos): el tramo de envergadura decide cuál lleva las series, sin
 	 * cambiar nada más. Si la fase 2 no hiciera nada, uno de los dos tramos no movería ninguna serie.
 	 */
 	@Test
 	void entreDosGemelasLasSeriesVanALaQueFavoreceElTramo() {
-		CatalogoRutina catalogo = new CatalogoRutina(List.of(gemela("Barbell_Squat"), gemela("Leg_Press"),
+		CatalogoRutina catalogo = new CatalogoRutina(List.of(gemela("Sumo_Deadlift"), gemela("Barbell_Deadlift"),
 				otro("p_press", Patron.EMPUJE_HORIZONTAL, "pecho"), otro("p_remo", Patron.TRACCION_HORIZONTAL,
 						"espalda_media"), otro("p_jalon", Patron.TRACCION_VERTICAL, "dorsales"),
 				otro("p_bisagra", Patron.BISAGRA, "isquiotibiales")), Map.of());
@@ -70,14 +70,14 @@ class GeneradorPalancasTest {
 
 		PlanRutina base = generador.generar(catalogo, entrada);
 		for (TramoProporcion tramo : List.of(TramoProporcion.LARGO, TramoProporcion.CORTO)) {
-			EntradaRutina con = entrada.conProporciones(Map.of(Proporcion.FEMUR_TORSO, tramo));
+			EntradaRutina con = entrada.conProporciones(Map.of(Proporcion.ENVERGADURA_ALTURA, tramo));
 			PlanRutina plan = generador.generar(catalogo, con);
-			String favorecida = tramo == TramoProporcion.LARGO ? "Leg_Press" : "Barbell_Squat";
+			String favorecida = tramo == TramoProporcion.LARGO ? "Barbell_Deadlift" : "Sumo_Deadlift";
 
 			assertThat(volumen(plan)).isEqualTo(volumen(base));
 			assertThat(seriesPorDia(plan)).isEqualTo(seriesPorDia(base));
 			assertThat(seriesDe(plan, favorecida)).as(tramo.codigo())
-					.isEqualTo(seriesDe(base, "Leg_Press") + seriesDe(base, "Barbell_Squat"));
+					.isEqualTo(seriesDe(base, "Barbell_Deadlift") + seriesDe(base, "Sumo_Deadlift"));
 			assertThat(plan.dias().stream().flatMap(d -> d.ejercicios().stream())
 					.filter(e -> e.idExterno().equals(favorecida)).findFirst().orElseThrow().anotaciones())
 					.anyMatch(a -> a.contains(ReglasPalancas.POR_QUE));
@@ -121,36 +121,47 @@ class GeneradorPalancasTest {
 	}
 
 	@Test
-	void conFemurLargoLaPrensaLlevaElPorQueDeLasProporciones() {
-		Map<Proporcion, TramoProporcion> largo = Map.of(Proporcion.FEMUR_TORSO, TramoProporcion.LARGO);
+	void conEnvergaduraLargaElPesoMuertoLlevaElPorQueDeLasProporciones() {
+		Map<Proporcion, TramoProporcion> largo = Map.of(Proporcion.ENVERGADURA_ALTURA, TramoProporcion.LARGO);
 
-		assertThat(ReglasPalancas.puntos(largo)).containsOnlyKeys("Leg_Press", "Hack_Squat", "Goblet_Squat");
-		assertThat(ReglasPalancas.motivos("Leg_Press", largo)).singleElement().asString()
-				.contains("suele ir bien a gente con tus proporciones; pruébalo").contains("femur_torso");
-		assertThat(ReglasPalancas.motivos("Barbell_Squat", largo)).isEmpty();
-		assertThat(ReglasPalancas.puntos(Map.of(Proporcion.FEMUR_TORSO, TramoProporcion.MEDIO))).isEmpty();
+		assertThat(ReglasPalancas.puntos(largo)).containsOnlyKeys("Barbell_Deadlift");
+		assertThat(ReglasPalancas.motivos("Barbell_Deadlift", largo)).singleElement().asString()
+				.contains("suele ir bien a gente con tus proporciones; pruébalo").contains("envergadura_altura");
+		assertThat(ReglasPalancas.motivos("Sumo_Deadlift", largo)).isEmpty();
 		assertThat(ReglasPalancas.puntos(Map.of(Proporcion.ENVERGADURA_ALTURA, TramoProporcion.CORTO)))
 				.containsOnlyKeys("Sumo_Deadlift");
+	}
+
+	/** INV-13: un tramo de fémur/torso guardado de antes no puntúa ni se cita. */
+	@Test
+	void elFemurTorsoYaNoCuentaEnNingunTramo() {
+		for (TramoProporcion tramo : TramoProporcion.values()) {
+			Map<Proporcion, TramoProporcion> femur = Map.of(Proporcion.FEMUR_TORSO, tramo);
+			assertThat(ReglasPalancas.puntos(femur)).isEmpty();
+			for (String id : java.util.List.of("Barbell_Squat", "Leg_Press", "Hack_Squat", "Goblet_Squat")) {
+				assertThat(ReglasPalancas.motivos(id, femur)).isEmpty();
+			}
+		}
 	}
 
 	@Test
 	void lasPalancasNoAparecenEnLasContribucionesDelObjetivo() {
 		PlanRutina plan = GENERADOR.generar(CasosEstres.caso(7).catalogo(),
-				CasosEstres.caso(7).entrada().conProporciones(Map.of(Proporcion.FEMUR_TORSO, TramoProporcion.LARGO)));
+				CasosEstres.caso(7).entrada().conProporciones(Map.of(Proporcion.ENVERGADURA_ALTURA, TramoProporcion.LARGO)));
 
 		assertThat(plan.contribuciones()).allSatisfy(c -> assertThat(c.terminos()).doesNotContainKey(Terminos.PALANCAS));
 	}
 
 	@Test
 	void unaAlternativaNoGanaLosPuntosQueElDesempatePuedeCeder() {
-		CatalogoRutina catalogo = new CatalogoRutina(List.of(gemela("Barbell_Squat", true),
-				gemela("Leg_Press", false)), Map.of());
+		CatalogoRutina catalogo = new CatalogoRutina(List.of(gemela("Sumo_Deadlift", true),
+				gemela("Barbell_Deadlift", false)), Map.of());
 		EntradaRutina entrada = new EntradaRutina(2, 30, Set.of("maquina"), Set.of(), List.of(), 1, List.of())
-				.conProporciones(Map.of(Proporcion.FEMUR_TORSO, TramoProporcion.LARGO));
+				.conProporciones(Map.of(Proporcion.ENVERGADURA_ALTURA, TramoProporcion.LARGO));
 
 		PlanRutina plan = new GeneradorRutina(configuracionParaElMargenDePalancas()).generar(catalogo, entrada);
 
-		assertThat(plan.alternativas()).filteredOn(a -> a.elegido().equals("Leg_Press"))
+		assertThat(plan.alternativas()).filteredOn(a -> a.elegido().equals("Barbell_Deadlift"))
 				.singleElement().satisfies(a -> {
 					assertThat(a.diferencia()).isZero();
 					assertThat(a.mensaje()).doesNotContain("gana");
