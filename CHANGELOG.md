@@ -1,6 +1,10 @@
 # Changelog
 
 ## [Sin publicar]
+- El escáner avisa cuando la lista de sustancias cargada ya no está vigente.
+- La app indica que las respuestas de «Cuéntame» y «Explícamelo» son de una IA.
+- El APK deja de incluir los escáneres de Google (ML Kit) y tres permisos que no usaba.
+- Los errores de formulario salen siempre en el mismo orden.
 
 ## [0.1.11] - 2026-12-04
 - Nuevo ejercicio: sentadilla búlgara con mancuernas.

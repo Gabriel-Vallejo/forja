@@ -6,6 +6,20 @@ Entrena, come y suplementa según tu cuerpo.
 
 Te pregunta lo que te limita, mide tu movilidad y arma la rutina con un solver que te explica cada ejercicio con su fuente. Además, la cesta de proteína más barata del súper y un escáner de riesgo de tus suplementos.
 
+## ◆ Para qué
+Una rutina genérica no sabe qué movimientos no puedes hacer, y cuando una app cambia un ejercicio no suele decirte por qué. Forja parte de las limitaciones que tú declaras, decide con reglas y un solver (no con un chat) y enseña la fuente y el nivel de evidencia de cada elección.
+
+## ◆ Estado
+| Módulo | Implementado | Pruebas automáticas | Desplegado | Publicado en la app |
+|---|---|---|---|---|
+| Cuenta, limitaciones, rutina y registro | Sí | Sí | Sí (Azure) | Sí (v0.1.11) |
+| Cola, proporciones, banderas de texto y LLM | Sí | Sí, con datos sintéticos | En parte: `vision-service` sin activar en el backend | No |
+| Dieta | Sí | Sí | No | No |
+| Escáner de suplementos | Sí | Sí, con etiquetas generadas | No | No |
+| Versión de PC | Sí | Probada solo en Linux | No aplica | No |
+
+«Desplegado» sale de la documentación del proyecto a 2026-12-22; no es una comprobación en vivo.
+
 ## ◆ Qué hace
 El plan completo. La v0.1 cubre el entreno (ver la sección siguiente); dieta, suplementos y visión llegan en las próximas fases.
 
@@ -38,6 +52,16 @@ En el repo y sin publicar: foto de la etiqueta y ficha de riesgo por ingrediente
 
 ## ◆ En desarrollo: versión de PC
 La misma app en Tauri 2 ([ADR 0006](docs/adr/0006-version-de-pc.md)): `API=<url del backend> frontend/scripts/pc-release.sh`. Probada en Linux, falta Windows. Sin firma de código, así que Windows avisará al instalar.
+
+## ◆ Arquitectura
+```mermaid
+flowchart LR
+    app["App Expo<br/>(Android y PC)"] -->|HTTPS| api["API Spring Boot<br/>reglas, solvers y cola"]
+    api --> db[("MySQL 8.4")]
+    api -->|token de servicio| vision["vision-service<br/>pose y OCR en CPU"]
+    worker["Worker de GPU<br/>Ollama"] -->|tira de la cola| api
+```
+El LLM extrae y redacta; las reglas y el solver deciden. Más diagramas en [docs/arquitectura.md](docs/arquitectura.md).
 
 ## ◆ Stack
 - **Backend:** Java 21 · Spring Boot 4 · JPA · Flyway · MySQL 8.4 LTS
@@ -86,6 +110,9 @@ cd frontend && npm ci && npx expo start  # «a» abre Android con la build de de
 ```
 Tests: `scripts/verificar.sh` pasa en local lo mismo que el CI (backend, app, catálogo, compose y workflows; con `--e2e`, también Maestro). Los caminos críticos de Maestro corren en un emulador en el CI al etiquetar una versión (`.github/workflows/e2e.yml`); en local, ver [frontend/README.md](frontend/README.md).
 
+## ◆ Configuración
+Todo va por variables de entorno. La lista completa, con cómo generar cada clave, está en [`.env.example`](.env.example). Sin las claves de firma (`FORJA_JWT_*`) y de cifrado (`FORJA_CIFRADO_*`) el backend no arranca, y sin `FORJA_VISION_URL` las rutas de foto, etiqueta y texto responden 503.
+
 ## ◆ Desplegar
 El backend corre en Azure (Container Apps, MySQL Flexible y Communication Services para el correo):
 ```bash
@@ -109,6 +136,15 @@ Las citas científicas de cada regla están en [docs/referencias.md](docs/refere
 
 ## ◆ Privacidad
 Qué datos guarda Forja, para qué y cómo borrarlos: [política de privacidad](docs/legal/privacidad.md). Las fotos no se guardan nunca y los datos de salud van cifrados y con consentimiento aparte.
+
+## ◆ Límites
+- No es un producto sanitario: no diagnostica ni trata nada.
+- El escáner informa del riesgo por los ingredientes declarados que consigue leer. No garantiza el contenido del bote, y la lista del BOE cargada vale hasta el 31-12-2026.
+- Las banderas rojas en texto libre son reglas de palabras y se escapan frases; el cribado guiado es el camino principal.
+- Las reglas propias están pendientes de revisión por profesionales (fisioterapia y asesoría legal).
+
+## ◆ Contribuir
+Abre una issue antes de un cambio grande. Los estándares por carpeta están en [AGENTS.md](AGENTS.md); los cambios llegan con test, `scripts/verificar.sh` en verde y commits convencionales en español. No uses datos reales de personas en tests ni issues. Las vulnerabilidades, por [SECURITY.md](SECURITY.md), nunca en una issue pública.
 
 ## Licencia
 [MIT](LICENSE)
