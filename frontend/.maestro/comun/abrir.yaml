@@ -5,8 +5,18 @@ appId: io.github.gabrielvallejo.forja
 env:
   METRO: ${METRO || 'si'}
 ---
-- launchApp:
-    clearState: true
+# Parar y borrar por separado, antes de arrancar: en el emulador del CI, Android mataba el proceso recién
+# lanzado con la orden de quitar la tarea anterior.
+- stopApp
+- clearState
+- launchApp
+# Si aun así lo mata, la pantalla se queda en blanco: se relanza una sola vez. No alarga la espera de abajo.
+- runFlow:
+    when:
+      true: ${METRO == 'no'}
+      notVisible: Entra en Forja
+    commands:
+      - launchApp
 - runFlow:
     when:
       true: ${METRO == 'si'}
