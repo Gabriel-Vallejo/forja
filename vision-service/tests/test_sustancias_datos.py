@@ -45,6 +45,34 @@ def test_reconoce_lo_nuevo_de_la_lista_de_2027_y_la_grafia_anterior(nombre: str)
     assert normalizar(nombre) in {v.texto for v in cargar().variantes}
 
 
+@pytest.mark.parametrize(
+    ("escrito", "sustancia"),
+    [
+        ("1,3-dimethylpentylamine", "4-metilhexan-2-amina"),
+        ("2-amino-6-methylheptane", "octodrina"),
+        ("1,5-dimethylhexylamine", "octodrina"),
+        ("AMP citrate", "4-metilpentan-2-amina"),
+        ("methylsynephrine", "oxilofrina"),
+        ("norcoclaurine", "higenamina"),
+        ("demethylcoclaurine", "higenamina"),
+        ("hydrochlorothiazide", "hidroclorotiazida"),
+        ("bitter orange extract", "sinefrina"),
+        ("Acacia rigidula", "botánico asociado a estimulantes"),
+        ("Pelargonium graveolens", "botánico asociado a estimulantes"),
+        ("Nandina domestica", "botánico asociado a estimulantes"),
+        ("Sida cordifolia", "botánico asociado a estimulantes"),
+    ],
+)
+def test_reconoce_como_se_escribe_en_una_etiqueta(escrito: str, sustancia: str) -> None:
+    halladas = {v.sustancia for v in cargar().variantes if contiene_frase(normalizar(escrito), v.texto)}
+    assert sustancia in halladas
+
+
+def test_un_botanico_solo_pide_precaucion() -> None:
+    ambitos = {v.ambito for v in cargar().variantes if v.sustancia == "botánico asociado a estimulantes"}
+    assert ambitos == {"vigilancia"}
+
+
 def test_ambitos_por_seccion():
     ambitos = {c["codigo"]: c["ambito"] for c in DATOS["categorias"]}
     assert {ambitos[s] for s in ("S0", "S1", "S2", "S3", "S4", "S5")} == {"siempre"}
@@ -58,7 +86,7 @@ def test_el_programa_de_seguimiento_no_esta_prohibido_y_solo_la_sinefrina_vigila
     for nombre in SEGUIMIENTO:
         assert normalizar(nombre) not in prohibidas
     vigiladas = {v.sustancia for v in lista.variantes if v.ambito == "vigilancia"}
-    assert vigiladas == {"sinefrina", "mezcla patentada"}
+    assert vigiladas == {"sinefrina", "mezcla patentada", "botánico asociado a estimulantes"}
     assert {normalizar(n) for n in SEGUIMIENTO if n != "sinefrina"} <= lista.inocuas
 
 

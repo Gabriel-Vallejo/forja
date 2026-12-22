@@ -1,5 +1,5 @@
 {
-  "version": "boe-2026-26479+propio-2026-12-22",
+  "version": "boe-2026-26479+propio-2026-12-22b",
   "vigenteHasta": "2027-12-31",
   "fuente": "BOE-A-2026-26479, Lista de prohibiciones 2027 (en vigor el 2027-01-01). Escrito a mano desde datos/boe-2026-26479.txt.",
   "notas": [
@@ -193,7 +193,7 @@
         {"nombre": "arformoterol"},
         {"nombre": "fenoterol"},
         {"nombre": "formoterol"},
-        {"nombre": "higenamina", "propio": ["higenamine"]},
+        {"nombre": "higenamina", "propio": ["norcoclaurine", "demethylcoclaurine", "higenamine"]},
         {"nombre": "indacaterol"},
         {"nombre": "levosalbutamol"},
         {"nombre": "olodaterol"},
@@ -280,7 +280,7 @@
         {"nombre": "tiazidas"},
         {"nombre": "bendroflumetiazida"},
         {"nombre": "clorotiazida"},
-        {"nombre": "hidroclorotiazida"},
+        {"nombre": "hidroclorotiazida", "propio": ["hydrochlorothiazide"]},
         {"nombre": "torasemida"},
         {"nombre": "triamtereno"},
         {"nombre": "xipamida"},
@@ -338,9 +338,9 @@
         {
           "nombre": "4-metilhexan-2-amina",
           "boe": ["1,3-dimetilamilamina", "1,3 DMAA", "metilhexanamina"],
-          "propio": ["DMAA", "1,3-dimethylamylamine", "methylhexanamine", "geranamina", "geranamine", "extracto de geranio", "aceite de geranio", "geranium extract"]
+          "propio": ["1,3-dimethylpentylamine", "DMAA", "1,3-dimethylamylamine", "methylhexanamine", "geranamina", "geranamine", "extracto de geranio", "aceite de geranio", "geranium extract"]
         },
-        {"nombre": "4-metilpentan-2-amina", "boe": ["1,3-dimetilbutilamina"], "propio": ["DMBA", "1,3-dimethylbutylamine"]},
+        {"nombre": "4-metilpentan-2-amina", "boe": ["1,3-dimetilbutilamina"], "propio": ["AMP citrate", "DMBA", "1,3-dimethylbutylamine"]},
         {"nombre": "5-metilhexan-2-amina", "boe": ["1,4-dimetilamilamina", "1,4-dimetilpentilamina", "1,4-DMAA"]},
         {"nombre": "benzfetamina"},
         {"nombre": "catina", "boe": ["d-norpseudoefedrina"]},
@@ -374,9 +374,9 @@
         {"nombre": "midodrina"},
         {"nombre": "niquetamida"},
         {"nombre": "norfenefrina"},
-        {"nombre": "octodrina", "boe": ["1,5-dimetilhexilamina"], "propio": ["DMHA", "2-aminoisoheptano", "octodrine"]},
+        {"nombre": "octodrina", "boe": ["1,5-dimetilhexilamina"], "propio": ["2-amino-6-methylheptane", "1,5-dimethylhexylamine", "DMHA", "2-aminoisoheptano", "octodrine"]},
         {"nombre": "octopamina"},
-        {"nombre": "oxilofrina", "boe": ["metilsinefrina"]},
+        {"nombre": "oxilofrina", "boe": ["metilsinefrina"], "propio": ["methylsynephrine"]},
         {"nombre": "pemolina"},
         {"nombre": "pentetrazol"},
         {"nombre": "propilhexedrina"},
@@ -481,8 +481,9 @@
       "nombre": "Programa de Seguimiento 2026 o sin cantidades",
       "ambito": "vigilancia",
       "sustancias": [
-        {"nombre": "sinefrina", "propio": ["synephrine", "citrus aurantium", "naranja amarga"]},
-        {"origen": "propio", "nombre": "mezcla patentada", "propio": ["mezcla registrada", "proprietary blend"]}
+        {"nombre": "sinefrina", "propio": ["bitter orange", "synephrine", "citrus aurantium", "naranja amarga"]},
+        {"origen": "propio", "nombre": "mezcla patentada", "propio": ["mezcla registrada", "proprietary blend"]},
+        {"origen": "propio", "nombre": "botánico asociado a estimulantes", "propio": ["acacia rigidula", "pelargonium graveolens", "nandina domestica", "sida cordifolia"]}
       ]
     },
     {

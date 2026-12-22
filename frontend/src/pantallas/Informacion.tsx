@@ -27,7 +27,7 @@ export const LICENCIAS: readonly Apartado[] = [
     textos: ['International Journal of Kinesiology & Sports Science · CC BY 4.0: la sentadilla frontal es 0,84 ± 0,06 de la sentadilla (21 hombres), para estimar su franja.'],
   },
   { titulo: 'free-exercise-db', textos: ['https://github.com/yuhonas/free-exercise-db · Unlicense: catálogo de ejercicios.'] },
-  { titulo: 'BOE', textos: ['Lista de sustancias y métodos prohibidos en el deporte, BOE-A-2025-25042.'] },
+  { titulo: 'BOE', textos: ['Lista de sustancias y métodos prohibidos en el deporte, BOE-A-2026-26479.'] },
   {
     titulo: 'Modelos',
     textos: ['MediaPipe Pose Landmarker (Apache-2.0): pose.', 'RapidOCR con modelos PP-OCR (Apache-2.0): lectura de etiquetas.', 'Qwen 3.5 9B (Apache-2.0): transcribe y explica; no decide.'],
