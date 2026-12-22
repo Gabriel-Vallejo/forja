@@ -56,8 +56,8 @@ flowchart TB
         mysql[("MySQL 8.4<br/>datos y tabla trabajo")]
         mercaapi["mercaapi<br/>contenedor autoalojado"]
         subgraph obs["Perfil obs"]
-            prom["Prometheus v3.16.0"]
-            graf["Grafana 13.3.1"]
+            prom["Prometheus v3.17.0"]
+            graf["Grafana 13.4.0"]
         end
     end
 
@@ -595,7 +595,7 @@ Prefijo `/api/v1`. Es la tabla de CONTEXT §1.7 con los cambios de los ADR 0003,
 | Grafana | 3000 | perfil `obs` |
 | Prometheus | 9090 | perfil `obs` |
 
-Imágenes fijadas en el compose: `mysql:8.4.13`, `ollama/ollama:0.40.16`, `prom/prometheus:v3.16.0` y `grafana/grafana:13.3.1`.
+Imágenes fijadas en el compose: `mysql:8.4.13`, `ollama/ollama:0.40.23`, `prom/prometheus:v3.17.0` y `grafana/grafana:13.4.0`.
 
 ## 7. Decisiones
 
