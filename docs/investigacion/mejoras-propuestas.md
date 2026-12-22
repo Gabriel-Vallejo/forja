@@ -11,7 +11,7 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 | **C. Con profesional sanitario** | INV-18 a INV-21, INV-26 | Gabriel y un profesional |
 | **D. Con datos reales** | INV-22, INV-23 | Gabriel, con consentimientos |
 
-**Estado a 2026-12-22, 16:15 UTC.** Los PR 6, 11, 15, 16, 19, 20 y 21 están fusionados en `main`. Eso no significa publicado ni desplegado.
+**Estado a 2026-12-22, 16:06 UTC.** Los PR 6, 11, 15, 16, 19, 20 y 21 están fusionados en `main`. Eso no significa publicado ni desplegado.
 
 | Propuesta | Estado |
 |---|---|
