@@ -4,13 +4,16 @@
 
 ## [0.1.12] - sin publicar
 - La dieta enseña tu gasto diario como un rango, calculado con las ecuaciones de NASEM 2023.
+- En la racha ves cuántos días has entrenado frente a los previstos en las últimas semanas completas. Se calcula en tu móvil con lo que ya había.
 - El aviso de descarga ya no salta si mantienes o mejoras tus marcas.
 - Sentadillas, prensa, zancadas y hip thrust ya no cuentan series de isquiotibiales. Regenera tu plan para notarlo.
 - Si el siguiente salto de peso es demasiado grande para tu carga, se te piden antes más repeticiones.
 - El escáner usa la lista antidopaje de 2027 (BOE-A-2026-26479).
+- Las proporciones ya no preguntan ni usan el fémur frente al torso: no hay ciencia que respalde esa regla. Regenera tu plan para notarlo.
 - El escáner avisa cuando la lista de sustancias cargada ya no está vigente.
 - «Cuéntame» queda oculto hasta que reconozca mejor las señales de alarma y lo revise un profesional sanitario. Para añadir una limitación, usa el formulario.
 - La app indica que las respuestas de «Explícamelo» son de una IA.
+- Ya no te pedimos experiencia ni objetivo: ningún cálculo los usaba. Lo que guardaste se conserva.
 - El APK deja de incluir los escáneres de Google (ML Kit) y tres permisos que no usaba.
 - Los errores de formulario salen siempre en el mismo orden.
 - «Sin trabajo por encima de la cabeza» en el hombro ya excluye también las extensiones de tríceps sobre la cabeza y la elevación de piernas colgado. Regenera tu plan para notarlo.

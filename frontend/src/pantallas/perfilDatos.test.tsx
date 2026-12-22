@@ -20,50 +20,26 @@ const campo = (nombre: string) => screen.getByLabelText(nombre);
 /** Palabras que la finalidad de fitness (ADR 0007) prohíbe en cualquier texto de la app. */
 const PROHIBIDAS = /rehabilit|alivi|corrige|previene lesion|desequilibr|atrofia|seguro para tu lesi|tratamiento|diagn[oó]stic|saludable|obes|sobrepeso/i;
 
-describe('Perfil manual: sexo, experiencia y objetivo', () => {
-  test('carga lo guardado y explica cada nivel de experiencia en una línea', async () => {
-    const api = conMedidas({ perfilDatos: jest.fn().mockResolvedValue({ sexo: 'mujer', experiencia: 'avanzado', objetivo: 'hipertrofia' }) });
-    await renderizar(<PerfilDatos />, api);
-
-    await screen.findByLabelText('Sexo');
-    expect(within(grupo('Sexo')).getByRole('radio', { name: 'Mujer' })).toBeSelected();
-    expect(within(grupo('Experiencia')).getByRole('radio', { name: 'Avanzado' })).toBeSelected();
-    expect(within(grupo('Objetivo')).getByRole('radio', { name: 'Hipertrofia' })).toBeSelected();
-    expect(screen.getByText(/^Principiante: Menos de un año/)).toBeOnTheScreen();
-    expect(screen.getByText(/^Intermedio: Entre uno y tres años/)).toBeOnTheScreen();
-    expect(screen.getByText(/^Avanzado: Más de tres años/)).toBeOnTheScreen();
-  });
-
-  test('ofrece «Prefiero no decirlo» y los tres objetivos del producto', async () => {
+describe('Perfil manual: sexo', () => {
+  test('ofrece «Prefiero no decirlo» y ya no pide experiencia ni objetivo', async () => {
     await renderizar(<PerfilDatos />);
     await screen.findByLabelText('Sexo');
 
     expect(within(grupo('Sexo')).getAllByRole('radio').map((o) => o.props.accessibilityLabel)).toEqual(['Hombre', 'Mujer', 'Prefiero no decirlo']);
-    expect(within(grupo('Objetivo')).getAllByRole('radio').map((o) => o.props.accessibilityLabel)).toEqual(['Fuerza', 'Hipertrofia', 'Fuerza e hipertrofia']);
+    expect(screen.queryByLabelText('Experiencia')).toBeNull();
+    expect(screen.queryByLabelText('Objetivo')).toBeNull();
   });
 
-  test('guarda lo elegido, con nulo en lo que queda sin definir', async () => {
-    const api = conMedidas();
+  test('guardar conserva la experiencia y el objetivo ya guardados', async () => {
+    const api = conMedidas({ perfilDatos: jest.fn().mockResolvedValue({ sexo: 'mujer', experiencia: 'avanzado', objetivo: 'hipertrofia' }) });
     await renderizar(<PerfilDatos />, api);
     await screen.findByLabelText('Sexo');
 
     await elegir('Sexo', 'Hombre');
-    await elegir('Objetivo', 'Fuerza e hipertrofia');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
 
-    await waitFor(() => expect(api.guardarPerfilDatos).toHaveBeenCalledWith({ sexo: 'hombre', experiencia: null, objetivo: 'fuerza_hipertrofia' }));
+    await waitFor(() => expect(api.guardarPerfilDatos).toHaveBeenCalledWith({ sexo: 'hombre', experiencia: 'avanzado', objetivo: 'hipertrofia' }));
     expect(await screen.findByText('Guardado.')).toBeOnTheScreen();
-  });
-
-  test('volver a pulsar la experiencia la deja sin definir', async () => {
-    const api = conMedidas({ perfilDatos: jest.fn().mockResolvedValue({ sexo: 'hombre', experiencia: 'intermedio' }) });
-    await renderizar(<PerfilDatos />, api);
-    await screen.findByLabelText('Sexo');
-
-    await elegir('Experiencia', 'Intermedio');
-    await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
-
-    await waitFor(() => expect(api.guardarPerfilDatos).toHaveBeenCalledWith({ sexo: 'hombre', experiencia: null, objetivo: null }));
   });
 
   test('si falla al guardar enseña el error', async () => {
@@ -204,23 +180,13 @@ describe('Perfil manual: medidas', () => {
 });
 
 describe('Perfil: datos reales', () => {
-  test('la cabecera y la fila Objetivo salen del perfil guardado y llevan a la pantalla de datos', async () => {
+  test('no enseña experiencia ni objetivo, aunque haya guardados', async () => {
     const api = apiFalsa({ perfilDatos: jest.fn().mockResolvedValue({ sexo: 'hombre', experiencia: 'intermedio', objetivo: 'fuerza_hipertrofia' }) });
     await renderizar(<Perfil />, api);
 
-    expect(await screen.findByText('Fuerza e hipertrofia · Intermedio')).toBeOnTheScreen();
-    expect(screen.queryByText(/desde nov/)).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: 'Objetivo: Fuerza e hipertrofia' }));
-    expect(mockRouter.push).toHaveBeenCalledWith('/perfil-datos');
-    await fireEvent.press(screen.getByRole('button', { name: 'Experiencia: Intermedio' }));
-    expect(mockRouter.push).toHaveBeenCalledTimes(2);
-  });
-
-  test('sin definir invita a completarlo', async () => {
-    await renderizar(<Perfil />);
-
-    expect(await screen.findByText('Completa tu objetivo y tu experiencia')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Objetivo: Sin definir' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Medidas: Pendientes' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^(Objetivo|Experiencia):/ })).toBeNull();
+    expect(screen.queryByText(/Fuerza e hipertrofia/)).toBeNull();
   });
 
   test('la fila Medidas resume el estado: pendientes sin consentimiento y la estimación con él', async () => {
@@ -240,11 +206,5 @@ describe('Perfil: datos reales', () => {
     await renderizar(<Perfil />, api);
 
     expect(await screen.findByRole('button', { name: 'Medidas: Guardadas' })).toBeOnTheScreen();
-  });
-
-  test('si el perfil no carga lo dice en las filas', async () => {
-    await renderizar(<Perfil />, apiFalsa({ perfilDatos: jest.fn().mockRejectedValue(new ErrorApi(0, 'Sin red.')) }));
-
-    expect(await screen.findByRole('button', { name: 'Objetivo: No disponible' })).toBeOnTheScreen();
   });
 });

@@ -95,7 +95,7 @@ public class ServicioProporciones {
 
 	/**
 	 * Analiza la foto y guarda solo los tramos determinados, encima de los que había de esas proporciones. Devuelve la
-	 * respuesta de pose tal cual (ya validada). La imagen solo vive en memoria durante la llamada.
+	 * respuesta de pose ya validada, sin fémur/torso. La imagen solo vive en memoria durante la llamada.
 	 */
 	public AnalisisPose analizarFoto(UUID usuario, InputStream imagen) {
 		long usuarioId = exigir(usuario);
@@ -104,8 +104,11 @@ public class ServicioProporciones {
 		Map<Proporcion, ProporcionGuardada> todas = new EnumMap<>(Proporcion.class);
 		leer(usuarioId, usuario).proporciones()
 				.forEach(g -> Proporcion.desdeCodigo(g.nombre()).ifPresent(p -> todas.put(p, g)));
+		// Fémur/torso ya no decide nada (INV-13): ni se guarda ni se devuelve.
+		List<ProporcionMedida> utiles = analisis.proporciones().stream()
+				.filter(m -> !Proporcion.FEMUR_TORSO.codigo().equals(m.nombre())).toList();
 		boolean cambia = false;
-		for (ProporcionMedida m : analisis.proporciones()) {
+		for (ProporcionMedida m : utiles) {
 			if (!ProporcionMedida.INDETERMINADO.equals(m.tramo())) {
 				Proporcion p = Proporcion.desdeCodigo(m.nombre()).orElseThrow();
 				todas.put(p, new ProporcionGuardada(p.codigo(), m.tramo(), ProporcionGuardada.FOTO));
@@ -115,7 +118,7 @@ public class ServicioProporciones {
 		if (cambia) {
 			escribir(usuarioId, usuario, new ProporcionesGuardadas(List.copyOf(todas.values())));
 		}
-		return analisis;
+		return new AnalisisPose(analisis.versionModelo(), utiles);
 	}
 
 	/** Los tramos para el generador; vacío sin el consentimiento (o siendo menor), sin fallar. */

@@ -37,6 +37,8 @@ El informe completo con fuentes y nivel de evidencia es interno. Las citas clave
    - **Excepción:** la anchura de hombros (biacromial) sí da una sugerencia concreta, el agarre de banca (unas 1,5 veces la anchura biacromial).
    - **Fuera:** las inserciones.
 
+**Enmienda 2026-12-22 (decisión de Gabriel, INV-13):** se retira la regla de fémur/torso en sentadilla. No hay relación medida entre ese ratio y la variante que conviene, y en sentadilla manda la movilidad de tobillo. Húmero/antebrazo, envergadura y la foto se mantienen.
+
 **Trazabilidad:** cada regla guarda su fuente y su nivel (A/B/C/D, H = heurística de entrenadores, P = propuesta propia) y la app lo enseña. Una palanca se explica así: «suele ir bien a gente con tus proporciones; pruébalo». Nunca se dice que unas palancas son «malas».
 
 **IA de entrada antes de la rutina** (el LLM transcribe y las reglas deciden):

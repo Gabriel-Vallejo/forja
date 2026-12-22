@@ -11,7 +11,7 @@ import { Pantalla } from '../componentes/Pantalla';
 import { Seleccion } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
 import { useConsentimientoFotos, useGuardarProporciones, useProporciones, useRetirarConsentimientoFotos } from '../proporciones/consultas';
-import { DEFINICIONES, HEURISTICA_PALANCAS } from '../proporciones/textos';
+import { DEFINICIONES, HEURISTICA_PALANCAS, VIGENTES } from '../proporciones/textos';
 import { PideConsentimientoFotos } from './ConsentimientoFotos';
 import { FotoProporciones } from './FotoProporciones';
 
@@ -27,7 +27,7 @@ function Formulario({ guardadas, guardar }: { guardadas: Proporcion[]; guardar: 
   return (
     <>
       <Texto>Con una cinta métrica: divide el primer número entre el segundo y elige el tramo. Deja sin elegir lo que no sepas.</Texto>
-      {PROPORCIONES.map((nombre) => {
+      {VIGENTES.map((nombre) => {
         const d = DEFINICIONES[nombre];
         return (
           <Seleccion

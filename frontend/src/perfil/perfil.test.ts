@@ -1,6 +1,6 @@
 import type { Medidas } from '../api/esquemas';
 import { ERROR_CINTURA_CUELLO, validarMedidas, type ValoresMedidas, valoresDe } from './medidas';
-import { faltaParaGrasa, resumenPerfil, textoGrasa, valorExperiencia, valorObjetivo } from './textos';
+import { faltaParaGrasa, textoGrasa } from './textos';
 
 const VACIOS: ValoresMedidas = { alturaCm: '', pesoKg: '', cuelloCm: '', cinturaCm: '', caderaCm: '' };
 
@@ -57,15 +57,5 @@ describe('textos del perfil', () => {
     expect(faltaParaGrasa('no_indica')).toMatch(/indica arriba/);
     expect(faltaParaGrasa('mujer')).toMatch(/cadera/);
     expect(faltaParaGrasa('hombre')).not.toMatch(/cadera/);
-  });
-
-  test('resumen y valores del perfil, con «Sin definir» y una invitación a completarlo', () => {
-    expect(resumenPerfil({ objetivo: 'fuerza_hipertrofia', experiencia: 'intermedio' })).toBe('Fuerza e hipertrofia · Intermedio');
-    expect(resumenPerfil({ objetivo: 'fuerza' })).toBe('Fuerza');
-    expect(resumenPerfil({})).toBe('Completa tu objetivo y tu experiencia');
-    expect(valorObjetivo({})).toBe('Sin definir');
-    expect(valorObjetivo({ objetivo: 'hipertrofia' })).toBe('Hipertrofia');
-    expect(valorExperiencia({})).toBe('Sin definir');
-    expect(valorExperiencia({ experiencia: 'avanzado' })).toBe('Avanzado');
   });
 });

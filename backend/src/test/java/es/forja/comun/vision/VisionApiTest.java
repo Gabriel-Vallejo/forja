@@ -76,14 +76,15 @@ class VisionApiTest extends SoporteSesiones {
 		Cliente cliente = con("fotos_cuerpo");
 		when(vision.analizarPose(any(InputStream.class))).thenReturn(new AnalisisPose("pose-1", List.of(
 				new ProporcionMedida("femur_torso", "largo", "media"),
-				new ProporcionMedida("humero_antebrazo", "indeterminado", "baja"))));
+				new ProporcionMedida("humero_antebrazo", "largo", "media"))));
 
 		imagen(FOTO, cliente, new byte[] { 1, 2, 3 }).andExpect(status().isOk())
-				.andExpect(jsonPath("$.proporciones[1].tramo").value("indeterminado"));
+				.andExpect(jsonPath("$.proporciones.length()").value(1))
+				.andExpect(jsonPath("$.proporciones[0].nombre").value("humero_antebrazo"));
 
 		consultar(PROPORCIONES, cliente).andExpect(status().isOk())
 				.andExpect(jsonPath("$.proporciones.length()").value(1))
-				.andExpect(jsonPath("$.proporciones[0].nombre").value("femur_torso"))
+				.andExpect(jsonPath("$.proporciones[0].nombre").value("humero_antebrazo"))
 				.andExpect(jsonPath("$.proporciones[0].origen").value("foto"));
 		assertThat(contar("SELECT COUNT(*) FROM ratio_corporal WHERE datos LIKE '%femur%'")).isZero();
 	}
@@ -93,7 +94,7 @@ class VisionApiTest extends SoporteSesiones {
 		Cliente cliente = con("fotos_cuerpo");
 		when(vision.analizarPose(any(InputStream.class))).thenAnswer(llamada -> {
 			borrarRecurso(RUTA_CONSENTIMIENTOS + "/fotos_cuerpo", cliente).andExpect(status().isNoContent());
-			return new AnalisisPose("pose-1", List.of(new ProporcionMedida("femur_torso", "largo", "media")));
+			return new AnalisisPose("pose-1", List.of(new ProporcionMedida("humero_antebrazo", "largo", "media")));
 		});
 
 		imagen(FOTO, cliente, new byte[] { 1 }).andExpect(status().isForbidden());
