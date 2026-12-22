@@ -60,7 +60,7 @@ Fotos, «Cuéntame», «Explícamelo», dieta y escáner están en el código, p
 | T19 | Personal; dice que hubo datos de salud, no cuáles | 6.1.c con 7.1 mientras dura el tratamiento | No | Se borra con la cuenta | Sí | Media | Ver abajo |
 | T20 | Todo lo anterior | 6.1.c con 15 y 20 | La de cada dato | La pide la persona | No | Alta | — |
 
-**Qué va en cada sitio.** La [política](privacidad.md) cuenta todas las filas. La pantalla de consentimiento cuenta solo las suyas: qué, para qué, cuánto, quién y cómo retirarlo. Los cambios que faltan en las pantallas están en la [revisión de los consentimientos](revision-consentimiento.md).
+**Qué va en cada sitio.** La [política v3, en borrador](privacidad-v3-borrador.md), cuenta todas las filas. La pantalla de consentimiento cuenta solo las suyas: qué, para qué, cuánto, quién y cómo retirarlo. Los cambios que faltan en las pantallas están en la [revisión de los consentimientos](revision-consentimiento.md).
 
 ## La prueba del consentimiento
 Se guardan cuatro cosas: tipo, versión del texto, cuándo se dio y cuándo se retiró. Nunca el contenido.
