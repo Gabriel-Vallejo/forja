@@ -11,13 +11,14 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 | **C. Con profesional sanitario** | INV-18 a INV-21, INV-26 | Gabriel y un profesional |
 | **D. Con datos reales** | INV-22, INV-23 | Gabriel, con consentimientos |
 
-**Estado a 2026-12-22, 14:45 UTC.** Nada de esto está fusionado; las ramas son del thread de desarrollo.
+**Estado a 2026-12-22, 15:30 UTC.** Los PR 6 y 11 están fusionados en `main`. Eso no significa publicado ni desplegado.
 
 | Propuesta | Estado |
 |---|---|
-| INV-01, INV-02, INV-03 | Implementadas en el PR 6 |
-| INV-09, INV-10, INV-11 | Implementadas en el PR 6 y medidas en [seguimiento.md](seguimiento.md) |
-| INV-04 | Intentada en el PR 11: 23 de 44 en el lote ciego, **no llega a la meta**. «Cuéntame» sigue oculta |
+| INV-01, INV-02, INV-03 | En `main` (PR 6) |
+| INV-09, INV-10, INV-11 | En `main` (PR 6) y medidas en [seguimiento.md](seguimiento.md) |
+| INV-04 | En `main` (PR 11), pero sin cumplir: 23 de 44 en el lote ciego, **no llega a la meta**. «Cuéntame» sigue oculta |
+| INV-26 | Elegida por Gabriel el 2026-12-22. [Diseño](diseno-cuentame.md) escrito; sin implementar ni revisar por un sanitario |
 | Resto | Sin empezar |
 
 **Orden recomendado:** INV-01 (antes del 1 de enero), INV-02 y INV-03, INV-04, INV-09, INV-10, INV-11.
@@ -225,7 +226,7 @@ No se implementa nada de este grupo sin Gabriel y sin esa revisión. Las pregunt
 - **Componentes:** `Cuentame.tsx`, flujo de limitaciones, contrato, ADR 0007 y 0010.
 - **Beneficio:** la seguridad no depende de adivinar frases. **Riesgos:** más pasos; que se contesten sin leer. **Complejidad:** media.
 - **Medir:** 0 propuestas generadas sin las preguntas contestadas, con un test en el servidor.
-- **Dependencias:** decisión de Gabriel, porque cambia sus condiciones para mostrar la función, y revisión sanitaria. **Prioridad:** alta si se quiere recuperar «Cuéntame».
+- **Dependencias:** revisión sanitaria y orden de Gabriel antes de activarla. Diseño en [diseno-cuentame.md](diseno-cuentame.md). **Prioridad:** alta si se quiere recuperar «Cuéntame».
 
 ---
 
