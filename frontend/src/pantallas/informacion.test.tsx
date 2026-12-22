@@ -1,10 +1,11 @@
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 
 import { e1rmEpley } from '../rango/e1rm';
 import { renderizar } from '../pruebas/renderizar';
 import { Licencias, Metodo } from './Informacion';
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn(), push: mockPush }) }));
 
 describe('Datos y licencias', () => {
   test.each([
@@ -14,12 +15,21 @@ describe('Datos y licencias', () => {
     /BOE-A-2025-25042/,
     /MediaPipe Pose Landmarker \(Apache-2\.0\)/,
     /RapidOCR/,
+    /SecLists · MIT, © 2018 Daniel Miessler/,
     /Qwen 3\.5 9B \(Apache-2\.0\)/,
     /Sports Science · CC BY 4\.0: la sentadilla frontal/,
   ])('dice %s', async (texto) => {
     await renderizar(<Licencias />);
 
     expect(screen.getByText(texto)).toBeOnTheScreen();
+  });
+
+  test('lleva a los avisos de terceros', async () => {
+    await renderizar(<Licencias />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Avisos de terceros' }));
+
+    expect(mockPush).toHaveBeenCalledWith('/avisos-terceros');
   });
 });
 

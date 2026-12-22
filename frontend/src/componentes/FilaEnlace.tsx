@@ -9,11 +9,13 @@ const CHEVRON = 18;
 interface PropsFilaEnlace {
   etiqueta: string;
   detalle?: string;
+  /** Solo si la fila abre algo debajo en vez de llevar a otra pantalla. */
+  desplegada?: boolean;
   alPulsar: () => void;
 }
 
-/** Fila que lleva a otra pantalla, con su detalle debajo. */
-export function FilaEnlace({ etiqueta, detalle, alPulsar }: PropsFilaEnlace) {
+/** Fila que lleva a otra pantalla (o despliega algo), con su detalle debajo. */
+export function FilaEnlace({ etiqueta, detalle, desplegada, alPulsar }: PropsFilaEnlace) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   return (
@@ -21,6 +23,7 @@ export function FilaEnlace({ etiqueta, detalle, alPulsar }: PropsFilaEnlace) {
       accessibilityRole="button"
       accessibilityLabel={etiqueta}
       accessibilityHint={detalle}
+      accessibilityState={{ expanded: desplegada }}
       onPress={alPulsar}
       style={({ pressed }) => [estilos.fila, pressed && estilos.pulsada]}
     >

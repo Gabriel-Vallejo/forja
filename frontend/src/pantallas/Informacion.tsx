@@ -1,7 +1,10 @@
 // «Datos y licencias» (RF-48) y cómo se calcula la calculadora: dos pantallas de solo texto.
+import { useRouter } from 'expo-router';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
+import { FilaEnlace } from '../componentes/FilaEnlace';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
 import { e1rmEpley, kgConComa } from '../rango/e1rm';
@@ -28,6 +31,7 @@ export const LICENCIAS: readonly Apartado[] = [
   },
   { titulo: 'free-exercise-db', textos: ['https://github.com/yuhonas/free-exercise-db · Unlicense: catálogo de ejercicios.'] },
   { titulo: 'BOE', textos: ['Lista de sustancias y métodos prohibidos en el deporte, BOE-A-2025-25042.'] },
+  { titulo: 'SecLists', textos: ['https://github.com/danielmiessler/SecLists · MIT, © 2018 Daniel Miessler: lista de contraseñas filtradas que el registro no acepta.'] },
   {
     titulo: 'Modelos',
     textos: ['MediaPipe Pose Landmarker (Apache-2.0): pose.', 'RapidOCR con modelos PP-OCR (Apache-2.0): lectura de etiquetas.', 'Qwen 3.5 9B (Apache-2.0): transcribe y explica; no decide.'],
@@ -50,7 +54,7 @@ export const METODO: readonly Apartado[] = [
   { titulo: 'El sesgo', textos: ['Son levantadores de competición, así que la escala está sesgada hacia arriba: en un gimnasio corriente tu posición sería mejor.'] },
 ];
 
-function Apartados({ titulo, apartados }: { titulo: string; apartados: readonly Apartado[] }) {
+function Apartados({ titulo, apartados, children }: { titulo: string; apartados: readonly Apartado[]; children?: ReactNode }) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   return (
@@ -64,12 +68,18 @@ function Apartados({ titulo, apartados }: { titulo: string; apartados: readonly 
           ))}
         </View>
       ))}
+      {children}
     </Pantalla>
   );
 }
 
 export function Licencias() {
-  return <Apartados titulo="Datos y licencias" apartados={LICENCIAS} />;
+  const router = useRouter();
+  return (
+    <Apartados titulo="Datos y licencias" apartados={LICENCIAS}>
+      <FilaEnlace etiqueta="Avisos de terceros" detalle="Bibliotecas y fuentes de la app, con su licencia" alPulsar={() => router.push('/avisos-terceros')} />
+    </Apartados>
+  );
 }
 
 export function Metodo() {
