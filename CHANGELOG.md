@@ -2,7 +2,7 @@
 
 ## [Sin publicar]
 
-## [0.1.12] - sin publicar
+## [0.1.12] - 2026-12-22
 - La pestaña «Forja IA» queda oculta: todavía no hacía nada.
 - Si usas una versión vieja de la app y el texto de un permiso ha cambiado, el mensaje te pide actualizarla.
 - El tramo de fémur y torso que ya tuvieras guardado se conserva sin usarse, y el servidor no admite uno nuevo.
