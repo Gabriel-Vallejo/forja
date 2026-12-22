@@ -1,7 +1,5 @@
 package es.forja.entreno.rutina.solver;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -17,7 +15,9 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
+import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -41,11 +41,13 @@ import es.forja.restricciones.modelo.TipoRestriccion;
 
 /**
  * Matriz de medición del generador: 30 configuraciones (2 a 6 días; 45, 60 y 90 min; gimnasio y casa) sobre el
- * catálogo real y sin limitaciones, más las sustituciones que hace el filtro con una sola limitación. La línea base
- * está en {@code eval/generador/}; ver su {@code DATASET.md}. Datos sintéticos: miden el código, no a personas.
+ * catálogo real y sin limitaciones; lo que sustituye y retira el filtro con una sola limitación, y un plan por cada
+ * limitación de {@link #CASOS_CON_LIMITACION}. La línea base está en {@code eval/generador/}; ver su
+ * {@code DATASET.md}. Datos sintéticos: miden el código, no a personas.
  *
- * <p>Falla si alguna métrica vigilada empeora en alguna configuración. Para fijar una línea base nueva, a propósito
- * y con la comparación en el PR: {@code ./mvnw test -Dtest=MatrizGeneradorTest -Dforja.matriz.escribir=true}.
+ * <p>Falla ante cualquier diferencia con la línea base, sea a peor, a mejor o una medición que deja de medir. Para
+ * fijar una línea base nueva, a propósito y con la comparación en el PR:
+ * {@code ./mvnw test -Dtest=MatrizGeneradorTest -Dforja.matriz.escribir=true}.
  */
 @PruebaConMysql
 class MatrizGeneradorTest {
@@ -55,19 +57,33 @@ class MatrizGeneradorTest {
 	private static final String CONFIGURACIONES = "configuraciones.csv";
 	private static final String PLANES = "planes.txt";
 	private static final String SUSTITUCIONES = "sustituciones.csv";
+	private static final String RETIRADAS = "retiradas.csv";
+	private static final String LIMITACIONES = "limitaciones.csv";
 	private static final String TIEMPOS = "tiempos.csv";
 
 	private static final Map<String, Set<String>> MATERIALES = materiales();
 	private static final int[] MINUTOS = { 45, 60, 90 };
 
-	private static final String CABECERA = "material;dias;minutos;estado;objetivo;relajado;musculos_bajo_minimo;"
+	private static final String METRICAS = "estado;objetivo;relajado;musculos_bajo_minimo;"
 			+ "series_que_faltan;frecuencias_incumplidas;basicos_que_faltan;series;series_core;"
 			+ "familias_repetidas_en_dia;sesion_min;sesion_max;detalle_bajo_minimo";
-	/** Columnas que no pueden subir respecto a la línea base. */
-	private static final List<String> NO_SUBEN = List.of("relajado", "musculos_bajo_minimo", "series_que_faltan",
-			"frecuencias_incumplidas", "basicos_que_faltan", "familias_repetidas_en_dia");
-	/** Columnas que no pueden bajar. */
-	private static final List<String> NO_BAJAN = List.of("series_core");
+	private static final int DIAS_CON_LIMITACION = 4;
+	private static final int MINUTOS_CON_LIMITACION = 60;
+	/**
+	 * {@code material;zona_o_patron;tipo} con alguna sustitución sin músculo primario común al medir la línea base. La
+	 * lista es fija para que se sigan midiendo cuando esas sustituciones desaparezcan.
+	 */
+	private static final List<String> CASOS_CON_LIMITACION = List.of(
+			"casa;AISLAMIENTO_BRAZO;SIN_POR_ENCIMA_CABEZA", "casa;CODO;LIMITAR_RANGO",
+			"casa;CODO;SIN_POR_ENCIMA_CABEZA", "casa;HOMBRO;LIMITAR_RANGO", "casa;HOMBRO;SIN_POR_ENCIMA_CABEZA",
+			"gimnasio;AISLAMIENTO_BRAZO;SIN_POR_ENCIMA_CABEZA", "gimnasio;AISLAMIENTO_PIERNA;LIMITAR_CARGA",
+			"gimnasio;AISLAMIENTO_PIERNA;SIN_CARGA_AXIAL", "gimnasio;CADERA;LIMITAR_RANGO",
+			"gimnasio;CODO;LIMITAR_RANGO", "gimnasio;CODO;SIN_POR_ENCIMA_CABEZA",
+			"gimnasio;COLUMNA_LUMBAR;LIMITAR_CARGA", "gimnasio;COLUMNA_LUMBAR;LIMITAR_RANGO",
+			"gimnasio;COLUMNA_LUMBAR;SIN_CARGA_AXIAL", "gimnasio;EMPUJE_HORIZONTAL;LIMITAR_RANGO",
+			"gimnasio;HOMBRO;LIMITAR_RANGO", "gimnasio;HOMBRO;SIN_POR_ENCIMA_CABEZA",
+			"gimnasio;MUNECA;LIMITAR_RANGO", "gimnasio;RODILLA;LIMITAR_RANGO", "gimnasio;TOBILLO;LIMITAR_CARGA",
+			"gimnasio;TOBILLO;LIMITAR_RANGO", "gimnasio;TOBILLO;SIN_CARGA_AXIAL");
 
 	@Autowired
 	private ServicioRutina servicio;
@@ -80,20 +96,19 @@ class MatrizGeneradorTest {
 	}
 
 	@Test
-	void ningunaConfiguracionEmpeoraLaLineaBase() {
+	void laMatrizCoincideConLaLineaBase() {
 		Map<String, EjercicioRutina> porId = servicio.catalogo().ejercicios().stream()
 				.collect(Collectors.toMap(EjercicioRutina::idExterno, Function.identity()));
-		List<String> filas = new ArrayList<>(List.of(CABECERA));
+		List<String> filas = new ArrayList<>(List.of("material;dias;minutos;" + METRICAS));
 		List<String> planes = new ArrayList<>();
 		List<String> tiempos = new ArrayList<>(List.of("material;dias;minutos;milisegundos"));
 		GeneradorRutina generador = new GeneradorRutina(ConfiguracionDePrueba.estandar());
 		MATERIALES.forEach((material, codigos) -> {
 			for (int dias = EntradaRutina.DIAS_MINIMOS; dias <= EntradaRutina.DIAS_MAXIMOS; dias++) {
 				for (int minutos : MINUTOS) {
-					EntradaRutina entrada = new EntradaRutina(dias, minutos, codigos, Set.of(), List.of(),
-							EntradaRutina.FRECUENCIA_POR_DEFECTO, List.of());
 					long inicio = System.nanoTime();
-					PlanRutina plan = generador.generar(servicio.catalogo(), entrada);
+					PlanRutina plan = generador.generar(servicio.catalogo(),
+							entrada(dias, minutos, codigos, List.of()));
 					String clave = material + ";" + dias + ";" + minutos;
 					tiempos.add(clave + ";" + (System.nanoTime() - inicio) / 1_000_000);
 					filas.add(clave + ";" + medidas(plan, porId));
@@ -102,17 +117,51 @@ class MatrizGeneradorTest {
 				}
 			}
 		});
-		List<String> sustituciones = sustitucionesSinPrimarioComun(porId);
+		List<String> sustituciones = new ArrayList<>(List.of("material;zona_o_patron;tipo;ejercicio;sustituto"));
+		List<String> retiradas = new ArrayList<>(List.of("material;zona_o_patron;tipo;sustituidos;retirados"));
+		barrerLimitaciones(porId, sustituciones, retiradas);
 
-		escribir(SALIDA, filas, planes, sustituciones);
+		Map<String, List<String>> resultado = new LinkedHashMap<>();
+		resultado.put(CONFIGURACIONES, filas);
+		resultado.put(PLANES, planes);
+		resultado.put(SUSTITUCIONES, sustituciones);
+		resultado.put(RETIRADAS, retiradas);
+		resultado.put(LIMITACIONES, planesConLimitacion(generador, porId));
+		resultado.forEach((nombre, lineas) -> escribirFichero(SALIDA.resolve(nombre), lineas));
 		escribirFichero(SALIDA.resolve(TIEMPOS), tiempos);
 		if (Boolean.getBoolean("forja.matriz.escribir")) {
-			escribir(LINEA_BASE, filas, planes, sustituciones);
+			resultado.forEach((nombre, lineas) -> escribirFichero(LINEA_BASE.resolve(nombre), lineas));
 		}
 
-		assertThat(empeoramientos(leer(LINEA_BASE.resolve(CONFIGURACIONES)), filas)).isEmpty();
-		assertThat(sustituciones).as("sustituciones sin músculo primario común")
-				.hasSizeLessThanOrEqualTo(leer(LINEA_BASE.resolve(SUSTITUCIONES)).size());
+		SoftAssertions.assertSoftly(comprobar -> resultado.forEach((nombre, lineas) -> comprobar
+				.assertThat(lineas).as(nombre).containsExactlyElementsOf(leer(LINEA_BASE.resolve(nombre)))));
+	}
+
+	private static EntradaRutina entrada(int dias, int minutos, Set<String> material,
+			List<Restriccion> restricciones) {
+		return new EntradaRutina(dias, minutos, material, Set.of(), List.of(),
+				EntradaRutina.FRECUENCIA_POR_DEFECTO, restricciones);
+	}
+
+	/** Un plan de {@value #DIAS_CON_LIMITACION} días por caso, con lo que se retira y se sustituye al generarlo. */
+	private List<String> planesConLimitacion(GeneradorRutina generador, Map<String, EjercicioRutina> porId) {
+		List<String> filas = new ArrayList<>(
+				List.of("material;zona_o_patron;tipo;retirados;sustituidos;" + METRICAS));
+		for (String caso : CASOS_CON_LIMITACION) {
+			String[] partes = caso.split(";");
+			boolean esRegion = Stream.of(Region.values()).anyMatch(r -> r.name().equals(partes[1]));
+			Restriccion restriccion = limitacion(esRegion ? Region.valueOf(partes[1]) : null,
+					esRegion ? null : Patron.valueOf(partes[1]), TipoRestriccion.valueOf(partes[2]));
+			PlanRutina plan = generador.generar(servicio.catalogo(), entrada(DIAS_CON_LIMITACION,
+					MINUTOS_CON_LIMITACION, MATERIALES.get(partes[0]), List.of(restriccion)));
+			filas.add(String.join(";", caso, Long.toString(descartados(plan, FiltroPrevio.RESTRICCION)),
+					Long.toString(descartados(plan, FiltroPrevio.SUSTITUCION)), medidas(plan, porId)));
+		}
+		return filas;
+	}
+
+	private static long descartados(PlanRutina plan, String tipo) {
+		return plan.descartes().stream().filter(d -> d.tipo().equals(tipo)).count();
 	}
 
 	private static String medidas(PlanRutina plan, Map<String, EjercicioRutina> porId) {
@@ -153,10 +202,11 @@ class MatrizGeneradorTest {
 	}
 
 	/**
-	 * Cambios de un ejercicio por otro sin ningún músculo primario en común, con cada material y una sola limitación
-	 * (cada zona o patrón con cada tipo).
+	 * Con cada material y una sola limitación (cada zona o patrón con cada tipo): cuántos ejercicios se sustituyen y
+	 * cuántos se retiran, y qué cambios son entre ejercicios sin ningún músculo primario en común.
 	 */
-	private List<String> sustitucionesSinPrimarioComun(Map<String, EjercicioRutina> porId) {
+	private void barrerLimitaciones(Map<String, EjercicioRutina> porId, List<String> sustituciones,
+			List<String> retiradas) {
 		List<Restriccion> limitaciones = new ArrayList<>();
 		for (TipoRestriccion tipo : TipoRestriccion.values()) {
 			for (Region region : Region.values()) {
@@ -167,25 +217,31 @@ class MatrizGeneradorTest {
 			}
 		}
 		Set<String> casos = new TreeSet<>();
+		Set<String> cuentas = new TreeSet<>();
 		FiltroRestricciones filtro = new FiltroRestricciones();
 		MATERIALES.forEach((material, codigos) -> {
 			var candidatos = porId.values().stream()
 					.filter(e -> e.candidato().curado() && e.aptoFuerza() && codigos.contains(e.candidato().implemento()))
 					.map(EjercicioRutina::candidato).toList();
 			for (Restriccion r : limitaciones) {
-				filtro.aplicar(candidatos, List.of(r)).forEach((id, decision) -> {
+				String clave = String.join(";", material,
+						r.region() == null ? r.patron().name() : r.region().name(), r.tipo().name());
+				var decisiones = filtro.aplicar(candidatos, List.of(r));
+				long sustituidos = decisiones.values().stream().filter(Decision.Sustituido.class::isInstance).count();
+				long retirados = decisiones.values().stream().filter(Decision.Excluido.class::isInstance).count();
+				if (sustituidos + retirados > 0) {
+					cuentas.add(clave + ";" + sustituidos + ";" + retirados);
+				}
+				decisiones.forEach((id, decision) -> {
 					if (decision instanceof Decision.Sustituido s
 							&& !compartenPrimario(porId.get(id), porId.get(s.porIdExterno()))) {
-						casos.add(String.join(";", material,
-								r.region() == null ? r.patron().name() : r.region().name(), r.tipo().name(), id,
-								s.porIdExterno()));
+						casos.add(String.join(";", clave, id, s.porIdExterno()));
 					}
 				});
 			}
 		});
-		List<String> filas = new ArrayList<>(List.of("material;zona_o_patron;tipo;ejercicio;sustituto"));
-		filas.addAll(casos);
-		return filas;
+		sustituciones.addAll(casos);
+		retiradas.addAll(cuentas);
 	}
 
 	private static Restriccion limitacion(Region region, Patron patron, TipoRestriccion tipo) {
@@ -195,35 +251,6 @@ class MatrizGeneradorTest {
 	private static boolean compartenPrimario(EjercicioRutina uno, EjercicioRutina otro) {
 		return uno.musculos().keySet().stream().anyMatch(m -> uno.pesoDoble(m) == EjercicioRutina.PESO_PRIMARIO
 				&& otro.pesoDoble(m) == EjercicioRutina.PESO_PRIMARIO);
-	}
-
-	private static List<String> empeoramientos(List<String> base, List<String> ahora) {
-		assertThat(base).as("la línea base y la matriz tienen las mismas configuraciones").hasSameSizeAs(ahora);
-		List<String> columnas = List.of(CABECERA.split(";"));
-		List<String> peores = new ArrayList<>();
-		for (int i = 1; i < ahora.size(); i++) {
-			String[] antes = base.get(i).split(";", -1);
-			String[] despues = ahora.get(i).split(";", -1);
-			String clave = despues[0] + " " + despues[1] + "×" + despues[2];
-			assertThat(List.of(antes).subList(0, 3)).isEqualTo(List.of(despues).subList(0, 3));
-			for (String columna : columnas) {
-				if (!NO_SUBEN.contains(columna) && !NO_BAJAN.contains(columna)) {
-					continue;
-				}
-				int c = columnas.indexOf(columna);
-				double diferencia = Double.parseDouble(despues[c]) - Double.parseDouble(antes[c]);
-				if (NO_SUBEN.contains(columna) ? diferencia > 0 : diferencia < 0) {
-					peores.add(clave + ": " + columna + " " + antes[c] + " → " + despues[c]);
-				}
-			}
-		}
-		return peores;
-	}
-
-	private static void escribir(Path carpeta, List<String> filas, List<String> planes, List<String> sustituciones) {
-		escribirFichero(carpeta.resolve(CONFIGURACIONES), filas);
-		escribirFichero(carpeta.resolve(PLANES), planes);
-		escribirFichero(carpeta.resolve(SUSTITUCIONES), sustituciones);
 	}
 
 	private static void escribirFichero(Path fichero, List<String> lineas) {
