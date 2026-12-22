@@ -40,6 +40,15 @@ class CalculoObjetivosTest {
 		assertThat(sedentaria.kcalDiarias()).isEqualTo(2021).isEqualTo(ligera.kcalDiarias());
 	}
 
+	// A 120 cm, la ecuación de «muy activo» da menos que la de «activo»: moverse más no puede bajar el gasto.
+	@Test
+	void masActividadNuncaDaMenosGasto() {
+		var alta = CalculoObjetivos.calcular(new DatosObjetivos("hombre", 18, 120, 36, Actividad.ALTA, null));
+		var muyAlta = CalculoObjetivos.calcular(new DatosObjetivos("hombre", 18, 120, 36, Actividad.MUY_ALTA, null));
+
+		assertThat(muyAlta.kcalDiarias()).isEqualTo(alta.kcalDiarias());
+	}
+
 	@Test
 	void sinSexoDeclaradoUsaLaMediaDeLasDosEcuaciones() {
 		int hombre = CalculoObjetivos.calcular(new DatosObjetivos("hombre", 30, 180, 80, Actividad.ALTA, null)).kcalDiarias();

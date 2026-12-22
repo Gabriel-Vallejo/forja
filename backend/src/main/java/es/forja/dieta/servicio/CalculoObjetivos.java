@@ -1,5 +1,6 @@
 package es.forja.dieta.servicio;
 
+import java.util.Arrays;
 import java.util.Map;
 
 import es.forja.dieta.modelo.Actividad.Categoria;
@@ -67,8 +68,14 @@ public final class CalculoObjetivos {
 	}
 
 	private static double aplicar(Map<Categoria, Ecuacion> ecuaciones, DatosObjetivos datos) {
-		Ecuacion e = ecuaciones.get(datos.actividad().categoria());
-		return e.constante() - e.edad() * datos.edad() + e.altura() * datos.alturaCm() + e.peso() * datos.pesoKg();
+		// En tallas muy bajas, una categoría puede dar menos que la anterior: cada una da como mínimo lo de las de abajo.
+		return Arrays.stream(Categoria.values())
+				.filter(c -> c.compareTo(datos.actividad().categoria()) <= 0)
+				.map(ecuaciones::get)
+				.mapToDouble(e -> e.constante() - e.edad() * datos.edad() + e.altura() * datos.alturaCm()
+						+ e.peso() * datos.pesoKg())
+				.max()
+				.orElseThrow();
 	}
 
 	private static double constante(Sexo sexo) {

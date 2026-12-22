@@ -73,7 +73,7 @@ function Objetivos({ alCalcular }: { alCalcular: (proteina: number) => void }) {
         <View style={estilos.resultado} accessibilityRole="summary">
           <Texto estilo="heading">{`Entre ${calcular.data.kcalMinimas} y ${calcular.data.kcalMaximas} kcal y ${calcular.data.proteinaGramos} g de proteína al día`}</Texto>
           <Texto estilo="nota" tono="secundario">
-            Es una estimación: el rango de energía sale de las ecuaciones de gasto total de NASEM, 2023 (lo más probable, unas {calcular.data.kcalDiarias} kcal) y la proteína, de 1,6 g por kilo (Morton 2018). No es una pauta médica.
+            Es una estimación: el rango de energía sale de las ecuaciones de gasto total de NASEM, 2023 (lo más probable, unas {calcular.data.kcalDiarias} kcal). Aproximadamente una de cada tres personas queda fuera de este rango. La proteína, de 1,6 g por kilo (Morton 2018). No es una pauta médica.
           </Texto>
         </View>
       ) : null}

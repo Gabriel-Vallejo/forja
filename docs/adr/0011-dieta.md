@@ -31,3 +31,4 @@ El cálculo de RF-33 «recalculado cuando la tendencia del peso semanal no cuadr
 
 ## Enmienda (2026-12-22): gasto diario por NASEM 2023
 Gabriel aprobó corregir el cálculo (INV-10); el resto de este ADR sigue en propuesta. Mifflin-St Jeor por 1,2 quedaba de media entre 430 y 550 kcal por debajo de NASEM 2023 en una rejilla de perfiles sintéticos. Ahora `kcalDiarias` sale de las ecuaciones de gasto total de NASEM 2023 (tabla 5-5, transcritas en `docs/investigacion/experimentos/energia.py`) y la respuesta añade `kcalMinimas` y `kcalMaximas` (±1 error típico: 339 kcal en hombres, 246 en mujeres, su media sin ese dato). Se siguen aceptando cinco niveles de actividad; «sedentaria» y «ligera» caen en «inactivo» y la app solo ofrece el primero. Las ecuaciones son para 19 años o más y la API admite 18.
+- En tallas muy bajas una categoría de actividad puede dar menos que la anterior (hombre de 18 años, 120 cm y 36 kg): cada una da como mínimo lo de las de abajo.
