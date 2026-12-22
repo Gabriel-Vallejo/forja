@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Sin publicar]
+- La figura del cuerpo gira con un arrastre corto.
+- Las tarjetas de los días siguientes en Hoy enseñan su figura, sus ejercicios, sus series y sus grupos.
 - «Explícamelo» queda oculta y apagada hasta cerrar la evaluación de impacto sobre tus datos.
 
 ## [0.1.12] - 2026-12-22
