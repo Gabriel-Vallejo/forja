@@ -3,7 +3,7 @@
 import type { Consentimiento, TipoConsentimiento } from '../api/esquemas';
 
 export const VERSIONES_VIGENTES = {
-  limitaciones: 'v3',
+  limitaciones: 'v4',
   medidas_salud: 'v3',
   fotos_cuerpo: 'v1',
   suplementos: 'v1',

@@ -1,0 +1,46 @@
+// Saca a un JSON las bibliotecas que Gradle mete en el APK de release y las licencias de su POM (o del POM padre).
+//
+//   ./gradlew -q --no-configuration-cache -I <esta ruta> :app:licenciasAndroid -Psalida=/ruta/modulos.json
+import groovy.json.JsonOutput
+import groovy.xml.XmlSlurper
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedArtifactResult
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
+import org.gradle.maven.MavenModule
+import org.gradle.maven.MavenPomArtifact
+
+allprojects { proyecto ->
+    if (proyecto.path != ':app') return
+    proyecto.afterEvaluate {
+        proyecto.tasks.register('licenciasAndroid') {
+            doLast {
+                // Pide el POM y nada más: como dependencia normal, los módulos con varias variantes (Hermes) no se resuelven.
+                def leerPom = { String grupo, String modulo, String version ->
+                    def pedido = proyecto.dependencies.createArtifactResolutionQuery().forModule(grupo, modulo, version)
+                        .withArtifacts(MavenModule, MavenPomArtifact).execute()
+                    def poms = pedido.resolvedComponents*.getArtifacts(MavenPomArtifact).flatten().findAll { it instanceof ResolvedArtifactResult }
+                    if (poms.size() != 1) throw new GradleException("No hay un POM de ${grupo}:${modulo}:${version}")
+                    new XmlSlurper(false, false).parse(poms[0].file)
+                }
+                def licencias
+                licencias = { String grupo, String modulo, String version, int nivel ->
+                    if (nivel > 6) throw new GradleException("Demasiados POM padre en ${grupo}:${modulo}")
+                    def pom = leerPom(grupo, modulo, version)
+                    def propias = pom.licenses.license.collect { [nombre: it.name.text().trim(), url: it.url.text().trim()] }
+                    if (propias || pom.parent.isEmpty()) return propias
+                    def padre = pom.parent
+                    licencias(padre.groupId.text().trim(), padre.artifactId.text().trim(), padre.version.text().trim(), nivel + 1)
+                }
+                // Una dependencia sin resolver tiene que romper la tarea: si no, faltaría en la lista sin avisar.
+                def resultado = proyecto.configurations.getByName('releaseRuntimeClasspath').incoming.resolutionResult
+                def rotas = resultado.allDependencies.findAll { it instanceof UnresolvedDependencyResult }
+                if (rotas) throw new GradleException("Sin resolver: ${rotas*.requested.unique()}")
+                def modulos = resultado.allComponents*.id.findAll { it instanceof ModuleComponentIdentifier }
+                    .unique()
+                    .collect { [modulo: "${it.group}:${it.module}".toString(), version: it.version, licencias: licencias(it.group, it.module, it.version, 0)] }
+                    .sort { it.modulo }
+                new File(proyecto.property('salida').toString()).setText(JsonOutput.prettyPrint(JsonOutput.toJson(modulos)), 'UTF-8')
+            }
+        }
+    }
+}

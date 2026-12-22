@@ -18,6 +18,11 @@ public enum TipoConsentimiento {
 	public static final String VERSION_V2 = "v2";
 	/** v3: limitaciones y medidas dicen qué lee el modelo del responsable («Cuéntame» y «Explícamelo»). */
 	public static final String VERSION_V3 = "v3";
+	/**
+	 * v4: limitaciones (2026-12-22) deja de nombrar «Cuéntame», que está oculto. Al activarlo hace falta un texto y una
+	 * versión nuevos: {@code exigirVigente} da por bueno el vigente, y este no lo cuenta.
+	 */
+	public static final String VERSION_V4 = "v4";
 
 	public String codigo() {
 		return name().toLowerCase(Locale.ROOT);
@@ -30,7 +35,8 @@ public enum TipoConsentimiento {
 	 */
 	public String versionVigente() {
 		return switch (this) {
-			case LIMITACIONES, MEDIDAS_SALUD -> VERSION_V3;
+			case LIMITACIONES -> VERSION_V4;
+			case MEDIDAS_SALUD -> VERSION_V3;
 			case FOTOS_CUERPO, LESIONES, SUPLEMENTOS -> VERSION_V1;
 		};
 	}

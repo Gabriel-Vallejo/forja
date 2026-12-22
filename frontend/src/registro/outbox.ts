@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { esquemaPlanActual, type ObjetivoEjercicio, type PlanActual } from '../api/esquemas';
-import { type AlmacenRegistro, borrarDatosDeUsuario, type SerieLocal, type SesionLocal } from './almacen';
+import { type AlmacenRegistro, borrarDatosDeUsuario, borrarLoYaEnviado, type SerieLocal, type SesionLocal } from './almacen';
 import { cargaSiguiente } from './reglaSiguiente';
 import { uuidv7 } from './uuidv7';
 import { ultimaVersion, ultimaVersionValida } from './versiones';
@@ -63,10 +63,14 @@ export interface Outbox {
   /** Cerradas sin confirmar (pendientes, en envío y rechazadas), de la más antigua a la más reciente. */
   porRevisar(): Promise<SesionLocal[]>;
   contadores(): Promise<Contadores>;
+  /** Cuántos entrenos del usuario actual no tiene el servidor, también el que esté a medias: lo que se pregunta al cerrar sesión. */
+  sinEnviar(): Promise<number>;
   /** Carga siguiente calculada sin red por ejercicio (`idExterno` → kg). */
   cargasSiguientes(): Promise<Map<string, number>>;
   /** Borra lo local de una cuenta ya eliminada (sesiones pendientes o rechazadas, series, cargas y plan). Recibe el usuario porque al borrar la cuenta ya no hay sesión de la que leerlo. */
   borrarDatosDe(usuario: string): Promise<void>;
+  /** Al cerrar sesión: borra lo que el servidor ya tiene (sesiones confirmadas y plan). Lo pendiente se queda. */
+  borrarLoYaEnviadoDe(usuario: string): Promise<void>;
   /** Al retirar el consentimiento de limitaciones: el dolor de las series del usuario actual se borra del móvil. */
   olvidarDolor(): Promise<void>;
   /** Con un plan recién leído del servidor, manda el servidor: borra las cargas locales que ya no valen. */
@@ -258,6 +262,10 @@ export function crearOutbox({ almacen, usuarioActual, reloj = Date.now, nuevoId 
       return { pendientes: sesiones.length - rechazadas, rechazadas };
     },
 
+    async sinEnviar() {
+      return (await delUsuario(['en_curso', 'pendiente', 'enviando', 'rechazada'])).length;
+    },
+
     async cargasSiguientes() {
       const usuario = await usuarioActual();
       const cargas = usuario ? await almacen.listarCargas(usuario) : [];
@@ -288,9 +296,13 @@ export function crearOutbox({ almacen, usuarioActual, reloj = Date.now, nuevoId 
 
     borrarDatosDe: (usuario) => borrarDatosDeUsuario(almacen, usuario),
 
+    borrarLoYaEnviadoDe: (usuario) => borrarLoYaEnviado(almacen, usuario),
+
     async olvidarDolor() {
       const usuario = await usuarioActual();
-      if (usuario) await almacen.olvidarDolor(usuario);
+      if (!usuario) return;
+      await almacen.olvidarDolor(usuario);
+      await almacen.vaciarDiario();
     },
 
     async conciliarConPlan(plan) {

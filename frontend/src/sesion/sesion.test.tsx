@@ -37,3 +37,13 @@ test('si la sesión caduca, también se borra', async () => {
 
   expect(borrarJsonExportado).toHaveBeenCalled();
 });
+
+test('al salir limpia lo local con el usuario que sale, aunque falle la red', async () => {
+  const { result } = await montar(apiFalsa({ usuarioActual: jest.fn().mockResolvedValue('u1'), cerrarSesion: jest.fn().mockRejectedValue(new Error('sin red')) }));
+  const limpiar = jest.fn().mockResolvedValue(undefined);
+
+  await act(() => result.current.salir(limpiar).catch(() => undefined));
+
+  expect(limpiar).toHaveBeenCalledWith('u1');
+  expect(result.current.estado).toBe('fuera');
+});

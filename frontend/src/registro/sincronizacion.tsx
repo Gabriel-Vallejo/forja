@@ -15,7 +15,7 @@ import { crearSincronizador, type Sincronizador } from './sincronizador';
 // red, al cerrar una sesión de entreno y cuando vence el backoff. Un solo envío a la vez (lo garantiza el
 // sincronizador) y nada sin sesión iniciada.
 //
-// Al cerrar sesión de usuario, lo pendiente y lo rechazado NO se borra: queda en la base local con su `usuario` y
+// Al cerrar sesión de usuario se borra lo que el servidor ya tiene, pero lo pendiente y lo rechazado NO: queda en la base local con su `usuario` y
 // se envía cuando esa misma cuenta vuelva a entrar en este móvil. Otra cuenta nunca lo ve ni lo envía.
 
 export const ERROR_ALMACEN = 'No se ha podido abrir el registro local de entrenos.';
@@ -114,7 +114,11 @@ export function ProveedorSincronizacion({ abrirAlmacen, escucharRed, children }:
       setEnviando(true);
       try {
         if (dentroRef.current) {
-          const resultado = await sincronizador.sincronizar({ forzar });
+          // El consentimiento pudo retirarse en otro dispositivo, o no darse nunca: sin él, el dolor ni se guarda ni se
+          // manda. Si no se puede comprobar, ni se borra ni se envía: los entrenos con dolor esperan a la próxima vuelta.
+          const consentimiento = await api.tieneConsentimientoLimitaciones().catch(() => null);
+          if (consentimiento === false) await outbox.olvidarDolor();
+          const resultado = await sincronizador.sincronizar({ forzar, retenerDolor: consentimiento === null });
           if (resultado.cuentaEliminada) setCuentaEliminada(true);
           if (resultado.confirmadas > 0) {
             void consultas.invalidateQueries({ queryKey: CLAVE_PLAN_ACTUAL });
@@ -140,7 +144,7 @@ export function ProveedorSincronizacion({ abrirAlmacen, escucharRed, children }:
         setRevision((r) => r + 1);
       }
     },
-    [outbox, sincronizador, consultas],
+    [api, outbox, sincronizador, consultas],
   );
   useEffect(() => {
     dentroRef.current = dentro;
