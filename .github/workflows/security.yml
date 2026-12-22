@@ -53,8 +53,8 @@ jobs:
       # Las imágenes propias son las que van a Azure: aquí sí bloquea.
       - name: Trivy sobre las imágenes del backend y de la visión
         run: |
-          docker build -q -t forja-backend:ci backend
-          docker build -q -t forja-vision:ci vision-service
+          docker build --progress=plain -t forja-backend:ci backend
+          docker build --progress=plain -t forja-vision:ci vision-service
           for imagen in forja-backend:ci forja-vision:ci; do
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache aquasec/trivy:0.76.2 \
               image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$imagen"
