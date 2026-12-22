@@ -19,8 +19,8 @@ import { type Theme, useTheme } from '../theme';
  */
 export const VERSION_TEXTO = VERSIONES_VIGENTES.limitaciones;
 
-// v2 (2026-11-21): revisión preliminar (docs/legal/revision-consentimiento.md); una asesoría la dio por buena el
-// mismo día (RF-45, ADR 0004).
+// v2 (2026-11-21): revisión preliminar (docs/legal/revision-consentimiento.md); se consultó de
+// palabra a una asesoría el mismo día, sin documento: no cuenta como validada (RF-45, ADR 0004).
 // v3 (2026-12-04): añade «Cuéntame» y «Explícamelo». No salió en ningún APK.
 // v4 (2026-12-22): quita «Cuéntame», que está oculta (decisión de Gabriel). Al activarla hay que añadirla aquí con una
 // versión nueva: el servidor da por bueno para «Cuéntame» el texto vigente. Pendiente de la asesoría.

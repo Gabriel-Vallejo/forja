@@ -1,6 +1,6 @@
 # Política de privacidad de Forja
 
-Última actualización: 2026-12-22 · versión 3 (borrador sin aprobar: la asesoría aún no ha revisado los cambios posteriores al 2026-11-21)
+Última actualización: 2026-12-22 · versión 3 (borrador sin aprobar: ninguna asesoría la ha revisado por escrito)
 
 Forja es una app de entrenamiento: elige ejercicios compatibles con las limitaciones que tú indicas. No es una herramienta sanitaria. Aquí tienes quién trata tus datos, cuáles, para qué y cómo borrarlos.
 
