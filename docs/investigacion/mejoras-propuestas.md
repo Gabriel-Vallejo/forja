@@ -20,6 +20,7 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 | INV-04 | En `main` (PR 11), pero sin cumplir: 23 de 44 en el lote ciego, **no llega a la meta**. «Cuéntame» sigue oculta |
 | INV-26 | Elegida por Gabriel el 2026-12-22. [Diseño](diseno-cuentame.md) implementado en el PR 15, sin fusionar; falta el sanitario |
 | INV-27 | Arreglo en el PR 16, sin fusionar |
+| INV-13, INV-24 | Aprobadas por Gabriel el 2026-12-22, sin implementar. INV-24, solo para que cada persona vea lo suyo |
 | Resto | Sin empezar |
 
 **Orden recomendado:** INV-01 (antes del 1 de enero), INV-02 y INV-03, INV-04, INV-09, INV-10, INV-11.
