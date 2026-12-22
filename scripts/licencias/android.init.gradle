@@ -1,0 +1,39 @@
+// Saca a un JSON las bibliotecas que Gradle mete en el APK de release y las licencias de su POM (o del POM padre).
+//
+//   ./gradlew -q --no-configuration-cache -I <esta ruta> :app:licenciasAndroid -Psalida=/ruta/modulos.json
+import groovy.json.JsonOutput
+import groovy.xml.XmlSlurper
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+
+allprojects { proyecto ->
+    if (proyecto.path != ':app') return
+    proyecto.afterEvaluate {
+        proyecto.tasks.register('licenciasAndroid') {
+            doLast {
+                def leerPom = { String coordenadas ->
+                    def conf = proyecto.configurations.detachedConfiguration(proyecto.dependencies.create("${coordenadas}@pom"))
+                    conf.transitive = false
+                    new XmlSlurper(false, false).parse(conf.singleFile)
+                }
+                def licencias
+                licencias = { String coordenadas, int nivel ->
+                    if (nivel > 6) throw new GradleException("Demasiados POM padre en ${coordenadas}")
+                    def pom = leerPom(coordenadas)
+                    def propias = pom.licenses.license.collect { [nombre: it.name.text().trim(), url: it.url.text().trim()] }
+                    if (propias || pom.parent.isEmpty()) return propias
+                    def padre = pom.parent
+                    licencias("${padre.groupId.text().trim()}:${padre.artifactId.text().trim()}:${padre.version.text().trim()}", nivel + 1)
+                }
+                // Una dependencia sin resolver tiene que romper la tarea: si no, faltaría en la lista sin avisar.
+                def resultado = proyecto.configurations.getByName('releaseRuntimeClasspath').incoming.resolutionResult
+                def rotas = resultado.allDependencies.findAll { it instanceof org.gradle.api.artifacts.result.UnresolvedDependencyResult }
+                if (rotas) throw new GradleException("Sin resolver: ${rotas*.requested.unique()}")
+                def modulos = resultado.allComponents*.id.findAll { it instanceof ModuleComponentIdentifier }
+                    .collect { [modulo: "${it.group}:${it.module}".toString(), version: it.version] }
+                    .unique().sort { it.modulo }
+                    .collect { it + [licencias: licencias("${it.modulo}:${it.version}", 0)] }
+                new File(proyecto.property('salida').toString()).setText(JsonOutput.prettyPrint(JsonOutput.toJson(modulos)), 'UTF-8')
+            }
+        }
+    }
+}
