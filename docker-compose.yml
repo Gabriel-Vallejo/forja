@@ -66,7 +66,7 @@ services:
       - /tmp:size=16m,mode=1777
 
   ollama:
-    image: ollama/ollama:0.40.16
+    image: ollama/ollama:0.40.23
     profiles: [gpu]
     volumes:
       - ollama-modelos:/root/.ollama
@@ -81,7 +81,7 @@ services:
               capabilities: [gpu]
 
   prometheus:
-    image: prom/prometheus:v3.16.0
+    image: prom/prometheus:v3.17.0
     profiles: [obs]
     volumes:
       - ./ops/prometheus:/etc/prometheus:ro
@@ -95,7 +95,7 @@ services:
       retries: 5
 
   grafana:
-    image: grafana/grafana:13.3.1
+    image: grafana/grafana:13.4.0
     profiles: [obs]
     depends_on:
       prometheus:

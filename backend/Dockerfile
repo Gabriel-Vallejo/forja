@@ -10,6 +10,8 @@ COPY src src
 RUN ./mvnw -q -B -Pimagen package -DskipTests && cp target/forja-backend-*.jar /app.jar
 
 FROM eclipse-temurin:21-jre-noble
+# upgrade: la imagen base va por detrás de los parches de Ubuntu y esta está expuesta a internet (Trivy bloquea en el CI)
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 10001 forja
 USER forja
 WORKDIR /app
