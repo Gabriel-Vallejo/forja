@@ -1,0 +1,54 @@
+package es.forja.entreno.plan.modelo;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.*;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+
+/** Usa la MaquinaProgresion real. El deportista es sintético: capacidad que mejora x %/semana, con ruido diario del 2,5 %. */
+class ExperimentoDescargaTest {
+	static final int CASOS = 400;
+	static double ruido = 0.025;
+
+	static int[] simular(double mejora, ParametrosProgresion p, ReglaEjercicio regla, double cargaInicial, long semilla, int semanas) {
+		Random r = new Random(semilla);
+		double uno = cargaInicial * (1 + (regla.repeticionesMin() + regla.rirObjetivo() + 1) / 30.0);
+		BigDecimal carga = BigDecimal.valueOf(cargaInicial);
+		List<SesionEjercicio> h = new ArrayList<>();
+		int descargas = 0, primera = -1;
+		for (int s = 0; s < semanas * 2; s++) {
+			double dia = s * 3.5, cap = uno * Math.pow(1 + mejora, dia / 7) * (1 + ruido * r.nextGaussian());
+			List<SerieTrabajo> series = new ArrayList<>();
+			ResultadoProgresion antes = h.isEmpty() ? null : MaquinaProgresion.evaluar(h, regla, p);
+			int n = antes == null ? regla.series() : antes.series();
+			for (int i = 0; i < n; i++) {
+				int fallo = Math.max(1, (int) Math.floor(30 * (cap * (1 - 0.02 * i) / carga.doubleValue() - 1)));
+				int rir = Math.min(fallo - 1, Math.max(0, (int) Math.round(regla.rirObjetivo() + 0.8 * r.nextGaussian())));
+				int reps = Math.min(antes == null ? regla.repeticionesMax() : antes.repeticionesMax(), fallo - rir);
+				int declarado = Math.max(0, (int) Math.round(fallo - reps + r.nextGaussian()));
+				series.add(new SerieTrabajo(carga, reps, declarado));
+			}
+			h.add(new SesionEjercicio(new UUID(semilla, s), Instant.EPOCH.plus(Duration.ofHours((long) (dia * 24))), series, n));
+			ResultadoProgresion q = MaquinaProgresion.evaluar(h, regla, p);
+			if (q.estado() == Estado.DELOAD && (antes == null || antes.estado() != Estado.DELOAD)) { descargas++; if (primera < 0) primera = s / 2 + 1; }
+			carga = q.cargaKg().setScale(2, RoundingMode.HALF_UP);
+		}
+		return new int[] { descargas, primera };
+	}
+
+	@Test
+	void comparar() {
+		System.out.println("EXP;ejercicio;config;ruido_diario_%;progreso_%_sem;con_descarga_12sem_%;descargas_media");
+		record Conf(String nombre, int sem, String min, boolean rir) {}
+		var confs = List.of(new Conf("PR 6 (a2827f0)", 4, "-2.5", false));
+		for (boolean comp : new boolean[] { true, false }) for (var c : confs) for (double n : new double[] { 0.01, 0.025, 0.042 }) for (double m : new double[] { 0.01, 0.005, 0, -0.01 }) {
+			ruido = n; System.setProperty("exp.rir", "" + c.rir());
+			var regla = comp ? new ReglaEjercicio(3, 6, 10, 2, new BigDecimal("2.5"), null) : new ReglaEjercicio(3, 10, 15, 1, new BigDecimal("2.5"), null);
+			var p = new ParametrosProgresion(new ParametrosProgresion.Deload(c.sem(), 3, new BigDecimal(c.min()), new BigDecimal("0.9"), new BigDecimal("0.5"), new BigDecimal("0.5")), 12, 20);
+			int con = 0, total = 0;
+			for (int k = 0; k < CASOS; k++) { int[] x = simular(m, p, regla, comp ? 80 : 30, k + 1, 12); if (x[0] > 0) con++; total += x[0]; }
+			System.out.printf(Locale.ROOT, "EXP;%s;%s;%.1f;%.1f;%.0f;%.2f%n", comp ? "compuesto 80 kg" : "aislado 30 kg", c.nombre(), n * 100, m * 100, 100.0 * con / CASOS, (double) total / CASOS);
+		}
+	}
+}

@@ -1,0 +1,85 @@
+package es.forja.entreno.rutina.solver;
+
+import java.util.*;
+import java.util.stream.*;
+import org.junit.jupiter.api.Test;
+import es.forja.entreno.rutina.modelo.*;
+import es.forja.restricciones.filtro.*;
+import es.forja.restricciones.modelo.*;
+
+class ExperimentoIsquiosTest {
+	static final Set<String> FALSOS = Set.of("Barbell_Squat", "Front_Barbell_Squat", "Hack_Squat", "Leg_Press", "Barbell_Lunge",
+			"Dumbbell_Lunges", "Split_Squat_with_Dumbbells", "Barbell_Hip_Thrust", "forja_sentadilla_bulgara");
+	static final Set<String> CURL = Set.of("Seated_Leg_Curl", "Lying_Leg_Curls", "Glute_Ham_Raise");
+	static CatalogoRutina leer() {
+		try {
+			Map<String, String> nombres = new TreeMap<>();
+			List<EjercicioRutina> l = new ArrayList<>();
+			for (String linea : java.nio.file.Files.readAllLines(java.nio.file.Path.of("/tmp/catalogo.tsv"))) {
+				String[] c = linea.split("\t", -1);
+				Map<String, Integer> m = new LinkedHashMap<>();
+				for (String x : c[16].split(",")) if (!x.isEmpty()) m.put(x, 1);
+				for (String x : c[15].split(",")) if (!x.isEmpty()) m.put(x, 2);
+				m.keySet().forEach(k -> nombres.put(k, k));
+				Set<Region> r = new HashSet<>();
+				for (String x : c[3].split(",")) if (!x.isEmpty()) r.add(Region.desdeCodigo(x));
+				var cand = new EjercicioCandidato(c[0], c[1], Patron.desdeCodigo(c[2]), r, c[4].equals("True"), c[5].equals("True"),
+						Agarre.valueOf(c[6].toUpperCase()), c[7].equals("True"), c[8], RangoMovimiento.valueOf(c[9].toUpperCase()), c[10], true);
+				l.add(new EjercicioRutina(cand, c[11].equals("True"), c[12].equals("compuesto"), c[13].equals("True"), c[10], m, c[14].equals("unilateral")));
+			}
+			return new CatalogoRutina(l, nombres);
+		} catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+	}
+
+	static CatalogoRutina corregido(CatalogoRutina c) {
+		return new CatalogoRutina(c.ejercicios().stream().map(e -> {
+			if (!FALSOS.contains(e.idExterno())) return e;
+			Map<String, Integer> m = new HashMap<>(e.musculos());
+			m.remove("isquiotibiales");
+			if (Set.of("Barbell_Squat", "Front_Barbell_Squat").contains(e.idExterno())) m.put("aductores", 1);
+			return new EjercicioRutina(e.candidato(), e.aptoFuerza(), e.compuesto(), e.posicionEstirada(), e.nombreMaterial(), m, e.unilateral());
+		}).toList(), c.nombresMusculo());
+	}
+
+	@Test
+	void comparar() {
+		CatalogoRutina actual = leer(), nuevo = corregido(actual);
+		Map<String, EjercicioRutina> real = nuevo.ejercicios().stream().collect(Collectors.toMap(EjercicioRutina::idExterno, e -> e));
+		Map<String, Set<String>> material = new LinkedHashMap<>();
+		material.put("gimnasio", Set.of("barra", "mancuerna", "maquina", "polea", "peso_corporal", "kettlebell", "banda", "barra_ez", "balon_medicinal", "fitball", "rodillo", "otro"));
+		material.put("casa", Set.of("mancuerna", "peso_corporal"));
+		System.out.println("EXP;material;dias;min;catalogo;isquios_declarados;isquios_reales;curl;cuad;gluteo;aductores;compuestos;series;min_medio_forja;min_medio_real;min_max_real;estado");
+		for (var mat : material.entrySet()) for (int dias = 2; dias <= 6; dias++) for (int min : new int[] { 45, 60, 90 }) {
+			for (var cat : List.of(actual)) {
+				Map<String, EjercicioRutina> declarado = cat.ejercicios().stream().collect(Collectors.toMap(EjercicioRutina::idExterno, e -> e));
+				PlanRutina p = new GeneradorRutina(ConfiguracionDePrueba.estandar()).generar(cat, new EntradaRutina(dias, min, mat.getValue(), Set.of(), List.of(), EntradaRutina.FRECUENCIA_POR_DEFECTO, List.of()));
+				var todos = p.dias().stream().flatMap(d -> d.ejercicios().stream()).toList();
+				double decl = 0, rea = 0, cu = 0, gl = 0, ad = 0; int curl = 0, comp = 0, tot = 0;
+				for (var e : todos) {
+					decl += e.series() * declarado.get(e.idExterno()).pesoDoble("isquiotibiales") / 2.0;
+					rea += e.series() * real.get(e.idExterno()).pesoDoble("isquiotibiales") / 2.0;
+					cu += e.series() * real.get(e.idExterno()).pesoDoble("cuadriceps") / 2.0;
+					gl += e.series() * real.get(e.idExterno()).pesoDoble("gluteos") / 2.0;
+					ad += e.series() * real.get(e.idExterno()).pesoDoble("aductores") / 2.0;
+					if (CURL.contains(e.idExterno())) curl += e.series();
+					if (real.get(e.idExterno()).compuesto()) comp += e.series();
+					tot += e.series();
+				}
+				List<Double> reales = new ArrayList<>();
+				for (var d : p.dias()) {
+					double s = 0; Set<Object> vistos = new HashSet<>();
+					for (var e : d.ejercicios()) {
+						var x = real.get(e.idExterno());
+						int descanso = x.basicoPesado() ? 180 : x.compuesto() ? 120 : 90;
+						s += e.series() * (40 * (x.unilateral() ? 2 : 1) + descanso) + 120;
+						if (x.compuesto() && vistos.add(x.patron())) s += 2 * 90;
+					}
+					reales.add(s / 60);
+				}
+				System.out.printf(Locale.ROOT, "EXP;%s;%d;%d;%s;%.1f;%.1f;%d;%.1f;%.1f;%.1f;%d;%d;%.0f;%.0f;%.0f;%s%n", mat.getKey(), dias, min, "PR 6 (2d54ed2)",
+						decl, rea, curl, cu, gl, ad, comp, tot, p.dias().stream().mapToInt(d -> d.segundos()).average().orElse(0) / 60,
+						reales.stream().mapToDouble(v -> v).average().orElse(0), reales.stream().mapToDouble(v -> v).max().orElse(0), p.estado());
+			}
+		}
+	}
+}

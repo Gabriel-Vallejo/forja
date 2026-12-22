@@ -1,6 +1,6 @@
 # Mejoras propuestas
 
-Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se puede medir. **Ninguna está aplicada en este PR**: el código lo lleva el thread de desarrollo. Las mejoras anteriores del generador siguen en [mejoras-generador.md](mejoras-generador.md) (sección 7); aquí solo se citan si hay datos nuevos.
+Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se puede medir. El código lo lleva el thread de desarrollo; aquí no hay cambios de código. Las mejoras anteriores del generador siguen en [mejoras-generador.md](mejoras-generador.md) (sección 7); aquí solo se citan si hay datos nuevos.
 
 ## Resumen
 
@@ -11,7 +11,15 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 | **C. Con profesional sanitario** | INV-18 a INV-21 | Gabriel y un profesional |
 | **D. Con datos reales** | INV-22, INV-23 | Gabriel, con consentimientos |
 
-**Estado a 2026-12-22, 13:15 UTC:** INV-01 está cargada en el PR 6, sin fusionar. INV-02 está en curso allí. Gabriel ha aprobado INV-03 (mantener la carga y pedir más repeticiones), INV-09, INV-10 e INV-11. El resto, sin empezar.
+**Estado a 2026-12-22, 14:00 UTC.** Nada de esto está fusionado; las ramas son del thread de desarrollo.
+
+| Propuesta | Estado |
+|---|---|
+| INV-01, INV-02, INV-03 | Implementadas en el PR 6 |
+| INV-09, INV-11 | Implementadas en el PR 6 y medidas en [seguimiento.md](seguimiento.md) |
+| INV-10 | Aprobada por Gabriel, en desarrollo |
+| INV-04 | Pendiente. Es condición para mostrar «Cuéntame» |
+| Resto | Sin empezar |
 
 **Orden recomendado:** INV-01 (antes del 1 de enero), INV-02 y INV-03, INV-04, INV-09, INV-10, INV-11.
 
@@ -53,7 +61,7 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 - **Componentes:** `BanderasRojas`, `datos/banderas.json`, `eval/`.
 - **Beneficio:** menos señales perdidas. **Riesgos:** más falsas alarmas; descartar por error una señal propia, por lo que ante la duda debe saltar. **Complejidad:** media.
 - **Medir:** lote ciego, que hoy da 21 de 44. Meta propuesta: 40 o más de 44 y no más de 2 falsas alarmas en 20.
-- **Dependencias:** avisar a investigación para medir. **Prioridad:** alta, y obligatoria antes de activar «Cuéntame».
+- **Dependencias:** avisar a investigación para medir. **Prioridad:** alta. Gabriel exige esta mejora, superar el lote ciego y una revisión sanitaria antes de mostrar «Cuéntame».
 
 ### INV-05 · Fuentes que faltaban
 - **Problema:** `revision-fisio.md` dice que IFOMPT no se pudo leer y el ADR 0007 no cita base para el tobillo.
