@@ -1,0 +1,19 @@
+[package]
+name = "forja-pc"
+version = "0.1.11"
+edition = "2021"
+publish = false
+
+[lib]
+name = "forja_pc_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+# Llavero del sistema (ADR 0006, enmienda). El plugin es comunitario y corto: revisado en la versión fijada.
+tauri-plugin-keyring = "=0.1.0"
+# El plugin no activa ningún almacén de `keyring`; sin estas features los tokens se quedarían en memoria.
+keyring = { version = "3.6", features = ["windows-native", "sync-secret-service", "crypto-rust"] }

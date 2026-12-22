@@ -36,6 +36,9 @@ En el repo y sin publicar: objetivos de energía y proteína (Mifflin-St Jeor y 
 ## ◆ En desarrollo: escáner de suplementos (v0.4)
 En el repo y sin publicar: foto de la etiqueta y ficha de riesgo por ingredientes declarados, frente a la lista del BOE y las alertas cargadas (solo 3 de la AESAN por ahora). La foto no se guarda. Necesita `vision-service`, que no está desplegado.
 
+## ◆ En desarrollo: versión de PC
+La misma app en Tauri 2 ([ADR 0006](docs/adr/0006-version-de-pc.md)): `API=<url del backend> frontend/scripts/pc-release.sh`. Probada en Linux, falta Windows. Sin firma de código, así que Windows avisará al instalar.
+
 ## ◆ Stack
 - **Backend:** Java 21 · Spring Boot 4 · JPA · Flyway · MySQL 8.4 LTS
 - **App:** React Native · Expo (TypeScript) · EAS

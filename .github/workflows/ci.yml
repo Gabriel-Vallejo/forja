@@ -238,3 +238,9 @@ jobs:
         run: |
           npm run api
           git diff --exit-code -- src/api/esquema.d.ts
+      - name: La versión web (PC) exporta
+        # ADR 0006: que una librería solo nativa no rompa la versión de PC sin que nadie se entere.
+        if: steps.codigo.outputs.existe == 'true'
+        env:
+          EXPO_PUBLIC_API_URL: http://localhost:8080
+        run: npx expo export -p web

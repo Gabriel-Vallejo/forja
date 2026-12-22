@@ -5,6 +5,6 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*', '.expo/*', 'src/api/esquema.d.ts'],
+    ignores: ['dist/*', 'src-tauri/**', '.expo/*', 'src/api/esquema.d.ts'],
   },
 ]);
