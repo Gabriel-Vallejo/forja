@@ -146,7 +146,8 @@ public final class MaquinaProgresion {
 		}
 
 		private Optional<BigDecimal> mejorE1rm(List<SesionEjercicio> sesiones) {
-			return sesiones.stream().map(s -> E1rm.deSesion(s.series(), parametros.e1rmRepeticionesMaximas()))
+			return sesiones.stream()
+					.map(s -> E1rm.deSesionConReserva(s.series(), parametros.e1rmRepeticionesMaximas()))
 					.flatMap(Optional::stream).max(BigDecimal::compareTo);
 		}
 

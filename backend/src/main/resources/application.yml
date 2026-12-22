@@ -108,9 +108,9 @@ forja:
     incremento-por-defecto-kg: 0
     # RF-26: sin mejorar el e1RM durante `semanas` (con al menos `sesiones-minimas`), la siguiente sesión es un deload.
     deload:
-      semanas: 3
+      semanas: 4
       sesiones-minimas: 3
-      mejora-minima-porcentaje: 1.0  # el mejor e1RM de la ventana tiene que superar en más de esto al anterior
+      mejora-minima-porcentaje: -2.5  # salta si el mejor e1RM (con el RIR sumado) cae esto o más. Provisional (INV-11)
       factor-carga: 0.9
       factor-series: 0.5             # la mitad, redondeando hacia arriba
       redondeo-kg: 0.5

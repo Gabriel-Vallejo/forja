@@ -33,7 +33,10 @@ final class Motivos {
 		BigDecimal porcentaje = d.factorCarga().multiply(CIEN);
 		String series = d.factorSeries().compareTo(MITAD) == 0 ? "la mitad de series"
 				: "el " + kg(d.factorSeries().multiply(CIEN)) + " % de las series";
-		return d.semanas() + " semanas sin superar tu mejor marca estimada: esta semana, deload al "
+		String caida = d.mejoraMinimaPorcentaje().signum() < 0
+				? " semanas más de un " + kg(d.mejoraMinimaPorcentaje().negate()) + " % por debajo de tu mejor marca estimada"
+				: " semanas sin superar tu mejor marca estimada";
+		return d.semanas() + caida + ": esta semana, deload al "
 				+ kg(porcentaje) + " % y " + series + ".";
 	}
 

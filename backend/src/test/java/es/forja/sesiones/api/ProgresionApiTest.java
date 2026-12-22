@@ -77,7 +77,7 @@ class ProgresionApiTest extends SoporteSesiones {
 	}
 
 	@Test
-	void tresSemanasSinMejorarLlevanAUnDeloadYLaSesionDeDescargaVuelveAAcumular() throws Exception {
+	void unaCaidaDeCuatroSemanasLlevaAUnDeloadYLaSesionDeDescargaVuelveAAcumular() throws Exception {
 		Escenario e = escenario();
 		int reps = e.objetivo().repeticionesMax();
 		entrenar(e, 60, "60", reps, e.objetivo().series());
@@ -90,7 +90,7 @@ class ProgresionApiTest extends SoporteSesiones {
 		assertThat(deload.get("estado").asString()).isEqualTo("deload");
 		assertThat(deload.get("cargaKg").decimalValue()).isEqualByComparingTo("54");
 		assertThat(deload.get("series").asInt()).isEqualTo((e.objetivo().series() + 1) / 2);
-		assertThat(deload.get("motivo").asString()).contains("3 semanas sin superar tu mejor marca estimada")
+		assertThat(deload.get("motivo").asString()).contains("4 semanas más de un 2.5 % por debajo de tu mejor marca estimada")
 				.contains("deload al 90 %").contains("la mitad de series");
 
 		entrenar(e, 10, "54", reps, (e.objetivo().series() + 1) / 2);
