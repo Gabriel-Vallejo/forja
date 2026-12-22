@@ -1,6 +1,6 @@
 # Matriz de tratamientos
 
-> **Borrador interno**, pendiente de asesoría. Sale de leer el código el 2026-12-22 (rama del PR 7). Lo que se dice de Azure sale de los scripts, no del portal.
+> **Borrador interno**, pendiente de asesoría. Sale de leer el código el 2026-12-22 (rama del [PR 9](https://github.com/Gabriel-Vallejo/forja/pull/9)). Lo que se dice de Azure sale de los scripts, no del portal.
 
 **Certeza:** *alta* si lo he comprobado en el código o en la norma; *media* si es una interpretación razonable; *baja* si depende de una asesoría o de algo que no he podido ver.
 
@@ -78,15 +78,15 @@ Se guardan cuatro cosas: tipo, versión del texto, cuándo se dio y cuándo se r
 ## Copias en los dispositivos
 | Situación | Qué pasa | Estado |
 |---|---|---|
-| Cerrar sesión | Se borran el plan, lo ya enviado y la exportación. **Lo que no se ha podido enviar se queda**, con su dolor, hasta que esa cuenta vuelva a entrar | Corregido en este PR. Lo pendiente es una decisión de Gabriel |
+| Cerrar sesión | Se borran el plan, lo ya enviado y la exportación. Si hay entrenos sin enviar, la app avisa y la persona elige: **conservarlos**, con su dolor, hasta que esa cuenta vuelva a entrar, o **borrarlos** | Corregido en el PR 9. Decidido por Gabriel el 2026-12-22 |
 | Cambiar de cuenta | Cada fila lleva su usuario; una cuenta no ve lo de otra | Comprobado con tests |
-| Retirar limitaciones en este móvil | Se borran el dolor y el plan guardado | Corregido en este PR: el plan seguía |
-| Retirarlo en otro dispositivo | Al volver a tener conexión se borra el dolor antes de enviar nada | Corregido en este PR |
+| Retirar limitaciones en este móvil | Se borran el dolor y el plan guardado | Corregido en el PR 9: el plan seguía |
+| Retirarlo en otro dispositivo | Al volver a tener conexión se borra el dolor antes de enviar nada | Corregido en el PR 9 |
 | Borrar la cuenta aquí | Se borra todo lo local | Comprobado |
 | Borrarla en otro dispositivo | Al renovar la sesión, el servidor contesta 410 y se borra todo. Si la sesión ya había caducado, no llega ese aviso y lo pendiente queda hasta desinstalar | Límite conocido |
 | Sin conexión | No se entera de nada hasta reconectar | Límite inevitable |
-| Restos en el archivo | SQLite pone a cero lo borrado y vacía su diario | Corregido en este PR. No limpia huecos de versiones anteriores ni la memoria flash |
-| Fotos en caché | Se borran al terminar; las que deje un cierre a medias, al abrir la app | Corregido en este PR |
+| Restos en el archivo | SQLite pone a cero lo borrado y vacía su diario | Corregido en el PR 9. No limpia huecos de versiones anteriores ni la memoria flash |
+| Fotos en caché | Se borran al terminar; las que deje un cierre a medias, al abrir la app | Corregido en el PR 9 |
 | Copia de Android | Las reglas del APK solo copian preferencias y excluyen las claves. La base local no entra | Comprobado en el APK v0.1.11 |
 | Cifrado | Depende del móvil. Forja no cifra la base local | Propuesta: SQLCipher. Añade una clave que, si se pierde, deja sin leer lo pendiente |
 | PC y web | No hay almacén local | Comprobado |

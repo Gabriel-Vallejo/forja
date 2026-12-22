@@ -1,1 +1,0 @@
-SQLite es de dominio público: https://www.sqlite.org/copyright.html

@@ -21,7 +21,6 @@ import { resumenPerfil, valorExperiencia, valorObjetivo } from '../perfil/textos
 import { useResumenPrivacidad } from '../privacidad/consultas';
 import { resumenDiasYMinutos, resumenMaterial, usePerfilEntreno } from '../plan/ajustes';
 import { nombreRangoMayusculas } from '../rango/rango';
-import { useSincronizacion } from '../registro/sincronizacion';
 import { useSesion } from '../sesion/sesion';
 import { type Theme, useTheme } from '../theme';
 
@@ -89,13 +88,7 @@ export function Perfil() {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const { salir } = useSesion();
-  const { outbox } = useSincronizacion();
-  const cierre = useMutation({
-    mutationFn: () =>
-      salir(async (usuario) => {
-        if (outbox && usuario) await outbox.borrarLoYaEnviadoDe(usuario);
-      }),
-  });
+  const cierre = useMutation({ mutationFn: salir });
   const g = useRangos().global;
   const limitaciones = useResumenLimitaciones();
   const movilidad = useResumenMovilidad();

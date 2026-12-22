@@ -1,6 +1,6 @@
 # Auditoría legal
 
-Revisión del 2026-12-22 sobre `main` (`f19e892`), la rama del PR 7 y el APK v0.1.11. La segunda ronda, con lo corregido y lo que falta, está en la [revisión del PR 7](revision-pr7-diciembre-2026.md).
+Revisión del 2026-12-22 sobre `main` (`f19e892`), la rama del [PR 9](https://github.com/Gabriel-Vallejo/forja/pull/9) y el APK v0.1.11. La segunda ronda, con lo corregido y lo que falta, está en la [revisión del PR 7](revision-pr7-diciembre-2026.md).
 
 > **No es un dictamen ni asesoría legal.** Es una revisión documental que contrasta el código, los textos y la norma para llegar a una asesoría con el trabajo hecho. No dice que Forja cumpla la ley.
 
@@ -40,7 +40,7 @@ Revisión del 2026-12-22 sobre `main` (`f19e892`), la rama del PR 7 y el APK v0.
 | L-26 | Dieta y alergias | No pregunta ni avisa de alergias o intolerancias | Medio | Potencial | Reglamento (UE) 1169/2011 como referencia; deber de información | Aviso visible en la cesta antes de publicarla. Preguntarlas añadiría otro dato de salud |
 | L-27 | Experiencia y objetivo sin uso | Se piden y se guardan, pero ningún cálculo los usa | Medio | Confirmado | RGPD art. 5.1.c | Decide Gabriel: dejar de pedirlos hasta que se usen, o usarlos. Ya son opcionales |
 | L-28 | Dolor en el móvil sin permiso | La app guardaba y enviaba el dolor aunque no hubiera consentimiento; el servidor lo descartaba | Medio | Confirmado, **corregido** | RGPD arts. 9 y 25 | Hecho. Queda decidir si se avisa junto al campo |
-| L-29 | Copias locales | Al salir, al retirar el permiso en otro móvil o al cerrarse la app a mitad de una foto quedaban datos | Medio | Confirmado, **corregido** salvo lo no enviado | RGPD arts. 17 y 32 | Gabriel decide qué pasa con lo pendiente al salir |
+| L-29 | Copias locales | Al salir, al retirar el permiso en otro móvil o al cerrarse la app a mitad de una foto quedaban datos | Medio | Confirmado, **corregido** en el PR 9 | RGPD arts. 17 y 32 | Hecho. Con entrenos sin enviar, la app pregunta si se conservan o se borran |
 | L-30 | Bloqueo antes de borrar | La ley española obliga a bloquear los datos al suprimirlos. Forja los borra sin bloqueo | Medio | Asesoría | [LOPDGDD](https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673) art. 32 | Preguntar si alcanza aquí y cómo se concilia con minimizar datos de salud |
 | L-31 | Plan hecho con limitaciones ya retiradas | El plan sigue en el servidor y podría dejar deducirlas | Bajo | Potencial | RGPD arts. 9 y 17; C-21/23 | Decidir si se regenera al retirar. La política ya lo cuenta |
 | L-32 | Correo de Azure | Microsoft retira Communication Services Email el 30-09-2028 | Informativo | Confirmado | [Guía de retirada](https://learn.microsoft.com/en-us/azure/communication-services/acs-retirement-and-breaking-changes-guide) | Elegir reemplazo con tiempo; cambia el encargado |

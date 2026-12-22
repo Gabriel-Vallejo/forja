@@ -200,8 +200,5 @@ export async function crearAlmacenSqlite(base: BaseSqlite): Promise<AlmacenRegis
     async olvidarDolor(usuario) {
       await base.runAsync('UPDATE serie SET dolor = NULL WHERE sesion IN (SELECT uuid FROM sesion WHERE usuario = ?)', [usuario]);
     },
-    async vaciarDiario() {
-      await base.execAsync('PRAGMA wal_checkpoint(TRUNCATE);');
-    },
   };
 }

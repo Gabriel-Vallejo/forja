@@ -11,7 +11,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { apiForja } from '../src/api/instancia';
 import { abrirAlmacenLocal } from '../src/registro/almacenLocal';
 import { escucharRed } from '../src/registro/red';
-import { borrarFotosHuerfanas } from '../src/proporciones/foto';
 import { ProveedorSincronizacion } from '../src/registro/sincronizacion';
 import { ProveedorSesion } from '../src/sesion/sesion';
 import { useTheme } from '../src/theme';
@@ -28,8 +27,6 @@ const FUENTES = {
   JetBrainsMono_700Bold,
   NotoSerifJP_900Black,
 };
-
-borrarFotosHuerfanas();
 
 export default function Raiz() {
   const tema = useTheme();

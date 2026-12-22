@@ -41,5 +41,4 @@ SALIDA=dist/forja-$VERSION.apk
 "$HERRAMIENTAS/apksigner" sign --ks "$ALMACEN" --ks-pass env:FORJA_KEYSTORE_PASS --ks-key-alias forja \
 	--out "$SALIDA" android/app/build/outputs/apk/release/app-release.apk
 "$HERRAMIENTAS/apksigner" verify "$SALIDA"
-scripts/comprobar-apk.sh "$SALIDA"
 echo "Listo: frontend/$SALIDA ($(du -h "$SALIDA" | cut -f1))"

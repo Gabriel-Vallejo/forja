@@ -18,11 +18,6 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "io.github.gabrielvallejo.forja",
-      "blockedPermissions": [
-        "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
-      ],
       "versionCode": 12
     },
     "web": {
@@ -36,10 +31,9 @@
       "expo-font",
       "expo-sqlite",
       "expo-sharing",
-      "./plugins/sinEscanerDocumentos",
       [
         "expo-camera",
-        { "cameraPermission": "Forja usa la cámara para medir tus proporciones y leer etiquetas de suplementos. La foto no se guarda.", "recordAudioAndroid": false, "microphonePermission": false, "barcodeScannerEnabled": false }
+        { "cameraPermission": "Forja usa la cámara para medir tus proporciones y leer etiquetas de suplementos. La foto no se guarda.", "recordAudioAndroid": false, "microphonePermission": false }
       ],
       [
         "expo-image-picker",

@@ -74,6 +74,5 @@ export function crearAlmacenMemoria(): AlmacenRegistro {
       const suyas = new Set([...sesiones.values()].filter((s) => s.usuario === usuario).map((s) => s.uuid));
       for (const [clave, s] of series) if (suyas.has(s.sesion)) series.set(clave, { ...s, dolor: null });
     },
-    async vaciarDiario() {},
   };
 }

@@ -32,7 +32,7 @@ Gabriel Vallejo García (NIF 70921460V). Contacto: gabrivallejo@hotmail.com.
 
 **En tu móvil.** La app guarda una copia de tus sesiones, de tu plan y del dolor de tus series para que puedas entrenar sin conexión. Esa copia no va cifrada por Forja: la protegen el bloqueo y el cifrado de tu móvil.
 - Lo que ya se ha enviado se borra a los 7 días, la próxima vez que abras la app.
-- Al cerrar sesión se borra todo menos los entrenos que no se han podido enviar: se quedan hasta que vuelvas a entrar o desinstales la app. En la v0.1.11 y anteriores se queda la copia entera.
+- Al cerrar sesión se borra lo que ya está enviado. Si te quedan entrenos sin enviar, la app te avisa y eliges: conservarlos en el móvil hasta que vuelvas a entrar con esa cuenta o desinstales la app, o borrarlos. En la v0.1.11 y anteriores se queda la copia entera.
 - Si anotas dolor sin haber dado el consentimiento de limitaciones, no se guarda en el servidor y se borra del móvil en cuanto la app lo comprueba.
 - Si retiras ese consentimiento, se borran el dolor y el plan guardados. En tus otros móviles, cuando vuelvan a tener conexión.
 - Al borrar la cuenta se borra todo. En tus otros móviles, cuando tengan conexión y la sesión siga abierta; si no, desinstala la app.

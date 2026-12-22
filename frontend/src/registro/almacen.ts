@@ -99,23 +99,10 @@ export interface AlmacenRegistro {
   borrarPlan(usuario: string): Promise<void>;
   /** Retirar el consentimiento de limitaciones: el dolor (dato de salud) de sus series deja de existir en el móvil. Es la única escritura sobre una serie ya guardada. */
   olvidarDolor(usuario: string): Promise<void>;
-  /** Tras borrar datos de salud: vacía el diario de escritura (WAL), donde seguiría la copia anterior. */
-  vaciarDiario(): Promise<void>;
 }
 
 /** Borra todo lo local de un usuario: sus sesiones (con series y cargas) y su plan guardado. Lo de otros no se toca. */
 export async function borrarDatosDeUsuario(almacen: AlmacenRegistro, usuario: string): Promise<void> {
   for (const s of await almacen.listarSesiones({ usuario })) await almacen.borrarSesion(s.uuid);
   await almacen.borrarPlan(usuario);
-  await almacen.vaciarDiario();
-}
-
-/**
- * Al cerrar sesión: fuera lo que ya tiene el servidor (sesiones confirmadas y plan guardado). Lo que está sin enviar se
- * queda, para que no se pierda, hasta que esa cuenta vuelva a entrar.
- */
-export async function borrarLoYaEnviado(almacen: AlmacenRegistro, usuario: string): Promise<void> {
-  for (const s of await almacen.listarSesiones({ usuario, estados: ['confirmada'] })) await almacen.borrarSesion(s.uuid);
-  await almacen.borrarPlan(usuario);
-  await almacen.vaciarDiario();
 }

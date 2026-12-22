@@ -1,6 +1,6 @@
 // La foto de proporciones solo existe lo que tarda en enviarse (ADR 0004 y 0010 §4.4): se reduce a JPEG, se manda y
 // se borran el temporal y la copia reducida, también si algo falla. Nunca va a la galería.
-import { Directory, File, Paths } from 'expo-file-system';
+import { File, Paths } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { Platform } from 'react-native';
 
@@ -26,22 +26,6 @@ function borrar(uri: string): void {
     if (archivo.exists) archivo.delete();
   } catch {
     // Que el borrado no tape el resultado; la caché la purga el sistema.
-  }
-}
-
-/** Donde dejan sus temporales la cámara, el selector de fotos y el reductor, dentro de la caché de la app. */
-const CARPETAS_TEMPORALES = ['Camera', 'ImagePicker', 'ImageManipulator'];
-
-/** Al abrir la app: borra las fotos que quedaran si se cerró a mitad de un análisis. Nunca lanza. */
-export function borrarFotosHuerfanas(): void {
-  if (Platform.OS === 'web') return;
-  for (const nombre of CARPETAS_TEMPORALES) {
-    try {
-      const carpeta = new Directory(Paths.cache, nombre);
-      if (carpeta.exists) carpeta.delete();
-    } catch {
-      // La siguiente apertura lo vuelve a intentar y el sistema también purga la caché.
-    }
   }
 }
 

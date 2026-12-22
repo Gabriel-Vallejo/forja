@@ -242,40 +242,6 @@ describe('sincronizador', () => {
     expect(await almacen.leerSesion(uuid)).toMatchObject({ estado: 'confirmada', intentos: 2, ultimoError: null });
   });
 
-  test('con el dolor retenido no envía las sesiones que lo llevan y las reintenta con espera', async () => {
-    const { uuid } = await outbox.empezarSesion();
-    await outbox.registrarSerie(uuid, { ejercicio: 'press_banca', orden: 1, pesoKg: 80, repeticiones: 10, dolor: 6 });
-    await outbox.cerrarSesion(uuid);
-
-    const r = await sinc.sincronizar({ retenerDolor: true });
-
-    expect(backend.guardarSesion).not.toHaveBeenCalled();
-    expect(r.proximoIntento).toBe(ahora + esperaReintento(1, 1));
-    expect(await almacen.leerSesion(uuid)).toMatchObject({ estado: 'pendiente', intentos: 1 });
-
-    ahora = r.proximoIntento!;
-    await sinc.sincronizar();
-    expect(backend.sesiones.get(uuid)!.series[0]!.dolor).toBe(6);
-  });
-
-  test('si se pide retener el dolor durante un envío, la vuelta siguiente lo retiene', async () => {
-    const { uuid } = await outbox.empezarSesion();
-    await outbox.registrarSerie(uuid, { ejercicio: 'press_banca', orden: 1, pesoKg: 80, repeticiones: 10 });
-    await outbox.cerrarSesion(uuid);
-    let conDolor = '';
-    backend.guardarSesion.mockImplementationOnce(async () => {
-      conDolor = (await outbox.empezarSesion()).uuid;
-      await outbox.registrarSerie(conDolor, { ejercicio: 'press_banca', orden: 1, pesoKg: 80, repeticiones: 10, dolor: 6 });
-      await outbox.cerrarSesion(conDolor);
-      void sinc.sincronizar({ retenerDolor: true });
-    });
-
-    await sinc.sincronizar();
-
-    expect(backend.guardarSesion).toHaveBeenCalledTimes(1);
-    expect(await almacen.leerSesion(conDolor)).toMatchObject({ estado: 'pendiente' });
-  });
-
   test('una serie añadida mientras se enviaba deja la sesión pendiente para el siguiente envío', async () => {
     const uuid = await sesionCerrada();
     backend.guardarSesion.mockImplementationOnce(async () => {

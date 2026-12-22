@@ -10,7 +10,7 @@ Segunda ronda, 2026-12-22. Vuelve a comprobar la auditoría anterior contra el c
 2. Faltan datos que solo están en el portal de Azure: región real, copias, registros y contrato.
 3. Fusionar el PR la publica al momento, porque la app enlaza el archivo de `main`. Quien use la v0.1.11 leería cosas que solo hace el próximo APK.
 
-El código de este PR no depende de esas respuestas. Se puede separar en otro PR y fusionar antes.
+El código no depende de esas respuestas: va aparte, en el [PR 9](https://github.com/Gabriel-Vallejo/forja/pull/9), y se puede fusionar antes. Aquí solo quedan los documentos.
 
 ## Qué conclusiones anteriores no se sostenían
 | Antes | Ahora |
@@ -29,7 +29,7 @@ El código de este PR no depende de esas respuestas. Se puede separar en otro PR
 |---|---|---|---|
 | El dolor se enviaba sin permiso | `FilaSerie` no mira el consentimiento | Se borra antes de sincronizar si el servidor dice que no lo hay. Si no se puede comprobar, el entreno que lleva dolor espera en el móvil y los demás se envían | `registro/`, tests de sincronización |
 | El plan quedaba al retirar limitaciones | `olvidarLimitaciones` | Borra también el plan guardado | `limitaciones/consultas.test.ts` |
-| Cerrar sesión dejaba la copia entera | `sesion.tsx` | Borra lo enviado y el plan | `sesion/`, `registro/` |
+| Cerrar sesión dejaba la copia entera | `sesion.tsx` | Borra lo enviado y el plan. Si hay entrenos sin enviar, avisa y deja conservarlos o borrarlos | `sesion/`, `registro/` |
 | Lo borrado seguía en el archivo de SQLite | Sin `secure_delete` y con diario WAL | Se pone a cero y se vacía el diario | Con SQLite real; al quitar cada línea, falla un test |
 | Fotos en caché tras un cierre a medias | Carpetas de la cámara y del selector | Se borran al arrancar | `proporciones/` |
 | ML Kit en la compilación | Árbol de Gradle | `expo-camera` se compila desde el código | Árbol de Gradle y APK en CI |
@@ -63,8 +63,9 @@ El resto, con su ID, en la [auditoría](auditoria-legal.md).
 
 ## Tareas de Gabriel
 **1. Decisiones personales**
-- [ ] Decidir si este PR pasa a revisión y si el código va aparte de la política.
-- [ ] Qué pasa con lo no enviado al cerrar sesión. Recomiendo avisar y dejar elegir.
+- [x] El código va aparte de la política: PR 9 (2026-12-22).
+- [ ] Decidir si este PR pasa a revisión.
+- [x] Lo no enviado al cerrar sesión: avisar y dejar elegir entre conservar o borrar (2026-12-22). En el PR 9.
 - [ ] Experiencia y objetivo: recomiendo dejar de pedirlos hasta que se usen.
 - [ ] Plazos de borrado de cuentas sin verificar, inactivas y dispositivos.
 - [ ] Correo del proyecto, y si el NIF sigue publicado.
