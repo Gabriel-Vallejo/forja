@@ -20,5 +20,6 @@ python3 ../eval/comprobar.py                                   # umbrales del AD
 | `pose/` | tramos, tasa de determinados y rechazos | [DATASET.md](pose/DATASET.md) |
 | `suplementos/` | emparejador y OCR + veredicto | [DATASET.md](suplementos/DATASET.md) |
 | `limitaciones/` | banderas y transcripción del LLM | [DATASET.md](limitaciones/DATASET.md) |
+| `generador/` | rutinas del solver en 30 configuraciones y sustituciones del filtro (la ejecuta el CI del backend) | [DATASET.md](generador/DATASET.md) |
 
 Todo es sintético o redactado: **no demuestra la precisión con personas ni con envases reales** (ADR 0010 §6, columna «real»).
