@@ -14,6 +14,7 @@
 - El escáner avisa cuando la lista de sustancias cargada ya no está vigente.
 - «Cuéntame» queda oculto hasta que reconozca mejor las señales de alarma y lo revise un profesional sanitario. Para añadir una limitación, usa el formulario.
 - La app indica que las respuestas de «Explícamelo» son de una IA.
+- Ya no te pedimos experiencia ni objetivo: ningún cálculo los usaba. Lo que guardaste se conserva.
 - El APK deja de incluir los escáneres de Google (ML Kit) y tres permisos que no usaba.
 - Los errores de formulario salen siempre en el mismo orden.
 - «Sin trabajo por encima de la cabeza» en el hombro ya excluye también las extensiones de tríceps sobre la cabeza y la elevación de piernas colgado. Regenera tu plan para notarlo.

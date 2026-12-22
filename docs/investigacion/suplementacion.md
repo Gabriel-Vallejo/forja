@@ -3,7 +3,7 @@
 Consulta: 2026-12-22 · Método: [metodologia-y-fuentes.md](metodologia-y-fuentes.md) · Propuestas: [mejoras-propuestas.md](mejoras-propuestas.md)
 
 ## 1. Resumen ejecutivo
-- **La lista antidopaje cambia el 1 de enero de 2027** (BOE-A-2026-26479). La de `main` es la de 2026; la de 2027 ya está en el PR 6, sin fusionar, sacada del texto oficial que aportó Gabriel.
+- **La lista antidopaje cambia el 1 de enero de 2027** (BOE-A-2026-26479). La de 2027 ya está en `main` (PR 6), sacada del texto oficial que aportó Gabriel; falta desplegarla.
 - **El escáner reconoce 23 de 43 nombres nuevos (53 %; intervalo del 95 %: 39-67 %)**, frente al 100 % de su evaluación, que usa nombres que el equipo ya conocía. No hubo falsos positivos en unos 24 ingredientes inocuos.
 - Un producto limpio en la etiqueta puede no estarlo: en 25 de 66 suplementos analizados en Países Bajos (38 %) había sustancias dopantes no declaradas.
 - De los suplementos habituales, solo creatina, cafeína, nitrato y bicarbonato tienen buena evidencia para un uso concreto. Forja no debería recomendar ninguno de forma automática.
