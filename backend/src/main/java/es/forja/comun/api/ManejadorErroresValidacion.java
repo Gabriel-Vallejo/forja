@@ -1,5 +1,6 @@
 package es.forja.comun.api;
 
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.http.HttpHeaders;
@@ -25,7 +26,9 @@ public class ManejadorErroresValidacion extends ResponseEntityExceptionHandler {
 	protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException e,
 			HttpHeaders cabeceras, HttpStatusCode estado, WebRequest peticion) {
 		List<ErrorDeCampo> errores = e.getBindingResult().getFieldErrors().stream()
-				.map(f -> new ErrorDeCampo(f.getField(), f.getDefaultMessage())).toList();
+				.map(f -> new ErrorDeCampo(f.getField(), f.getDefaultMessage()))
+				// Orden fijo: Bean Validation los da sin orden y la misma petición respondía distinto cada vez.
+				.sorted(Comparator.comparing(ErrorDeCampo::campo).thenComparing(ErrorDeCampo::mensaje)).toList();
 		ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
 				"Hay datos que no son válidos.");
 		problema.setProperty("errores", errores);
