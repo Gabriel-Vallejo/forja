@@ -1,0 +1,51 @@
+name: Versión de PC
+
+# Compila los instaladores de PC (ADR 0006) y los deja como artefactos de la ejecución. No publica nada: subirlos a
+# Releases se hace a mano. Necesita la variable del repo FORJA_API_URL (la URL pública del backend, no es un secreto).
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  instaladores:
+    if: ${{ vars.FORJA_API_URL != '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Dependencias de sistema (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev patchelf
+      - name: Compilar
+        working-directory: frontend
+        shell: bash
+        env:
+          API: ${{ vars.FORJA_API_URL }}
+        run: |
+          npm ci
+          scripts/pc-release.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: forja-pc-${{ runner.os }}
+          path: |
+            frontend/src-tauri/target/release/bundle/nsis/*.exe
+            frontend/src-tauri/target/release/bundle/appimage/*.AppImage
+            frontend/src-tauri/target/release/bundle/deb/*.deb
+          retention-days: 14

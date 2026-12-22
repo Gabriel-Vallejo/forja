@@ -87,4 +87,55 @@ jobs:
         with:
           category: /language:${{ matrix.language }}
 
-# OWASP ZAP baseline todavía no va: necesita el backend levantado en el CI.
+  # OWASP ZAP sobre la API, contra un backend y un MySQL de usar y tirar del runner (ver scripts/zap.sh).
+  zap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.4.13
+        env:
+          MYSQL_DATABASE: forja
+          MYSQL_USER: forja
+          MYSQL_PASSWORD: forja-zap
+          MYSQL_ROOT_PASSWORD: raiz-zap
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    env:
+      # Base de datos de usar y tirar del propio runner: estos valores no protegen nada.
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PUERTO: '3306'
+      MYSQL_DATABASE: forja
+      MYSQL_USER: forja
+      MYSQL_PASSWORD: forja-zap
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Arrancar el backend
+        working-directory: backend
+        run: |
+          ./mvnw -B -q -DskipTests package
+          # Claves de un solo uso, generadas aquí: mueren con el runner.
+          FORJA_JWT_KID_ACTUAL=zap \
+          FORJA_JWT_CLAVE_PRIVADA_ACTUAL="$(openssl genpkey -algorithm ed25519 -outform DER | base64 -w0)" \
+          FORJA_CIFRADO_KID_ACTUAL=zap \
+          FORJA_CIFRADO_CLAVE_ACTUAL="$(openssl rand -base64 32)" \
+          FORJA_CUENTA_EXIGIR_VERIFICACION=false \
+          FORJA_LIMITE_PETICIONES_POR_MINUTO=1000000 \
+            nohup java --enable-native-access=ALL-UNNAMED -jar target/forja-backend-*.jar > ../backend.log 2>&1 &
+          for _ in $(seq 1 90); do
+            curl -sf localhost:8080/actuator/health > /dev/null && exit 0
+            sleep 2
+          done
+          echo "El backend no arrancó" && tail -50 ../backend.log && exit 1
+      - name: ZAP sobre la API
+        run: scripts/zap.sh

@@ -1,0 +1,23 @@
+# Alertas locales (perfil obs). Sin Alertmanager: se ven en http://localhost:9090/alerts y no avisan a nadie.
+# Los umbrales son de partida, sin medir con tráfico real.
+groups:
+  - name: forja
+    rules:
+      - alert: BackendCaido
+        expr: up{job="backend"} == 0
+        for: 2m
+        annotations:
+          resumen: Prometheus no llega al backend
+      - alert: ErroresDelBackend
+        expr: >-
+          sum(rate(http_server_requests_seconds_count{job="backend",status=~"5.."}[5m]))
+          / sum(rate(http_server_requests_seconds_count{job="backend"}[5m])) > 0.05
+        for: 10m
+        annotations:
+          resumen: Más del 5 % de las peticiones acaban en 5xx
+      - alert: ColaAtascada
+        # El worker de GPU corre en el portátil: si está apagado, los trabajos se quedan pendientes.
+        expr: forja_trabajos{estado="pendiente"} > 0
+        for: 15m
+        annotations:
+          resumen: Hay trabajos esperando al worker de GPU desde hace 15 minutos

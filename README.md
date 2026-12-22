@@ -30,6 +30,15 @@ Lo de la fase 2 ([ADR 0010](docs/adr/0010-limites-y-arquitectura-vision-ia.md)) 
 - **`vision-service`:** pose para proporciones, OCR de etiquetas de suplementos, banderas rojas de texto libre y transcripción de limitaciones y explicación con un LLM local. Las imágenes se procesan en memoria y no se guardan.
 - **Palancas** como desempate del solver (no cambian el volumen) y topes duros por sesión.
 
+## ◆ En desarrollo: dieta (v0.3)
+En el repo y sin publicar: objetivos de energía y proteína (Mifflin-St Jeor y Morton 2018), tus productos con su precio y la cesta semanal más barata que llega a tu proteína ([ADR 0011](docs/adr/0011-dieta.md), en propuesta). Todavía no está en el APK ni desplegado.
+
+## ◆ En desarrollo: escáner de suplementos (v0.4)
+En el repo y sin publicar: foto de la etiqueta y ficha de riesgo por ingredientes declarados, frente a la lista del BOE y las alertas cargadas (solo 3 de la AESAN por ahora). La foto no se guarda. Necesita `vision-service`, que no está desplegado.
+
+## ◆ En desarrollo: versión de PC
+La misma app en Tauri 2 ([ADR 0006](docs/adr/0006-version-de-pc.md)): `API=<url del backend> frontend/scripts/pc-release.sh`. Probada en Linux, falta Windows. Sin firma de código, así que Windows avisará al instalar.
+
 ## ◆ Stack
 - **Backend:** Java 21 · Spring Boot 4 · JPA · Flyway · MySQL 8.4 LTS
 - **App:** React Native · Expo (TypeScript) · EAS

@@ -22,6 +22,15 @@ infra/azure/desplegar.sh      # crea lo que falte, sube la versión del commit a
 - Una réplica siempre encendida (~10 $/mes del crédito). Con `REPLICAS_MINIMAS=0 infra/azure/desplegar.sh` se duerme sin uso y sale casi gratis, pero tarda ~32 s en despertar y la primera petición da 503.
 - Logs: `az containerapp logs show -g forja -n forja-api --tail 100`.
 
+## ◆ Bicep (fase 5, sin aplicar)
+`main.bicep` describe lo mismo que `desplegar.sh`. Compila en el CI, pero **no se ha aplicado ni comparado con Azure**: hasta entonces manda el script. No crea presupuesto ni red privada.
+
+```bash
+set -a; . infra/azure/.env.azure; set +a
+VERSION=<commit desplegado> az deployment group what-if -g forja -p infra/azure/main.bicepparam
+```
+`what-if` no cambia nada. Míralo entero antes de un `create`: lo que Azure tenga y el Bicep no declare (por ejemplo, los registros del entorno de Container Apps) puede perderse.
+
 ## ◆ vision-service y worker ([ADR 0010](../docs/adr/0010-limites-y-arquitectura-vision-ia.md))
 `desplegar.sh` crea `forja-vision`: Container App con ingress **exterior** (en este entorno el backend no llega a una interna), protegida con `FORJA_VISION_TOKEN` en todo salvo `/health`, 0-1 réplicas, 1 vCPU y 2 GiB. Cualquier petición de internet puede despertarla, aunque se lleve un 401. El backend no la llama (foto, etiqueta y texto libre responden 503) salvo tras desplegar con `ACTIVAR_VISION=1`; los despliegues siguientes la dejan como esté y `ACTIVAR_VISION=0` la apaga.
 
@@ -36,5 +45,5 @@ El compose pide además las variables del perfil `dev` en `.env` aunque no se le
 Arranque en frío: `infra/azure/medir_frio.sh` (espera a 0 réplicas y cronometra; unos 6 min por vuelta).
 
 ## ◆ Límites conocidos
-- MySQL acepta conexiones de cualquier servicio de Azure (regla `0.0.0.0`), con TLS y contraseña larga. La red privada (VNet) llega con la IaC en la fase 5.
+- MySQL acepta conexiones de cualquier servicio de Azure (regla `0.0.0.0`), con TLS y contraseña larga. La red privada (VNet) sigue pendiente.
 - El dominio de correo gestionado por Azure envía como mucho 10 correos por hora. Con un dominio propio verificado se puede pedir más.

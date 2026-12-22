@@ -14,6 +14,7 @@ import { useRetirarConsentimiento } from '../privacidad/consultas';
 import { type TipoConTexto, VERSIONES_VIGENTES } from '../privacidad/versiones';
 import { useSesion } from '../sesion/sesion';
 import { type Theme, useTheme } from '../theme';
+import { PUNTOS_SUPLEMENTOS } from './Escaner';
 import { PUNTOS_LIMITACIONES } from './ConsentimientoLimitaciones';
 import { PUNTOS_FOTOS } from './ConsentimientoFotos';
 import { PUNTOS_MEDIDAS } from './ConsentimientoMedidas';
@@ -22,6 +23,7 @@ const PUNTOS: Record<TipoConTexto, readonly { titulo: string; texto: string }[]>
   limitaciones: PUNTOS_LIMITACIONES,
   medidas_salud: PUNTOS_MEDIDAS,
   fotos_cuerpo: PUNTOS_FOTOS,
+  suplementos: PUNTOS_SUPLEMENTOS,
 };
 
 interface PropsRenovar {
@@ -46,6 +48,7 @@ export function RenovarConsentimiento({ tipo }: PropsRenovar) {
         limitaciones: api.darConsentimientoLimitaciones,
         medidas_salud: api.darConsentimientoMedidas,
         fotos_cuerpo: api.darConsentimientoFotos,
+        suplementos: api.darConsentimientoSuplementos,
       }[tipo];
       return dar(version);
     },

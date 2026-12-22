@@ -1,6 +1,6 @@
 # Política de privacidad de Forja
 
-Última actualización: 2026-11-26 · versión 1
+Última actualización: 2026-12-22 · versión 2 (borrador de la parte de dieta, pendiente de la asesoría)
 
 Forja es una app de entrenamiento: elige ejercicios compatibles con las limitaciones que tú indicas. No es una herramienta sanitaria. Aquí tienes quién trata tus datos, cuáles, para qué y cómo borrarlos.
 
@@ -21,6 +21,8 @@ Gabriel Vallejo García (NIF 70921460V). Contacto: gabrivallejo@hotmail.com.
 | Proporciones en tramos, de la foto o a mano (cifradas) | Desempatar entre ejercicios | El mismo consentimiento de fotos del cuerpo |
 | Foto de la etiqueta de un suplemento: se procesa en memoria en Azure y no se guarda | Buscar ingredientes en listas de riesgo | Consentimiento explícito de suplementos (art. 9.2.a) |
 | Movilidad y medidas del cuerpo (las medidas, cifradas) | Elegir variantes de ejercicios y estimar tu % de grasa | Consentimiento explícito (art. 9.2.a), aparte y retirable |
+| Productos de tu cesta y sus precios | Calcular la cesta de proteína más barata | Contrato (art. 6.1.b) |
+| Sexo, edad, altura, peso y actividad que escribes en «Dieta»: se usan para calcular y no se guardan | Estimar tu energía y tu proteína diarias | Contrato (art. 6.1.b), pendiente de que lo confirme la asesoría |
 | Dirección IP, solo en la memoria del servidor y como mucho 1 hora; no se guarda en la base de datos | Limitar los intentos de entrar y frenar ataques a tu cuenta | Interés legítimo en la seguridad (art. 6.1.f) |
 
 Forja no guarda fotos, no vende datos y no tiene publicidad ni analítica de terceros.

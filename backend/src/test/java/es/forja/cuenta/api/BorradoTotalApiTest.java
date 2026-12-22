@@ -53,7 +53,7 @@ class BorradoTotalApiTest extends SoporteSesiones {
 		Map<String, Long> antes = filasDelUsuario(usuarioId, dispositivos);
 		assertThat(antes).containsKeys("usuario", "dispositivo", "token_refresco", "token_un_uso", "consentimiento",
 				"restriccion", "bloqueo_salud", "perfil_entreno", "perfil_entreno_material", "test_movilidad", "perfil_datos", "perfil_medidas",
-				"preferencia_plan", "preferencia_ejercicio", "preferencia_musculo");
+				"preferencia_plan", "preferencia_ejercicio", "preferencia_musculo", "producto");
 		assertThat(antes.get("test_movilidad")).isEqualTo(3);
 		assertThat(antes.get("consentimiento")).isEqualTo(CONSENTIMIENTOS.size());
 		assertThat(antes.get("restriccion")).isEqualTo(2);
@@ -70,6 +70,8 @@ class BorradoTotalApiTest extends SoporteSesiones {
 		Map<String, Long> despues = filasDelUsuario(usuarioId, dispositivos);
 		assertThat(despues.keySet()).isEqualTo(antes.keySet());
 		assertThat(despues.values()).allSatisfy(n -> assertThat(n).isZero());
+		assertThat(contar("SELECT COUNT(*) FROM precio pr LEFT JOIN producto p ON p.id = pr.producto_id "
+				+ "WHERE p.id IS NULL")).isZero();
 		// Las tablas sin usuario_id propio (cuelgan de sesion y plan_version) quedan sin filas de ese usuario.
 		assertThat(contar("SELECT COUNT(*) FROM serie_realizada s LEFT JOIN sesion x ON x.uuid = s.sesion_uuid "
 				+ "WHERE x.uuid IS NULL")).isZero();

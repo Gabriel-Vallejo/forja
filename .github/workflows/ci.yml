@@ -34,6 +34,10 @@ jobs:
           sed -i -E 's/^([A-Za-z_][A-Za-z0-9_]*)=$/\1=ficticio/' .env
       - name: Validar docker-compose.yml con todos los perfiles
         run: docker compose --profile dev --profile gpu --profile obs config -q
+      - name: Comprobar las alertas de Prometheus
+        run: docker run --rm -v "$PWD/ops/prometheus":/p -w /p --entrypoint promtool prom/prometheus:v3.17.0 test rules alertas.test.yml
+      - name: Compilar el Bicep
+        run: az bicep build --file infra/azure/main.bicep --stdout > /dev/null
 
   actionlint:
     runs-on: ubuntu-latest
@@ -238,3 +242,9 @@ jobs:
         run: |
           npm run api
           git diff --exit-code -- src/api/esquema.d.ts
+      - name: La versión web (PC) exporta
+        # ADR 0006: que una librería solo nativa no rompa la versión de PC sin que nadie se entere.
+        if: steps.codigo.outputs.existe == 'true'
+        env:
+          EXPO_PUBLIC_API_URL: http://localhost:8080
+        run: npx expo export -p web

@@ -56,8 +56,8 @@ flowchart TB
         mysql[("MySQL 8.4<br/>datos y tabla trabajo")]
         mercaapi["mercaapi<br/>contenedor autoalojado"]
         subgraph obs["Perfil obs"]
-            prom["Prometheus v3.16.0"]
-            graf["Grafana 13.3.1"]
+            prom["Prometheus v3.17.0"]
+            graf["Grafana 13.4.0"]
         end
     end
 
@@ -290,11 +290,11 @@ sequenceDiagram
 
 ### `infra/`
 - **VPS:** `docker compose -f infra/compose.prod.yml` con Caddy delante. El archivo aún no existe, y Caddy no tiene versión fijada todavía.
-- **Azure (desde la v0.1; IaC en la fase 5):** Container Apps para el backend y el `vision-service` de CPU, y Azure Database for MySQL, con IaC en Bicep o Terraform.
+- **Azure (desde la v0.1; IaC en la fase 5):** Container Apps para el backend y el `vision-service` de CPU, y Azure Database for MySQL. `infra/azure/main.bicep` lo describe, todavía sin aplicar.
 
 ### `ops/`
-- **Hoy:** Prometheus solo se raspa a sí mismo, y Grafana tiene provisionada la fuente de datos.
-- **Pendiente:** Micrometer en el backend, dashboards en JSON (latencia por endpoint, errores, longitud de la cola y latencia del modelo), alertas y OpenTelemetry entre el backend y el `vision-service`.
+- **Hoy:** Prometheus raspa el `vision-service` y el backend (solo si arranca con `FORJA_ACTUATOR=health,prometheus`; ese endpoint va sin autenticación, así que solo en local o red privada). Grafana carga `ops/grafana/dashboards/forja.json`: latencia y errores del backend, longitud de la cola, latencia y rechazos del `vision-service`. Hay tres alertas locales (`ops/prometheus/alertas.yml`: backend caído, más del 5 % de 5xx y cola atascada), sin Alertmanager.
+- **Pendiente:** avisos de las alertas, OpenTelemetry entre el backend y el `vision-service`, y métricas en Azure.
 
 ## 4. Modelo de datos
 
@@ -530,7 +530,8 @@ Prefijo `/api/v1`. Es la tabla de CONTEXT §1.7 con los cambios de los ADR 0003,
 | `POST /rutinas/{id}/ajustar` | 202 + trabajo (intención con LLM), y vuelve a resolver | CONTEXT |
 | `PUT /sesiones/{uuid}` | 200 idempotente; sustituye a `POST /sesiones` | 0008 |
 | `GET /progresion/{ejercicio}` | estado de la progresión | CONTEXT |
-| `POST /dieta/cesta/optimizar` | cesta óptima | CONTEXT |
+| `POST /dieta/objetivos` | kcal y proteína diarias; no guarda nada | 0011 |
+| `POST /dieta/cesta/optimizar` | cesta semanal más barata con los productos de la petición; no guarda nada | 0011 |
 | `POST /precios` | OCR síncrono + 202 + trabajo (normalización) | 0003 punto 3 |
 | `POST /suplementos/escaneo` | 200 síncrono con la ficha de riesgo; no guarda nada | 0010 §5.4 |
 | `GET /alertas` | alertas | CONTEXT |
@@ -594,7 +595,7 @@ Prefijo `/api/v1`. Es la tabla de CONTEXT §1.7 con los cambios de los ADR 0003,
 | Grafana | 3000 | perfil `obs` |
 | Prometheus | 9090 | perfil `obs` |
 
-Imágenes fijadas en el compose: `mysql:8.4.13`, `ollama/ollama:0.40.16`, `prom/prometheus:v3.16.0` y `grafana/grafana:13.3.1`.
+Imágenes fijadas en el compose: `mysql:8.4.13`, `ollama/ollama:0.40.23`, `prom/prometheus:v3.17.0` y `grafana/grafana:13.4.0`.
 
 ## 7. Decisiones
 

@@ -92,6 +92,15 @@ export function apiFalsa(cambios: Partial<ApiForja> = {}): jest.Mocked<ApiForja>
     cerrarDispositivo: jest.fn().mockResolvedValue(undefined),
     borrarCuenta: jest.fn().mockResolvedValue(undefined),
     exportarDatos: jest.fn().mockResolvedValue(datosExportados()),
+    tieneConsentimientoSuplementos: jest.fn().mockResolvedValue(false),
+    darConsentimientoSuplementos: jest.fn().mockResolvedValue(undefined),
+    retirarConsentimientoSuplementos: jest.fn().mockResolvedValue(undefined),
+    escanearSuplemento: jest.fn(),
+    objetivosDieta: jest.fn().mockResolvedValue({ kcalReposo: 1780, kcalDiarias: 2759, proteinaGramos: 128, proteinaPorKilo: 1.6 }),
+    productos: jest.fn().mockResolvedValue([]),
+    crearProducto: jest.fn(),
+    borrarProducto: jest.fn().mockResolvedValue(undefined),
+    cestaMasBarata: jest.fn(),
     tieneConsentimientoLimitaciones: jest.fn().mockResolvedValue(false),
     darConsentimientoLimitaciones: jest.fn().mockResolvedValue(undefined),
     retirarConsentimientoLimitaciones: jest.fn().mockResolvedValue(undefined),
@@ -171,6 +180,7 @@ export function datosExportados(cambios: Partial<DatosExportados> = {}): DatosEx
     preferenciasPlan: { exclusiones: [], prioritarios: [], series: [], variedad: false },
     planes: [],
     sesiones: [],
+    productosDieta: [],
     ...cambios,
   };
 }

@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 import es.forja.cuenta.servicio.ServicioCuenta.DatosCuenta;
+import es.forja.dieta.modelo.ProductoGuardado;
 import es.forja.entreno.movilidad.modelo.Movilidad;
 import es.forja.entreno.perfil.modelo.DatosPerfil;
 import es.forja.entreno.perfil.modelo.MedidasPerfil;
@@ -35,7 +36,8 @@ public record DatosExportados(int formato, Instant generadoEn, DatosCuenta cuent
 		List<DispositivoExportado> dispositivos, List<ConsentimientoExportado> consentimientos, DatosPerfil perfilDatos,
 		@Nullable MedidasPerfil medidas, PerfilEntreno perfilEntreno, @Nullable Movilidad movilidad,
 		List<RespuestaRestriccion> limitaciones, List<BloqueoActivo> bloqueos, PreferenciasGuardadas preferenciasPlan,
-		List<VersionPlan> planes, List<SesionVista> sesiones, @Nullable ProporcionesGuardadas proporciones) {
+		List<VersionPlan> planes, List<SesionVista> sesiones, @Nullable ProporcionesGuardadas proporciones,
+		List<ProductoExportado> productosDieta) {
 
 	public DatosExportados {
 		dispositivos = List.copyOf(dispositivos);
@@ -44,6 +46,18 @@ public record DatosExportados(int formato, Instant generadoEn, DatosCuenta cuent
 		bloqueos = List.copyOf(bloqueos);
 		planes = List.copyOf(planes);
 		sesiones = List.copyOf(sesiones);
+		productosDieta = List.copyOf(productosDieta);
+	}
+
+	/** Un producto de la cesta, sin su número interno. */
+	public record ProductoExportado(String nombre, @Nullable String codigoBarras, int gramosEnvase,
+			double proteinaPor100g, double carbohidratosPor100g, double kcalPor100g, int maximoEnvases,
+			List<ProductoGuardado.Precio> precios) {
+
+		public static ProductoExportado de(ProductoGuardado p) {
+			return new ProductoExportado(p.nombre(), p.codigoBarras(), p.gramosEnvase(), p.proteinaPor100g(),
+					p.carbohidratosPor100g(), p.kcalPor100g(), p.maximoEnvases(), p.precios());
+		}
 	}
 
 	/** @param revocadoEn nulo si la sesión del dispositivo sigue abierta */

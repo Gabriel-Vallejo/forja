@@ -171,7 +171,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_1"];
+        get: operations["listar_2"];
         put?: never;
         post: operations["dar"];
         delete?: never;
@@ -238,7 +238,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["borrar_2"];
+        delete: operations["borrar_3"];
         options?: never;
         head?: never;
         patch?: never;
@@ -260,6 +260,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dieta/cesta/optimizar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["optimizar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dieta/objetivos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["objetivos"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dieta/productos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listar_1"];
+        put?: never;
+        post: operations["crear_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dieta/productos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["cambiar"];
+        post?: never;
+        delete: operations["borrar_2"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dispositivos": {
         parameters: {
             query?: never;
@@ -267,7 +331,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_3"];
+        get: operations["listar_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -635,7 +699,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_2"];
+        get: operations["listar_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -772,6 +836,19 @@ export interface components {
             musculo: string;
             nombre: string;
         };
+        Cesta: {
+            /** Format: double */
+            carbohidratosPorDia: number;
+            /** Format: int32 */
+            costeCentimos: number;
+            /** Format: double */
+            kcalPorDia: number;
+            lineas: components["schemas"]["Linea"][];
+            motivo: string;
+            posible: boolean;
+            /** Format: double */
+            proteinaPorDia: number;
+        };
         CoberturaAlertas: {
             /** Format: int32 */
             alertas: number;
@@ -828,8 +905,22 @@ export interface components {
             perfilEntreno: components["schemas"]["PerfilEntreno"];
             planes: components["schemas"]["VersionPlan"][];
             preferenciasPlan: components["schemas"]["PreferenciasGuardadas"];
+            productosDieta: components["schemas"]["ProductoExportado"][];
             proporciones: components["schemas"]["ProporcionesGuardadas"] | null;
             sesiones: components["schemas"]["SesionVista"][];
+        };
+        DatosObjetivos: {
+            /** @enum {string} */
+            actividad: "sedentaria" | "ligera" | "moderada" | "alta" | "muy_alta";
+            /** Format: double */
+            alturaCm?: number;
+            /** Format: int32 */
+            edad?: number;
+            /** Format: double */
+            pesoKg?: number;
+            /** Format: double */
+            proteinaPorKilo?: number;
+            sexo: string;
         };
         DatosPerfil: {
             experiencia?: string;
@@ -952,6 +1043,24 @@ export interface components {
             mensaje: string;
             tipo: string;
         };
+        LimitesCesta: {
+            /** Format: double */
+            carbohidratosMaximos?: number;
+            /** Format: int32 */
+            kcalMaximas?: number;
+            /** Format: int32 */
+            kcalMinimas?: number;
+            /** Format: int32 */
+            proteinaGramos?: number;
+        };
+        Linea: {
+            /** Format: int32 */
+            costeCentimos: number;
+            /** Format: int32 */
+            envases: number;
+            id: string;
+            nombre: string;
+        };
         Login: {
             contrasena: string;
             correo: string;
@@ -1010,6 +1119,23 @@ export interface components {
             /** @enum {string} */
             rol: "primario" | "secundario";
         };
+        NuevoProducto: {
+            cadena?: string;
+            /** Format: double */
+            carbohidratosPor100g?: number;
+            codigoBarras?: string;
+            /** Format: int32 */
+            gramosEnvase?: number;
+            /** Format: double */
+            kcalPor100g?: number;
+            /** Format: int32 */
+            maximoEnvases?: number;
+            nombre: string;
+            /** Format: int32 */
+            precioCentimos?: number;
+            /** Format: double */
+            proteinaPor100g?: number;
+        };
         ObjetivoEjercicio: {
             cargaKg: number | null;
             /** @enum {string} */
@@ -1030,6 +1156,16 @@ export interface components {
             rirObjetivo: number;
             /** Format: int32 */
             series: number;
+        };
+        ObjetivosDieta: {
+            /** Format: int32 */
+            kcalDiarias: number;
+            /** Format: int32 */
+            kcalReposo: number;
+            /** Format: int32 */
+            proteinaGramos: number;
+            /** Format: double */
+            proteinaPorKilo: number;
         };
         Opcion: {
             codigo: string;
@@ -1097,6 +1233,14 @@ export interface components {
             idExterno: string;
             porQue: components["schemas"]["Razon"][];
         };
+        Precio: {
+            cadena: string | null;
+            /** Format: int32 */
+            centimos: number;
+            /** Format: date-time */
+            fecha: string;
+            fuente: string;
+        };
         PreferenciasGuardadas: {
             exclusiones: components["schemas"]["Elemento"][];
             prioritarios: components["schemas"]["Elemento"][];
@@ -1110,6 +1254,54 @@ export interface components {
                 [key: string]: number;
             };
             variedad?: boolean;
+        };
+        ProductoCesta: {
+            /** Format: double */
+            carbohidratosPor100g?: number;
+            /** Format: int32 */
+            gramosEnvase?: number;
+            id: string;
+            /** Format: double */
+            kcalPor100g?: number;
+            /** Format: int32 */
+            maximoEnvases?: number;
+            nombre: string;
+            /** Format: int32 */
+            precioCentimos?: number;
+            /** Format: double */
+            proteinaPor100g?: number;
+        };
+        ProductoExportado: {
+            /** Format: double */
+            carbohidratosPor100g: number;
+            codigoBarras: string | null;
+            /** Format: int32 */
+            gramosEnvase: number;
+            /** Format: double */
+            kcalPor100g: number;
+            /** Format: int32 */
+            maximoEnvases: number;
+            nombre: string;
+            precios: components["schemas"]["Precio"][];
+            /** Format: double */
+            proteinaPor100g: number;
+        };
+        ProductoGuardado: {
+            /** Format: double */
+            carbohidratosPor100g: number;
+            codigoBarras: string | null;
+            /** Format: int32 */
+            gramosEnvase: number;
+            /** Format: int64 */
+            id: number;
+            /** Format: double */
+            kcalPor100g: number;
+            /** Format: int32 */
+            maximoEnvases: number;
+            nombre: string;
+            precios: components["schemas"]["Precio"][];
+            /** Format: double */
+            proteinaPor100g: number;
         };
         ProgresionEjercicio: {
             cargaSiguienteKg: number | null;
@@ -1371,6 +1563,10 @@ export interface components {
             perdidaDeFuerza?: boolean;
             perdidaDePesoSinExplicacion?: boolean;
             traumatismoReciente?: boolean;
+        };
+        SolicitudCesta: {
+            limites: components["schemas"]["LimitesCesta"];
+            productos?: components["schemas"]["ProductoCesta"][];
         };
         SolicitudConsentimiento: {
             tipo: string;
@@ -1694,7 +1890,7 @@ export interface operations {
             };
         };
     };
-    listar_1: {
+    listar_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -1802,7 +1998,7 @@ export interface operations {
             };
         };
     };
-    borrar_2: {
+    borrar_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -1844,7 +2040,145 @@ export interface operations {
             };
         };
     };
-    listar_3: {
+    optimizar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitudCesta"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Cesta"];
+                };
+            };
+        };
+    };
+    objetivos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DatosObjetivos"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ObjetivosDieta"];
+                };
+            };
+        };
+    };
+    listar_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProductoGuardado"][];
+                };
+            };
+        };
+    };
+    crear_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NuevoProducto"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProductoGuardado"];
+                };
+            };
+        };
+    };
+    cambiar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NuevoProducto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProductoGuardado"];
+                };
+            };
+        };
+    };
+    borrar_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listar_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2548,7 +2882,7 @@ export interface operations {
             };
         };
     };
-    listar_2: {
+    listar_3: {
         parameters: {
             query?: {
                 desde?: string;

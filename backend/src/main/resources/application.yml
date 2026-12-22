@@ -117,6 +117,17 @@ forja:
     e1rm-repeticiones-maximas: 12    # Epley no es fiable por encima: esas series no cuentan
     peso-corporal-tope-repeticiones: 20
     series-por-defecto: 3
+# Métricas (perfil obs). Por defecto solo /actuator/health. FORJA_ACTUATOR=health,prometheus abre /actuator/prometheus
+# SIN autenticación: solo en local o en una red privada, nunca en el puerto público de producción.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: ${FORJA_ACTUATOR:health}
+  metrics:
+    distribution:
+      percentiles-histogram:
+        "[http.server.requests]": true
 spring:
   application:
     name: forja-backend

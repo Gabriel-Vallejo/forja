@@ -18,6 +18,8 @@
 		<!-- Compila con release 21 aunque el JDK instalado sea más nuevo -->
 		<maven.compiler.release>21</maven.compiler.release>
 		<jacoco.version>0.8.16</jacoco.version>
+		<!-- Por encima de la que trae Boot 4.0.9 por CVE-2026-118028 (CRITICAL); quitar cuando Boot suba a 11.0.29 o más -->
+		<tomcat.version>11.0.30</tomcat.version>
 		<!-- Versiones fijadas de lo que no gestiona Spring Boot (ADR 0009) -->
 		<bouncycastle.version>1.87</bouncycastle.version>
 		<bucket4j.version>8.22.0</bucket4j.version>
@@ -30,6 +32,11 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-registry-prometheus</artifactId>
+			<scope>runtime</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

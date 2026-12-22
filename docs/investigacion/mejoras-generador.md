@@ -439,3 +439,26 @@ El orden es primero el impacto (cuánto mejora la rutina o la promesa de la app)
 - **Press inclinado frente a plano para la porción clavicular:** no he encontrado ningún ensayo de hipertrofia con medición crónica.
 - **Larsen 2025 (parciales tras el fallo):** solo la dirección del efecto; no he comprobado las cifras exactas del resumen.
 - Ningún texto completo leído: todas las cifras salen de los resúmenes de PubMed.
+
+---
+
+## 8. Qué está hecho (2026-12-22)
+
+Contrastado con el código y `curado.yaml`, sin volver a comprobar las citas. Nada de lo pendiente está aprobado: aplicarlo es decisión de Gabriel.
+
+| # | Mejora | Estado en el código |
+|---|---|---|
+| 1 | Isquios falsos | **Pendiente.** Los 8 ejercicios de la regla siguen con `isquiotibiales` como secundario |
+| 2 | Tiempo real de la sesión | **En parte:** la serie unilateral ya suma el trabajo del segundo lado. Faltan el descanso por tipo y el calentamiento |
+| 3 | Isquios con dos funciones | Pendiente |
+| 4 | Catálogo | **En parte:** búlgara (ficha propia), `Reverse_Flyes` y bloque `faltan` vacío. 65 ejercicios de free-exercise-db curados; el resto de la tabla 1.3, sin curar |
+| 5 | Incrementos relativos | Pendiente: siguen fijos (5 kg en polea y máquina) |
+| 6 | Rotación entre mesociclos | Pendiente |
+| 7 | e1RM con RIR | Pendiente: `E1rm` usa solo las repeticiones |
+| 8 | Orden con prioridades | Pendiente: `Traza.ORDEN_DEL_DIA` no mira la prioridad |
+| 9 y 10 | Recto femoral y parciales | Pendiente |
+| 11 y 12 | Superseries y volumen mínimo | Pendiente |
+| 13 | Deload sin semana libre | **Cumplido:** reduce carga y series, solo por estancamiento |
+| 14 | Última serie de aislamientos | Pendiente |
+
+**Por dónde empezaría (recomendación):** la 1 y la 5. Son de esfuerzo bajo, la primera corrige un recuento de volumen y la segunda evita saltos de carga imposibles. La 1 cambia las rutinas que salen, así que conviene verla junto a la revisión del fisio.

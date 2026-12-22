@@ -161,6 +161,10 @@ public abstract class SoporteSesiones extends SoporteLimitaciones {
 		// Preferencias de los ajustes del plan (V9): las tres tablas.
 		actualizar("/api/v1/planes/preferencias", cliente, Map.of("exclusiones", List.of(objetivo.idExterno()),
 				"prioritarios", List.of("pecho"), "series", Map.of(), "variedad", true)).andExpect(status().isOk());
+		// Un producto de la cesta con su precio (V17).
+		enviarAutenticado("/api/v1/dieta/productos", cliente, Map.of("nombre", "Pechuga", "gramosEnvase", 500,
+				"proteinaPor100g", 23, "carbohidratosPor100g", 0, "kcalPor100g", 110, "maximoEnvases", 14,
+				"precioCentimos", 300)).andExpect(status().isCreated());
 		// Proporciones (V15, con el consentimiento de fotos del cuerpo) y un trabajo del LLM: la explicación de un
 		// ejercicio del plan, que no necesita vision-service.
 		actualizar("/api/v1/perfil/proporciones", cliente, Map.of("proporciones", List.of(Map.of("nombre",

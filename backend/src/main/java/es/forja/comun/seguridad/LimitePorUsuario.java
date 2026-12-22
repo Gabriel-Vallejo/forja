@@ -2,6 +2,7 @@ package es.forja.comun.seguridad;
 
 import java.time.Duration;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -26,9 +27,13 @@ public class LimitePorUsuario implements HandlerInterceptor, WebMvcConfigurer {
 	static final String ACCION = "api";
 
 	private final LimitadorIntentos limitador;
+	private final int porMinuto;
 
-	public LimitePorUsuario(LimitadorIntentos limitador) {
+	/** El tope solo se cambia para el escaneo de ZAP contra un backend de usar y tirar; en producción, el de serie. */
+	public LimitePorUsuario(LimitadorIntentos limitador,
+			@Value("${forja.limite-peticiones-por-minuto:" + PETICIONES_POR_MINUTO + "}") int porMinuto) {
 		this.limitador = limitador;
+		this.porMinuto = porMinuto;
 	}
 
 	@Override
@@ -40,7 +45,7 @@ public class LimitePorUsuario implements HandlerInterceptor, WebMvcConfigurer {
 	public boolean preHandle(HttpServletRequest peticion, HttpServletResponse respuesta, Object manejador) {
 		Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
 		if (autenticacion != null && autenticacion.getPrincipal() instanceof UsuarioAutenticado usuario) {
-			limitador.exigirPorClave(ACCION, usuario.usuario().toString(), PETICIONES_POR_MINUTO,
+			limitador.exigirPorClave(ACCION, usuario.usuario().toString(), porMinuto,
 					Duration.ofMinutes(1));
 		}
 		return true;

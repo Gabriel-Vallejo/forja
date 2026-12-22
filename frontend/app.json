@@ -33,11 +33,11 @@
       "expo-sharing",
       [
         "expo-camera",
-        { "cameraPermission": "Forja usa la cámara solo para medir tus proporciones. La foto no se guarda.", "recordAudioAndroid": false, "microphonePermission": false }
+        { "cameraPermission": "Forja usa la cámara para medir tus proporciones y leer etiquetas de suplementos. La foto no se guarda.", "recordAudioAndroid": false, "microphonePermission": false }
       ],
       [
         "expo-image-picker",
-        { "photosPermission": "Forja lee solo la foto que elijas para medir tus proporciones. No se guarda.", "microphonePermission": false }
+        { "photosPermission": "Forja lee solo la foto que elijas, para tus proporciones o una etiqueta. No se guarda.", "microphonePermission": false }
       ]
     ],
     "scheme": "forja"
