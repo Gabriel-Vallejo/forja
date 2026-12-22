@@ -46,6 +46,18 @@ class VisionApiTest extends SoporteSesiones {
 	@MockitoBean
 	private ClienteVision vision;
 
+	/** El cuerpo de «Cuéntame»: el texto y las diez respuestas, todas en «no» salvo las indicadas (INV-26). */
+	private static Map<String, Object> cuerpoTexto(String texto, String... afirmativas) {
+		Map<String, Object> senales = new java.util.HashMap<>(Map.of("dolorPorZona", Map.of()));
+		SENALES.forEach(s -> senales.put(s, java.util.List.of(afirmativas).contains(s)));
+		return Map.of("texto", texto, "senales", senales);
+	}
+
+	private static final java.util.List<String> SENALES = java.util.List.of("dolorEnReposo", "dolorNocturnoQueDespierta",
+			"hormigueoOEntumecimiento", "perdidaDeFuerza", "perdidaControlEsfinteresOAnestesiaSillaDeMontar",
+			"fiebreConDolorDeEspalda", "traumatismoReciente", "perdidaDePesoSinExplicacion", "dolorToracico",
+			"mareoODesmayo");
+
 	private ResultActions imagen(String ruta, Cliente cliente, byte[] bytes) throws Exception {
 		return mvc.perform(post(ruta).header("Authorization", cliente.cabecera())
 				.contentType(MediaType.APPLICATION_OCTET_STREAM).content(bytes));
@@ -64,14 +76,15 @@ class VisionApiTest extends SoporteSesiones {
 		Cliente cliente = con("fotos_cuerpo");
 		when(vision.analizarPose(any(InputStream.class))).thenReturn(new AnalisisPose("pose-1", List.of(
 				new ProporcionMedida("femur_torso", "largo", "media"),
-				new ProporcionMedida("humero_antebrazo", "indeterminado", "baja"))));
+				new ProporcionMedida("humero_antebrazo", "largo", "media"))));
 
 		imagen(FOTO, cliente, new byte[] { 1, 2, 3 }).andExpect(status().isOk())
-				.andExpect(jsonPath("$.proporciones[1].tramo").value("indeterminado"));
+				.andExpect(jsonPath("$.proporciones.length()").value(1))
+				.andExpect(jsonPath("$.proporciones[0].nombre").value("humero_antebrazo"));
 
 		consultar(PROPORCIONES, cliente).andExpect(status().isOk())
 				.andExpect(jsonPath("$.proporciones.length()").value(1))
-				.andExpect(jsonPath("$.proporciones[0].nombre").value("femur_torso"))
+				.andExpect(jsonPath("$.proporciones[0].nombre").value("humero_antebrazo"))
 				.andExpect(jsonPath("$.proporciones[0].origen").value("foto"));
 		assertThat(contar("SELECT COUNT(*) FROM ratio_corporal WHERE datos LIKE '%femur%'")).isZero();
 	}
@@ -81,7 +94,7 @@ class VisionApiTest extends SoporteSesiones {
 		Cliente cliente = con("fotos_cuerpo");
 		when(vision.analizarPose(any(InputStream.class))).thenAnswer(llamada -> {
 			borrarRecurso(RUTA_CONSENTIMIENTOS + "/fotos_cuerpo", cliente).andExpect(status().isNoContent());
-			return new AnalisisPose("pose-1", List.of(new ProporcionMedida("femur_torso", "largo", "media")));
+			return new AnalisisPose("pose-1", List.of(new ProporcionMedida("humero_antebrazo", "largo", "media")));
 		});
 
 		imagen(FOTO, cliente, new byte[] { 1 }).andExpect(status().isForbidden());
@@ -172,6 +185,64 @@ class VisionApiTest extends SoporteSesiones {
 				.andExpect(status().isContentTooLarge());
 	}
 
+	@org.junit.jupiter.params.ParameterizedTest
+	@org.junit.jupiter.params.provider.ValueSource(strings = { "dolorEnReposo", "dolorNocturnoQueDespierta",
+			"hormigueoOEntumecimiento", "perdidaDeFuerza", "perdidaControlEsfinteresOAnestesiaSillaDeMontar",
+			"fiebreConDolorDeEspalda", "traumatismoReciente", "perdidaDePesoSinExplicacion", "dolorToracico",
+			"mareoODesmayo" })
+	@SuppressWarnings("unchecked")
+	void sinUnaDeLasDiezRespuestasEs400YNoSeMiraElTexto(String falta) throws Exception {
+		Cliente cliente = con("limitaciones");
+		Map<String, Object> cuerpo = cuerpoTexto("La rodilla me molesta");
+		((Map<String, Object>) cuerpo.get("senales")).remove(falta);
+
+		enviarAutenticado(TEXTO, cliente, cuerpo).andExpect(status().isBadRequest());
+
+		verifyNoInteractions(vision);
+		assertThat(contar("SELECT COUNT(*) FROM trabajo t JOIN usuario u ON u.id = t.usuario_id "
+				+ "WHERE u.correo = ?", cliente.correo())).isZero();
+	}
+
+	@Test
+	void sinSenalesEs400() throws Exception {
+		enviarAutenticado(TEXTO, con("limitaciones"), Map.of("texto", "La rodilla me molesta"))
+				.andExpect(status().isBadRequest());
+		verifyNoInteractions(vision);
+	}
+
+	@Test
+	void unaSenalEnLosBotonesBloqueaSinMandarElTextoYBorraLaTranscripcionAnterior() throws Exception {
+		Cliente cliente = con("limitaciones");
+		when(vision.banderas(any())).thenReturn(java.util.List.of());
+		enviarAutenticado(TEXTO, cliente, cuerpoTexto("La rodilla me molesta")).andExpect(status().isAccepted());
+		org.mockito.Mockito.clearInvocations(vision);
+
+		enviarAutenticado(TEXTO, cliente, cuerpoTexto("La rodilla me molesta", "dolorToracico"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.banderas[0].nivel").value("urgencias_hoy"))
+				.andExpect(jsonPath("$.trabajo").doesNotExist());
+
+		verifyNoInteractions(vision);
+		assertThat(contar("SELECT COUNT(*) FROM trabajo t JOIN usuario u ON u.id = t.usuario_id "
+				+ "WHERE u.correo = ?", cliente.correo())).isZero();
+		assertThat(contar("SELECT COUNT(*) FROM bloqueo_salud b JOIN usuario u ON u.id = b.usuario_id "
+				+ "WHERE u.correo = ? AND b.origen = 'banderas'", cliente.correo())).isOne();
+	}
+
+	@Test
+	void unTextoLimpioNoLevantaElBloqueoSiLosBotonesMarcanUnaSenalYSiLoLevantaTodoLimpio() throws Exception {
+		Cliente cliente = con("limitaciones");
+		when(vision.banderas(any())).thenReturn(java.util.List.of());
+		String sql = "SELECT COUNT(*) FROM bloqueo_salud b JOIN usuario u ON u.id = b.usuario_id "
+				+ "WHERE u.correo = ?";
+
+		enviarAutenticado(TEXTO, cliente, cuerpoTexto("Todo bien", "mareoODesmayo")).andExpect(status().isOk());
+		assertThat(contar(sql, cliente.correo())).isOne();
+
+		enviarAutenticado(TEXTO, cliente, cuerpoTexto("Todo bien")).andExpect(status().isAccepted());
+		assertThat(contar(sql, cliente.correo())).isZero();
+	}
+
 	@Test
 	void unTextoConBanderasBloqueaElPlanYNoEncola() throws Exception {
 		Cliente cliente = clienteConLimitaciones();
@@ -179,7 +250,7 @@ class VisionApiTest extends SoporteSesiones {
 		when(vision.banderas(anyString())).thenReturn(List.of(new BanderaTexto("dolor_toracico", "urgencias_hoy",
 				"Dolor en el pecho al hacer esfuerzo.")));
 
-		enviarAutenticado(TEXTO, cliente, Map.of("texto", "Me duele el pecho al subir escaleras"))
+		enviarAutenticado(TEXTO, cliente, cuerpoTexto("Me duele el pecho al subir escaleras"))
 				.andExpect(status().isOk()).andExpect(jsonPath("$.banderas[0].codigo").value("dolor_toracico"))
 				.andExpect(jsonPath("$.trabajo").doesNotExist());
 
@@ -198,11 +269,11 @@ class VisionApiTest extends SoporteSesiones {
 
 		String trabajo = cuerpoDe(mvc.perform(post(TEXTO).header("Authorization", cliente.cabecera())
 				.header("Idempotency-Key", "clave-0001").contentType(MediaType.APPLICATION_JSON)
-				.content(json.writeValueAsString(Map.of("texto", "La rodilla me molesta al bajar"))))
+				.content(json.writeValueAsString(cuerpoTexto("La rodilla me molesta al bajar"))))
 				.andExpect(status().isAccepted())).get("trabajo").asString();
 		String otra = cuerpoDe(mvc.perform(post(TEXTO).header("Authorization", cliente.cabecera())
 				.header("Idempotency-Key", "clave-0001").contentType(MediaType.APPLICATION_JSON)
-				.content(json.writeValueAsString(Map.of("texto", "La rodilla me molesta al bajar"))))
+				.content(json.writeValueAsString(cuerpoTexto("La rodilla me molesta al bajar"))))
 				.andExpect(status().isAccepted())).get("trabajo").asString();
 
 		assertThat(otra).isEqualTo(trabajo);
@@ -215,7 +286,7 @@ class VisionApiTest extends SoporteSesiones {
 		jdbc.sql("UPDATE consentimiento c JOIN usuario u ON u.id = c.usuario_id SET c.version_texto = 'v2' "
 				+ "WHERE u.correo = ? AND c.tipo = 'limitaciones'").param(cliente.correo()).update();
 
-		enviarAutenticado(TEXTO, cliente, Map.of("texto", "La rodilla me molesta")).andExpect(status().isForbidden());
+		enviarAutenticado(TEXTO, cliente, cuerpoTexto("La rodilla me molesta")).andExpect(status().isForbidden());
 
 		verifyNoInteractions(vision);
 	}
@@ -225,9 +296,9 @@ class VisionApiTest extends SoporteSesiones {
 		Cliente cliente = clienteConLimitaciones();
 		when(vision.banderas(anyString())).thenThrow(NO_DISPONIBLE);
 
-		enviarAutenticado(TEXTO, cliente, Map.of("texto", "algo")).andExpect(status().isServiceUnavailable());
-		enviarAutenticado(TEXTO, con(), Map.of("texto", "algo")).andExpect(status().isForbidden());
-		enviarAutenticado(TEXTO, cliente, Map.of("texto", "x".repeat(2001))).andExpect(status().isBadRequest());
-		enviarAutenticado(TEXTO, cliente, Map.of("texto", " ")).andExpect(status().isBadRequest());
+		enviarAutenticado(TEXTO, cliente, cuerpoTexto("algo")).andExpect(status().isServiceUnavailable());
+		enviarAutenticado(TEXTO, con(), cuerpoTexto("algo")).andExpect(status().isForbidden());
+		enviarAutenticado(TEXTO, cliente, cuerpoTexto("x".repeat(2001))).andExpect(status().isBadRequest());
+		enviarAutenticado(TEXTO, cliente, cuerpoTexto(" ")).andExpect(status().isBadRequest());
 	}
 }

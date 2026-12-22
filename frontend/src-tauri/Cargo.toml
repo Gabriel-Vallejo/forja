@@ -1,6 +1,6 @@
 [package]
 name = "forja-pc"
-version = "0.1.11"
+version = "0.1.12"
 edition = "2021"
 publish = false
 license = "MIT"

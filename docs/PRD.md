@@ -125,7 +125,7 @@ Pantallas del [boceto](https://claude.ai/artifact/CxhwtdbdyZYnWAj3nYoHuP) (2026-
 | RF-02 | Preguntas guiadas: zona, lado, desde cuándo, diagnóstico, restricciones de un profesional, dolor 0-10, reposo o noche, cirugías y límites por patrón | v0.1 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
 | RF-03 | Banderas rojas por palabras clave y respuestas del cribado, nunca por el LLM; el LLM puede añadir avisos, no quitarlos | v0.1 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
 | RF-04 | Perfiles que no se adaptan sin profesional (lesión medular con riesgo de disreflexia, enfermedad neuromuscular, embarazo con contraindicaciones, cardiopatía con síntomas): no se genera rutina y se explica por qué | v0.1 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
-| RF-05 | «Cuéntame» en texto libre: el LLM local extrae a un esquema cerrado (`region`, `lado`, `patron`, `tipo`, `parametro`, `estado`, `origen`, `texto_original`, con `desconocido`) | v0.2 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
+| RF-05 | «Cuéntame» en texto libre, siempre junto a las diez preguntas de alarma contestadas (hoy oculta): el LLM local extrae a un esquema cerrado (`region`, `lado`, `patron`, `tipo`, `parametro`, `estado`, `origen`, `texto_original`, con `desconocido`) | v0.2 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
 | RF-06 | Cada restricción lleva cita literal y la confirma el usuario; si algo sigue ambiguo tras una pregunta cerrada, se aplica la opción conservadora | v0.2 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
 | RF-07 | Se guarda la limitación funcional («sin carga axial»), no la patología | v0.1 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
 

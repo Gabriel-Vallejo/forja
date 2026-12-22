@@ -41,12 +41,10 @@ Son heurísticas (H) o propuestas propias (P). Ningún estudio fija un máximo r
    - ninguna holgura (volumen, frecuencia, básicos) empeora.
 3. Sin solución o sin mejora, queda el plan base.
 
-Las palancas no filtran ni excluyen. Reglas (H, «suele ir bien a gente con tus proporciones; pruébalo»):
+Las palancas no filtran ni excluyen. Las reglas de fémur/torso se retiraron (enmienda 2026-12-22, INV-13): el valor no puntúa, no se cita y la foto ya no lo guarda ni lo devuelve. Reglas (H, «suele ir bien a gente con tus proporciones; pruébalo»):
 
 | Proporción y tramo | Puntúan |
 |---|---|
-| `femur_torso` largo | `Leg_Press`, `Hack_Squat`, `Goblet_Squat` |
-| `femur_torso` corto | `Barbell_Squat` |
 | `humero_antebrazo` largo | `Dumbbell_Bench_Press` |
 | `envergadura_altura` largo | `Barbell_Deadlift` |
 | `envergadura_altura` corto | `Sumo_Deadlift` |
@@ -69,6 +67,7 @@ Las palancas no filtran ni excluyen. Reglas (H, «suele ir bien a gente con tus 
 - El LLM nunca genera rutinas, series, repeticiones, cargas ni diagnósticos, y no toca los suplementos.
 - Sin `vision-service`, las rutas de foto, etiqueta y texto libre responden 503 `vision_no_disponible` (**falla cerrado**: sin reglas de banderas no se acepta texto libre). Todo lo demás funciona igual. Sin worker GPU, los trabajos caducan y la app usa el formulario guiado y los motivos deterministas.
 - `limitaciones/texto` llama primero a las banderas. Con alguna: guarda el bloqueo (origen `texto`), no encola nada y devuelve las banderas. Una lista de perfiles que no se adaptan sin profesional (embarazo, lesión medular, enfermedad neuromuscular, cardiopatía) cuenta como bandera. La lista es P y la tiene que revisar un fisio.
+- **Preguntas con botones siempre (enmienda 2026-12-22, decisión de Gabriel, INV-26).** El texto viaja con las diez señales de alarma del cuestionario de dolor contestadas en el mismo envío; sin alguna, 400 y no se mira nada. Primero deciden los botones (bloqueo de origen `banderas`, el texto no sale del backend) y el texto solo puede añadir un bloqueo. Al bloquear se borran las transcripciones anteriores. Con todo limpio se levantan los bloqueos `banderas` y `texto`, ya con el trabajo encolado. Las respuestas no se guardan. Diseño en `docs/investigacion/diseno-cuentame.md`.
 - **Desactivado (2026-12-22, decisión de Gabriel).** «Cuéntame» no se ofrece en la app y `limitaciones/texto` responde 503 aunque haya `vision-service` (`forja.texto-libre.activo`, `false` por defecto). Se reactiva cuando las banderas reconozcan mejor las señales que ya existen, superen el lote ciego y las revise un profesional sanitario.
 
 ### 4.1 OCR
@@ -177,7 +176,7 @@ El backend **valida** el resultado contra el esquema (códigos, longitudes y cit
 | `POST /api/v1/perfil/proporciones/foto` (octet-stream) | `fotos_cuerpo` | 200 con la respuesta de pose; guarda solo tramos determinados · 422 rechazo · 503 |
 | `GET` · `PUT` · `DELETE /api/v1/perfil/proporciones` | `fotos_cuerpo` | tramos guardados, cifrados; `PUT` es la entrada manual `{"proporciones":[{"nombre","tramo"}]}` |
 | `POST /api/v1/suplementos/escaneo` (octet-stream) | `suplementos` | 200 con la respuesta del escáner; no guarda nada |
-| `POST /api/v1/limitaciones/texto` `{"texto"}` | `limitaciones` | 200 `{"banderas":[…],"trabajo":null}` · 202 `{"banderas":[],"trabajo":uuid}` · 503 |
+| `POST /api/v1/limitaciones/texto` `{"texto","senales"}` | `limitaciones` | 200 `{"banderas":[…],"trabajo":null}` · 202 `{"banderas":[],"trabajo":uuid}` · 400 · 503 |
 | `POST /api/v1/planes/actual/ejercicios/{dia}/{idExterno}/explicacion` | los de `por-que` | 202 `{"trabajo":uuid}` |
 | `GET /api/v1/trabajos/{uuid}` | dueño (si no, 404) | `{"uuid","tipo","estado","resultado":obj|null,"codigoFallo":str|null}` |
 

@@ -34,7 +34,7 @@ beforeEach(() => {
 const conFotos = (guardadas: Proporcion[] = [], cambios: Parameters<typeof apiFalsa>[0] = {}) =>
   apiFalsa({ tieneConsentimientoFotos: jest.fn().mockResolvedValue(true), proporciones: jest.fn().mockResolvedValue(guardadas), ...cambios });
 
-const FEMUR = 'Fémur frente a torso';
+const BRAZO = 'Brazo frente a antebrazo';
 const elegir = (grupo: string, opcion: RegExp) => fireEvent.press(within(screen.getByLabelText(grupo)).getByRole('radio', { name: opcion }));
 
 describe('Proporciones', () => {
@@ -53,36 +53,53 @@ describe('Proporciones', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Acepto' }));
 
     expect(api.darConsentimientoFotos).toHaveBeenCalledWith('v1');
-    expect(await screen.findByLabelText(FEMUR)).toBeOnTheScreen();
+    expect(await screen.findByLabelText(BRAZO)).toBeOnTheScreen();
   });
 
   test('elegir un tramo y guardar manda solo ese', async () => {
     const api = conFotos();
     await renderizar(<Proporciones />, api);
-    await screen.findByLabelText(FEMUR);
+    await screen.findByLabelText(BRAZO);
 
-    await elegir(FEMUR, /^Largo/);
+    await elegir(BRAZO, /^Largo/);
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
 
-    await waitFor(() => expect(api.guardarProporciones).toHaveBeenCalledWith([{ nombre: 'femur_torso', tramo: 'largo' }]));
+    await waitFor(() => expect(api.guardarProporciones).toHaveBeenCalledWith([{ nombre: 'humero_antebrazo', tramo: 'largo' }]));
   });
 
   test('tras guardar se sigue viendo la confirmación', async () => {
     await renderizar(<Proporciones />, conFotos());
-    await screen.findByLabelText(FEMUR);
+    await screen.findByLabelText(BRAZO);
 
-    await elegir(FEMUR, /^Largo/);
+    await elegir(BRAZO, /^Largo/);
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
 
     expect(await screen.findByText(/Guardado\. Cuenta la próxima vez/)).toBeOnTheScreen();
   });
 
-  test('quitar todos los tramos y guardar los borra', async () => {
+  test('no pregunta por el fémur, y guardar conserva lo que hubiera guardado', async () => {
     const api = conFotos([{ nombre: 'femur_torso', tramo: 'largo', origen: 'manual' }]);
     await renderizar(<Proporciones />, api);
-    await screen.findByLabelText(FEMUR);
+    await screen.findByLabelText(BRAZO);
+    expect(screen.queryByLabelText(/Fémur/)).toBeNull();
 
-    await elegir(FEMUR, /^Largo/);
+    await elegir(BRAZO, /^Largo/);
+    await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(() =>
+      expect(api.guardarProporciones).toHaveBeenCalledWith([
+        { nombre: 'femur_torso', tramo: 'largo' },
+        { nombre: 'humero_antebrazo', tramo: 'largo' },
+      ]),
+    );
+  });
+
+  test('quitar todos los tramos y guardar los borra', async () => {
+    const api = conFotos([{ nombre: 'humero_antebrazo', tramo: 'largo', origen: 'manual' }]);
+    await renderizar(<Proporciones />, api);
+    await screen.findByLabelText(BRAZO);
+
+    await elegir(BRAZO, /^Largo/);
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
 
     await waitFor(() => expect(api.borrarProporciones).toHaveBeenCalled());
@@ -97,7 +114,7 @@ describe('Proporciones', () => {
   });
 
   test('retirar el consentimiento pide confirmar y lo retira', async () => {
-    const api = conFotos([{ nombre: 'femur_torso', tramo: 'largo', origen: 'foto' }]);
+    const api = conFotos([{ nombre: 'humero_antebrazo', tramo: 'largo', origen: 'foto' }]);
     await renderizar(<Proporciones />, api);
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Retirar mi consentimiento' }));
@@ -108,7 +125,7 @@ describe('Proporciones', () => {
   });
 });
 
-const analisis = (tramo: string) => ({ versionModelo: 'doble', proporciones: [{ nombre: 'femur_torso', tramo, confianza: 'media' }] });
+const analisis = (tramo: string) => ({ versionModelo: 'doble', proporciones: [{ nombre: 'humero_antebrazo', tramo, confianza: 'media' }] });
 const subir = async (api: ReturnType<typeof apiFalsa>) => {
   await renderizar(<Proporciones />, api);
   await fireEvent.press(await screen.findByRole('button', { name: 'Subir foto' }));
@@ -120,7 +137,7 @@ describe('Foto de proporciones', () => {
 
     await subir(api);
 
-    expect(await screen.findByText('Fémur frente a torso: largo (confianza media)')).toBeOnTheScreen();
+    expect(await screen.findByText('Brazo frente a antebrazo: largo (confianza media)')).toBeOnTheScreen();
   });
 
   test('uno indeterminado lo dice y deja ponerlo a mano', async () => {
@@ -128,7 +145,7 @@ describe('Foto de proporciones', () => {
 
     await subir(api);
 
-    expect(await screen.findByText('Fémur frente a torso: no se ve claro. Repite la foto o ponlo a mano abajo.')).toBeOnTheScreen();
+    expect(await screen.findByText('Brazo frente a antebrazo: no se ve claro. Repite la foto o ponlo a mano abajo.')).toBeOnTheScreen();
   });
 
   test.each([
@@ -140,7 +157,7 @@ describe('Foto de proporciones', () => {
     await subir(api);
 
     expect(await screen.findByText(mensaje)).toBeOnTheScreen();
-    expect(screen.getByLabelText(FEMUR)).toBeOnTheScreen();
+    expect(screen.getByLabelText(BRAZO)).toBeOnTheScreen();
   });
 
   test('cancelar la galería no manda nada', async () => {
