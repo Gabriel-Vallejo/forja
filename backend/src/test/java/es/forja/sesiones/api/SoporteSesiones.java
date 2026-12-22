@@ -168,7 +168,7 @@ public abstract class SoporteSesiones extends SoporteLimitaciones {
 		// Proporciones (V15, con el consentimiento de fotos del cuerpo) y un trabajo del LLM: la explicación de un
 		// ejercicio del plan, que no necesita vision-service.
 		actualizar("/api/v1/perfil/proporciones", cliente, Map.of("proporciones", List.of(Map.of("nombre",
-				"femur_torso", "tramo", "largo")))).andExpect(status().isOk());
+				"humero_antebrazo", "tramo", "largo")))).andExpect(status().isOk());
 		enviarAutenticado(RUTA_PLAN_ACTUAL + "/ejercicios/1/" + objetivos(planActual(cliente)).get(0).idExterno()
 				+ "/explicacion", cliente, Map.of()).andExpect(status().isAccepted());
 		// Al final: con una bandera roja activa ya no se genera el plan. Deja un bloqueo guardado.

@@ -73,7 +73,10 @@ public class ServicioProporciones {
 		return leer(exigir(usuario), usuario);
 	}
 
-	/** Entrada manual: reemplaza todos los tramos. Nombre y tramo, de la lista cerrada; sin repetir proporción. */
+	/**
+	 * Entrada manual: reemplaza todos los tramos. Nombre y tramo, de la lista cerrada; sin repetir proporción. Fémur/torso
+	 * ya no decide nada (INV-13): lo que llegue se ignora y el que hubiera se queda como estaba.
+	 */
 	public ProporcionesGuardadas guardarManual(UUID usuario, SolicitudProporciones solicitud) {
 		long usuarioId = exigir(usuario);
 		Map<Proporcion, ProporcionGuardada> nuevas = new EnumMap<>(Proporcion.class);
@@ -86,6 +89,10 @@ public class ServicioProporciones {
 				throw ErrorNegocio.datosNoValidos("Hay una proporción repetida.");
 			}
 		}
+		nuevas.remove(Proporcion.FEMUR_TORSO);
+		leer(usuarioId, usuario).proporciones().stream()
+				.filter(g -> Proporcion.FEMUR_TORSO.codigo().equals(g.nombre()))
+				.forEach(g -> nuevas.put(Proporcion.FEMUR_TORSO, g));
 		return escribir(usuarioId, usuario, new ProporcionesGuardadas(List.copyOf(nuevas.values())));
 	}
 

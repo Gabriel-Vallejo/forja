@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { mensajeDeError } from '../api/errores';
-import { type NombreProporcion, type Proporcion, PROPORCIONES, type TramoProporcion } from '../api/esquemas';
+import { type NombreProporcion, type Proporcion, type TramoProporcion } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { ConConsulta } from '../componentes/ConConsulta';
@@ -20,7 +20,7 @@ type Elegidos = Partial<Record<NombreProporcion, TramoProporcion>>;
 function Formulario({ guardadas, guardar }: { guardadas: Proporcion[]; guardar: ReturnType<typeof useGuardarProporciones> }) {
   const [elegidos, setElegidos] = useState<Elegidos>(() => Object.fromEntries(guardadas.map((p) => [p.nombre, p.tramo])));
   const enviar = () =>
-    guardar.mutate(PROPORCIONES.flatMap((nombre) => {
+    guardar.mutate(VIGENTES.flatMap((nombre) => {
       const tramo = elegidos[nombre];
       return tramo ? [{ nombre, tramo }] : [];
     }));
