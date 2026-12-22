@@ -3,6 +3,7 @@
 ## [Sin publicar]
 
 ## [0.1.12] - sin publicar
+- Si usas una versión vieja de la app y el texto de un permiso ha cambiado, el mensaje te pide actualizarla.
 - El tramo de fémur y torso que ya tuvieras guardado se conserva sin usarse, y el servidor no admite uno nuevo.
 - La dieta enseña tu gasto diario como un rango, calculado con las ecuaciones de NASEM 2023.
 - En la racha ves cuántos días has entrenado frente a los previstos en las últimas semanas completas. Se calcula en tu móvil con lo que ya había.
