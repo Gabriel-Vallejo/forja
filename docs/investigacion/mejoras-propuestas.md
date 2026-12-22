@@ -11,13 +11,12 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 | **C. Con profesional sanitario** | INV-18 a INV-21 | Gabriel y un profesional |
 | **D. Con datos reales** | INV-22, INV-23 | Gabriel, con consentimientos |
 
-**Estado a 2026-12-22, 14:00 UTC.** Nada de esto está fusionado; las ramas son del thread de desarrollo.
+**Estado a 2026-12-22, 14:30 UTC.** Nada de esto está fusionado; las ramas son del thread de desarrollo.
 
 | Propuesta | Estado |
 |---|---|
 | INV-01, INV-02, INV-03 | Implementadas en el PR 6 |
-| INV-09, INV-11 | Implementadas en el PR 6 y medidas en [seguimiento.md](seguimiento.md) |
-| INV-10 | Aprobada por Gabriel, en desarrollo |
+| INV-09, INV-10, INV-11 | Implementadas en el PR 6 y medidas en [seguimiento.md](seguimiento.md) |
 | INV-04 | Pendiente. Es condición para mostrar «Cuéntame» |
 | Resto | Sin empezar |
 

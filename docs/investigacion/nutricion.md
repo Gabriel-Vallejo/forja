@@ -2,6 +2,8 @@
 
 Consulta: 2026-12-22 · Método común, niveles de evidencia y fuentes que no se pudieron leer: [metodologia-y-fuentes.md](metodologia-y-fuentes.md) · Propuestas: [mejoras-propuestas.md](mejoras-propuestas.md)
 
+Resultado tras aplicar el arreglo: [seguimiento.md](seguimiento.md)
+
 ## 1. Resumen ejecutivo
 - **El gasto «sedentario» sale unas 430-550 kcal más bajo que con las ecuaciones de NASEM 2023** (−21 %), en los 75 perfiles sintéticos probados por sexo. En actividad alta y muy alta la diferencia es de −2 % o menos.
 - El problema no es Mifflin, que sigue siendo una elección razonable. Es el factor 1,2.
