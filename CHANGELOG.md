@@ -6,6 +6,7 @@
 - Sentadillas, prensa, zancadas y hip thrust ya no cuentan series de isquiotibiales. Regenera tu plan para notarlo.
 - Si el siguiente salto de peso es demasiado grande para tu carga, se te piden antes más repeticiones.
 - El escáner usa la lista antidopaje de 2027 (BOE-A-2026-26479).
+- Las proporciones ya no preguntan ni usan el fémur frente al torso: no hay ciencia que respalde esa regla. Regenera tu plan para notarlo.
 - El escáner avisa cuando la lista de sustancias cargada ya no está vigente.
 - «Cuéntame» queda oculto hasta que reconozca mejor las señales de alarma y lo revise un profesional sanitario. Para añadir una limitación, usa el formulario.
 - La app indica que las respuestas de «Explícamelo» son de una IA.

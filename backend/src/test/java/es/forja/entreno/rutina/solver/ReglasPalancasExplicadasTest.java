@@ -24,8 +24,8 @@ import es.forja.restricciones.modelo.Patron;
 /** El «por qué» explica la palanca con el texto y el nivel del ADR 0010 §2, y la traza guardada no la guarda. */
 class ReglasPalancasExplicadasTest {
 
-	private static final EjercicioRutina PRENSA = new EjercicioRutina(new EjercicioCandidato("Leg_Press", "Prensa",
-			Patron.SENTADILLA, Set.of(), false, false, Agarre.NINGUNO, false, "sentadilla", RangoMovimiento.REDUCIDO,
+	private static final EjercicioRutina PRENSA = new EjercicioRutina(new EjercicioCandidato("Sumo_Deadlift", "Peso muerto sumo",
+			Patron.BISAGRA, Set.of(), false, false, Agarre.NINGUNO, false, "sentadilla", RangoMovimiento.REDUCIDO,
 			"maquina", true), true, true, false, "Máquina", Map.of("cuadriceps", 2));
 
 	private static Contexto contexto(Map<Proporcion, TramoProporcion> proporciones) {
@@ -33,13 +33,13 @@ class ReglasPalancasExplicadasTest {
 	}
 
 	@Test
-	void conFemurLargoLaRazonDiceQueSueleIrBienYEsNivelH() {
+	void conEnvergaduraCortaLaRazonDiceQueSueleIrBienYEsNivelH() {
 		List<Razon> razones = ReglasExplicadas.porQue(ConfiguracionDePrueba.estandar(),
-				contexto(Map.of(Proporcion.FEMUR_TORSO, TramoProporcion.LARGO)));
+				contexto(Map.of(Proporcion.ENVERGADURA_ALTURA, TramoProporcion.CORTO)));
 
 		assertThat(razones).anySatisfy(r -> {
 			assertThat(r.codigo()).isEqualTo(ReglasExplicadas.PALANCAS);
-			assertThat(r.texto()).isEqualTo("Con tramo largo en fémur/torso: suele ir bien a gente con tus "
+			assertThat(r.texto()).isEqualTo("Con tramo corto en envergadura/altura: suele ir bien a gente con tus "
 					+ "proporciones; pruébalo.");
 			assertThat(r.nivel()).isEqualTo("H");
 		});

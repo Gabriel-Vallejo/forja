@@ -41,12 +41,10 @@ Son heurísticas (H) o propuestas propias (P). Ningún estudio fija un máximo r
    - ninguna holgura (volumen, frecuencia, básicos) empeora.
 3. Sin solución o sin mejora, queda el plan base.
 
-Las palancas no filtran ni excluyen. Reglas (H, «suele ir bien a gente con tus proporciones; pruébalo»):
+Las palancas no filtran ni excluyen. Las reglas de fémur/torso se retiraron (enmienda 2026-12-22, INV-13): el valor no puntúa, no se cita y la foto ya no lo guarda ni lo devuelve. Reglas (H, «suele ir bien a gente con tus proporciones; pruébalo»):
 
 | Proporción y tramo | Puntúan |
 |---|---|
-| `femur_torso` largo | `Leg_Press`, `Hack_Squat`, `Goblet_Squat` |
-| `femur_torso` corto | `Barbell_Squat` |
 | `humero_antebrazo` largo | `Dumbbell_Bench_Press` |
 | `envergadura_altura` largo | `Barbell_Deadlift` |
 | `envergadura_altura` corto | `Sumo_Deadlift` |
