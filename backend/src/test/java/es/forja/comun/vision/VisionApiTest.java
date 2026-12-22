@@ -1,5 +1,11 @@
 package es.forja.comun.vision;
 
+import java.time.Instant;
+import org.springframework.beans.factory.annotation.Autowired;
+import es.forja.entreno.proporciones.repositorio.ProporcionesRepositorio;
+import es.forja.cuenta.repositorio.UsuarioRepositorio;
+import es.forja.cuenta.modelo.Usuario;
+import es.forja.comun.cifrado.Cifrador;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -133,6 +139,42 @@ class VisionApiTest extends SoporteSesiones {
 		borrarRecurso(RUTA_CONSENTIMIENTOS + "/fotos_cuerpo", cliente).andExpect(status().isNoContent());
 		assertThat(contar("SELECT COUNT(*) FROM ratio_corporal r JOIN usuario u ON u.id = r.usuario_id "
 				+ "WHERE u.correo = ?", cliente.correo())).isZero();
+	}
+
+	@Autowired
+	private UsuarioRepositorio usuarios;
+
+	@Autowired
+	private ProporcionesRepositorio tramos;
+
+	@Autowired
+	private Cifrador cifrador;
+
+	@Test
+	void femurTorsoNoSeGuardaYElQueYaHabiaSeConserva() throws Exception {
+		Cliente nuevo = con("fotos_cuerpo");
+		Map<String, Object> envio = Map.of("proporciones", List.of(Map.of("nombre", "femur_torso", "tramo", "corto"),
+				Map.of("nombre", "envergadura_altura", "tramo", "medio")));
+
+		actualizar(PROPORCIONES, nuevo, envio).andExpect(status().isOk())
+				.andExpect(jsonPath("$.proporciones.length()").value(1))
+				.andExpect(jsonPath("$.proporciones[0].nombre").value("envergadura_altura"));
+
+		// Un dato de antes de INV-13: sigue tal cual, lo mande la app o no.
+		Cliente antiguo = con("fotos_cuerpo");
+		Usuario u = usuarios.porCorreo(antiguo.correo()).orElseThrow();
+		tramos.guardar(u.id(), cifrador.cifrar(ProporcionesRepositorio.TABLA, ProporcionesRepositorio.COLUMNA_DATOS,
+				u.uuid(), "{\"proporciones\":[{\"nombre\":\"femur_torso\",\"tramo\":\"largo\",\"origen\":\"manual\"}]}"
+						.getBytes(java.nio.charset.StandardCharsets.UTF_8)), Instant.now());
+
+		actualizar(PROPORCIONES, antiguo, envio).andExpect(status().isOk());
+		actualizar(PROPORCIONES, antiguo, Map.of("proporciones", List.of())).andExpect(status().isOk())
+				.andExpect(jsonPath("$.proporciones.length()").value(1))
+				.andExpect(jsonPath("$.proporciones[0].nombre").value("femur_torso"))
+				.andExpect(jsonPath("$.proporciones[0].tramo").value("largo"))
+				.andExpect(jsonPath("$.proporciones[0].origen").value("manual"));
+		borrarRecurso(PROPORCIONES, antiguo).andExpect(status().isNoContent());
+		consultar(PROPORCIONES, antiguo).andExpect(jsonPath("$.proporciones.length()").value(0));
 	}
 
 	@Test
