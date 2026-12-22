@@ -73,6 +73,26 @@ describe('sincronización en la app', () => {
     expect(invalidar).toHaveBeenCalledWith({ queryKey: CLAVE_PLAN_ACTUAL });
   });
 
+  test.each<[string, () => Promise<boolean>, number | null]>([
+    ['sin consentimiento de limitaciones, el dolor se borra del móvil y no se manda', async () => false, null],
+    ['con consentimiento se manda', async () => true, 6],
+    ['si no se puede preguntar, no se borra nada', () => Promise.reject(new ErrorApi(0, 'sin red')), 6],
+  ])('%s', async (_nombre, consentimiento, esperado) => {
+    const almacen = crearAlmacenMemoria();
+    const outbox = crearOutbox({ almacen, usuarioActual: async () => USUARIO_ID });
+    const { uuid } = await outbox.empezarSesion();
+    await outbox.registrarSerie(uuid, { ...SERIE, dolor: 6 });
+    await outbox.cerrarSesion(uuid);
+    const { api, envoltorio } = montar({ almacen, api: apiFalsa({ tieneConsentimientoLimitaciones: jest.fn(consentimiento) }) });
+
+    await renderHook(() => useSincronizacion(), { wrapper: envoltorio });
+
+    await waitFor(() => expect(api.guardarSesion).toHaveBeenCalledTimes(1));
+    const enviada = jest.mocked(api.guardarSesion).mock.calls[0]![1].series[0]!;
+    expect(enviada.dolor ?? null).toBe(esperado);
+    expect((await almacen.listarSeries(uuid))[0]!.dolor).toBe(esperado);
+  });
+
   test('mientras se abre la base local dice que está abriendo', async () => {
     let abrir: (a: AlmacenRegistro | null) => void = () => undefined;
     const { envoltorio } = montar();

@@ -15,7 +15,8 @@ interface ValorSesion {
   aviso: string | null;
   api: ApiForja;
   entrar(credenciales: Credenciales): Promise<void>;
-  salir(): Promise<void>;
+  /** Cierra la sesión. `limpiarLocal` corre aunque falle la red, antes de salir, con el usuario que sale. */
+  salir(limpiarLocal?: (usuario: string | null) => Promise<void>): Promise<void>;
   /**
    * Borra la cuenta (pide la contraseña al backend) y sale. `limpiarLocal` corre tras borrar y recibe el usuario, que
    * hay que leer antes porque al borrar la sesión local ya no hay token de donde sacarlo. Si falla, se sale igual.
@@ -69,13 +70,21 @@ export function ProveedorSesion({ api, children }: PropsProveedorSesion) {
     [api],
   );
 
-  const salir = useCallback(async () => {
-    try {
-      await api.cerrarSesion();
-    } finally {
-      olvidar();
-    }
-  }, [api, olvidar]);
+  const salir = useCallback(
+    async (limpiarLocal?: (usuario: string | null) => Promise<void>) => {
+      const usuario = await api.usuarioActual().catch(() => null);
+      try {
+        await api.cerrarSesion();
+      } finally {
+        try {
+          await limpiarLocal?.(usuario);
+        } finally {
+          olvidar();
+        }
+      }
+    },
+    [api, olvidar],
+  );
 
   const borrarCuenta = useCallback(
     async (contrasena: string, limpiarLocal?: (usuario: string | null) => Promise<void>) => {

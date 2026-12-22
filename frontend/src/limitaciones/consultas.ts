@@ -2,7 +2,9 @@
 // de la caché, que `ProveedorSesion` vacía al cerrar sesión; nada va a almacenamiento local.
 import { type QueryClient, useQuery } from '@tanstack/react-query';
 
+import { CLAVE_PLAN_ACTUAL } from '../plan/plan';
 import { CLAVE_CONSENTIMIENTOS } from '../privacidad/claves';
+import type { Outbox } from '../registro/outbox';
 import { useSesion } from '../sesion/sesion';
 
 export const CLAVE_LIMITACIONES = ['limitaciones'] as const;
@@ -16,9 +18,14 @@ const CLAVE_PREGUNTAS = [...CLAVE_LIMITACIONES, 'preguntas'] as const;
  * Tras retirar el consentimiento de limitaciones el backend borra restricciones, bloqueo y dolor guardado (RF-46):
  * lo mismo en la caché, para no enseñar datos que ya no existen.
  */
-/** Con `outbox` (solo en el móvil) borra también el dolor de las series guardadas en el móvil. */
-export async function olvidarLimitaciones(consultas: QueryClient, outbox?: { olvidarDolor(): Promise<void> } | null): Promise<void> {
+/**
+ * Con `outbox` (solo en el móvil) borra también el dolor de las series y el plan guardado, que nombra los ejercicios
+ * que las limitaciones dejaban fuera. El plan se vuelve a pedir enseguida, ya sin ellas.
+ */
+export async function olvidarLimitaciones(consultas: QueryClient, outbox?: Pick<Outbox, 'olvidarDolor' | 'guardarPlan'> | null): Promise<void> {
   await outbox?.olvidarDolor();
+  await outbox?.guardarPlan(null);
+  void consultas.resetQueries({ queryKey: CLAVE_PLAN_ACTUAL });
   consultas.setQueryData(CLAVE_CONSENTIMIENTO, false);
   consultas.removeQueries({ queryKey: CLAVE_RESTRICCIONES });
   consultas.removeQueries({ queryKey: CLAVE_EFECTO });

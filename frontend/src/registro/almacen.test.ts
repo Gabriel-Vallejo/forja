@@ -1,5 +1,9 @@
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import { baseSqliteEnMemoria } from '../pruebas/sqliteNode';
-import { type AlmacenRegistro, borrarDatosDeUsuario, type SerieLocal, type SesionLocal } from './almacen';
+import { type AlmacenRegistro, borrarDatosDeUsuario, borrarLoYaEnviado, type SerieLocal, type SesionLocal } from './almacen';
 import { crearAlmacenMemoria } from './almacenMemoria';
 import { crearAlmacenSqlite } from './almacenSqlite';
 import { migrar, MIGRACIONES } from './migraciones';
@@ -182,6 +186,18 @@ describe.each(implementaciones)('almacén del registro %s', (_nombre, crear) => 
     expect(await almacen.leerPlan(B)).not.toBeNull();
   });
 
+  test('al cerrar sesión se van las confirmadas y el plan, y queda lo que falta por enviar', async () => {
+    await almacen.insertarSesion(sesion('hecha', { estado: 'confirmada', confirmadaEn: 1 }));
+    await almacen.insertarSesion(sesion('pendiente', { estado: 'pendiente' }));
+    await almacen.insertarSesion(sesion('ajena', { usuario: B, estado: 'confirmada', confirmadaEn: 1 }));
+    await almacen.guardarPlan({ usuario: A, planUuid: 'pa', json: '{}', guardadoEn: 1 });
+
+    await borrarLoYaEnviado(almacen, A);
+
+    expect((await almacen.listarSesiones()).map((s) => s.uuid)).toEqual(['pendiente', 'ajena']);
+    expect(await almacen.leerPlan(A)).toBeNull();
+  });
+
   test('olvidar el dolor de un usuario lo deja vacío en sus series y no toca lo demás ni a otros', async () => {
     await almacen.insertarSesion(sesion('a1', { estado: 'pendiente' }));
     await almacen.insertarSesion(sesion('b1', { usuario: B }));
@@ -247,4 +263,24 @@ describe('migraciones', () => {
 
     expect(await base.getFirstAsync('PRAGMA user_version', [])).toEqual({ user_version: MIGRACIONES.length });
   });
+});
+
+// El borrado tiene que notarse en el archivo, no solo en las consultas: SQLite deja el contenido en huecos libres y en el WAL.
+test('el dolor olvidado y lo borrado no dejan rastro en los archivos de la base', async () => {
+  const carpeta = mkdtempSync(join(tmpdir(), 'forja-'));
+  const ruta = join(carpeta, 'registro.db');
+  const enDisco = () => [ruta, `${ruta}-wal`].filter((r) => existsSync(r)).map((r) => readFileSync(r).toString('latin1')).join('');
+  try {
+    const almacen = await crearAlmacenSqlite(baseSqliteEnMemoria(ruta));
+    await almacen.insertarSesion(sesion('sesion-secreta', { estado: 'confirmada' }));
+    await almacen.insertarSerie(serie('serie-secreta', 'sesion-secreta', { ejercicio: 'ejercicio-secreto' }));
+    await almacen.guardarPlan({ usuario: A, planUuid: 'p', json: '{"retirados":["plan-secreto"]}', guardadoEn: 1 });
+    expect(enDisco()).toContain('ejercicio-secreto');
+
+    await borrarDatosDeUsuario(almacen, A);
+
+    expect(enDisco()).not.toMatch(/secret[oa]/);
+  } finally {
+    rmSync(carpeta, { recursive: true, force: true });
+  }
 });
