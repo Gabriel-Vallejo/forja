@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import es.forja.restricciones.modelo.Origen;
+import es.forja.restricciones.modelo.Region;
 import es.forja.restricciones.modelo.Restriccion;
 import es.forja.restricciones.modelo.TipoRestriccion;
 
@@ -17,10 +18,15 @@ final class Reglas {
 	private Reglas() {
 	}
 
-	/** La restricción nombra al ejercicio: su patrón, una región que carga, o las dos si dice ambas. */
+	/**
+	 * La restricción nombra al ejercicio: su patrón, una región que carga, o las dos si dice ambas. «Sin trabajo por
+	 * encima de la cabeza» en el hombro nombra además a todo lo que se hace así, aunque el catálogo no le ponga hombro.
+	 */
 	static boolean aplica(Restriccion r, EjercicioCandidato e) {
 		boolean porPatron = r.patron() == null || r.patron() == e.patron();
-		boolean porRegion = r.region() == null || e.regiones().contains(r.region());
+		boolean porRegion = r.region() == null || e.regiones().contains(r.region())
+				|| (r.tipo() == TipoRestriccion.SIN_POR_ENCIMA_CABEZA && r.region() == Region.HOMBRO
+						&& e.porEncimaCabeza());
 		return porPatron && porRegion;
 	}
 
