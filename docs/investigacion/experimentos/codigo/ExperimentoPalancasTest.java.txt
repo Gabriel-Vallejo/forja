@@ -1,0 +1,73 @@
+package es.forja.entreno.rutina.solver;
+
+import java.util.*;
+import java.util.stream.*;
+import org.junit.jupiter.api.Test;
+import es.forja.entreno.proporciones.modelo.*;
+import es.forja.entreno.rutina.modelo.*;
+import es.forja.restricciones.filtro.*;
+import es.forja.restricciones.modelo.*;
+
+class ExperimentoPalancasTest {
+	static CatalogoRutina leer() {
+		try {
+			Map<String, String> nombres = new TreeMap<>();
+			List<EjercicioRutina> l = new ArrayList<>();
+			for (String linea : java.nio.file.Files.readAllLines(java.nio.file.Path.of("/tmp/catalogo.tsv"))) {
+				String[] c = linea.split("\t", -1);
+				Map<String, Integer> m = new LinkedHashMap<>();
+				for (String x : c[16].split(",")) if (!x.isEmpty()) m.put(x, 1);
+				for (String x : c[15].split(",")) if (!x.isEmpty()) m.put(x, 2);
+				m.keySet().forEach(k -> nombres.put(k, k));
+				Set<Region> r = new HashSet<>();
+				for (String x : c[3].split(",")) if (!x.isEmpty()) r.add(Region.desdeCodigo(x));
+				var cand = new EjercicioCandidato(c[0], c[1], Patron.desdeCodigo(c[2]), r, c[4].equals("True"), c[5].equals("True"),
+						Agarre.valueOf(c[6].toUpperCase()), c[7].equals("True"), c[8], RangoMovimiento.valueOf(c[9].toUpperCase()), c[10], true);
+				l.add(new EjercicioRutina(cand, c[11].equals("True"), c[12].equals("compuesto"), c[13].equals("True"), c[10], m, c[14].equals("unilateral")));
+			}
+			return new CatalogoRutina(l, nombres);
+		} catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+	}
+
+
+	static Map<String, Integer> series(PlanRutina p) {
+		Map<String, Integer> m = new TreeMap<>();
+		p.dias().forEach(d -> d.ejercicios().forEach(e -> m.merge(e.idExterno(), e.series(), Integer::sum)));
+		return m;
+	}
+
+	@Test
+	void porEncima() {
+		for (Region g : new Region[] { Region.HOMBRO }) {
+			var r = new Restriccion(g, Lado.IZQUIERDO, null, TipoRestriccion.SIN_POR_ENCIMA_CABEZA, null, Estado.ACTUAL, Origen.USUARIO, null);
+			for (var e : leer().ejercicios()) if (e.candidato().porEncimaCabeza())
+				System.out.println("ENC;" + e.candidato().nombre() + ";" + (FiltroRestricciones.cumple(e.candidato(), List.of(r)) ? "PERMITIDO" : "fuera"));
+		}
+	}
+
+	@Test
+	void palancas() {
+		Set<String> gim = Set.of("barra", "mancuerna", "maquina", "polea", "peso_corporal", "kettlebell", "banda", "barra_ez", "balon_medicinal", "fitball", "rodillo", "otro");
+		var cat = leer();
+		int resto = 0; // 0: sesiones de 45 min; 1: de 60
+		int n = 0;
+		for (int dias = 2; dias <= 6; dias++) for (int min : new int[] { 45, 60 }) {
+			if (n++ % 2 != resto) continue;
+			long t0 = System.currentTimeMillis();
+			Map<String, Map<String, Integer>> sal = new LinkedHashMap<>();
+			for (TramoProporcion t : new TramoProporcion[] { TramoProporcion.MEDIO, TramoProporcion.LARGO, TramoProporcion.CORTO }) {
+				var e = new EntradaRutina(dias, min, gim, Set.of(), List.of(), 2, List.of()).conProporciones(Map.of(Proporcion.FEMUR_TORSO, t));
+				sal.put(t.codigo(), series(new GeneradorRutina(ConfiguracionDePrueba.estandar()).generar(cat, e)));
+			}
+			var base = sal.get("medio");
+			for (String t : List.of("largo", "corto")) {
+				var o = sal.get(t);
+				Set<String> nuevos = new TreeSet<>(o.keySet()); nuevos.removeAll(base.keySet());
+				int regla = 0, antes = 0;
+				for (String id : t.equals("largo") ? List.of("Leg_Press", "Hack_Squat", "Goblet_Squat") : List.of("Barbell_Squat")) { regla += o.getOrDefault(id, 0); antes += base.getOrDefault(id, 0); }
+				System.out.println("PAL;" + dias + ";" + min + ";" + t + ";" + (o.equals(base) ? "igual" : "cambia") + ";" + nuevos.size() + ";" + antes + ";" + regla);
+			}
+			System.out.println("T " + (System.currentTimeMillis() - t0) / 1000);
+		}
+	}
+}

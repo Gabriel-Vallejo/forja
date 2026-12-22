@@ -1,6 +1,6 @@
 # Diseño de INV-26: preguntas obligatorias en «Cuéntame»
 
-**Estado:** propuesta de diseño, 2026-12-22. Gabriel eligió este camino ese día. No hay código: lo implementa desarrollo. «Cuéntame» sigue oculta y desactivada, y este documento no autoriza a activarla.
+**Estado:** propuesta de diseño, 2026-12-22. Gabriel eligió este camino ese día. Desarrollo lo ha implementado en el PR 15, sin fusionar. «Cuéntame» sigue oculta y desactivada, y este documento no autoriza a activarla.
 
 ## El problema
 Hoy el texto libre decide solo si hay una señal de alarma. Si la lista de palabras no la reconoce, el texto pasa al modelo y la persona recibe propuestas. En el lote ciego reconoce 23 de 44 ([I-04](seguimiento.md)): las otras 21 habrían seguido adelante.
