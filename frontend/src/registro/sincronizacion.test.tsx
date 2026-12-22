@@ -73,6 +73,51 @@ describe('sincronización en la app', () => {
     expect(invalidar).toHaveBeenCalledWith({ queryKey: CLAVE_PLAN_ACTUAL });
   });
 
+  test.each<[string, () => Promise<boolean>, number | null]>([
+    ['sin consentimiento de limitaciones, el dolor se borra del móvil y no se manda', async () => false, null],
+    ['con consentimiento se manda', async () => true, 6],
+  ])('%s', async (_nombre, consentimiento, esperado) => {
+    const almacen = crearAlmacenMemoria();
+    const outbox = crearOutbox({ almacen, usuarioActual: async () => USUARIO_ID });
+    const { uuid } = await outbox.empezarSesion();
+    await outbox.registrarSerie(uuid, { ...SERIE, dolor: 6 });
+    await outbox.cerrarSesion(uuid);
+    const { api, envoltorio } = montar({ almacen, api: apiFalsa({ tieneConsentimientoLimitaciones: jest.fn(consentimiento) }) });
+
+    await renderHook(() => useSincronizacion(), { wrapper: envoltorio });
+
+    await waitFor(() => expect(api.guardarSesion).toHaveBeenCalledTimes(1));
+    const enviada = jest.mocked(api.guardarSesion).mock.calls[0]![1].series[0]!;
+    expect(enviada.dolor ?? null).toBe(esperado);
+    expect((await almacen.listarSeries(uuid))[0]!.dolor).toBe(esperado);
+  });
+
+  test('si no se puede comprobar el consentimiento, el dolor ni se envía ni se borra; se envía al comprobarlo', async () => {
+    const almacen = crearAlmacenMemoria();
+    const sinDolor = await sesionPendiente(almacen);
+    const outbox = crearOutbox({ almacen, usuarioActual: async () => USUARIO_ID });
+    const { uuid: conDolor } = await outbox.empezarSesion();
+    await outbox.registrarSerie(conDolor, { ...SERIE, dolor: 6 });
+    await outbox.cerrarSesion(conDolor);
+    const consentimiento = jest.fn().mockRejectedValueOnce(new ErrorApi(503, 'no disponible')).mockResolvedValue(true);
+    const { api, envoltorio, red } = montar({ almacen, api: apiFalsa({ tieneConsentimientoLimitaciones: consentimiento }) });
+
+    const { result } = await renderHook(() => useSincronizacion(), { wrapper: envoltorio });
+
+    // El entreno sin dolor sale igual; el que lo lleva espera, entero, en el móvil.
+    await waitFor(() => expect(result.current.contadores).toEqual({ pendientes: 1, rechazadas: 0 }));
+    expect(jest.mocked(api.guardarSesion).mock.calls.map(([uuid]) => uuid)).toEqual([sinDolor]);
+    expect((await almacen.listarSeries(conDolor))[0]!.dolor).toBe(6);
+
+    await red(false);
+    await red(true);
+
+    await waitFor(() => expect(result.current.contadores.pendientes).toBe(0));
+    const [uuid, enviada] = jest.mocked(api.guardarSesion).mock.calls[1]!;
+    expect(uuid).toBe(conDolor);
+    expect(enviada.series[0]!.dolor).toBe(6);
+  });
+
   test('mientras se abre la base local dice que está abriendo', async () => {
     let abrir: (a: AlmacenRegistro | null) => void = () => undefined;
     const { envoltorio } = montar();

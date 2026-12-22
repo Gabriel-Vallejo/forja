@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import es.forja.restricciones.api.SoporteLimitaciones;
 
@@ -40,14 +42,15 @@ class ConsentimientosApiTest extends SoporteLimitaciones {
 				.andExpect(jsonPath("$[0].dadoEn").isNotEmpty());
 	}
 
-	@Test
-	void elDeLimitacionesVaPorLaV3YConElTextoViejoNoVale() throws Exception {
+	@ParameterizedTest
+	@ValueSource(strings = {"v2", "v3"})
+	void elDeLimitacionesVaPorLaV4YConUnTextoViejoNoVale(String vieja) throws Exception {
 		Cliente cliente = cuentaConSesion("Pixel");
 
-		enviarAutenticado(RUTA_CONSENTIMIENTOS, cliente, Map.of("tipo", "limitaciones", "versionTexto", "v2"))
+		enviarAutenticado(RUTA_CONSENTIMIENTOS, cliente, Map.of("tipo", "limitaciones", "versionTexto", vieja))
 				.andExpect(status().isConflict());
 		darConsentimiento(cliente, "limitaciones").andExpect(status().isOk())
-				.andExpect(jsonPath("$.versionTexto").value("v3"));
+				.andExpect(jsonPath("$.versionTexto").value("v4"));
 	}
 
 	@Test

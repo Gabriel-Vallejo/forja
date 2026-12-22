@@ -3,8 +3,9 @@ import { DatabaseSync } from 'node:sqlite';
 
 import type { BaseSqlite } from '../registro/migraciones';
 
-export function baseSqliteEnMemoria(): BaseSqlite {
-  const base = new DatabaseSync(':memory:');
+/** En memoria o, con `ruta`, en un archivo (para mirar qué queda en disco). */
+export function baseSqliteEnMemoria(ruta = ':memory:'): BaseSqlite {
+  const base = new DatabaseSync(ruta);
   const sinPrototipo = <T>(fila: unknown) => (fila ? ({ ...(fila as object) } as T) : null);
   return {
     async execAsync(sql) {

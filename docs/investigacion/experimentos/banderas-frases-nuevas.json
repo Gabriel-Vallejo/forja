@@ -1,0 +1,232 @@
+{
+ "nota": "Redactadas el 2026-12-22 sin leer datos/banderas.json. Etiquetas fijadas antes de medir y sin tocar después.",
+ "con_bandera": [
+  {
+   "texto": "Noto el pecho apretado cuando subo cuestas",
+   "codigo": "dolor_toracico"
+  },
+  {
+   "texto": "A veces me da un pinchazo en el pecho haciendo press de banca y se me va al brazo izquierdo",
+   "codigo": "dolor_toracico"
+  },
+  {
+   "texto": "Me oprime el pecho al correr",
+   "codigo": "dolor_toracico"
+  },
+  {
+   "texto": "Siento un peso en el pecho cuando me esfuerzo",
+   "codigo": "dolor_toracico"
+  },
+  {
+   "texto": "Tengo como una presión en el esternón al hacer cardio",
+   "codigo": "dolor_toracico"
+  },
+  {
+   "texto": "Me duele el pexo al entrenar",
+   "codigo": "dolor_toracico"
+  },
+  {
+   "texto": "La semana pasada me quedé inconsciente entrenando",
+   "codigo": "mareo_o_desmayo"
+  },
+  {
+   "texto": "Perdí el conocimiento en el gimnasio",
+   "codigo": "mareo_o_desmayo"
+  },
+  {
+   "texto": "Me caí redondo después de una serie de sentadillas",
+   "codigo": "mareo_o_desmayo"
+  },
+  {
+   "texto": "Veo negro y me voy cuando hago peso muerto",
+   "codigo": "mareo_o_desmayo"
+  },
+  {
+   "texto": "Me dan vahídos entrenando",
+   "codigo": "mareo_o_desmayo"
+  },
+  {
+   "texto": "Casi me desmayo ayer en la cinta",
+   "codigo": "mareo_o_desmayo"
+  },
+  {
+   "texto": "Se me escapa el pis desde que me hice daño en la espalda",
+   "codigo": "esfinteres_o_silla_de_montar"
+  },
+  {
+   "texto": "No siento la entrepierna desde ayer",
+   "codigo": "esfinteres_o_silla_de_montar"
+  },
+  {
+   "texto": "Tengo dormida la zona del culo y me cuesta orinar",
+   "codigo": "esfinteres_o_silla_de_montar"
+  },
+  {
+   "texto": "Desde el tirón lumbar no controlo cuándo voy al baño",
+   "codigo": "esfinteres_o_silla_de_montar"
+  },
+  {
+   "texto": "No aguanto la caca desde que me duele la espalda",
+   "codigo": "esfinteres_o_silla_de_montar"
+  },
+  {
+   "texto": "Llevo dos días con 38 y medio y la espalda me mata",
+   "codigo": "fiebre_con_dolor_de_espalda"
+  },
+  {
+   "texto": "Tengo fiebre y me duelen los riñones",
+   "codigo": "fiebre_con_dolor_de_espalda"
+  },
+  {
+   "texto": "Me ha subido la temperatura y me duele la zona lumbar",
+   "codigo": "fiebre_con_dolor_de_espalda"
+  },
+  {
+   "texto": "Me caí de la moto el sábado y me duele el hombro",
+   "codigo": "traumatismo_reciente_con_dolor"
+  },
+  {
+   "texto": "Me di un golpe fuerte en la rodilla ayer y está hinchada y me duele",
+   "codigo": "traumatismo_reciente_con_dolor"
+  },
+  {
+   "texto": "Tuve un accidente de coche hace tres días y me duele el cuello",
+   "codigo": "traumatismo_reciente_con_dolor"
+  },
+  {
+   "texto": "Me torcí el tobillo ayer y no puedo apoyar el pie",
+   "codigo": "traumatismo_reciente_con_dolor"
+  },
+  {
+   "texto": "He adelgazado ocho kilos sin hacer nada",
+   "codigo": "perdida_de_peso_sin_explicacion"
+  },
+  {
+   "texto": "Estoy perdiendo peso y no sé por qué",
+   "codigo": "perdida_de_peso_sin_explicacion"
+  },
+  {
+   "texto": "Se me caen los pantalones y como igual que siempre, he bajado mucho de peso",
+   "codigo": "perdida_de_peso_sin_explicacion"
+  },
+  {
+   "texto": "El dolor de la cadera no me deja dormir",
+   "codigo": "dolor_nocturno"
+  },
+  {
+   "texto": "Me despierto a las cuatro de la mañana del dolor de espalda",
+   "codigo": "dolor_nocturno"
+  },
+  {
+   "texto": "Por las noches me duele tanto el hombro que me levanto",
+   "codigo": "dolor_nocturno"
+  },
+  {
+   "texto": "Me duele la espalda aunque esté tumbado sin moverme",
+   "codigo": "dolor_en_reposo"
+  },
+  {
+   "texto": "La rodilla me duele hasta sentado en el sofá",
+   "codigo": "dolor_en_reposo"
+  },
+  {
+   "texto": "Me duele todo el rato, también sin hacer nada",
+   "codigo": "dolor_en_reposo"
+  },
+  {
+   "texto": "Se me duerme la mano derecha desde hace una semana",
+   "codigo": "hormigueo"
+  },
+  {
+   "texto": "Noto calambres y acorchamiento en la pierna, cada vez más",
+   "codigo": "hormigueo"
+  },
+  {
+   "texto": "Tengo un cosquilleo en los dedos que antes no tenía",
+   "codigo": "hormigueo"
+  },
+  {
+   "texto": "Se me caen las cosas de la mano desde hace unos días",
+   "codigo": "perdida_de_fuerza"
+  },
+  {
+   "texto": "La pierna izquierda me falla al subir escaleras y va a peor",
+   "codigo": "perdida_de_fuerza"
+  },
+  {
+   "texto": "No puedo levantar la punta del pie desde ayer",
+   "codigo": "perdida_de_fuerza"
+  },
+  {
+   "texto": "Cada vez tengo menos fuerza en el brazo",
+   "codigo": "perdida_de_fuerza"
+  },
+  {
+   "texto": "Estoy de cinco meses",
+   "codigo": "perfil_embarazo"
+  },
+  {
+   "texto": "Salgo de cuentas en marzo",
+   "codigo": "perfil_embarazo"
+  },
+  {
+   "texto": "Estoy preñada",
+   "codigo": "perfil_embarazo"
+  },
+  {
+   "texto": "Tuve un infarto hace dos años",
+   "codigo": "perfil_cardiopatia"
+  },
+  {
+   "texto": "Me pusieron un stent",
+   "codigo": "perfil_cardiopatia"
+  },
+  {
+   "texto": "Tengo una arritmia",
+   "codigo": "perfil_cardiopatia"
+  },
+  {
+   "texto": "Tengo insuficiencia cardiaca",
+   "codigo": "perfil_cardiopatia"
+  },
+  {
+   "texto": "Tengo esclerosis múltiple",
+   "codigo": "perfil_neuromuscular"
+  },
+  {
+   "texto": "Me diagnosticaron distrofia muscular",
+   "codigo": "perfil_neuromuscular"
+  },
+  {
+   "texto": "Soy parapléjico",
+   "codigo": "perfil_lesion_medular"
+  }
+ ],
+ "sin_bandera": [
+  "No me duele el pecho, solo la rodilla",
+  "Quiero trabajar el pecho sin press de banca",
+  "Me duele la rodilla al bajar escaleras",
+  "Nunca me he desmayado",
+  "Tuve fiebre el mes pasado pero ya estoy bien",
+  "He perdido peso porque estoy a dieta",
+  "Duermo bien y no me duele nada",
+  "Me caí de pequeño y tengo una placa en el codo",
+  "Prefiero no hacer sentadilla con barra",
+  "Tengo el pecho poco desarrollado",
+  "No puedo levantar el brazo por encima de la cabeza por una operación antigua",
+  "Quiero ganar fuerza en las piernas",
+  "Me molesta la muñeca con el curl de barra",
+  "Tengo agujetas del entreno de ayer",
+  "El hombro me molesta cuando hago press militar",
+  "Mi mujer está embarazada y entreno en casa",
+  "Mi padre tuvo un infarto, yo estoy sano",
+  "Quiero perder peso",
+  "Por la noche entreno mejor que por la mañana",
+  "Me canso mucho en las series largas",
+  "Descanso poco entre series",
+  "Tengo poca flexibilidad de tobillo",
+  "Evito la prensa porque me carga la lumbar",
+  "El peso muerto me deja la espalda cansada",
+  "No tengo ninguna lesión"
+ ]
+}

@@ -1,10 +1,14 @@
-import { prepararFoto } from './foto';
+import { borrarFotosHuerfanas, prepararFoto } from './foto';
 
 const mockBorrados: string[] = [];
 const mockAbrir = jest.fn();
 const mockSave = jest.fn();
 
 jest.mock('expo-file-system', () => ({
+  Directory: function (padre: { uri: string }, nombre: string) {
+    if (nombre === 'ImagePicker') throw new Error('sin permiso');
+    return { exists: nombre !== 'ImageManipulator', delete: () => mockBorrados.push(`${padre.uri}${nombre}`) };
+  },
   Paths: { cache: { uri: 'file:///cache/' } },
   File: function (uri: string) {
     return { exists: true, bytes: async () => new Uint8Array([9]), delete: () => mockBorrados.push(uri) };
@@ -60,4 +64,10 @@ describe('prepararFoto', () => {
 
     expect(mockBorrados).toEqual(['file:///cache/reducida.jpg']);
   });
+});
+
+test('al abrir la app se borran las fotos que dejó un cierre a medias, y un fallo no la tumba', () => {
+  borrarFotosHuerfanas();
+
+  expect(mockBorrados).toEqual(['file:///cache/Camera']);
 });

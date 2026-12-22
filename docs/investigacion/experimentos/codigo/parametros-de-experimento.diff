@@ -1,0 +1,28 @@
+diff --git a/backend/src/main/java/es/forja/entreno/plan/modelo/E1rm.java b/backend/src/main/java/es/forja/entreno/plan/modelo/E1rm.java
+index 261954f..c2fcbb7 100644
+--- a/backend/src/main/java/es/forja/entreno/plan/modelo/E1rm.java
++++ b/backend/src/main/java/es/forja/entreno/plan/modelo/E1rm.java
+@@ -16,6 +16,9 @@ public final class E1rm {
+ 
+ 	/** De una serie; vacío si no cuenta (sin repeticiones, sin carga o por encima de {@code maximoRepeticiones}). */
+ 	public static Optional<BigDecimal> deSerie(SerieTrabajo serie, int maximoRepeticiones) {
++		if (Boolean.getBoolean("exp.rir") && serie.rir() != null) {
++			serie = new SerieTrabajo(serie.pesoKg(), serie.repeticiones() + serie.rir(), null);
++		}
+ 		if (serie.repeticiones() < 1 || serie.repeticiones() > maximoRepeticiones || serie.pesoKg().signum() <= 0) {
+ 			return Optional.empty();
+ 		}
+diff --git a/backend/src/main/java/es/forja/entreno/rutina/modelo/EjercicioRutina.java b/backend/src/main/java/es/forja/entreno/rutina/modelo/EjercicioRutina.java
+index 7ed7c1a..5beafd7 100644
+--- a/backend/src/main/java/es/forja/entreno/rutina/modelo/EjercicioRutina.java
++++ b/backend/src/main/java/es/forja/entreno/rutina/modelo/EjercicioRutina.java
+@@ -33,7 +33,8 @@ public record EjercicioRutina(EjercicioCandidato candidato, boolean aptoFuerza,
+ 
+ 	/** Trabajo y descanso de una serie: la unilateral se hace con cada lado; el descanso no se duplica. */
+ 	public int segundosPorSerie(ConfiguracionRutina.Tiempos t) {
+-		return t.segundosPorSerieConDescanso() + (unilateral ? t.segundosPorSerie() : 0);
++		return t.segundosPorSerieConDescanso() + (unilateral ? t.segundosPorSerie() : 0)
++				+ (Boolean.getBoolean("exp.descanso") ? (basicoPesado() ? 90 : compuesto ? 30 : 0) : 0);
+ 	}
+ 
+ 	public String idExterno() {

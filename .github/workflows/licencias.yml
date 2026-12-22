@@ -1,0 +1,78 @@
+name: Licencias
+
+# Qué licencias tiene lo que Forja usa y lo que mete en el APK. La política está en scripts/licencias/politica.json: una
+# licencia que no esté allí falla hasta que alguien la lea y la apunte.
+on:
+  push:
+    branches: [main]
+    paths: ['frontend/**', 'scripts/licencias/**', 'docs/legal/avisos-terceros.txt', '.github/workflows/licencias.yml']
+  pull_request:
+    paths: ['frontend/**', 'scripts/licencias/**', 'docs/legal/avisos-terceros.txt', '.github/workflows/licencias.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  licencias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      COMPROBAR: node ${{ github.workspace }}/scripts/licencias/licencias.mjs
+      APP: ${{ github.workspace }}/frontend
+      # La lista de bibliotecas nativas, versionada: si cambia, se ve en el PR.
+      MODULOS: ${{ github.workspace }}/scripts/licencias/modulos-android.json
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            scripts/licencias/package-lock.json
+      - name: Instalar el comprobador y probarlo
+        working-directory: scripts/licencias
+        run: npm ci && npm test
+      - name: Todo el package-lock.json está permitido
+        run: $COMPROBAR lock "$APP"
+      - name: Instalar la app
+        working-directory: frontend
+        run: npm ci
+      - name: El lock dice lo mismo que los paquetes instalados
+        run: $COMPROBAR instalados "$APP"
+      - name: Lo que va en la app está en el lock
+        working-directory: frontend
+        env:
+          EXPO_PUBLIC_API_URL: http://localhost:8080
+        run: |
+          npx expo export -p android --source-maps --output-dir "$RUNNER_TEMP/bundle"
+          mapa=$(find "$RUNNER_TEMP/bundle" -name '*.map')
+          echo "MAPA=$mapa" >> "$GITHUB_ENV"
+          $COMPROBAR bundle "$APP" "$mapa"
+      - name: Bibliotecas nativas que Gradle mete en el APK
+        working-directory: frontend
+        run: |
+          npx expo prebuild -p android --no-install
+          cd android
+          ./gradlew -q --no-configuration-cache -I "$GITHUB_WORKSPACE/scripts/licencias/android.init.gradle" \
+            :app:licenciasAndroid -Psalida="$MODULOS"
+      - name: Las bibliotecas nativas están permitidas
+        run: $COMPROBAR android "$MODULOS"
+      - name: La lista de bibliotecas nativas está al día
+        if: ${{ !cancelled() }}
+        run: git diff --exit-code -- scripts/licencias/modulos-android.json
+      - name: Los avisos de terceros están al día
+        run: |
+          $COMPROBAR avisos "$APP" "$MAPA" "$MODULOS" docs/legal/avisos-terceros.txt frontend/src/datos/avisosTerceros.json
+          git diff --exit-code --stat -- docs/legal/avisos-terceros.txt frontend/src/datos/avisosTerceros.json

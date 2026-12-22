@@ -63,9 +63,12 @@ export const MIGRACIONES: readonly string[] = [
   `,
 ];
 
-/** Aplica las migraciones que falten, cada una en su transacción junto con su número de versión. */
+/**
+ * Aplica las migraciones que falten, cada una en su transacción junto con su número de versión.
+ * `secure_delete` pisa con ceros lo que se borra: hay datos de salud y SQLite, por defecto, solo marca el hueco libre.
+ */
 export async function migrar(base: BaseSqlite, migraciones: readonly string[] = MIGRACIONES): Promise<void> {
-  await base.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  await base.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON;');
   const fila = await base.getFirstAsync<{ user_version: number }>('PRAGMA user_version', []);
   const actual = fila?.user_version ?? 0;
   for (let version = actual + 1; version <= migraciones.length; version++) {

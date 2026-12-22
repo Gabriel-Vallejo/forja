@@ -21,7 +21,9 @@ export const VERSION_TEXTO = VERSIONES_VIGENTES.limitaciones;
 
 // v2 (2026-11-21): revisión preliminar (docs/legal/revision-consentimiento.md); una asesoría la dio por buena el
 // mismo día (RF-45, ADR 0004).
-// v3 (2026-12-04): añade «Cuéntame». Pendiente de que la asesoría la vea antes de desplegarla.
+// v3 (2026-12-04): añade «Cuéntame» y «Explícamelo». No salió en ningún APK.
+// v4 (2026-12-22): quita «Cuéntame», que está oculta (decisión de Gabriel). Al activarla hay que añadirla aquí con una
+// versión nueva: el servidor da por bueno para «Cuéntame» el texto vigente. Pendiente de la asesoría.
 export const PUNTOS_LIMITACIONES = [
   {
     titulo: 'Qué se guarda',
@@ -34,9 +36,9 @@ export const PUNTOS_LIMITACIONES = [
       'Cifrado y ligado a tu cuenta, hasta que lo retires o borres la cuenta. No sale en los registros técnicos (logs) ni se comparte con nadie.',
   },
   {
-    titulo: 'Si usas «Cuéntame»',
+    titulo: 'Si pides «Explícamelo»',
     texto:
-      'Lo que escribas se guarda cifrado en una cola y lo lee un modelo que corre en un equipo del responsable de Forja, no en la nube de un tercero. Propone limitaciones y tú las confirmas. El texto se borra con el trabajo, como mucho dos días después. Si pides «Explícamelo», las razones de ese ejercicio, que pueden mencionar tus limitaciones, las redacta un modelo en un equipo del responsable y se borran igual.',
+      'Las razones de ese ejercicio, que pueden mencionar tus limitaciones, las redacta un modelo que corre en un equipo del responsable de Forja, no en la nube de un tercero. El texto se borra con el trabajo, como mucho dos días después.',
   },
   {
     titulo: 'Si no lo das',
