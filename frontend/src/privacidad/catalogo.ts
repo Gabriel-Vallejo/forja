@@ -49,7 +49,7 @@ const INFO: Record<TipoConsentimiento, Omit<InfoConsentimiento, 'tipo'>> = {
   },
   suplementos: {
     nombre: 'Suplementos',
-    cubre: 'Guardar los suplementos que tomas para el escáner de riesgo por ingredientes declarados.',
+    cubre: 'Leer la foto de la etiqueta de un suplemento para avisarte del riesgo por ingredientes declarados. No se guarda.',
     alRetirar: SIN_DATOS,
     etiquetaRetirar: 'Sí, retirar',
   },

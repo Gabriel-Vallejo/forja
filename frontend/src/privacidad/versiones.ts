@@ -6,6 +6,7 @@ export const VERSIONES_VIGENTES = {
   limitaciones: 'v3',
   medidas_salud: 'v3',
   fotos_cuerpo: 'v1',
+  suplementos: 'v1',
 } as const satisfies Partial<Record<TipoConsentimiento, string>>;
 
 export type TipoConTexto = keyof typeof VERSIONES_VIGENTES;

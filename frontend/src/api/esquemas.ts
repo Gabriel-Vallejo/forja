@@ -530,3 +530,20 @@ export const esquemaCesta = z.object({
 }) satisfies z.ZodType<Lectura<Esquemas['Cesta']>>;
 export type Cesta = z.infer<typeof esquemaCesta>;
 export type LimitesCesta = Esquemas['LimitesCesta'];
+
+// Escáner de suplementos (ADR 0010 §4): riesgo por ingredientes declarados. No se guarda nada.
+export const VEREDICTOS = ['PROHIBIDO', 'ALERTA_SANITARIA', 'PRECAUCION', 'NO_LEGIBLE', 'SIN_HALLAZGOS_EN_LISTA'] as const;
+export const esquemaEscaneo = z.object({
+  veredicto: z.enum(VEREDICTOS),
+  lecturaIncompleta: z.boolean(),
+  confianzaOcr: z.number(),
+  versionOcr: z.string(),
+  versionLista: z.string(),
+  coberturaAlertas: z.object({ fuentes: z.array(z.string()), alertas: z.number().int(), fechaCorte: z.string(), completa: z.boolean() }),
+  hallazgos: z.array(
+    z.object({ sustancia: z.string(), categoria: z.string(), ambito: z.string(), coincidencia: z.string(), textoLeido: z.string(), url: opcional(z.string()) }),
+  ),
+  sellos: z.array(z.string()),
+  aviso: z.string(),
+});
+export type Escaneo = z.infer<typeof esquemaEscaneo>;

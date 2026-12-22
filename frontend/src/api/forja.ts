@@ -11,6 +11,8 @@ import {
   esquemaDolorRepetido,
   type ResumenProgreso,
   esquemaEstandares,
+  esquemaEscaneo,
+  type Escaneo,
   esquemaCesta,
   esquemaObjetivosDieta,
   esquemaProducto,
@@ -90,6 +92,7 @@ const NO_ENCONTRADO = 404;
 const TIPO_LIMITACIONES = 'limitaciones';
 const TIPO_MEDIDAS = 'medidas_salud';
 const TIPO_FOTOS = 'fotos_cuerpo';
+const TIPO_SUPLEMENTOS = 'suplementos';
 const RUTA_PROPORCIONES = '/api/v1/perfil/proporciones';
 const RUTA_PRODUCTOS = '/api/v1/dieta/productos';
 
@@ -194,6 +197,11 @@ export interface ApiForja {
   guardarSesion(uuid: string, sesion: SesionEntrada): Promise<void>;
   /** `sub` del token guardado: de quién son las sesiones que se envían. Null sin sesión iniciada. */
   usuarioActual(): Promise<string | null>;
+  // Suplementos (ADR 0010): la foto se analiza y se descarta.
+  tieneConsentimientoSuplementos(): Promise<boolean>;
+  darConsentimientoSuplementos(versionTexto: string): Promise<void>;
+  retirarConsentimientoSuplementos(): Promise<void>;
+  escanearSuplemento(jpeg: Uint8Array<ArrayBuffer>): Promise<Escaneo>;
   // Dieta (ADR 0011). Los datos de `objetivosDieta` se calculan y no se guardan.
   objetivosDieta(datos: DatosObjetivos): Promise<ObjetivosDieta>;
   productos(): Promise<Producto[]>;
@@ -344,6 +352,11 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
     evaluarBanderas: (solicitud) =>
       cliente.pedir({ metodo: 'POST', ruta: '/api/v1/banderas', cuerpo: solicitud, esquema: esquemaResultadoBanderas }),
     estadoBloqueo: () => cliente.pedir({ ruta: '/api/v1/banderas/estado', esquema: esquemaEstadoBloqueo }),
+    tieneConsentimientoSuplementos: () => tieneConsentimiento(TIPO_SUPLEMENTOS),
+    darConsentimientoSuplementos: (versionTexto) => darConsentimiento(TIPO_SUPLEMENTOS, versionTexto),
+    retirarConsentimientoSuplementos: () => retirarConsentimiento(TIPO_SUPLEMENTOS),
+    escanearSuplemento: (binario) =>
+      cliente.pedir({ metodo: 'POST', ruta: '/api/v1/suplementos/escaneo', binario, esquema: esquemaEscaneo }),
     objetivosDieta: (datos) =>
       cliente.pedir({ metodo: 'POST', ruta: '/api/v1/dieta/objetivos', cuerpo: datos, esquema: esquemaObjetivosDieta }),
     productos: () => cliente.pedir({ ruta: RUTA_PRODUCTOS, esquema: esquemaProductos }),

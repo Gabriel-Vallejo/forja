@@ -15,7 +15,7 @@ describe('porRenovar', () => {
     expect(porRenovar([consentimiento('limitaciones', { versionTexto: 'v2' })])).toEqual(['limitaciones']);
   });
 
-  test('los tipos sin texto propio en la app (lesiones, suplementos) no se piden', () => {
+  test('los tipos sin texto propio en la app (lesiones) no se piden', () => {
     expect(porRenovar([consentimiento('lesiones', { versionTexto: 'v0' })])).toEqual([]);
   });
 
