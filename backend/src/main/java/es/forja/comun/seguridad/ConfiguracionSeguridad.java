@@ -68,7 +68,9 @@ public class ConfiguracionSeguridad {
 				.authorizeHttpRequests(a -> a
 						// Cerrar sesión necesita saber qué dispositivo cierra, y eso sale del token.
 						.requestMatchers(HttpMethod.POST, "/api/v1/auth/cerrar-sesion").authenticated()
-						.requestMatchers("/api/v1/auth/**", "/actuator/health", "/actuator/health/**", "/error")
+						.requestMatchers("/api/v1/auth/**", "/actuator/health", "/actuator/health/**", "/error",
+								// Solo responde si FORJA_ACTUATOR lo expone (ver application.yml).
+								"/actuator/prometheus")
 						.permitAll()
 						// Páginas del enlace del correo (verificar y restablecer): estáticas, el token va en el fragmento.
 						.requestMatchers(HttpMethod.GET, "/cuenta/*").permitAll()

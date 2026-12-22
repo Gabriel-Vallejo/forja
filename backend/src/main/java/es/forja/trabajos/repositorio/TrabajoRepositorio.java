@@ -172,6 +172,12 @@ public class TrabajoRepositorio {
 			disponible_en = IF(%1$s, disponible_en, %2$s), terminado_en = IF(%1$s, :ahora, NULL),
 			estado = IF(%1$s, 'fallido', 'pendiente')""".formatted(AGOTADO, ESPERA);
 
+	/** Para las métricas: cuántos hay en un estado. */
+	public int contar(EstadoTrabajo estado) {
+		return jdbc.sql("SELECT COUNT(*) FROM trabajo WHERE estado = :estado").param("estado", estado.codigo())
+				.query(Integer.class).single();
+	}
+
 	private static final String SELECT_FILA = "SELECT id, uuid, tipo, estado, resultado, codigo_fallo FROM trabajo";
 
 	private static FilaTrabajo fila(java.sql.ResultSet rs) throws java.sql.SQLException {

@@ -83,6 +83,8 @@ services:
   prometheus:
     image: prom/prometheus:v3.17.0
     profiles: [obs]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./ops/prometheus:/etc/prometheus:ro
       - prometheus-datos:/prometheus
@@ -110,6 +112,7 @@ services:
       GF_SECURITY_DISABLE_GRAVATAR: "true"
     volumes:
       - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/grafana/dashboards:/etc/grafana/dashboards:ro
       - grafana-datos:/var/lib/grafana
     ports:
       - "127.0.0.1:3000:3000"
