@@ -1,6 +1,6 @@
 # Revisión del texto de consentimiento (preliminar)
 
-> **No es asesoría legal.** Es una revisión hecha al desarrollar Forja (2026-11-21) contra el RGPD y la LOPDGDD, para llegar a la asesoría con el trabajo hecho. Una asesoría dio por buenos el consentimiento v2 y la política el 2026-11-21 ([ADR 0004](../adr/0004-privacidad-fotos-y-datos-de-salud.md), RF-45); la línea de encargados se rellenó después y está pendiente de pasársela.
+> **No es asesoría legal.** Es una revisión hecha al desarrollar Forja (2026-11-21) contra el RGPD y la LOPDGDD, para llegar a la asesoría con el trabajo hecho. El 2026-11-21 hubo además una consulta presencial con una asesoría sobre el consentimiento v2 y la política. **Fue verbal y no hay ningún documento: lo cuenta Gabriel y no vale como validación.** Falta que confirmen por escrito qué dieron por bueno. La línea de encargados y la fila de la dirección IP son posteriores.
 
 ## Qué se revisó
 - Consentimiento de **limitaciones** (`frontend/src/pantallas/ConsentimientoLimitaciones.tsx`), base del art. 9.2.a RGPD para datos de salud.
