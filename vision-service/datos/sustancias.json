@@ -1,5 +1,6 @@
 {
   "version": "boe-2025-25042+propio-2026-11-28",
+  "vigenteHasta": "2026-12-31",
   "fuente": "BOE-A-2025-25042, Lista de prohibiciones 2026 (en vigor el 2026-01-01). Escrito a mano desde datos/boe-2025-25042.txt.",
   "notas": [
     "Cada nombre o sinónimo de la clave 'boe' aparece literalmente (normalizado) en el texto del BOE; lo comprueba tests/test_sustancias_datos.py.",

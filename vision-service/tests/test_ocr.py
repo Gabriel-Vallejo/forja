@@ -1,3 +1,5 @@
+from datetime import date
+
 import numpy as np
 import pytest
 
@@ -16,6 +18,16 @@ EMPAREJADOR = Emparejador(LISTA)
 
 def buscar(texto: str) -> dict[str, bool]:
     return {c.variante.sustancia: c.exacta for c in EMPAREJADOR.buscar(normalizar(texto))}
+
+
+def test_la_lista_caducada_se_dice_y_la_vigente_no() -> None:
+    lectura = [[Linea("Ingredientes: agua", 0.95)]]
+
+    antes = evaluar_texto(lectura, LISTA, EMPAREJADOR, "v", hoy=date(2026, 12, 31))
+    despues = evaluar_texto(lectura, LISTA, EMPAREJADOR, "v", hoy=date(2027, 1, 1))
+
+    assert not antes.lista_caducada
+    assert despues.lista_caducada
 
 
 def escaneo(*textos: str, confianza: float = 0.95):

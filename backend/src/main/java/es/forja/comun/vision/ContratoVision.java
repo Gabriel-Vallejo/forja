@@ -52,7 +52,7 @@ public final class ContratoVision {
 
 	/** Respuesta de {@code POST /v1/suplementos/escanear}. Riesgo por ingredientes declarados, nunca otra cosa. */
 	public record EscaneoSuplemento(String veredicto, boolean lecturaIncompleta, double confianzaOcr,
-			String versionOcr, String versionLista, CoberturaAlertas coberturaAlertas, List<Hallazgo> hallazgos,
+			String versionOcr, String versionLista, boolean listaCaducada, CoberturaAlertas coberturaAlertas, List<Hallazgo> hallazgos,
 			List<String> sellos, String aviso) {
 
 		boolean valido() {

@@ -148,7 +148,7 @@ class VisionApiTest extends SoporteSesiones {
 		Cliente sin = con();
 		Cliente cliente = con("suplementos");
 		when(vision.escanearSuplemento(any(InputStream.class))).thenReturn(new EscaneoSuplemento("NO_LEGIBLE",
-				true, 0.5, "rapidocr-3.10.0", "boe-2026", new CoberturaAlertas(List.of("AESAN"), 3, "2026-11-01",
+				true, 0.5, "rapidocr-3.10.0", "boe-2026", false, new CoberturaAlertas(List.of("AESAN"), 3, "2026-11-01",
 						false), List.of(), List.of(), "Riesgo por ingredientes declarados."));
 
 		imagen(ESCANEO, sin, new byte[] { 1 }).andExpect(status().isForbidden());

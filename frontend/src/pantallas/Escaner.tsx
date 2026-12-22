@@ -64,6 +64,9 @@ export function Ficha({ escaneo }: { escaneo: Escaneo }) {
     <View style={estilos.ficha}>
       <Texto estilo="nota" tono="secundario">Riesgo por ingredientes declarados</Texto>
       <Aviso tipo={TIPO_AVISO[escaneo.veredicto]} mensaje={TITULO_VEREDICTO[escaneo.veredicto]} />
+      {escaneo.listaCaducada ? (
+        <Aviso tipo="aviso" mensaje="La lista de sustancias cargada ya no está vigente: puede faltar alguna incorporación nueva." />
+      ) : null}
       {escaneo.lecturaIncompleta ? (
         <Texto>La lectura está incompleta: puede haber ingredientes que no se han leído. Repite la foto de la lista entera, con luz y sin brillos.</Texto>
       ) : null}

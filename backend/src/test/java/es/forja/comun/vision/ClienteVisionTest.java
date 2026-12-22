@@ -167,7 +167,7 @@ class ClienteVisionTest {
 	void unEscaneoSinHallazgosConHallazgosOQueDiceLibreDeDopajeEs503() {
 		String base = """
 				{"veredicto":"%s","lecturaIncompleta":false,"confianzaOcr":0.9,"versionOcr":"rapidocr-3.10.0",
-				"versionLista":"boe-2026","coberturaAlertas":{"fuentes":["AESAN"],"alertas":3,"fechaCorte":"2026-11-01",
+				"versionLista":"boe-2026","listaCaducada":false,"coberturaAlertas":{"fuentes":["AESAN"],"alertas":3,"fechaCorte":"2026-11-01",
 				"completa":false},"hallazgos":[%s],"sellos":[],"aviso":"%s"}""";
 		String hallazgo = """
 				{"sustancia":"sibutramina","categoria":"S0","ambito":"siempre","coincidencia":"aproximada",

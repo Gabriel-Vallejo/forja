@@ -539,6 +539,7 @@ export const esquemaEscaneo = z.object({
   confianzaOcr: z.number(),
   versionOcr: z.string(),
   versionLista: z.string(),
+  listaCaducada: z.boolean(),
   coberturaAlertas: z.object({ fuentes: z.array(z.string()), alertas: z.number().int(), fechaCorte: z.string(), completa: z.boolean() }),
   hallazgos: z.array(
     z.object({ sustancia: z.string(), categoria: z.string(), ambito: z.string(), coincidencia: z.string(), textoLeido: z.string(), url: opcional(z.string()) }),

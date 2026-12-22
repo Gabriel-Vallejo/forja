@@ -709,6 +709,9 @@
           "lecturaIncompleta" : {
             "type" : "boolean"
           },
+          "listaCaducada" : {
+            "type" : "boolean"
+          },
           "sellos" : {
             "items" : {
               "type" : "string"
@@ -725,7 +728,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "aviso", "coberturaAlertas", "confianzaOcr", "hallazgos", "lecturaIncompleta", "sellos", "veredicto", "versionLista", "versionOcr" ],
+        "required" : [ "aviso", "coberturaAlertas", "confianzaOcr", "hallazgos", "lecturaIncompleta", "listaCaducada", "sellos", "veredicto", "versionLista", "versionOcr" ],
         "type" : "object"
       },
       "EstadoBloqueo" : {

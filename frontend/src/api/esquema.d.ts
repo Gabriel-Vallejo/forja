@@ -1013,6 +1013,7 @@ export interface components {
             confianzaOcr: number;
             hallazgos: components["schemas"]["Hallazgo"][];
             lecturaIncompleta: boolean;
+            listaCaducada: boolean;
             sellos: string[];
             veredicto: string;
             versionLista: string;

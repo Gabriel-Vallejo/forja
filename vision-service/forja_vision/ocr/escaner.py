@@ -4,6 +4,9 @@ Precedencia: PROHIBIDO > ALERTA_SANITARIA > PRECAUCION > NO_LEGIBLE > SIN_HALLAZ
 borra un hallazgo: con lectura mala se informan los positivos y se marca `lecturaIncompleta`.
 """
 
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
 from forja_vision.core.imagen import Imagen
 from forja_vision.ocr import preprocesado
 from forja_vision.ocr.emparejador import Coincidencia, Emparejador
@@ -13,6 +16,8 @@ from forja_vision.ocr.sustancias import Lista
 from forja_vision.schemas.contratos import CoberturaAlertas, Hallazgo, RespuestaEscaneo
 
 CONFIANZA_MINIMA = 0.80
+# La lista del BOE cambia el 1 de enero en hora peninsular.
+ZONA = ZoneInfo("Europe/Madrid")
 ENCABEZADOS_LISTA = ("ingredientes", "ingredients", "composicion", "por dosis", "por porcion", "ingredientes activos")
 SELLOS = {
     "informed_sport": ("informed sport",),
@@ -23,6 +28,7 @@ AVISO = (
     "abiertas de la lista no se detectan por nombre. Las alertas cargadas son una muestra. Un sello leído en la "
     "etiqueta no está verificado: compruébalo en la web del sello."
 )
+AVISO_CADUCADA = "La lista de sustancias cargada ya no está vigente: puede faltar alguna incorporación nueva. "
 PROHIBIDOS = ("siempre", "en_competicion", "ciertos_deportes")
 
 
@@ -75,13 +81,14 @@ def veredicto(hallazgos: list[Hallazgo], lectura_incompleta: bool) -> str:
 
 
 def evaluar_texto(
-    lecturas: list[list[Linea]], lista: Lista, emparejador: Emparejador, version_ocr: str
+    lecturas: list[list[Linea]], lista: Lista, emparejador: Emparejador, version_ocr: str, hoy: date | None = None
 ) -> RespuestaEscaneo:
     """Une todas las lecturas (original y procesada) y decide. Separada del OCR para probarla sin modelo."""
     texto = normalizar(" ".join(linea.texto for lectura in lecturas for linea in lectura))
     confianza = max((confianza_media(lectura) for lectura in lecturas), default=0.0)
     incompleta = confianza < CONFIANZA_MINIMA or not hay_lista(texto)
     hallazgos = [_hallazgo(c) for c in emparejador.buscar(texto)] + _alertas(texto, lista)
+    caducada = (hoy or datetime.now(ZONA).date()) > lista.vigente_hasta
     sellos = [s for s, frases in SELLOS.items() if any(contiene_frase(texto, f) for f in frases)]
     return RespuestaEscaneo(
         veredicto=veredicto(hallazgos, incompleta),
@@ -89,6 +96,7 @@ def evaluar_texto(
         confianza_ocr=round(confianza, 4),
         version_ocr=version_ocr,
         version_lista=lista.version,
+        lista_caducada=caducada,
         cobertura_alertas=CoberturaAlertas(
             fuentes=list(lista.fuentes_alertas),
             alertas=len(lista.alertas),
@@ -97,7 +105,7 @@ def evaluar_texto(
         ),
         hallazgos=hallazgos,
         sellos=sellos,
-        aviso=AVISO,
+        aviso=(AVISO_CADUCADA if caducada else "") + AVISO,
     )
 
 
