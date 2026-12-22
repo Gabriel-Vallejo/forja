@@ -61,6 +61,8 @@ export interface ResultadoSincronizacion {
 export interface OpcionesSincronizar {
   /** Ignora la espera del backoff (p. ej., la red acaba de volver). */
   forzar?: boolean;
+  /** No se ha podido comprobar el consentimiento: las sesiones con dolor anotado esperan; las demás se envían. */
+  retenerDolor?: boolean;
 }
 
 export interface Sincronizador {
@@ -74,7 +76,7 @@ export interface OpcionesSincronizador {
   azar?: () => number;
 }
 
-type Desenlace = 'confirmada' | 'rechazada' | 'reintentar' | 'parar' | 'cuenta_eliminada';
+type Desenlace = 'confirmada' | 'rechazada' | 'retenida' | 'reintentar' | 'parar' | 'cuenta_eliminada';
 
 /**
  * Un solo sincronizador por app: al empezar cada vuelta, lo que esté en `enviando` es de una vuelta que no acabó
@@ -84,9 +86,26 @@ export function crearSincronizador({ almacen, api, reloj = Date.now, azar = Math
   let enCurso: Promise<ResultadoSincronizacion> | null = null;
   let otraVuelta = false;
   let forzarOtra = false;
+  let retenerOtra = false;
 
-  async function enviar(sesion: SesionLocal): Promise<Desenlace> {
+  /** Vuelve a `pendiente` y no se reintenta hasta que venza la espera. */
+  async function aplazar(sesion: SesionLocal, ultimoError: string | null): Promise<void> {
+    const intentos = sesion.intentos + 1;
+    await almacen.actualizarSesion(sesion.uuid, {
+      estado: 'pendiente',
+      intentos,
+      proximoIntento: reloj() + esperaReintento(intentos, azar()),
+      ultimoError,
+    });
+  }
+
+  async function enviar(sesion: SesionLocal, retenerDolor: boolean): Promise<Desenlace> {
     const series = await almacen.listarSeries(sesion.uuid);
+    // Se retiene entera, sin quitarle el dolor: una serie ya guardada en el servidor no admite cambios.
+    if (retenerDolor && series.some((s) => s.dolor !== null)) {
+      await aplazar(sesion, null);
+      return 'retenida';
+    }
     await almacen.actualizarSesion(sesion.uuid, { estado: 'enviando' });
     try {
       await api.guardarSesion(sesion.uuid, aSesionEntrada(sesion, series));
@@ -116,13 +135,7 @@ export function crearSincronizador({ almacen, api, reloj = Date.now, azar = Math
       return 'rechazada';
     }
     // Sin red, 5xx, 408/429 o una respuesta rara: reenviar es seguro.
-    const intentos = sesion.intentos + 1;
-    await almacen.actualizarSesion(sesion.uuid, {
-      estado: 'pendiente',
-      intentos,
-      proximoIntento: reloj() + esperaReintento(intentos, azar()),
-      ultimoError: mensaje,
-    });
+    await aplazar(sesion, mensaje);
     return 'parar';
   }
 
@@ -136,7 +149,7 @@ export function crearSincronizador({ almacen, api, reloj = Date.now, azar = Math
     }
   }
 
-  async function vuelta(forzar: boolean): Promise<ResultadoSincronizacion> {
+  async function vuelta(forzar: boolean, retenerDolor: boolean): Promise<ResultadoSincronizacion> {
     const resultado: ResultadoSincronizacion = { confirmadas: 0, rechazadas: 0, cuentaEliminada: false, proximoIntento: null };
     await preparar();
     const usuario = await api.usuarioActual();
@@ -146,7 +159,7 @@ export function crearSincronizador({ almacen, api, reloj = Date.now, azar = Math
       if (!forzar && sesion.proximoIntento !== null && sesion.proximoIntento > reloj()) continue;
       // Se vuelve a mirar antes de cada envío: si alguien cambió de cuenta, lo de la anterior no sale con su token.
       if ((await api.usuarioActual()) !== usuario) break;
-      const desenlace = await enviar(sesion);
+      const desenlace = await enviar(sesion, retenerDolor);
       if (desenlace === 'confirmada') resultado.confirmadas++;
       if (desenlace === 'rechazada') resultado.rechazadas++;
       if (desenlace === 'cuenta_eliminada') resultado.cuentaEliminada = true;
@@ -158,13 +171,15 @@ export function crearSincronizador({ almacen, api, reloj = Date.now, azar = Math
     return resultado;
   }
 
-  async function bucle(forzar: boolean): Promise<ResultadoSincronizacion> {
-    let resultado = await vuelta(forzar);
+  async function bucle(forzar: boolean, retenerDolor: boolean): Promise<ResultadoSincronizacion> {
+    let resultado = await vuelta(forzar, retenerDolor);
     while (otraVuelta) {
       const f = forzarOtra;
+      const retener = retenerOtra;
       otraVuelta = false;
       forzarOtra = false;
-      const siguiente = await vuelta(f);
+      retenerOtra = false;
+      const siguiente = await vuelta(f, retener);
       resultado = {
         confirmadas: resultado.confirmadas + siguiente.confirmadas,
         rechazadas: resultado.rechazadas + siguiente.rechazadas,
@@ -176,14 +191,15 @@ export function crearSincronizador({ almacen, api, reloj = Date.now, azar = Math
   }
 
   return {
-    sincronizar({ forzar = false } = {}) {
+    sincronizar({ forzar = false, retenerDolor = false } = {}) {
       if (enCurso) {
         // Lo que se pide durante un envío se hace en otra vuelta al acabar, no en paralelo.
         otraVuelta = true;
         forzarOtra ||= forzar;
+        retenerOtra ||= retenerDolor;
         return enCurso;
       }
-      enCurso = bucle(forzar).finally(() => {
+      enCurso = bucle(forzar, retenerDolor).finally(() => {
         enCurso = null;
       });
       return enCurso;

@@ -2,6 +2,13 @@
 
 ## [Sin publicar]
 
+### Privacidad y licencias
+- Al cerrar sesión se borran del móvil tus entrenos ya enviados y el plan guardado. Lo que no se ha podido enviar se queda hasta que vuelvas a entrar.
+- Si retiras el consentimiento de limitaciones, también se borra el plan guardado en el móvil. Si lo retiras en otro, este borra el dolor anotado al volver a tener conexión.
+- Sin ese consentimiento, el dolor de tus series ya no se envía al servidor. Si la app no puede comprobarlo, los entrenos con dolor anotado esperan en el móvil y los demás se envían.
+- Si la app se cierra a mitad de una foto, la foto se borra al volver a abrirla.
+- «Datos y licencias» enseña los avisos de las bibliotecas y fuentes de la app.
+
 ## [0.1.11] - 2026-12-04
 - Nuevo ejercicio: sentadilla búlgara con mancuernas.
 - La extensión de tríceps por encima de la cabeza y el gemelo de pie, con mancuernas, pasan a nivel de evidencia C: lo medido fue otra variante.
