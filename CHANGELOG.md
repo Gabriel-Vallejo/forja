@@ -4,4 +4,112 @@
 
 ## [0.1.12] - sin publicar
 - El tramo de fémur y torso que ya tuvieras guardado se conserva sin usarse, y el servidor no admite uno nuevo.
-- La dieta enseña tu gasto diario como un rango, calculado con las ecuaciones de NASEM 2023.
+- La pantalla de Dieta queda oculta hasta que la revise una asesoría: usa tu altura y tu peso sin pedirte permiso aparte. No se borra nada de lo que guardaste.
+- En la racha ves cuántos días has entrenado frente a los previstos en las últimas semanas completas. Se calcula en tu móvil con lo que ya había.
+- El aviso de descarga ya no salta si mantienes o mejoras tus marcas.
+- Sentadillas, prensa, zancadas y hip thrust ya no cuentan series de isquiotibiales. Regenera tu plan para notarlo.
+- Si el siguiente salto de peso es demasiado grande para tu carga, se te piden antes más repeticiones.
+- El escáner usa la lista antidopaje de 2027 (BOE-A-2026-26479).
+- Las proporciones ya no preguntan ni usan el fémur frente al torso: no hay ciencia que respalde esa regla. Regenera tu plan para notarlo.
+- El escáner avisa cuando la lista de sustancias cargada ya no está vigente.
+- «Cuéntame» queda oculto hasta que reconozca mejor las señales de alarma y lo revise un profesional sanitario. Para añadir una limitación, usa el formulario.
+- La app indica que las respuestas de «Explícamelo» son de una IA.
+- Ya no te pedimos experiencia ni objetivo: ningún cálculo los usaba. Lo que guardaste se conserva.
+- El APK deja de incluir los escáneres de Google (ML Kit) y tres permisos que no usaba.
+- Los errores de formulario salen siempre en el mismo orden.
+- «Sin trabajo por encima de la cabeza» en el hombro ya excluye también las extensiones de tríceps sobre la cabeza y la elevación de piernas colgado. Regenera tu plan para notarlo.
+
+### Privacidad y licencias
+- Al cerrar sesión se borran del móvil tus entrenos ya enviados y el plan guardado.
+- Si te quedan entrenos sin enviar al cerrar sesión, la app te avisa y eliges: conservarlos en el móvil para cuando vuelvas a entrar, borrarlos o cancelar.
+- El consentimiento de limitaciones ya no nombra «Cuéntame», que aún no está disponible. Si ya lo diste, la app te enseña el texto nuevo.
+- Si retiras el consentimiento de limitaciones, también se borra el plan guardado en el móvil. Si lo retiras en otro, este borra el dolor anotado al volver a tener conexión.
+- Sin ese consentimiento, el dolor de tus series ya no se envía al servidor. Si la app no puede comprobarlo, los entrenos con dolor anotado esperan en el móvil y los demás se envían.
+- Si la app se cierra a mitad de una foto, la foto se borra al volver a abrirla.
+- «Datos y licencias» enseña los avisos de las bibliotecas y fuentes de la app.
+
+## [0.1.11] - 2026-12-04
+- Nuevo ejercicio: sentadilla búlgara con mancuernas.
+- La extensión de tríceps por encima de la cabeza y el gemelo de pie, con mancuernas, pasan a nivel de evidencia C: lo medido fue otra variante.
+- El % de grasa ya no se recomienda para seguir tu tendencia: la fórmula puede no recoger los cambios.
+- Los planes que generes pueden cambiar: hay un ejercicio más y se penaliza algo más repetir el mismo.
+
+## [0.1.10] - 2026-12-04
+- Las sesiones admiten hasta 25 series (antes 20): con 90 minutos el plan ya no se queda en menos de una hora. Regenera tu plan para notarlo.
+- La confirmación de «Regenerar» avisa de que sin cambios sale el mismo plan y que para otros ejercicios está «Más variedad».
+- La vista previa de un ajuste dice cuánto dura el plan.
+- En pantallas estrechas la figura de la ficha baja y el nombre no se parte.
+- Backend: la documentación de la API carga sus iconos.
+
+## [0.1.9] - 2026-12-04
+- Si añades o corriges una serie justo cuando se confirma la sesión, ya no se queda sin enviar.
+- La copia de «Descargar mis datos» se borra del móvil al cerrar sesión, al borrar la cuenta o si la sesión caduca.
+- Si falla la carga de tus datos en el resultado del rango, sale el error con «Reintentar» y no «completa tu perfil».
+- «Por qué este ejercicio» ya no justifica un ejercicio que tus limitaciones han retirado, ni responde con un bloqueo activo.
+- Si el solver no halla plan a la primera, lo reintenta con más margen y, si no, lo explica.
+- Backend: topes de tamaño y límites del worker más estrictos, contrato del escáner endurecido y un texto de limitaciones que no llega a encolarse ya no levanta un bloqueo anterior.
+
+## [0.1.8] - 2026-12-04
+- Si el servidor dice que ahora no entrenes (bandera roja), la app lo enseña y ya no tira del plan guardado; y el plan dice qué ejercicios dejan fuera tus limitaciones.
+- Si subes de días y ajustas el plan, el día nuevo se llena como los demás; antes salía con la mitad de series.
+- Colores con contraste AA: estados del tema claro y texto de lo seleccionado.
+- La imagen del backend baja de 813 a 641 MB.
+- Los tramos de movilidad se guardan cifrados; la migración V16 cifra los que ya había. Al desplegarla, la revisión anterior da error en movilidad mientras dura el cambio.
+- La rutina cuenta el trabajo de los dos lados en las series a una pierna o a un brazo. Dentro del día van los básicos pesados, luego el resto de compuestos y al final los aislamientos, sin intercalar pierna entre ejercicios de torso (heurística de entrenadores).
+- La rutina separa el hombro en anterior, lateral y posterior. Lateral y posterior tienen su meta de series (de 6 a 10, heurística de entrenadores), así que el plan ya no sale sin elevaciones laterales ni trabajo posterior. Puedes enfocar cada uno por separado; el mapa del cuerpo no cambia.
+- Entran los pájaros con mancuernas en banco inclinado, para trabajar el posterior sin máquinas ni polea.
+- Topes de series: 6 por músculo y día y 20 por sesión. «Enfocar» sube un músculo quitando series a otros.
+- Fase 2, en el backend pero aún sin pantallas, y sin el servicio de visión desplegado ([ADR 0010](docs/adr/0010-limites-y-arquitectura-vision-ia.md)): cola de trabajos con worker de GPU, `vision-service` (pose, OCR de suplementos, banderas de texto y LLM local que transcribe y explica), palancas como desempate del solver y topes duros por sesión (11 series fraccionales por músculo y día, 2 básicos pesados, 10 series pesadas, 4 días de frecuencia).
+- Revisión de esa fase: el OCR emparejaba «inulina 5» con «insulinas» (precisión 0,72, ahora vuelve al umbral); dos altas a la vez de un mismo usuario daban un 500 por deadlock; una carga ilegible bloqueaba la cola; el validador dejaba pasar «corregir» y «evita lesiones»; la URL del servicio de visión podía ir en `http://` fuera de la máquina.
+- Investigación para mejorar el generador en [docs/investigacion/mejoras-generador.md](docs/investigacion/mejoras-generador.md) (aún sin aplicar).
+
+## [0.1.7] - 2026-11-26
+- Política de privacidad pública ([docs/legal/privacidad.md](docs/legal/privacidad.md)) con responsable, datos, bases jurídicas, encargados y derechos, enlazada desde la pantalla de registro y el README.
+- El repo pasa a ser público. Trivy bloquea sobre la imagen del backend.
+
+## [0.1.6] - 2026-11-22
+- Las dominadas y los fondos dan rango: percentiles del lastre de OpenStreetlifting (datos CC0; competidores, sobre todo europeos), por sexo y peso corporal. Tu marca es el lastre equivalente con tu peso: Epley sobre peso corporal + lastre, menos el peso, así que también cuentan las series sin lastre.
+- Investigación de estándares para más ejercicios en `docs/investigacion/`.
+
+## [0.1.5] - 2026-11-22
+- Progreso, Perfil y la escala ya no enseñan un rango de ejemplo: una cuenta nueva sale **sin rango** y sin ejercicios. El rango global y el mapa salen de tu mejor serie real en cada ejercicio (`GET /progreso/marcas`); solo la sentadilla, la banca y el peso muerto con barra dan rango, el resto sale «sin estándar».
+- Seguridad: el barrido de los límites de login corre como mucho cada 10 s y tiene techo de memoria.
+
+## [0.1.4] - 2026-11-22
+- La calculadora da tu rango con datos reales: percentiles de sentadilla, banca y peso muerto por sexo y peso corporal, de OpenPowerlifting (dominio público; solo *raw*, mayores de 18, 45 grupos). La tabla se calcula en el móvil: tu peso y tus marcas no viajan para esto. Avisa del sesgo: quien compite levanta más que la media del gimnasio.
+- Seguridad: la espera tras 10 contraseñas falladas va por cuenta **y origen** (IP; /64 en IPv6). Antes, cualquiera que supiera tu correo podía dejarte sin entrar hasta 1 h.
+
+## [0.1.3] - 2026-11-22
+- Consentimiento de medidas **v2**: cuánto y cómo se guarda y que retirarlo no anula lo hecho antes (art. 7.3 RGPD).
+- Si un consentimiento se dio con un texto anterior, al entrar la app enseña el nuevo y no deja seguir sin aceptarlo o retirarlo (y borrar). Sin conexión no bloquea nada.
+
+## [0.1.2] - 2026-11-22
+- La pregunta de hormigueo del cuestionario de dolor también pide lo nuevo o lo que va a más, como la de fuerza: una neuropatía crónica ya valorada no bloquea el plan. Las dos banderas citan además NICE NG59 (1.1.1).
+- [docs/revision-fisio.md](docs/revision-fisio.md): las banderas rojas, el cribado, los umbrales de dolor y los tests de movilidad, listos para que los revise un fisioterapeuta.
+
+## [0.1.1] - 2026-11-22
+- La pregunta de pérdida de fuerza del cuestionario de dolor pregunta por la debilidad nueva o que va a más: quien tiene una crónica ya valorada por un profesional puede contestar que no sin saltarse nada.
+- CI con menos minutos (E2E al etiquetar o a mano) y `scripts/verificar.sh` para pasar lo mismo en local.
+
+## [0.1.0] - 2026-11-21
+Primera versión: el entreno. APK para Android en [Releases](https://github.com/Gabriel-Vallejo/forja/releases/tag/v0.1.0), backend en Azure.
+
+### Cuenta y privacidad
+- Registro con correo y contraseña (Argon2id y lista local de 46 000 contraseñas filtradas), verificación y recuperación por correo (Azure Communication Services, datos en Europa).
+- Dispositivos con sesión propia, «Descargar mis datos» y borrado total de la cuenta.
+- Limitaciones con consentimiento aparte (texto v2) y cifradas por columna.
+
+### Entreno
+- Cribado de 7 preguntas con banderas rojas por reglas que bloquean el plan cuando toca.
+- Tres tests de movilidad que cambian variantes concretas del plan.
+- Rutina con CP-SAT: tiempo por sesión, topes por patrón y día, 10-20 series semanales por músculo, los 6 patrones básicos cada semana y «por qué este ejercicio» con su fuente y su nivel de evidencia.
+- Ajustes con vista previa: una serie más o menos, reemplazar, no recomendar, variedad, enfocar y material del gimnasio.
+
+### Registro
+- Series sin conexión con RPE y dolor, deshacer y sincronización al volver la cobertura.
+- Progresión doble con deload automático y aviso si un ejercicio duele en 2 de sus 3 últimas sesiones.
+- Racha semanal y cifras del perfil con las sesiones reales.
+
+### Infraestructura
+- Imagen Docker del backend y despliegue en Azure (Container Apps, MySQL Flexible y Communication Services) con `infra/azure/desplegar.sh`.
+- 2 652 tests del backend, 538 de la app y 4 flujos de Maestro en emulador.
