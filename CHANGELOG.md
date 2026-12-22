@@ -5,7 +5,7 @@
 ## [0.1.12] - sin publicar
 - Si usas una versión vieja de la app y el texto de un permiso ha cambiado, el mensaje te pide actualizarla.
 - El tramo de fémur y torso que ya tuvieras guardado se conserva sin usarse, y el servidor no admite uno nuevo.
-- La dieta enseña tu gasto diario como un rango, calculado con las ecuaciones de NASEM 2023.
+- La pantalla de Dieta queda oculta hasta que la revise una asesoría: usa tu altura y tu peso sin pedirte permiso aparte. No se borra nada de lo que guardaste.
 - En la racha ves cuántos días has entrenado frente a los previstos en las últimas semanas completas. Se calcula en tu móvil con lo que ya había.
 - El aviso de descarga ya no salta si mantienes o mejoras tus marcas.
 - Sentadillas, prensa, zancadas y hip thrust ya no cuentan series de isquiotibiales. Regenera tu plan para notarlo.
