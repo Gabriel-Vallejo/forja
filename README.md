@@ -47,7 +47,7 @@ El plan completo. La v0.1 cubre el entreno (ver la sección siguiente); dieta, s
 Nada de esto está en el APK publicado. El detalle de cada cambio está en el [CHANGELOG](CHANGELOG.md).
 - **Visión e IA** ([ADR 0010](docs/adr/0010-limites-y-arquitectura-vision-ia.md)): proporciones por foto, que solo desempatan en el solver; cola de trabajos cifrada con worker de GPU; y «Explícamelo», que redacta las razones que ya han calculado las reglas. Las imágenes se procesan en memoria y no se guardan. `vision-service` no está activado en producción.
 - **«Cuéntame»** está oculta y desactivada hasta que reconozca mejor las señales de alarma y la revise un profesional sanitario.
-- **Dieta (v0.3):** gasto diario como rango (NASEM 2023), objetivo de proteína, tus productos con su precio y la cesta semanal más barata que llega a tu proteína ([ADR 0011](docs/adr/0011-dieta.md), en propuesta).
+- **Dieta (v0.3, oculta en la app desde la 0.1.12 hasta que la revise una asesoría):** gasto diario como rango (NASEM 2023), objetivo de proteína, tus productos con su precio y la cesta semanal más barata que llega a tu proteína ([ADR 0011](docs/adr/0011-dieta.md), en propuesta).
 - **Escáner de suplementos (v0.4):** foto de la etiqueta y riesgo por ingredientes declarados, frente a la lista del BOE de 2027 y las alertas cargadas (solo 3 de la AESAN por ahora).
 - **Versión de PC:** la misma app en Tauri 2 ([ADR 0006](docs/adr/0006-version-de-pc.md)): `API=<url del backend> frontend/scripts/pc-release.sh`. Probada en Linux, falta Windows. Sin firma de código, así que Windows avisará al instalar.
 

@@ -8,6 +8,7 @@ import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
 import { PERFIL } from '../datos/ejemplo';
+import { DIETA_DISPONIBLE } from '../dieta/disponible';
 import { useRangos } from '../rango/consultas';
 import { formatoCarga, useResumenProgreso } from '../progreso/resumen';
 import { useResumenLimitaciones } from '../limitaciones/consultas';
@@ -160,9 +161,9 @@ export function Perfil() {
       </View>
       <Grupo titulo="Entreno" opciones={entreno} />
       <Grupo
-        titulo="Dieta y suplementos"
+        titulo={DIETA_DISPONIBLE ? 'Dieta y suplementos' : 'Suplementos'}
         opciones={[
-          { etiqueta: 'Cesta de proteína', valor: 'La más barata', ruta: '/dieta' },
+          ...(DIETA_DISPONIBLE ? [{ etiqueta: 'Cesta de proteína', valor: 'La más barata', ruta: '/dieta' } as const] : []),
           { etiqueta: 'Escáner de suplementos', valor: 'Ingredientes', ruta: '/escaner' },
         ]}
       />
