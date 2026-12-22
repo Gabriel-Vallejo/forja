@@ -9,11 +9,15 @@ Comprobaciones hechas el 2026-12-22 sobre el código de `main` (f19e892). Todo e
 | `isquios-60-rutinas.csv` | 30 configuraciones con el catálogo actual y con el corregido | `codigo/ExperimentoIsquiosTest.java.txt` |
 | `arreglos-rutinas.csv` | 20 configuraciones con curl nórdico, con y sin descansos por tipo dentro del solver | `codigo/ExperimentoArreglosTest.java.txt` y el `.diff` |
 | `descarga-simulada.csv` | Avisos de descarga con la `MaquinaProgresion` real y un deportista simulado, 400 casos por fila | `codigo/ExperimentoDescargaTest.java.txt` y el `.diff` |
+| `isquios-seguimiento.csv`, `descarga-seguimiento.csv` | Lo mismo tras los arreglos del PR 6, ver [seguimiento.md](../seguimiento.md) | Los `.seguimiento.java.txt`, con `catalogo-pr6.tsv` y sin aplicar el `.diff` |
+| `gasto-seguimiento.csv` | Gasto que devuelve el código del PR 6 en 1.125 casos | `codigo/ExperimentoGastoTest.java.txt` |
 | `banderas-frases-nuevas.json` | 50 frases con señal de alarma y 25 sin ella, escritas sin leer el léxico | `POST` a las reglas de `vision-service` |
 | `suplementos-nombres-nuevos.json` | Nombres comerciales y sinónimos que puede traer una etiqueta | Emparejador de `vision-service` |
 
 **Para los de Java:** copia el `.java.txt` como `.java` en `backend/src/test/java/` dentro del paquete que declara, aplica `codigo/parametros-de-experimento.diff` y lanza `./mvnw test -Dtest=<clase>`. Leen `/tmp/catalogo.tsv`: copia ahí `catalogo.tsv`, exportado de `database/catalogo/curado.yaml` (el orden de las columnas está en `leer()`). Van como `.txt` para que el CI no los ejecute: tardan varios minutos.
 
-**Límite:** el solver tiene tiempo máximo. Casi todos los planes salen `FEASIBLE`, no `OPTIMAL`, así que dos ejecuciones pueden diferir en alguna serie. Mira las medias, no una fila suelta.
+**Límite:** el solver tiene tiempo máximo. Casi todos los planes salen `FEASIBLE`, no `OPTIMAL`, así que no son los mejores posibles. El límite y la semilla son deterministas: repetir con el mismo catálogo dio las mismas medias. Un cambio pequeño en el catálogo puede mover filas sueltas; mira las medias.
+
+`lote_ciego.py` mide un lote contra uno o varios léxicos y solo escribe totales.
 
 Hay un segundo lote de frases para banderas rojas que **no está en el repo a propósito**: si quien amplía el léxico lo lee, deja de servir para medir.

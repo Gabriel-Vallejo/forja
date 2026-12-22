@@ -2,6 +2,8 @@
 
 Consulta: 2026-12-22 · Método: [metodologia-y-fuentes.md](metodologia-y-fuentes.md) · Propuestas: [mejoras-propuestas.md](mejoras-propuestas.md)
 
+Resultado tras aplicar los arreglos: [seguimiento.md](seguimiento.md).
+
 Este estudio no repite [mejoras-generador.md](mejoras-generador.md) ni [referencias.md](../referencias.md): mide en el código lo que allí se propuso y corrige una de sus propuestas.
 
 ## 1. Resumen ejecutivo
@@ -94,7 +96,7 @@ El posicionamiento del ACSM de 2026 (137 revisiones, más de 30.000 personas) ap
 | Saltos de carga | Aritmética | Fórmula de Epley |
 
 ## 6. Limitaciones
-La simulación no son personas: el ruido, el error de RIR (0,8) y el progreso son supuestos. El solver para por tiempo, así que hay variación entre ejecuciones. Los tests del repo con MySQL no se ejecutaron en estos experimentos. Contar 0,5 series por músculo secundario es una convención.
+La simulación no son personas: el ruido, el error de RIR (0,8) y el progreso son supuestos. El solver para por tiempo, así que los planes no siempre son los óptimos. Los tests del repo con MySQL no se ejecutaron en estos experimentos. Contar 0,5 series por músculo secundario es una convención.
 
 ## 7. Implicaciones para Forja
 Los arreglos cambian rutinas y avisos que la gente ya ve, así que tres de los cuatro son decisiones de Gabriel. El salto de carga es un fallo claro.

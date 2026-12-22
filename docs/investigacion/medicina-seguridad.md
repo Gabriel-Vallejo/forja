@@ -6,7 +6,8 @@ Consulta: 2026-12-22 · Método: [metodologia-y-fuentes.md](metodologia-y-fuente
 
 ## 1. Resumen ejecutivo
 - **Las reglas de texto libre reconocen la señal correcta en 22 de 50 frases nuevas** (44 %; intervalo 31-58 %). Su evaluación da 100 % porque las frases y las reglas las escribió el mismo equipo.
-- La app todavía no usa ese flujo, así que hoy no afecta a nadie. **No debería activarse como única barrera.**
+- «Cuéntame» usa ese flujo. **Está enlazada en la app de `main`**, aunque la v0.1.11 publicada no la lleva y el servidor responde 503 si visión no está activada. Gabriel ha decidido ocultarla en el próximo APK (ver 4.1). **No debería activarse como única barrera.**
+- _Corrección del 2026-12-22: la primera versión decía que la app no usaba ese flujo. Era falso para el código de `main`._
 - El marco IFOMPT, que el proyecto no pudo leer, distingue el déficit nuevo o progresivo. Apoya el cambio del 22-11-2026, pendiente de revisión profesional.
 - Una señal aislada informa poco: preguntar más no siempre es más seguro.
 - El backend genera una rutina aunque el cribado no se haya contestado nunca.
@@ -33,6 +34,8 @@ Dos lotes de frases redactados sin leer el léxico: uno abierto (50 con señal, 
 Se escapan formas corrientes: «Cada vez tengo menos fuerza en el brazo», «Estoy preñada», «Perdiendo peso y no sé por qué». Saltan sin motivo «Mi mujer está embarazada…» y «Mi padre tuvo un infarto…»: no distinguen quién es el sujeto.
 
 Un modelo de lenguaje no resuelve esto por sí solo: en Zhou y Li 2026 reconocen entre el 42 y el 65 % de las urgencias, y las normas del proyecto impiden que decida. **La barrera fiable es el cuestionario con botones, siempre**, y el texto libre solo puede añadir avisos.
+
+**Condiciones para mostrar «Cuéntame»,** fijadas por Gabriel el 2026-12-22: mejorar el reconocimiento de las señales existentes, superar el lote ciego y revisar el comportamiento con un profesional sanitario. Hasta entonces, desactivada en el servidor y sin acceso en la interfaz.
 
 ### 4.2 Contraste con IFOMPT
 

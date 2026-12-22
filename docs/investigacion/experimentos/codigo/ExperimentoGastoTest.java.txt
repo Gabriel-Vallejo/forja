@@ -1,0 +1,26 @@
+package es.forja.dieta.servicio;
+
+import java.util.Locale;
+
+import org.junit.jupiter.api.Test;
+
+import es.forja.dieta.modelo.Actividad;
+import es.forja.dieta.modelo.DatosObjetivos;
+
+/** Vuelca lo que devuelve el código real en la misma rejilla de perfiles sintéticos que {@code energia.py}. */
+class ExperimentoGastoTest {
+	@Test
+	void volcar() {
+		System.out.println("EXP;sexo;actividad;edad;altura;imc;peso;reposo;kcal;minimo;maximo");
+		for (String sexo : new String[] { "hombre", "mujer", "no_indica" }) {
+			int[] alturas = sexo.equals("mujer") ? new int[] { 155, 163, 172 } : new int[] { 165, 175, 185 };
+			for (Actividad a : Actividad.values()) for (int edad : new int[] { 20, 30, 40, 50, 60 }) for (int altura : alturas)
+				for (int imc : new int[] { 20, 23, 26, 30, 35 }) {
+					double peso = imc * altura * altura / 10000.0;
+					var o = CalculoObjetivos.calcular(new DatosObjetivos(sexo, edad, altura, peso, a, null));
+					System.out.printf(Locale.ROOT, "EXP;%s;%s;%d;%d;%d;%.3f;%d;%d;%d;%d%n", sexo, a, edad, altura, imc, peso,
+							o.kcalReposo(), o.kcalDiarias(), o.kcalMinimas(), o.kcalMaximas());
+				}
+		}
+	}
+}

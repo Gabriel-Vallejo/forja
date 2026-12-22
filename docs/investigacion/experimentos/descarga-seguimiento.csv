@@ -1,0 +1,29 @@
+ejercicio;config;ruido_diario_%;progreso_%_sem;con_descarga_12sem_%;descargas_media
+compuesto 80 kg;PR 6 (a2827f0);1.0;1.0;1;0.01
+compuesto 80 kg;PR 6 (a2827f0);1.0;0.5;4;0.05
+compuesto 80 kg;PR 6 (a2827f0);1.0;0.0;43;0.71
+compuesto 80 kg;PR 6 (a2827f0);1.0;-1.0;100;3.51
+compuesto 80 kg;PR 6 (a2827f0);2.5;1.0;1;0.01
+compuesto 80 kg;PR 6 (a2827f0);2.5;0.5;6;0.07
+compuesto 80 kg;PR 6 (a2827f0);2.5;0.0;42;0.69
+compuesto 80 kg;PR 6 (a2827f0);2.5;-1.0;100;3.40
+compuesto 80 kg;PR 6 (a2827f0);4.2;1.0;1;0.01
+compuesto 80 kg;PR 6 (a2827f0);4.2;0.5;8;0.09
+compuesto 80 kg;PR 6 (a2827f0);4.2;0.0;45;0.77
+compuesto 80 kg;PR 6 (a2827f0);4.2;-1.0;99;2.99
+aislado 30 kg;PR 6 (a2827f0);1.0;1.0;1;0.01
+aislado 30 kg;PR 6 (a2827f0);1.0;0.5;0;0.00
+aislado 30 kg;PR 6 (a2827f0);1.0;0.0;0;0.00
+aislado 30 kg;PR 6 (a2827f0);1.0;-1.0;95;1.88
+aislado 30 kg;PR 6 (a2827f0);2.5;1.0;1;0.01
+aislado 30 kg;PR 6 (a2827f0);2.5;0.5;0;0.00
+aislado 30 kg;PR 6 (a2827f0);2.5;0.0;0;0.00
+aislado 30 kg;PR 6 (a2827f0);2.5;-1.0;83;1.42
+aislado 30 kg;PR 6 (a2827f0);4.2;1.0;3;0.03
+aislado 30 kg;PR 6 (a2827f0);4.2;0.5;1;0.01
+aislado 30 kg;PR 6 (a2827f0);4.2;0.0;0;0.01
+aislado 30 kg;PR 6 (a2827f0);4.2;-1.0;60;0.89
+aislado 10 kg, +5;PR 6 (a2827f0);2.5;1.0;1;0.01
+aislado 10 kg, +5;PR 6 (a2827f0);2.5;0.0;0;0.00
+aislado 10 kg, +5;PR 6 (a2827f0);2.5;-1.0;83;1.42
+aislado 10 kg, +5;PR 6 (a2827f0);2.5;-2.0;100;3.09
