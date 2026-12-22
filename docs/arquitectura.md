@@ -530,7 +530,8 @@ Prefijo `/api/v1`. Es la tabla de CONTEXT §1.7 con los cambios de los ADR 0003,
 | `POST /rutinas/{id}/ajustar` | 202 + trabajo (intención con LLM), y vuelve a resolver | CONTEXT |
 | `PUT /sesiones/{uuid}` | 200 idempotente; sustituye a `POST /sesiones` | 0008 |
 | `GET /progresion/{ejercicio}` | estado de la progresión | CONTEXT |
-| `POST /dieta/cesta/optimizar` | cesta óptima | CONTEXT |
+| `POST /dieta/objetivos` | kcal y proteína diarias; no guarda nada | 0011 |
+| `POST /dieta/cesta/optimizar` | cesta semanal más barata con los productos de la petición; no guarda nada | 0011 |
 | `POST /precios` | OCR síncrono + 202 + trabajo (normalización) | 0003 punto 3 |
 | `POST /suplementos/escaneo` | 200 síncrono con la ficha de riesgo; no guarda nada | 0010 §5.4 |
 | `GET /alertas` | alertas | CONTEXT |

@@ -260,6 +260,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dieta/cesta/optimizar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["optimizar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dieta/objetivos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["objetivos"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dispositivos": {
         parameters: {
             query?: never;
@@ -772,6 +804,19 @@ export interface components {
             musculo: string;
             nombre: string;
         };
+        Cesta: {
+            /** Format: double */
+            carbohidratosPorDia: number;
+            /** Format: int32 */
+            costeCentimos: number;
+            /** Format: double */
+            kcalPorDia: number;
+            lineas: components["schemas"]["Linea"][];
+            motivo: string;
+            posible: boolean;
+            /** Format: double */
+            proteinaPorDia: number;
+        };
         CoberturaAlertas: {
             /** Format: int32 */
             alertas: number;
@@ -830,6 +875,19 @@ export interface components {
             preferenciasPlan: components["schemas"]["PreferenciasGuardadas"];
             proporciones: components["schemas"]["ProporcionesGuardadas"] | null;
             sesiones: components["schemas"]["SesionVista"][];
+        };
+        DatosObjetivos: {
+            /** @enum {string} */
+            actividad: "sedentaria" | "ligera" | "moderada" | "alta" | "muy_alta";
+            /** Format: double */
+            alturaCm?: number;
+            /** Format: int32 */
+            edad?: number;
+            /** Format: double */
+            pesoKg?: number;
+            /** Format: double */
+            proteinaPorKilo?: number;
+            sexo: string;
         };
         DatosPerfil: {
             experiencia?: string;
@@ -952,6 +1010,24 @@ export interface components {
             mensaje: string;
             tipo: string;
         };
+        LimitesCesta: {
+            /** Format: double */
+            carbohidratosMaximos?: number;
+            /** Format: int32 */
+            kcalMaximas?: number;
+            /** Format: int32 */
+            kcalMinimas?: number;
+            /** Format: int32 */
+            proteinaGramos?: number;
+        };
+        Linea: {
+            /** Format: int32 */
+            costeCentimos: number;
+            /** Format: int32 */
+            envases: number;
+            id: string;
+            nombre: string;
+        };
         Login: {
             contrasena: string;
             correo: string;
@@ -1030,6 +1106,16 @@ export interface components {
             rirObjetivo: number;
             /** Format: int32 */
             series: number;
+        };
+        ObjetivosDieta: {
+            /** Format: int32 */
+            kcalDiarias: number;
+            /** Format: int32 */
+            kcalReposo: number;
+            /** Format: int32 */
+            proteinaGramos: number;
+            /** Format: double */
+            proteinaPorKilo: number;
         };
         Opcion: {
             codigo: string;
@@ -1110,6 +1196,22 @@ export interface components {
                 [key: string]: number;
             };
             variedad?: boolean;
+        };
+        ProductoCesta: {
+            /** Format: double */
+            carbohidratosPor100g?: number;
+            /** Format: int32 */
+            gramosEnvase?: number;
+            id: string;
+            /** Format: double */
+            kcalPor100g?: number;
+            /** Format: int32 */
+            maximoEnvases?: number;
+            nombre: string;
+            /** Format: int32 */
+            precioCentimos?: number;
+            /** Format: double */
+            proteinaPor100g?: number;
         };
         ProgresionEjercicio: {
             cargaSiguienteKg: number | null;
@@ -1371,6 +1473,10 @@ export interface components {
             perdidaDeFuerza?: boolean;
             perdidaDePesoSinExplicacion?: boolean;
             traumatismoReciente?: boolean;
+        };
+        SolicitudCesta: {
+            limites: components["schemas"]["LimitesCesta"];
+            productos: components["schemas"]["ProductoCesta"][];
         };
         SolicitudConsentimiento: {
             tipo: string;
@@ -1840,6 +1946,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["DatosExportados"];
+                };
+            };
+        };
+    };
+    optimizar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitudCesta"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Cesta"];
+                };
+            };
+        };
+    };
+    objetivos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DatosObjetivos"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ObjetivosDieta"];
                 };
             };
         };

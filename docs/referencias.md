@@ -13,6 +13,14 @@ Verificadas el 2026-11-15 contra el resumen en PubMed (API E-utilities) y, cuand
   - Los autores proponen **~2,2 g/kg/día** como objetivo prudente para quien quiera maximizar el músculo.
 - **Uso en Forja:** el objetivo de proteína por defecto es 1,6 g/kg y se puede subir hasta 2,2. La app dice de dónde salen las dos cifras.
 
+## Gasto energético en reposo (RF-33)
+
+**Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO (1990).** A new predictive equation for resting energy expenditure in healthy individuals. *Am J Clin Nutr* 51(2):241-247. [Ficha en AGRIS](https://agris.fao.org/search/ar/records/65de26fe7c7033e84be9ee76) (comprobada el 2026-12-22; el DOI no se ha podido verificar).
+
+- 498 personas sanas (247 mujeres y 251 hombres) de 19 a 78 años.
+- Hombres: 10 × peso (kg) + 6,25 × altura (cm) − 5 × edad + 5. Mujeres: lo mismo con −161.
+- **Uso en Forja:** energía en reposo, multiplicada por un factor de actividad (1,2 a 1,9, convención sin estudio propio, nivel H). Es una estimación, no una pauta.
+
 ## Creatina
 
 **Kreider RB, Kalman DS, Antonio J, et al. (2017).** International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. *J Int Soc Sports Nutr* 14:18. [doi:10.1186/s12970-017-0173-z](https://doi.org/10.1186/s12970-017-0173-z) · PMID 28615996.

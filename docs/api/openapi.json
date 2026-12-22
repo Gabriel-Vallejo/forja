@@ -189,6 +189,40 @@
         "required" : [ "antes", "despues", "musculo", "nombre" ],
         "type" : "object"
       },
+      "Cesta" : {
+        "properties" : {
+          "carbohidratosPorDia" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "costeCentimos" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "kcalPorDia" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "lineas" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Linea"
+            },
+            "type" : "array"
+          },
+          "motivo" : {
+            "type" : "string"
+          },
+          "posible" : {
+            "type" : "boolean"
+          },
+          "proteinaPorDia" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "required" : [ "carbohidratosPorDia", "costeCentimos", "kcalPorDia", "lineas", "motivo", "posible", "proteinaPorDia" ],
+        "type" : "object"
+      },
       "CoberturaAlertas" : {
         "properties" : {
           "alertas" : {
@@ -374,6 +408,44 @@
           }
         },
         "required" : [ "bloqueos", "consentimientos", "cuenta", "dispositivos", "formato", "generadoEn", "limitaciones", "medidas", "movilidad", "perfilDatos", "perfilEntreno", "planes", "preferenciasPlan", "proporciones", "sesiones" ],
+        "type" : "object"
+      },
+      "DatosObjetivos" : {
+        "properties" : {
+          "actividad" : {
+            "enum" : [ "sedentaria", "ligera", "moderada", "alta", "muy_alta" ],
+            "type" : "string"
+          },
+          "alturaCm" : {
+            "format" : "double",
+            "maximum" : 230,
+            "minimum" : 120,
+            "type" : "number"
+          },
+          "edad" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 18,
+            "type" : "integer"
+          },
+          "pesoKg" : {
+            "format" : "double",
+            "maximum" : 250,
+            "minimum" : 35,
+            "type" : "number"
+          },
+          "proteinaPorKilo" : {
+            "format" : "double",
+            "maximum" : 2.2,
+            "minimum" : 1.6,
+            "type" : "number"
+          },
+          "sexo" : {
+            "pattern" : "hombre|mujer|no_indica",
+            "type" : "string"
+          }
+        },
+        "required" : [ "actividad", "sexo" ],
         "type" : "object"
       },
       "DatosPerfil" : {
@@ -719,6 +791,54 @@
         "required" : [ "codigo", "faltan", "mensaje", "tipo" ],
         "type" : "object"
       },
+      "LimitesCesta" : {
+        "properties" : {
+          "carbohidratosMaximos" : {
+            "format" : "double",
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "kcalMaximas" : {
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "kcalMinimas" : {
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "proteinaGramos" : {
+            "format" : "int32",
+            "maximum" : 600,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Linea" : {
+        "properties" : {
+          "costeCentimos" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "envases" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "costeCentimos", "envases", "id", "nombre" ],
+        "type" : "object"
+      },
       "Login" : {
         "properties" : {
           "contrasena" : {
@@ -948,6 +1068,28 @@
           }
         },
         "required" : [ "cargaKg", "estado", "idExterno", "incrementoKg", "motivo", "musculos", "nombre", "orden", "primeraSesion", "repeticionesMax", "repeticionesMin", "rirObjetivo", "series" ],
+        "type" : "object"
+      },
+      "ObjetivosDieta" : {
+        "properties" : {
+          "kcalDiarias" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "kcalReposo" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "proteinaGramos" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "proteinaPorKilo" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "required" : [ "kcalDiarias", "kcalReposo", "proteinaGramos", "proteinaPorKilo" ],
         "type" : "object"
       },
       "Opcion" : {
@@ -1242,6 +1384,58 @@
           }
         },
         "required" : [ "exclusiones", "prioritarios", "series" ],
+        "type" : "object"
+      },
+      "ProductoCesta" : {
+        "properties" : {
+          "carbohidratosPor100g" : {
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "gramosEnvase" : {
+            "format" : "int32",
+            "maximum" : 20000,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "id" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "kcalPor100g" : {
+            "format" : "double",
+            "maximum" : 900,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "maximoEnvases" : {
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "nombre" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "precioCentimos" : {
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "proteinaPor100g" : {
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "id", "nombre" ],
         "type" : "object"
       },
       "ProgresionEjercicio" : {
@@ -2014,6 +2208,23 @@
         },
         "type" : "object"
       },
+      "SolicitudCesta" : {
+        "properties" : {
+          "limites" : {
+            "$ref" : "#/components/schemas/LimitesCesta"
+          },
+          "productos" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProductoCesta"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "limites", "productos" ],
+        "type" : "object"
+      },
       "SolicitudConsentimiento" : {
         "properties" : {
           "tipo" : {
@@ -2706,6 +2917,62 @@
           }
         },
         "tags" : [ "exportacion-controlador" ]
+      }
+    },
+    "/api/v1/dieta/cesta/optimizar" : {
+      "post" : {
+        "operationId" : "optimizar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SolicitudCesta"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Cesta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "dieta-controlador" ]
+      }
+    },
+    "/api/v1/dieta/objetivos" : {
+      "post" : {
+        "operationId" : "objetivos",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DatosObjetivos"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ObjetivosDieta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "dieta-controlador" ]
       }
     },
     "/api/v1/dispositivos" : {
