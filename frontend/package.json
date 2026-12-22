@@ -85,5 +85,14 @@
         "branches": 80
       }
     }
+  },
+  "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-camera"
+        ]
+      }
+    }
   }
 }
