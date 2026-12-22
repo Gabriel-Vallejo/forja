@@ -36,6 +36,10 @@ name: Vista previa de un ajuste
       - extendedWaitUntil:
           visible: .*Aún no se ha guardado nada.*
           timeout: 30000
+# Con muchos cambios, los botones quedan por debajo de la pantalla.
+- scrollUntilVisible:
+    element: Descartar
+    direction: DOWN
 - assertVisible: Aplicar
 - tapOn: Descartar
 # La ficha puede ser larga (depende del ejercicio del día): se busca bajando, no se da por visible.
