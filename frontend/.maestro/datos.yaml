@@ -13,6 +13,10 @@ name: Descargar mis datos
 - extendedWaitUntil:
     visible: Tus datos
     timeout: 20000
+# En pantallas altas el botón queda justo debajo del borde: hay que bajar hasta él.
+- scrollUntilVisible:
+    element: Descargar mis datos
+    direction: DOWN
 - tapOn: Descargar mis datos
 # La hoja de compartir es del sistema (Android no enseña su título): basta con que salga el archivo.
 - extendedWaitUntil:
