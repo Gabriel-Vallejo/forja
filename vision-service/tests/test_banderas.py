@@ -107,3 +107,31 @@ def test_los_niveles_son_los_del_contrato():
 def test_negacion_con_estar_y_duda_sobre_el_perfil():
     assert codigos("No estoy embarazada, pero me duele la rodilla") == []
     assert codigos("no estoy segura de si estoy embarazada") == ["perfil_embarazo"]
+
+
+FRASES_DESARROLLO = RAIZ_SERVICIO.parent / "docs/investigacion/experimentos/banderas-frases-nuevas.json"
+
+
+def test_frases_de_desarrollo_de_investigacion():
+    """Se ha afinado con ellas: que pasen no mide la precisión con personas (eso es el lote ciego)."""
+    datos = json.loads(FRASES_DESARROLLO.read_text(encoding="utf-8"))
+    perdidas = [f["texto"] for f in datos["con_bandera"] if f["codigo"] not in codigos(f["texto"])]
+    assert perdidas == []
+    # Las dos que hablan de un familiar siguen saltando: ante la duda, salta.
+    de_mas = [t for t in datos["sin_bandera"] if codigos(t)]
+    assert de_mas == ["Mi mujer está embarazada y entreno en casa", "Mi padre tuvo un infarto, yo estoy sano"]
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "Cuando me despierto me duele un poco el cuello",
+        "Me levanto y me duele la rodilla",
+        "Me falla la técnica en sentadilla",
+        "Tengo menos fuerza en press banca que hace un año",
+        "Tengo 38 años y me duele la espalda",
+        "Levanto poco peso y no sé por qué",
+    ],
+)
+def test_frases_de_gimnasio_que_no_son_senales(texto):
+    assert codigos(texto) == []
