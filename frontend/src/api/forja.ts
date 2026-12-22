@@ -11,6 +11,16 @@ import {
   esquemaDolorRepetido,
   type ResumenProgreso,
   esquemaEstandares,
+  esquemaCesta,
+  esquemaObjetivosDieta,
+  esquemaProducto,
+  esquemaProductos,
+  type Cesta,
+  type DatosObjetivos,
+  type LimitesCesta,
+  type NuevoProducto,
+  type ObjetivosDieta,
+  type Producto,
   type EntradaProporcion,
   esquemaProporciones,
   esquemaTextoLibre,
@@ -81,6 +91,7 @@ const TIPO_LIMITACIONES = 'limitaciones';
 const TIPO_MEDIDAS = 'medidas_salud';
 const TIPO_FOTOS = 'fotos_cuerpo';
 const RUTA_PROPORCIONES = '/api/v1/perfil/proporciones';
+const RUTA_PRODUCTOS = '/api/v1/dieta/productos';
 
 export interface Dispositivo {
   nombre: string;
@@ -183,6 +194,13 @@ export interface ApiForja {
   guardarSesion(uuid: string, sesion: SesionEntrada): Promise<void>;
   /** `sub` del token guardado: de quién son las sesiones que se envían. Null sin sesión iniciada. */
   usuarioActual(): Promise<string | null>;
+  // Dieta (ADR 0011). Los datos de `objetivosDieta` se calculan y no se guardan.
+  objetivosDieta(datos: DatosObjetivos): Promise<ObjetivosDieta>;
+  productos(): Promise<Producto[]>;
+  crearProducto(producto: NuevoProducto): Promise<Producto>;
+  borrarProducto(id: number): Promise<void>;
+  /** La cesta semanal más barata con los productos guardados. */
+  cestaMasBarata(limites: LimitesCesta): Promise<Cesta>;
   alCaducar(oyente: () => void): () => void;
   /** La cuenta se borró desde otro dispositivo (410 al refrescar): se avisa con su usuario antes de cerrar la sesión. */
   alBorrarseLaCuenta(oyente: (usuario: string | null) => Promise<void>): () => void;
@@ -326,6 +344,15 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
     evaluarBanderas: (solicitud) =>
       cliente.pedir({ metodo: 'POST', ruta: '/api/v1/banderas', cuerpo: solicitud, esquema: esquemaResultadoBanderas }),
     estadoBloqueo: () => cliente.pedir({ ruta: '/api/v1/banderas/estado', esquema: esquemaEstadoBloqueo }),
+    objetivosDieta: (datos) =>
+      cliente.pedir({ metodo: 'POST', ruta: '/api/v1/dieta/objetivos', cuerpo: datos, esquema: esquemaObjetivosDieta }),
+    productos: () => cliente.pedir({ ruta: RUTA_PRODUCTOS, esquema: esquemaProductos }),
+    crearProducto: (producto) => cliente.pedir({ metodo: 'POST', ruta: RUTA_PRODUCTOS, cuerpo: producto, esquema: esquemaProducto }),
+    async borrarProducto(id) {
+      await cliente.pedir({ metodo: 'DELETE', ruta: `${RUTA_PRODUCTOS}/${id}` });
+    },
+    cestaMasBarata: (limites) =>
+      cliente.pedir({ metodo: 'POST', ruta: '/api/v1/dieta/cesta/optimizar', cuerpo: { limites }, esquema: esquemaCesta }),
     contarLimitaciones: (texto, clave) =>
       cliente.pedir({ metodo: 'POST', ruta: '/api/v1/limitaciones/texto', cuerpo: { texto }, cabeceras: { 'Idempotency-Key': clave }, esquema: esquemaTextoLibre }),
     trabajo: (uuid) => cliente.pedir({ ruta: `/api/v1/trabajos/${encodeURIComponent(uuid)}`, esquema: esquemaTrabajo }),

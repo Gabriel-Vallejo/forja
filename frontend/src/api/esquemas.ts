@@ -493,3 +493,40 @@ export const esquemaExplicacion = z.object({ texto: z.string(), referencias: z.a
 >;
 
 export const esquemaTrabajoEncolado = z.object({ trabajo: z.uuid() }) satisfies z.ZodType<Lectura<Esquemas['TrabajoEncolado']>>;
+
+// Dieta (fase 3, ADR 0011). Los objetivos se calculan y no se guardan; los productos son del usuario.
+export const esquemaObjetivosDieta = z.object({
+  kcalReposo: z.number().int(),
+  kcalDiarias: z.number().int(),
+  proteinaGramos: z.number().int(),
+  proteinaPorKilo: z.number(),
+}) satisfies z.ZodType<Lectura<Esquemas['ObjetivosDieta']>>;
+export type ObjetivosDieta = z.infer<typeof esquemaObjetivosDieta>;
+export type DatosObjetivos = Esquemas['DatosObjetivos'];
+
+export const esquemaProducto = z.object({
+  id: z.number().int(),
+  nombre: z.string(),
+  codigoBarras: opcional(z.string()),
+  gramosEnvase: z.number().int(),
+  proteinaPor100g: z.number(),
+  carbohidratosPor100g: z.number(),
+  kcalPor100g: z.number(),
+  maximoEnvases: z.number().int(),
+  precios: z.array(z.object({ centimos: z.number().int(), cadena: opcional(z.string()), fuente: z.string(), fecha: z.iso.datetime() })),
+}) satisfies z.ZodType<Lectura<Esquemas['ProductoGuardado']>>;
+export const esquemaProductos = z.array(esquemaProducto);
+export type Producto = z.infer<typeof esquemaProducto>;
+export type NuevoProducto = Esquemas['NuevoProducto'];
+
+export const esquemaCesta = z.object({
+  posible: z.boolean(),
+  lineas: z.array(z.object({ id: z.string(), nombre: z.string(), envases: z.number().int(), costeCentimos: z.number().int() })),
+  costeCentimos: z.number().int(),
+  proteinaPorDia: z.number(),
+  carbohidratosPorDia: z.number(),
+  kcalPorDia: z.number(),
+  motivo: opcional(z.string()),
+}) satisfies z.ZodType<Lectura<Esquemas['Cesta']>>;
+export type Cesta = z.infer<typeof esquemaCesta>;
+export type LimitesCesta = Esquemas['LimitesCesta'];

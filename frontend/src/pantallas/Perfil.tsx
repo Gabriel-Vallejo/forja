@@ -165,6 +165,7 @@ export function Perfil() {
         </View>
       </View>
       <Grupo titulo="Entreno" opciones={entreno} />
+      <Grupo titulo="Dieta" opciones={[{ etiqueta: 'Cesta de proteína', valor: 'La más barata', ruta: '/dieta' }]} />
       <Grupo titulo="Personaliza" opciones={PERFIL.personaliza} />
       <Grupo
         titulo="Privacidad"
