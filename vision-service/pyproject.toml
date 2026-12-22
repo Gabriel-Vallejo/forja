@@ -3,6 +3,7 @@ name = "forja-vision"
 version = "0.1.0"
 description = "Pose, OCR de suplementos, banderas rojas y worker del LLM de Forja (ADR 0010)"
 requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
 dependencies = [
     "fastapi>=0.115",
     "uvicorn>=0.30",

@@ -162,6 +162,7 @@ function Resultado({ cesta }: { cesta: Cesta }) {
   return (
     <View style={estilos.resultado} accessibilityRole="summary">
       <Texto estilo="heading">{`${euros(cesta.costeCentimos)} a la semana`}</Texto>
+      <Aviso tipo="aviso" mensaje="La cesta no tiene en cuenta alergias ni intolerancias: revisa cada producto antes de comprarlo." />
       {cesta.lineas.map((l) => (
         <Texto key={l.id}>{`${l.envases} × ${l.nombre} · ${euros(l.costeCentimos)}`}</Texto>
       ))}

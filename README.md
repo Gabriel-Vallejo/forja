@@ -24,7 +24,7 @@ Una rutina genérica no sabe qué movimientos no puedes hacer, y cuando una app 
 El plan completo. La v0.1 cubre el entreno (ver la sección siguiente); dieta, suplementos y visión llegan en las próximas fases.
 
 - **Entreno:** entrada guiada de limitaciones (lesiones, dolor, discapacidad) con IA que solo transcribe, tests de movilidad, estándares de fuerza con OpenPowerlifting y rutina generada con CP-SAT que explica cada ejercicio con su fuente y su nivel de evidencia. Las proporciones por foto solo desempatan ([ADR 0007](docs/adr/0007-motor-de-seleccion-de-ejercicios.md)). Forja elige ejercicios compatibles con las limitaciones que tú indicas; no es una herramienta sanitaria. Las reglas por palancas (proporciones del cuerpo) son heurísticas de entrenadores, no ciencia, y la app las marca con el nivel H.
-- **Dieta (ProteEuro):** cesta semanal que cumple tu proteína y tu tope de carbohidratos al menor coste (programación lineal con precios de Mercadona).
+- **Dieta (ProteEuro):** cesta semanal que cumple tu proteína y tu tope de carbohidratos al menor coste (programación lineal con los precios que tú guardas; no hay ninguna fuente de precios automática activa).
 - **Suplementos:** OCR de la etiqueta y riesgo por ingredientes frente a la lista de sustancias prohibidas del BOE y las alertas de la CELAD/AESAN.
 - **Registro de series** sin conexión, con progresión doble y deload automáticos.
 - **IA explicable:** un LLM local solo explica las decisiones de las reglas; nunca escribe series.
