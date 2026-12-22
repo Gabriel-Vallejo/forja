@@ -3,6 +3,7 @@
 ## [Sin publicar]
 
 ## [0.1.12] - sin publicar
+- Si usas una versión vieja de la app y el texto de un permiso ha cambiado, el mensaje te pide actualizarla.
 - La dieta enseña tu gasto diario como un rango, calculado con las ecuaciones de NASEM 2023.
 - En la racha ves cuántos días has entrenado frente a los previstos en las últimas semanas completas. Se calcula en tu móvil con lo que ya había.
 - El aviso de descarga ya no salta si mantienes o mejoras tus marcas.
