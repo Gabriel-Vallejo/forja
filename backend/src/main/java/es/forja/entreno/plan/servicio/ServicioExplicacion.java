@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import es.forja.comun.api.ErrorNegocio;
@@ -30,6 +31,9 @@ import es.forja.trabajos.servicio.ServicioTrabajos;
  * Explicación redactada del «por qué este ejercicio» (ADR 0010 §5.2 y §5.4). El LLM no decide nada: recibe como
  * hechos las razones que ya calcularon las reglas, con sus fuentes, y solo las redacta. Lo encola para el worker GPU;
  * la app consulta el trabajo y, sin worker, sigue con los motivos deterministas.
+ *
+ * <p>Desactivada por defecto ({@code forja.explicacion.activa}) hasta cerrar la evaluación de impacto
+ * (docs/legal/eipd.md): las razones pueden nombrar limitaciones y no se guarda ningún trabajo con ellas.
  */
 @Service
 public class ServicioExplicacion {
@@ -44,9 +48,12 @@ public class ServicioExplicacion {
 	private final PlanRepositorio planes;
 	private final UsuarioRepositorio usuarios;
 	private final LimitadorIntentos limitador;
+	private final boolean activa;
 
 	public ServicioExplicacion(ServicioPorQue porQue, ServicioBloqueo bloqueo, ServicioTrabajos trabajos,
-			PlanRepositorio planes, UsuarioRepositorio usuarios, LimitadorIntentos limitador) {
+			PlanRepositorio planes, UsuarioRepositorio usuarios, LimitadorIntentos limitador,
+			@Value("${forja.explicacion.activa:false}") boolean activa) {
+		this.activa = activa;
 		this.porQue = porQue;
 		this.bloqueo = bloqueo;
 		this.trabajos = trabajos;
@@ -60,6 +67,9 @@ public class ServicioExplicacion {
 	 * vez para el mismo plan, día y ejercicio devuelve el mismo trabajo mientras siga vivo o hecho y las razones sean las mismas.
 	 */
 	public UUID pedir(UUID usuario, int dia, String idExterno) {
+		if (!activa) {
+			throw ErrorNegocio.noDisponible("«Explícamelo» está desactivado.", "vision_no_disponible");
+		}
 		bloqueo.exigirSinBloqueo(usuario, ServicioBloqueo.MENSAJE_ENTRENAR);
 		long usuarioId = usuarios.porUuid(usuario)
 				.orElseThrow(() -> ErrorNegocio.noAutenticado("La sesión ya no es válida.")).id();

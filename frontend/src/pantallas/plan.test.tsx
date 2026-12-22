@@ -213,6 +213,13 @@ describe('Por qué este ejercicio', () => {
     { codigo: 'material', texto: 'Encaja con tu material: máquina.', fuente: 'Filtro previo de Forja (ADR 0002)', nivel: 'P' },
   ];
 
+  test('no ofrece «Explícamelo» mientras esté apagada', async () => {
+    await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(jest.fn().mockResolvedValue(razones)));
+
+    expect(await screen.findByText('Carga el músculo estirado.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Explícamelo' })).toBeNull();
+  });
+
   test('pide las razones de ese día y ejercicio y enseña texto, fuente y nivel con su leyenda', async () => {
     const porQue = jest.fn().mockResolvedValue(razones);
     await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(porQue));

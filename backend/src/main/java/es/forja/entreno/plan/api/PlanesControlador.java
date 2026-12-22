@@ -60,7 +60,7 @@ public class PlanesControlador {
 
 	/**
 	 * Pide al worker GPU que redacte el «por qué» de ese ejercicio (ADR 0010 §5.4). 202 con el trabajo; 404 si el
-	 * ejercicio no está ese día; 409 con bloqueo; 429 con demasiados trabajos o peticiones.
+	 * ejercicio no está ese día; 503 si está desactivada; 409 con bloqueo; 429 con demasiados trabajos o peticiones.
 	 */
 	@PostMapping("/actual/ejercicios/{dia}/{idExterno}/explicacion")
 	@ResponseStatus(HttpStatus.ACCEPTED)

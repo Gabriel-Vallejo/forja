@@ -9,10 +9,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.ResultActions;
 
 import es.forja.comun.repositorio.Conversiones;
 import es.forja.restricciones.api.SoporteLimitaciones;
+import es.forja.trabajos.modelo.Cargas.CargaExplicacion;
+import es.forja.trabajos.modelo.TipoTrabajo;
+import es.forja.trabajos.servicio.ServicioTrabajos;
 import tools.jackson.databind.JsonNode;
 
 /** Atajos de los tests del plan versionado y del registro de sesiones (ADR 0008). */
@@ -23,6 +27,9 @@ public abstract class SoporteSesiones extends SoporteLimitaciones {
 	protected static final String RUTA_SESIONES = "/api/v1/sesiones";
 	protected static final List<String> MATERIAL_COMPLETO = List.of("barra", "mancuerna", "maquina", "polea",
 			"peso_corporal", "kettlebell", "banda", "barra_ez", "balon_medicinal", "fitball", "rodillo", "otro");
+
+	@Autowired
+	private ServicioTrabajos colaDeTrabajos;
 
 	/** Lo que el plan dice de un ejercicio para entrenar: el objetivo y la regla de la siguiente. */
 	protected record Objetivo(String idExterno, int series, int repeticionesMin, int repeticionesMax,
@@ -169,8 +176,9 @@ public abstract class SoporteSesiones extends SoporteLimitaciones {
 		// ejercicio del plan, que no necesita vision-service.
 		actualizar("/api/v1/perfil/proporciones", cliente, Map.of("proporciones", List.of(Map.of("nombre",
 				"humero_antebrazo", "tramo", "largo")))).andExpect(status().isOk());
-		enviarAutenticado(RUTA_PLAN_ACTUAL + "/ejercicios/1/" + objetivos(planActual(cliente)).get(0).idExterno()
-				+ "/explicacion", cliente, Map.of()).andExpect(status().isAccepted());
+		// Directo a la cola: la ruta de «Explícamelo» está apagada por defecto.
+		colaDeTrabajos.crear(contar("SELECT id FROM usuario WHERE correo = ?", cliente.correo()),
+				TipoTrabajo.EXPLICAR_EJERCICIO, new CargaExplicacion("Sentadilla", List.of("a"), List.of()), null);
 		// Al final: con una bandera roja activa ya no se genera el plan. Deja un bloqueo guardado.
 		enviarAutenticado("/api/v1/banderas", cliente, banderasConDolorToracico()).andExpect(status().isOk());
 		return new Rellenado(plan, objetivo, sesion, serie);
