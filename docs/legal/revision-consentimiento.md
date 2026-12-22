@@ -20,11 +20,17 @@
 | 7 | Edad mínima 18 años: por encima de los 14 de la LOPDGDD. | LOPDGDD art. 7 | Correcto |
 | 8 | Medidas de salud: dice qué, para qué, que es opcional y cómo retirarlo. Falta la conservación y el art. 7.3. | arts. 7.3 y 13 | Arreglado en medidas **v2**: cuánto y cómo se guarda (las medidas, cifradas; los tramos de movilidad no) y art. 7.3 |
 
-## Borrador de política de privacidad (lo que falta del art. 13)
-Publicada el 2026-11-26 en [privacidad.md](privacidad.md), enlazada desde el registro de la app (v0.1.7) y el README. Borrador original:
-- **Responsable:** Gabriel Vallejo García (NIF 70921460V), gabrivallejo@hotmail.com.
-- **Qué y para qué:** cuenta (correo, año de nacimiento) para darte acceso; limitaciones, dolor y nivel de aviso, solo con tu consentimiento, para elegir ejercicios compatibles; movilidad y medidas, con su consentimiento, para elegir variantes y estimar el % de grasa; sesiones registradas para la progresión y tu racha.
-- **Base jurídica:** contrato (art. 6.1.b) para la cuenta y el registro de sesiones; consentimiento explícito (art. 9.2.a) para los datos de salud.
-- **Conservación:** mientras tengas cuenta; los datos de salud, hasta que retires su consentimiento. Al borrar la cuenta se borra todo (solo quedan, hasta que caducan, los hashes de los tokens de sesión, sin nada que te identifique).
-- **Encargados:** Microsoft Ireland Operations Ltd. (Azure) para el hosting, la base de datos y el correo transaccional; los datos se guardan en la UE (región España Central y Azure Communication Services con ubicación «Europe»). Transferencias fuera de la UE: Microsoft puede dar soporte desde fuera; se apoya en el Marco de Privacidad de Datos UE-EE. UU. y en cláusulas contractuales tipo `[propuesta: confirmarlo con la asesoría]`.
-- **Derechos:** acceso y portabilidad («Descargar mis datos»), rectificación (en la app), supresión (borrar cuenta), retirar cada consentimiento en su pantalla, oposición y limitación escribiendo a gabrivallejo@hotmail.com. Puedes reclamar ante la AEPD (aepd.es).
+## Política de privacidad
+Publicada el 2026-11-26 en [privacidad.md](privacidad.md) y enlazada desde el registro de la app (v0.1.7) y el README. Ese archivo es la única versión que vale.
+
+## Segunda revisión (2026-12-22): textos propuestos
+Pendientes de la asesoría. Cada cambio sube la versión del texto (`versiones.ts` y `TipoConsentimiento.versionVigente`), para que la app lo vuelva a pedir.
+
+| # | Dónde | Problema | Texto propuesto |
+|---|---|---|---|
+| 9 | Limitaciones, «Cómo se guarda» | «Ni se comparte con nadie» no es exacto: la base de datos la aloja Azure. Y falta la copia del móvil | «Cifrado en el servidor y ligado a tu cuenta, hasta que lo retires o borres la cuenta. El dolor de tus series se guarda también en tu móvil. No sale en los registros técnicos (logs). No se lo damos a nadie más que a Microsoft Azure, que aloja la base de datos en la UE por encargo nuestro.» |
+| 10 | Todas las pantallas de consentimiento | No dicen quién es el responsable ni llevan a la política (art. 13) | Al final, con enlace: «Responsable: el que figura en la política de privacidad. Ahí tienes también tus derechos y cómo reclamar.» |
+| 11 | «Cuéntame» y «Explícamelo» | No dicen de forma clara que responde una IA | «Esto lo lee una IA y puede equivocarse. Revisa lo que propone: no decide nada por ti.» y «Texto redactado por una IA a partir de las razones que calculó Forja.» |
+| 12 | Suplementos, en «Privacidad» | Sale como «Sin usar todavía», pero la pantalla del escáner ya existe | Poner su `rutaParaDar` |
+| 13 | Copias de seguridad, todas | «Se borra» no cuenta los 7 días de las copias | «Se borra al momento de la base de datos y, como mucho 7 días después, de sus copias de seguridad.» |
+| 14 | Dieta | Usa altura y peso por contrato, y la pantalla de medidas los trata como datos de salud | Decisión de la asesoría: ver L-05 en la [auditoría](auditoria-legal.md) |
