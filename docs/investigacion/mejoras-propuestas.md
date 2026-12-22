@@ -20,7 +20,8 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 | INV-04 | En `main` (PR 11), pero sin cumplir: 23 de 44 en el lote ciego, **no llega a la meta**. «Cuéntame» sigue oculta |
 | INV-26 | Elegida por Gabriel el 2026-12-22. [Diseño](diseno-cuentame.md) implementado en el PR 15, sin fusionar; falta el sanitario |
 | INV-27 | Arreglo en el PR 16, sin fusionar |
-| INV-13, INV-24 | Aprobadas por Gabriel el 2026-12-22, sin implementar. INV-24, solo para que cada persona vea lo suyo |
+| INV-13 | Aprobada por Gabriel el 2026-12-22. En el PR 19, sin fusionar |
+| INV-24 | Aprobada, solo para que cada persona vea lo suyo. **Ya existía en parte:** la racha enseña «Días cumplidos». El PR 21, sin fusionar, añade la cuenta de las últimas semanas |
 | Resto | Sin empezar |
 
 **Orden recomendado:** INV-01 (antes del 1 de enero), INV-02 y INV-03, INV-04, INV-09, INV-10, INV-11.
@@ -197,6 +198,7 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 
 ### INV-24 · Medir si se completan los planes
 - **Problema:** no se sabe si la gente termina lo que Forja propone.
+- _Corrección del 2026-12-22: cada persona ya veía en la racha su porcentaje de días cumplidos desde la primera sesión (`ResumenProgreso.porcentaje`). No lo vi al proponerlo. Lo que falta es la cifra de varias personas, que exige revisión legal._
 - **Evidencia:** ACSM 2026, Rhodes 2017 (correlación).
 - **Mejora:** calcular en el propio registro sesiones hechas frente a previstas, sin datos nuevos.
 - **Componentes:** estadísticas de sesiones. **Beneficio:** permite juzgar el resto de mejoras. **Riesgos:** usarlo para otra finalidad exige revisar el consentimiento. **Complejidad:** baja.
