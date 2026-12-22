@@ -23,8 +23,8 @@ def buscar(texto: str) -> dict[str, bool]:
 def test_la_lista_caducada_se_dice_y_la_vigente_no() -> None:
     lectura = [[Linea("Ingredientes: agua", 0.95)]]
 
-    antes = evaluar_texto(lectura, LISTA, EMPAREJADOR, "v", hoy=date(2026, 12, 31))
-    despues = evaluar_texto(lectura, LISTA, EMPAREJADOR, "v", hoy=date(2027, 1, 1))
+    antes = evaluar_texto(lectura, LISTA, EMPAREJADOR, "v", hoy=date(2027, 12, 31))
+    despues = evaluar_texto(lectura, LISTA, EMPAREJADOR, "v", hoy=date(2028, 1, 1))
 
     assert not antes.lista_caducada
     assert despues.lista_caducada

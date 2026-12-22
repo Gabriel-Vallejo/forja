@@ -175,7 +175,8 @@ Viñetas ficticias de hombro y codo con un solo modelo: se quedó corto en la ur
 
 ## Listas de sustancias y alertas
 
-- **BOE-A-2025-25042**, lista de sustancias y métodos prohibidos en el deporte (2026): [XML](https://www.boe.es/diario_boe/xml.php?id=BOE-A-2025-25042). Leída el 2026-11-28.
+- **BOE-A-2026-26479**, lista de sustancias y métodos prohibidos en el deporte (2027): [PDF](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26479), BOE núm. 313 del 18 de diciembre de 2026, leída el 2026-12-22. Es la que carga el escáner.
+- **BOE-A-2025-25042**, la anterior (2026): [XML](https://www.boe.es/diario_boe/xml.php?id=BOE-A-2025-25042). Leída el 2026-11-28.
 - Alertas de la AESAN comprobadas el 2026-11-28 (sildenafilo no declarado): [ES2026/147](https://www.aesan.gob.es/alertas/2026_20), [ES2026/293](https://www.aesan.gob.es/alertas/2026_39), [ES2026/292](https://www.aesan.gob.es/alertas/2026_40).
 
 ## Guías de práctica (no revisadas por pares)

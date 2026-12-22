@@ -129,7 +129,7 @@ Detalles, costes y límites en [infra/README.md](infra/README.md). El APK firmad
 | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) | Unlicense | Catálogo de ejercicios, fijado a un commit con su SHA-256 |
 | Strand et al. 2014 (PMC4096102) | CC BY | Normas de plancha por sexo, con cita |
 | [SecLists](https://github.com/danielmiessler/SecLists) (contraseñas filtradas) | MIT | Lista local para rechazar contraseñas filtradas |
-| Lista de sustancias prohibidas (BOE-A-2025-25042) | Resolución pública | Escáner de suplementos (fase siguiente) |
+| Lista de sustancias prohibidas (BOE-A-2026-26479, 2027) | Resolución pública | Escáner de suplementos (fase siguiente) |
 | [Open Food Facts](https://world.openfoodfacts.org) | ODbL / DbCL | Dieta (fase siguiente), «© Open Food Facts contributors» |
 
 Las citas científicas de cada regla están en [docs/referencias.md](docs/referencias.md) y la app las enlaza con su DOI.
@@ -139,7 +139,7 @@ Qué datos guarda Forja, para qué y cómo borrarlos: [política de privacidad](
 
 ## ◆ Límites
 - No es un producto sanitario: no diagnostica ni trata nada.
-- El escáner informa del riesgo por los ingredientes declarados que consigue leer. No garantiza el contenido del bote, y la lista del BOE cargada vale hasta el 31-12-2026.
+- El escáner informa del riesgo por los ingredientes declarados que consigue leer. No garantiza el contenido del bote, y la lista del BOE cargada es la de 2027.
 - Las banderas rojas en texto libre son reglas de palabras y se escapan frases; el cribado guiado es el camino principal.
 - Las reglas propias están pendientes de revisión por profesionales (fisioterapia y asesoría legal).
 

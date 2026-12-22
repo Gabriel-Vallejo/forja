@@ -1,7 +1,7 @@
 {
   "evaluacion": "suplementos_ocr",
   "version": "0.1.0",
-  "fecha": "2026-12-02",
+  "fecha": "2026-12-22",
   "modelo": "rapidocr-3.10.0-ppocrv6-small",
   "metricas": {
     "etiquetas": 120,
@@ -9,8 +9,8 @@
     "precision": 1.0,
     "silenciosas": 0,
     "no_legible_en_limpias": 0.0,
-    "latencia_p50_s": 6.14,
-    "latencia_p95_s": 6.63
+    "latencia_p50_s": 5.31,
+    "latencia_p95_s": 7.02
   },
   "detalle": {
     "veredictos": {

@@ -20,5 +20,5 @@ uv run python -m forja_vision.llm.referencias            # regenera datos/refere
 | `POST /v1/limitaciones/banderas` | `{"texto"}` (1-2000) |
 
 - **Privacidad:** cuerpo leído en streaming con tope, nunca multipart; nada en disco ni en logs; errores RFC 9457 con `codigo` que no repiten la entrada.
-- **Datos** (`datos/`): `sustancias.json` (a mano desde `boe-2025-25042.txt`; pasado su `vigenteHasta`, el escáner avisa de que la lista ya no está vigente), `alertas.json` (3 alertas de AESAN, no completa), `banderas.json`, `lexicos.json` y `referencias.json`. Todos son propuesta propia revisable; las banderas, pendientes de un fisio.
+- **Datos** (`datos/`): `sustancias.json` (a mano desde `boe-2026-26479.txt`; pasado su `vigenteHasta`, el escáner avisa de que la lista ya no está vigente), `alertas.json` (3 alertas de AESAN, no completa), `banderas.json`, `lexicos.json` y `referencias.json`. Todos son propuesta propia revisable; las banderas, pendientes de un fisio.
 - **Modelos:** [models.yaml](models.yaml). **Evaluación:** [eval/](../eval/README.md).

@@ -1,7 +1,7 @@
 {
-  "version": "boe-2025-25042+propio-2026-11-28",
-  "vigenteHasta": "2026-12-31",
-  "fuente": "BOE-A-2025-25042, Lista de prohibiciones 2026 (en vigor el 2026-01-01). Escrito a mano desde datos/boe-2025-25042.txt.",
+  "version": "boe-2026-26479+propio-2026-12-22",
+  "vigenteHasta": "2027-12-31",
+  "fuente": "BOE-A-2026-26479, Lista de prohibiciones 2027 (en vigor el 2027-01-01). Escrito a mano desde datos/boe-2026-26479.txt.",
   "notas": [
     "Cada nombre o sinónimo de la clave 'boe' aparece literalmente (normalizado) en el texto del BOE; lo comprueba tests/test_sustancias_datos.py.",
     "Los de la clave 'propio' son sinónimos comerciales o en inglés añadidos por Forja y revisables.",
@@ -134,7 +134,7 @@
         {"nombre": "sotatercept"},
         {"nombre": "asialo-EPO"},
         {"nombre": "EPO carbamilada", "boe": ["CEPO"]},
-        {"nombre": "gonadotrofina coriónica", "propio": ["HCG"]},
+        {"nombre": "gonadotropina coriónica", "propio": ["HCG", "gonadotrofina coriónica"]},
         {"nombre": "hormona luteinizante"},
         {"nombre": "hormona liberadora de gonadotropina", "boe": ["GnRH", "gonadorelina"]},
         {"nombre": "buserelina"},
@@ -231,6 +231,7 @@
         {"nombre": "ciclofenil"},
         {"nombre": "elacestrant"},
         {"nombre": "fulvestrant"},
+        {"nombre": "imlunestrant"},
         {"nombre": "ospemifeno"},
         {"nombre": "raloxifeno"},
         {"nombre": "tamoxifeno", "propio": ["tamoxifen"]},
@@ -249,6 +250,9 @@
         {"nombre": "GW501516", "boe": ["GW1516"], "propio": ["cardarine", "cardarina"]},
         {"nombre": "SR9009", "propio": ["stenabolic"]},
         {"nombre": "SR9011"},
+        {"nombre": "seladelpar"},
+        {"nombre": "SLU-PP-332"},
+        {"nombre": "SLU-PP-915"},
         {"nombre": "insulinas", "boe": ["insulina"]},
         {"nombre": "S519"},
         {"nombre": "S597"},
@@ -268,6 +272,8 @@
         {"nombre": "canrenona"},
         {"nombre": "clortalidona"},
         {"nombre": "espironolactona"},
+        {"nombre": "eplerenona", "propio": ["eplerenone"]},
+        {"nombre": "finerenona", "propio": ["finerenone"]},
         {"nombre": "furosemida", "propio": ["furosemide"]},
         {"nombre": "indapamida"},
         {"nombre": "metolazona"},
@@ -412,7 +418,12 @@
         {"nombre": "hachís"},
         {"nombre": "marihuana"},
         {"nombre": "tetrahidrocannabinol", "boe": ["THC", "tetrahidrocannabinoles"]},
-        {"nombre": "cannabinoides sintéticos"}
+        {"nombre": "Δ8-THC"},
+        {"nombre": "Δ10-THC"},
+        {"nombre": "hexahidrocannabinoles", "boe": ["HHC"]},
+        {"nombre": "AB-FUBINACA"},
+        {"nombre": "5F-ADB"},
+        {"origen": "propio", "nombre": "cannabinoides sintéticos"}
       ]
     },
     {

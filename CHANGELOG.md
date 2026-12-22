@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- El escáner usa la lista antidopaje de 2027 (BOE-A-2026-26479).
 - El escáner avisa cuando la lista de sustancias cargada ya no está vigente.
 - La app indica que las respuestas de «Cuéntame» y «Explícamelo» son de una IA.
 - El APK deja de incluir los escáneres de Google (ML Kit) y tres permisos que no usaba.

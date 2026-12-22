@@ -2,11 +2,13 @@
 
 import json
 
+import pytest
+
 from forja_vision.core.config import DIR_DATOS
 from forja_vision.ocr.normalizador import contiene_frase, normalizar
 from forja_vision.ocr.sustancias import cargar
 
-BOE = normalizar((DIR_DATOS / "boe-2025-25042.txt").read_text(encoding="utf-8"))
+BOE = normalizar((DIR_DATOS / "boe-2026-26479.txt").read_text(encoding="utf-8"))
 DATOS = json.loads((DIR_DATOS / "sustancias.json").read_text(encoding="utf-8"))
 SEGUIMIENTO = ["bupropión", "cafeína", "fenilefrina", "fenilpropanolamina", "nicotina", "pipradrol", "sinefrina"]
 
@@ -19,6 +21,28 @@ def test_cada_nombre_boe_aparece_literalmente_en_el_texto_del_boe():
 def test_cubre_todas_las_secciones_del_boe():
     codigos = {c["codigo"] for c in DATOS["categorias"]}
     assert {"S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "P1"} <= codigos
+
+
+@pytest.mark.parametrize(
+    "nombre",
+    [
+        "imlunestrant",
+        "seladelpar",
+        "SLU-PP-332",
+        "SLU-PP-915",
+        "eplerenona",
+        "finerenona",
+        "Δ8-THC",
+        "Δ10-THC",
+        "HHC",
+        "AB-FUBINACA",
+        "5F-ADB",
+        "gonadotropina coriónica",
+        "gonadotrofina coriónica",
+    ],
+)
+def test_reconoce_lo_nuevo_de_la_lista_de_2027_y_la_grafia_anterior(nombre: str) -> None:
+    assert normalizar(nombre) in {v.texto for v in cargar().variantes}
 
 
 def test_ambitos_por_seccion():
