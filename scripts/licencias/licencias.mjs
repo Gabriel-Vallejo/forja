@@ -5,14 +5,14 @@
 //   node licencias.mjs instalados <app>        el lock dice lo mismo que los paquetes instalados
 //   node licencias.mjs bundle <app> <mapa>     lo que va en la app está en el lock y no es «solo build»
 //   node licencias.mjs android <modulos.json>  las bibliotecas nativas del APK están permitidas
-//   node licencias.mjs avisos <app> <mapa> <modulos.json> <salida>   genera los avisos de terceros
+//   node licencias.mjs avisos <app> <mapa> <modulos.json> <txt> <json>   genera los avisos de terceros
 //
 // El mapa sale de `npx expo export -p android --source-maps`. Una licencia desconocida siempre falla. Para aprobar
 // una, se lee su texto, se apunta en docs/legal/licencias.md y se añade a politica.json.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 import { revisarAndroid } from './android.mjs';
-import { componerAvisos } from './avisos.mjs';
+import { avisosEnTexto, seccionesDeAvisos, textosQueFaltan } from './avisos.mjs';
 import { revisarBundle, revisarInstalados, revisarLock, rutasDelMapa, textoDeAvisos } from './npm.mjs';
 
 const leerJson = (ruta) => JSON.parse(readFileSync(ruta, 'utf8'));
@@ -25,10 +25,14 @@ function acabar(fallos, resumen) {
   } else console.log(`✓ ${resumen}`);
 }
 
-/** Textos comunes de las licencias nativas: textos/<SPDX>.txt y otros avisos que piden ir enteros. */
+/** Textos de lo nativo: `<licencia SPDX>.txt` va con sus bibliotecas; `otros/<nombre>.txt`, por su cuenta. */
 const textosAndroid = () => {
-  const carpeta = new URL('./textos/', import.meta.url);
-  return readdirSync(carpeta).sort().map((a) => ({ titulo: a.replace(/\.txt$/, ''), texto: readFileSync(new URL(a, carpeta), 'utf8').trim() }));
+  const leer = (carpeta, propios) =>
+    readdirSync(carpeta).filter((a) => a.endsWith('.txt')).sort().map((a) => {
+      const titulo = a.slice(0, -'.txt'.length);
+      return { titulo, licencia: propios ? titulo : null, texto: readFileSync(new URL(a, carpeta), 'utf8').trim() };
+    });
+  return [...leer(new URL('./textos/', import.meta.url), true), ...leer(new URL('./textos/otros/', import.meta.url), false)];
 };
 
 const ORDENES = {
@@ -48,11 +52,15 @@ const ORDENES = {
     const { revisados, fallos } = revisarAndroid(leerJson(modulos));
     acabar(fallos, `${revisados.length} bibliotecas nativas, todas permitidas`);
   },
-  avisos(app, mapa, modulos, salida) {
+  avisos(app, mapa, modulos, txt, json) {
     const rutas = rutasDelMapa(leerJson(mapa));
     const { revisados, fallos } = revisarAndroid(leerJson(modulos));
+    const textos = textosAndroid();
+    fallos.push(...textosQueFaltan(revisados, textos).map((l) => `falta scripts/licencias/textos/${l}.txt`));
     if (fallos.length === 0) {
-      writeFileSync(salida, componerAvisos({ npm: textoDeAvisos(app, rutas), totalNpm: rutas.length, android: revisados, textosAndroid: textosAndroid() }));
+      const secciones = seccionesDeAvisos({ npm: textoDeAvisos(app, rutas), android: revisados, textosAndroid: textos });
+      writeFileSync(txt, avisosEnTexto(secciones, { npm: rutas.length, android: revisados.length }));
+      writeFileSync(json, `${JSON.stringify(secciones, null, 2)}\n`);
     }
     acabar(fallos, `avisos de ${rutas.length} paquetes de npm y ${revisados.length} bibliotecas nativas`);
   },
@@ -60,6 +68,6 @@ const ORDENES = {
 
 const [orden, ...datos] = process.argv.slice(2);
 if (!Object.hasOwn(ORDENES, orden ?? '') || datos.length !== ORDENES[orden].length) {
-  console.error('Uso: licencias.mjs lock|instalados <app> | bundle <app> <mapa> | android <modulos.json> | avisos <app> <mapa> <modulos.json> <salida>');
+  console.error('Uso: licencias.mjs lock|instalados <app> | bundle <app> <mapa> | android <modulos.json> | avisos <app> <mapa> <modulos.json> <txt> <json>');
   process.exitCode = 2;
 } else ORDENES[orden](...datos);

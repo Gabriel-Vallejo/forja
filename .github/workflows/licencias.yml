@@ -75,5 +75,5 @@ jobs:
         run: $COMPROBAR android "$MODULOS"
       - name: Los avisos de terceros están al día
         run: |
-          $COMPROBAR avisos "$APP" "$MAPA" "$MODULOS" docs/legal/avisos-terceros.txt
-          git diff --exit-code --stat -- docs/legal/avisos-terceros.txt
+          $COMPROBAR avisos "$APP" "$MAPA" "$MODULOS" docs/legal/avisos-terceros.txt frontend/src/datos/avisosTerceros.json
+          git diff --exit-code --stat -- docs/legal/avisos-terceros.txt frontend/src/datos/avisosTerceros.json

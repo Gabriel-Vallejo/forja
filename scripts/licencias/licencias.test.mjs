@@ -7,6 +7,7 @@ import test, { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { revisarAndroid } from './android.mjs';
+import { seccionesDeAvisos, textosQueFaltan } from './avisos.mjs';
 import { revisarBundle, revisarInstalados, revisarLock, rutasDelMapa } from './npm.mjs';
 import { motivoDeRechazo, POLITICA } from './politica.mjs';
 
@@ -132,6 +133,14 @@ test('Android: nombre exacto del POM, y todas sus licencias', () => {
   ], politica);
   assert.deepEqual(fallos.map((f) => f.split(':')[1]), ['sin', 'raro', 'doble', 'proto']);
   assert.equal(revisarAndroid([], politica).fallos.length, 1);
+});
+
+test('los avisos juntan los textos iguales, no callan los que faltan y reparten los nativos por licencia', () => {
+  const android = [{ modulo: 'g:a', version: '1', licencias: ['MIT'] }, { modulo: 'g:b', version: '2', licencias: ['ISC'] }];
+  const textosAndroid = [{ titulo: 'MIT', licencia: 'MIT', texto: 'texto MIT' }, { titulo: 'Hermes', licencia: null, texto: 'texto Hermes' }];
+  const secciones = seccionesDeAvisos({ npm: { porTexto: new Map([['t', ['x 1 (MIT)', 'y 1 (MIT)']]]), sinTexto: ['z 1 (ISC)'] }, android, textosAndroid });
+  assert.deepEqual(secciones.map((s) => s.paquetes), [['x 1 (MIT)', 'y 1 (MIT)'], ['z 1 (ISC)'], ['g:a 1 (MIT)'], ['Hermes']]);
+  assert.deepEqual(textosQueFaltan(android, textosAndroid), ['ISC']);
 });
 
 test('la orden sale con error y dice qué paquete y por qué', () => {

@@ -107,6 +107,7 @@ jobs:
           cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q
           # Solo hace falta el APK: lo demás de Gradle y node_modules ocupa varios GB.
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/forja.apk"
+          ../scripts/comprobar-apk.sh "$RUNNER_TEMP/forja.apk"
           cd .. && rm -rf android node_modules ~/.gradle/caches
           df -h /
 
