@@ -96,7 +96,7 @@ export function apiFalsa(cambios: Partial<ApiForja> = {}): jest.Mocked<ApiForja>
     darConsentimientoSuplementos: jest.fn().mockResolvedValue(undefined),
     retirarConsentimientoSuplementos: jest.fn().mockResolvedValue(undefined),
     escanearSuplemento: jest.fn(),
-    objetivosDieta: jest.fn().mockResolvedValue({ kcalReposo: 1780, kcalDiarias: 2759, proteinaGramos: 128, proteinaPorKilo: 1.6 }),
+    objetivosDieta: jest.fn().mockResolvedValue({ kcalReposo: 1780, kcalDiarias: 2946, kcalMinimas: 2607, kcalMaximas: 3285, proteinaGramos: 128, proteinaPorKilo: 1.6 }),
     productos: jest.fn().mockResolvedValue([]),
     crearProducto: jest.fn(),
     borrarProducto: jest.fn().mockResolvedValue(undefined),

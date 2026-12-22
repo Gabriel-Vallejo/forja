@@ -33,7 +33,7 @@ class DietaApiTest extends ApiCuentaSoporte {
 	@Test
 	void calculaLosObjetivos() throws Exception {
 		enviar(OBJETIVOS, cuentaConSesion("Pixel"), Map.of("sexo", "hombre", "edad", 30, "alturaCm", 180, "pesoKg", 80,
-				"actividad", "moderada")).andExpect(status().isOk()).andExpect(jsonPath("$.kcalDiarias").value(2759))
+				"actividad", "moderada")).andExpect(status().isOk()).andExpect(jsonPath("$.kcalDiarias").value(2946))
 				.andExpect(jsonPath("$.proteinaGramos").value(128));
 	}
 

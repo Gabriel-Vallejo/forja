@@ -21,12 +21,32 @@ class CalculoObjetivosTest {
 		assertThat(o.kcalReposo()).isEqualTo(esperado);
 	}
 
+	// NASEM 2023, hombre «poco activo» (moderada): 581,47 − 10,83·30 + 8,30·180 + 14,94·80 = 2945,8.
 	@Test
-	void elGastoDiarioMultiplicaPorElFactorDeActividad() {
+	void elGastoDiarioSaleDeNasemConSuMargenDeError() {
 		ObjetivosDieta o = CalculoObjetivos
 				.calcular(new DatosObjetivos("hombre", 30, 180, 80, Actividad.MODERADA, null));
 
-		assertThat(o.kcalDiarias()).isEqualTo(2759); // 1780 × 1,55
+		assertThat(o.kcalDiarias()).isEqualTo(2946);
+		assertThat(o.kcalMinimas()).isEqualTo(2607);
+		assertThat(o.kcalMaximas()).isEqualTo(3285);
+	}
+
+	@Test
+	void sedentariaYLigeraCaenEnLaMismaCategoriaDeNasem() {
+		var sedentaria = CalculoObjetivos.calcular(new DatosObjetivos("mujer", 30, 165, 60, Actividad.SEDENTARIO, null));
+		var ligera = CalculoObjetivos.calcular(new DatosObjetivos("mujer", 30, 165, 60, Actividad.LIGERA, null));
+
+		assertThat(sedentaria.kcalDiarias()).isEqualTo(2021).isEqualTo(ligera.kcalDiarias());
+	}
+
+	@Test
+	void sinSexoDeclaradoUsaLaMediaDeLasDosEcuaciones() {
+		int hombre = CalculoObjetivos.calcular(new DatosObjetivos("hombre", 30, 180, 80, Actividad.ALTA, null)).kcalDiarias();
+		int mujer = CalculoObjetivos.calcular(new DatosObjetivos("mujer", 30, 180, 80, Actividad.ALTA, null)).kcalDiarias();
+		int sinDato = CalculoObjetivos.calcular(new DatosObjetivos("no_indica", 30, 180, 80, Actividad.ALTA, null)).kcalDiarias();
+
+		assertThat(sinDato).isBetween((hombre + mujer) / 2, (hombre + mujer) / 2 + 1);
 	}
 
 	@Test

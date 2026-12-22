@@ -1141,6 +1141,14 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "kcalMaximas" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "kcalMinimas" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "kcalReposo" : {
             "format" : "int32",
             "type" : "integer"
@@ -1154,7 +1162,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "kcalDiarias", "kcalReposo", "proteinaGramos", "proteinaPorKilo" ],
+        "required" : [ "kcalDiarias", "kcalMaximas", "kcalMinimas", "kcalReposo", "proteinaGramos", "proteinaPorKilo" ],
         "type" : "object"
       },
       "Opcion" : {

@@ -22,8 +22,8 @@ const SEXOS = [
   { valor: 'no_indica', etiqueta: 'Prefiero no decirlo' },
 ] as const;
 const ACTIVIDADES = [
-  { valor: 'sedentaria', etiqueta: 'Sedentaria' },
-  { valor: 'ligera', etiqueta: 'Ligera' },
+  // «Ligera» no se ofrece: en NASEM cae en la misma categoría. La API la sigue aceptando.
+  { valor: 'sedentaria', etiqueta: 'Poco o nada activa' },
   { valor: 'moderada', etiqueta: 'Moderada' },
   { valor: 'alta', etiqueta: 'Alta' },
   { valor: 'muy_alta', etiqueta: 'Muy alta' },
@@ -71,9 +71,9 @@ function Objetivos({ alCalcular }: { alCalcular: (proteina: number) => void }) {
       <Boton etiqueta="Calcular objetivos" etiquetaCargando="Calculando…" cargando={calcular.isPending} onPress={enviar} />
       {calcular.data ? (
         <View style={estilos.resultado} accessibilityRole="summary">
-          <Texto estilo="heading">{`${calcular.data.kcalDiarias} kcal y ${calcular.data.proteinaGramos} g de proteína al día`}</Texto>
+          <Texto estilo="heading">{`Entre ${calcular.data.kcalMinimas} y ${calcular.data.kcalMaximas} kcal y ${calcular.data.proteinaGramos} g de proteína al día`}</Texto>
           <Texto estilo="nota" tono="secundario">
-            Es una estimación: la energía sale de Mifflin-St Jeor (1990) por tu actividad y la proteína, de 1,6 g por kilo (Morton 2018). No es una pauta médica.
+            Es una estimación: el rango de energía sale de las ecuaciones de gasto total de NASEM, 2023 (lo más probable, unas {calcular.data.kcalDiarias} kcal) y la proteína, de 1,6 g por kilo (Morton 2018). No es una pauta médica.
           </Texto>
         </View>
       ) : null}

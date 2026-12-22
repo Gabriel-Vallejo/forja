@@ -182,7 +182,7 @@ Pantallas del [boceto](https://claude.ai/artifact/CxhwtdbdyZYnWAj3nYoHuP) (2026-
 ### Dieta
 | ID | Requisito | Versión | Respaldo |
 |---|---|---|---|
-| RF-33 | Proteína por defecto 1,6 g/kg, ajustable hasta 2,2, con la fuente (Morton 2018) | v0.3 | [referencias](referencias.md#proteína) |
+| RF-33 | Energía como rango según las ecuaciones de NASEM 2023. Proteína por defecto 1,6 g/kg, ajustable hasta 2,2, con la fuente (Morton 2018) | v0.3 | [referencias](referencias.md#proteína) |
 | RF-34 | Programación lineal con OR-Tools (GLOP, o CP-SAT si hay raciones enteras), productos excluidos incluidos | v0.3 | [0002](adr/0002-solver-cp-sat.md) |
 | RF-35 | Precios y alimentos detrás de `FuentePrecios` y `FuenteNutricion`; mercaapi solo para productos candidatos y con flag | v0.3 | [0005](adr/0005-fuentes-de-datos.md) |
 | RF-36 | Datos de Open Food Facts y de OCR propio en filas separadas, cada uno con su `fuente` | v0.3 | [0005](adr/0005-fuentes-de-datos.md) |

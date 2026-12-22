@@ -498,6 +498,8 @@ export const esquemaTrabajoEncolado = z.object({ trabajo: z.uuid() }) satisfies 
 export const esquemaObjetivosDieta = z.object({
   kcalReposo: z.number().int(),
   kcalDiarias: z.number().int(),
+  kcalMinimas: z.number().int(),
+  kcalMaximas: z.number().int(),
   proteinaGramos: z.number().int(),
   proteinaPorKilo: z.number(),
 }) satisfies z.ZodType<Lectura<Esquemas['ObjetivosDieta']>>;

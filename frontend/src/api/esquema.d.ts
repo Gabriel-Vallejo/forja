@@ -1162,6 +1162,10 @@ export interface components {
             /** Format: int32 */
             kcalDiarias: number;
             /** Format: int32 */
+            kcalMaximas: number;
+            /** Format: int32 */
+            kcalMinimas: number;
+            /** Format: int32 */
             kcalReposo: number;
             /** Format: int32 */
             proteinaGramos: number;

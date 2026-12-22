@@ -173,6 +173,10 @@ Pacientes con dolor crónico: permitir dolor en el ejercicio dio una ventaja peq
 **Gökmen MY, Maden M, Zengin O (2026).** Prompt framing modulates safety in shoulder and elbow red-flag vignettes: a large language model study. *Diagnostics* 16(10):1439. [doi:10.3390/diagnostics16101439](https://doi.org/10.3390/diagnostics16101439) · PMID 42196805.
 Viñetas ficticias de hombro y codo con un solo modelo: se quedó corto en la urgencia en el 26 % de las respuestas con bandera roja en total y en el 42 % con la pregunta formulada como paciente (25 % como médico general, 12,5 % como especialista).
 
+## Gasto energético
+
+- National Academies of Sciences, Engineering, and Medicine (2023). *Dietary Reference Intakes for Energy*. [doi:10.17226/26818](https://doi.org/10.17226/26818). Ecuaciones de la tabla 5-5.
+
 ## Listas de sustancias y alertas
 
 - **BOE-A-2026-26479**, lista de sustancias y métodos prohibidos en el deporte (2027): [PDF](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26479), BOE núm. 313 del 18 de diciembre de 2026, leída el 2026-12-22. Es la que carga el escáner.

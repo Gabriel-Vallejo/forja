@@ -2,26 +2,34 @@ package es.forja.dieta.modelo;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-/** Nivel de actividad diaria. Los factores son la convención habitual sobre Mifflin-St Jeor (nivel H). */
+/**
+ * Nivel de actividad diaria y la categoría de NASEM 2023 que le corresponde según su tramo de PAL. «Sedentaria» y
+ * «ligera» caen las dos en «inactivo»: se siguen aceptando las dos, y la app solo ofrece una.
+ */
 public enum Actividad {
 	@JsonProperty("sedentaria")
-	SEDENTARIO(1.2),
+	SEDENTARIO(Categoria.INACTIVO),
 	@JsonProperty("ligera")
-	LIGERA(1.375),
+	LIGERA(Categoria.INACTIVO),
 	@JsonProperty("moderada")
-	MODERADA(1.55),
+	MODERADA(Categoria.POCO_ACTIVO),
 	@JsonProperty("alta")
-	ALTA(1.725),
+	ALTA(Categoria.ACTIVO),
 	@JsonProperty("muy_alta")
-	MUY_ALTA(1.9);
+	MUY_ALTA(Categoria.MUY_ACTIVO);
 
-	private final double factor;
-
-	Actividad(double factor) {
-		this.factor = factor;
+	/** Las cuatro categorías de las ecuaciones de gasto total de NASEM 2023. */
+	public enum Categoria {
+		INACTIVO, POCO_ACTIVO, ACTIVO, MUY_ACTIVO
 	}
 
-	public double factor() {
-		return factor;
+	private final Categoria categoria;
+
+	Actividad(Categoria categoria) {
+		this.categoria = categoria;
+	}
+
+	public Categoria categoria() {
+		return categoria;
 	}
 }

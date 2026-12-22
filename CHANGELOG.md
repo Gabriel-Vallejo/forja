@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Sin publicar]
+- La dieta enseña tu gasto diario como un rango, calculado con las ecuaciones de NASEM 2023.
+- El aviso de descarga ya no salta si mantienes o mejoras tus marcas.
 - Sentadillas, prensa, zancadas y hip thrust ya no cuentan series de isquiotibiales. Regenera tu plan para notarlo.
 - Si el siguiente salto de peso es demasiado grande para tu carga, se te piden antes más repeticiones.
 - El escáner usa la lista antidopaje de 2027 (BOE-A-2026-26479).
