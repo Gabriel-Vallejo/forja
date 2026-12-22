@@ -17,6 +17,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -33,6 +34,7 @@ import es.forja.sesiones.api.SoporteSesiones;
  * Rutas de la app que usan vision-service (ADR 0010 §5.4), con el cliente simulado: consentimientos, qué se guarda,
  * bloqueo por texto libre, falla cerrado y el tope de 8 MiB solo en las dos rutas exactas de imagen.
  */
+@TestPropertySource(properties = "forja.texto-libre.activo=true")
 class VisionApiTest extends SoporteSesiones {
 
 	private static final String FOTO = "/api/v1/perfil/proporciones/foto";

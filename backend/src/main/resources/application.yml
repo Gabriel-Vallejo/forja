@@ -23,6 +23,9 @@ forja:
     url: ${FORJA_VISION_URL:}
     token: ${FORJA_VISION_TOKEN:}
     concurrencia: 4        # imágenes reenviadas a la vez como mucho (cada una, hasta 8 MiB en memoria)
+  # «Cuéntame» desactivado por decisión de producto, haya o no vision-service (ADR 0010 §4).
+  texto-libre:
+    activo: ${FORJA_TEXTO_LIBRE_ACTIVO:false}
   # Worker GPU (ADR 0010 §5.3): sin token, sus rutas responden 401.
   worker:
     token: ${FORJA_WORKER_TOKEN:}

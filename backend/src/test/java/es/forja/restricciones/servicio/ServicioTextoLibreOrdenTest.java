@@ -1,5 +1,6 @@
 package es.forja.restricciones.servicio;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -11,6 +12,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import es.forja.comun.api.ErrorNegocio;
 import es.forja.comun.vision.ClienteVision;
 import es.forja.consentimiento.servicio.ServicioConsentimientos;
 import es.forja.cuenta.servicio.LimitadorIntentos;
@@ -29,10 +31,24 @@ class ServicioTextoLibreOrdenTest {
 		when(trabajos.crear(org.mockito.ArgumentMatchers.anyLong(), any(), any(), any()))
 				.thenThrow(new IllegalStateException("cola llena"));
 		ServicioTextoLibre servicio = new ServicioTextoLibre(mock(ServicioConsentimientos.class),
-				mock(LimitadorIntentos.class), vision, bloqueo, trabajos);
+				mock(LimitadorIntentos.class), vision, bloqueo, trabajos, true);
 
 		assertThatThrownBy(() -> servicio.evaluar(UUID.randomUUID(), "molestia leve", null))
 				.isInstanceOf(IllegalStateException.class);
 		verifyNoInteractions(bloqueo);
+	}
+
+	@Test
+	void desactivadoNoMandaElTextoANingunSitioAunqueHayaVision() {
+		ClienteVision vision = mock(ClienteVision.class);
+		ServicioBloqueo bloqueo = mock(ServicioBloqueo.class);
+		ServicioTrabajos trabajos = mock(ServicioTrabajos.class);
+		ServicioTextoLibre servicio = new ServicioTextoLibre(mock(ServicioConsentimientos.class),
+				mock(LimitadorIntentos.class), vision, bloqueo, trabajos, false);
+
+		assertThatThrownBy(() -> servicio.evaluar(UUID.randomUUID(), "molestia leve", null))
+				.isInstanceOfSatisfying(ErrorNegocio.class,
+						e -> assertThat(e.codigo()).isEqualTo("vision_no_disponible"));
+		verifyNoInteractions(vision, bloqueo, trabajos);
 	}
 }

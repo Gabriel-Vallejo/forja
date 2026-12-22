@@ -5,11 +5,16 @@ import { Aviso } from '../componentes/Aviso';
 import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
+import { CUENTAME_DISPONIBLE } from '../limitaciones/disponible';
 import { letra, texto, type Theme, useTheme } from '../theme';
 
 // La pantalla tal cual el boceto (IA.dc.html), sin backend: la conversación es la del boceto.
 export const LLEGA = 'Llega en la v0.2';
-const PREGUNTAS = ['Cuéntame qué te limita', '¿Por qué este ejercicio y no otro?', 'Ajusta mi plan con palabras'];
+const PREGUNTAS = [
+  ...(CUENTAME_DISPONIBLE ? ['Cuéntame qué te limita'] : []),
+  '¿Por qué este ejercicio y no otro?',
+  'Ajusta mi plan con palabras',
+];
 const PUNTO = 8;
 const ALTO_CAMPO = 50;
 const ICONO_ENVIAR = 22;
