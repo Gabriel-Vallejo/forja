@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 public enum Estado {
 	/** Repite la carga: todavía no se cumple la regla. */
 	ACUMULANDO("acumulando"),
-	/** Se cumplió la regla: sube la carga (o, con peso corporal, el rango de repeticiones). */
+	/** Se cumplió la regla: sube la carga (o el rango de repeticiones: con peso corporal, o si el salto de carga es demasiado grande). */
 	SUBIR_CARGA("subir_carga"),
 	/** El e1RM no mejora: paso intermedio que siempre se resuelve en {@link #DELOAD}. */
 	ESTANCADO("estancado"),

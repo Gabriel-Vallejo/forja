@@ -38,9 +38,9 @@ final class Motivos {
 	}
 
 	static String de(Estado estado, ReglaEjercicio regla, BigDecimal carga, int minimo, int maximo,
-			boolean enElTope, boolean trasDeload) {
+			boolean enElTope, boolean saltoGrande, boolean trasDeload) {
 		return switch (estado) {
-			case SUBIR_CARGA -> subir(regla, carga, minimo, maximo, enElTope);
+			case SUBIR_CARGA -> saltoGrande ? alargar(regla, carga, maximo) : subir(regla, carga, minimo, maximo, enElTope);
 			default -> repetir(regla, carga, maximo, trasDeload);
 		};
 	}
@@ -55,6 +55,11 @@ final class Motivos {
 			return "Has llegado a " + maximo + " repeticiones: añade lastre para seguir progresando.";
 		}
 		return "Lo has cumplido con tu peso corporal: el objetivo pasa a " + minimo + "-" + maximo + " repeticiones.";
+	}
+
+	private static String alargar(ReglaEjercicio regla, BigDecimal carga, int maximo) {
+		return "Lo has cumplido, pero +" + kg(regla.incrementoKg()) + " kg es un salto grande para " + kg(carga)
+				+ " kg: repite el peso y apunta a " + maximo + " repeticiones.";
 	}
 
 	private static String enLasSeries(ReglaEjercicio regla) {
