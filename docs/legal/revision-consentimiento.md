@@ -33,4 +33,8 @@ Pendientes de la asesoría. Cada cambio sube la versión del texto (`versiones.t
 | 11 | «Cuéntame» y «Explícamelo» | No dicen de forma clara que responde una IA | «Esto lo lee una IA y puede equivocarse. Revisa lo que propone: no decide nada por ti.» y «Texto redactado por una IA a partir de las razones que calculó Forja.» |
 | 12 | Suplementos, en «Privacidad» | Sale como «Sin usar todavía», pero la pantalla del escáner ya existe | Poner su `rutaParaDar` |
 | 13 | Copias de seguridad, todas | «Se borra» no cuenta los 7 días de las copias | «Se borra al momento de la base de datos y, como mucho 7 días después, de sus copias de seguridad.» |
-| 14 | Dieta | Usa altura y peso por contrato, y la pantalla de medidas los trata como datos de salud | Decisión de la asesoría: ver L-05 en la [auditoría](auditoria-legal.md) |
+| 14 | Limitaciones, «Si te arrepientes» | No dice que el plan ya hecho sigue en la cuenta | «El plan que ya tienes sigue hasta que generes otro.» |
+| 15 | Dolor de las series | Se puede anotar sin haber dado el permiso. No se guarda en el servidor y la app lo borra antes de enviar, pero la persona no lo sabe | Junto al campo, si no hay consentimiento: «Forja no guardará este dato sin tu permiso.» **No tocar el aviso de dolor alto**, que sale igual |
+| 16 | Medidas, «Cómo se guarda» | Dice que solo van cifradas las medidas; desde la migración V16 los tramos de movilidad también | «Cifrado y ligado a tu cuenta, hasta que lo retires o borres la cuenta.» |
+| 17 | Todas | El texto de cada versión solo está en el historial de git | Archivar cada versión con su fecha en un documento aparte |
+| 18 | Dieta | Usa altura y peso por contrato, y la pantalla de medidas los trata como datos de salud | Decisión de la asesoría: ver L-05 en la [auditoría](auditoria-legal.md) |

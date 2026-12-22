@@ -9,6 +9,18 @@
 - **Correo:** `[GABRIEL: correo de contacto del proyecto]`
 - **Actividad económica:** `[GABRIEL: no hay / alta con epígrafe …]`
 
+**Qué hay que publicar, según el caso.** Esta nota se quita antes de publicar.
+
+| | RGPD art. 13 | LSSI art. 10 |
+|---|---|---|
+| Cuándo aplica | Siempre que haya cuentas | Si Forja es una actividad económica, también indirecta: publicidad o patrocinio |
+| Nombre y contacto | Sí | Sí, con correo |
+| NIF | No lo pide | Sí |
+| Domicilio | No lo pide | Sí: residencia o domicilio, o un establecimiento |
+| Precios | No | Sí, si los hay |
+
+Hoy Forja es gratis y sin ingresos, así que lo razonable es que la LSSI no alcance. Ser gratis no basta para quedar fuera. **Con el primer ingreso hay que publicar NIF y domicilio antes de cobrar**, y mirar alta fiscal, consumidores y ciberresiliencia. Fuentes: [LSSI](https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758), arts. 10 y anexo, y [preguntas frecuentes del ministerio](https://lssi.digital.gob.es/lssi/la-ley/preguntas-frecuentes). `[ASESORÍA: confirmar]`
+
 ## Qué es Forja
 Forja es una app de fitness. Elige ejercicios compatibles con las limitaciones que tú indicas, registra tus entrenos y te explica por qué sale cada ejercicio. Es gratis, sin publicidad ni compras.
 
