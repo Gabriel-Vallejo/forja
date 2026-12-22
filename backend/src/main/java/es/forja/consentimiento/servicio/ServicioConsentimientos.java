@@ -52,7 +52,8 @@ public class ServicioConsentimientos {
 	@Transactional
 	public Consentimiento dar(UUID usuario, TipoConsentimiento tipo, String versionTexto) {
 		if (!tipo.versionVigente().equals(versionTexto)) {
-			throw ErrorNegocio.conflicto("El texto del consentimiento ha cambiado: vuelve a enseñárselo al usuario.");
+			throw ErrorNegocio.conflicto("El texto del consentimiento ha cambiado. Actualiza la app para leer el nuevo. "
+					+ "No hace falta que retires ningún permiso.");
 		}
 		long usuarioId = idDe(usuario);
 		Optional<Consentimiento> vivo = consentimientos.vivo(usuarioId, tipo);

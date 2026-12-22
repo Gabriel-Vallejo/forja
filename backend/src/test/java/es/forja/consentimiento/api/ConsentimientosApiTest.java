@@ -98,7 +98,10 @@ class ConsentimientosApiTest extends SoporteLimitaciones {
 		Cliente cliente = cuentaConSesion("Pixel");
 
 		enviarAutenticado(RUTA_CONSENTIMIENTOS, cliente, Map.of("tipo", "limitaciones", "versionTexto", "v0"))
-				.andExpect(status().isConflict()).andExpect(jsonPath("$.status").value(409));
+				.andExpect(status().isConflict()).andExpect(jsonPath("$.status").value(409))
+				// Lo lee quien usa una versión vieja de la app: tiene que saber qué hacer y que no le hace falta retirar nada.
+				.andExpect(jsonPath("$.detail").value("El texto del consentimiento ha cambiado. Actualiza la app para "
+						+ "leer el nuevo. No hace falta que retires ningún permiso."));
 
 		assertThat(filas(cliente, "limitaciones", false)).isZero();
 	}
