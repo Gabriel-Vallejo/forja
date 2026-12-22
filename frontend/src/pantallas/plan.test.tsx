@@ -45,6 +45,14 @@ describe('Hoy', () => {
     expect(fill('grupo-abdomen-frente')).toBe(processColor(dark.cuerpo.neutro));
   });
 
+  test('los días siguientes también enseñan su cuerpo y sus datos', async () => {
+    await renderizar(<Hoy />, conPlan());
+
+    await screen.findByText('Día 1 de 2');
+    expect(screen.getAllByTestId('cuerpo-doble', { includeHiddenElements: true })).toHaveLength(2);
+    expect(screen.getAllByText(/\d+ ejercicios · \d+ series/)).toHaveLength(2);
+  });
+
   test('la racha de la cabecera es la real y ya no lleva aviso de ejemplo', async () => {
     await renderizar(<Hoy />, conPlan());
 

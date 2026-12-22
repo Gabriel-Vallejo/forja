@@ -41,11 +41,9 @@ export function TarjetaSesion({ cuando, etiqueta, titulo, datos, musculos = [], 
           <Texto estilo="etiquetaDia">{cuando}</Texto>
         </View>
       ) : null}
-      {hoy ? (
-        <View style={estilos.cuerpo}>
-          <CuerpoDoble musculos={cuerpo} ancho={ANCHO_CUERPO} />
-        </View>
-      ) : null}
+      <View style={estilos.cuerpo}>
+        <CuerpoDoble musculos={cuerpo} ancho={ANCHO_CUERPO} />
+      </View>
       <View style={estilos.pie}>
         <Texto estilo="etiqueta" tono="secundario">{etiqueta}</Texto>
         <Texto estilo="hero" tono={hoy ? 'principal' : 'secundario'}>{titulo}</Texto>

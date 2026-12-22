@@ -77,6 +77,8 @@ function EstadoRegistro() {
   );
 }
 
+const datosDe = (d: PlanActual['dias'][number]) => `${d.ejercicios.length} ejercicios · ${seriesDe(d)} series`;
+
 function Semana({ plan }: { plan: PlanActual }) {
   const router = useRouter();
   const enCurso = useHaySesionEnCurso();
@@ -92,14 +94,21 @@ function Semana({ plan }: { plan: PlanActual }) {
         cuando={`Hoy · ${diaDeLaSemana(new Date())}`}
         etiqueta={`Día ${hoy.dia} de ${total}`}
         titulo={hoy.nombre}
-        datos={`${hoy.ejercicios.length} ejercicios · ${seriesDe(hoy)} series`}
+        datos={datosDe(hoy)}
         musculos={gruposPrincipales(hoy)}
         cuerpo={musculosDelDia(hoy)}
         alEmpezar={() => router.push('/sesion')}
         etiquetaEmpezar={enCurso ? 'Continuar sesión' : 'Empezar sesión'}
       />
       {despues.map((d) => (
-        <TarjetaSesion key={d.dia} etiqueta={`Después · Día ${d.dia}`} titulo={d.nombre} />
+        <TarjetaSesion
+          key={d.dia}
+          etiqueta={`Después · Día ${d.dia}`}
+          titulo={d.nombre}
+          datos={datosDe(d)}
+          musculos={gruposPrincipales(d)}
+          cuerpo={musculosDelDia(d)}
+        />
       ))}
     </ScrollView>
   );

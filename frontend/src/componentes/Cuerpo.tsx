@@ -12,7 +12,10 @@ import { Icono } from './Icono';
 /** Un toque no cuenta si el dedo se ha arrastrado más que esto (px). */
 export const UMBRAL_ARRASTRE = 6;
 const UMBRAL_VERTICAL = 12;
-const GRADOS_POR_PX = 0.9;
+/** Cuánto sigue la figura al dedo mientras arrastras. */
+const GRADOS_POR_PX = 1.5;
+/** Con este arrastre (px) ya se pasa a la otra cara; con menos, vuelve a la que estaba. */
+const UMBRAL_GIRO = 24;
 const MEDIA_VUELTA = 180;
 const PERSPECTIVA = 1200;
 const CURVA = Easing.bezier(0.2, 0.8, 0.2, 1);
@@ -22,6 +25,14 @@ const ICONO_GIRO = 22;
 
 const esEspalda = (grados: number) => Math.round((((grados % 360) + 360) % 360) / MEDIA_VUELTA) % 2 === 1;
 const caraMasCercana = (grados: number) => Math.round(grados / MEDIA_VUELTA) * MEDIA_VUELTA;
+
+/** Cara en la que acaba la figura tras arrastrar `px` en horizontal desde `inicio` grados. */
+export function destinoGiro(inicio: number, px: number): number {
+  const base = caraMasCercana(inicio);
+  if (Math.abs(px) < UMBRAL_GIRO) return base;
+  const medias = Math.max(1, Math.round((Math.abs(px) * GRADOS_POR_PX) / MEDIA_VUELTA));
+  return base + Math.sign(px) * medias * MEDIA_VUELTA;
+}
 
 export interface PropsCuerpo {
   colores?: ColoresCuerpo;
@@ -112,7 +123,7 @@ function CuerpoGirable({ colores, seleccion, alTocar, etiqueta, ancho, alto, est
       actual.current = inicio.current + e.translationX * GRADOS_POR_PX;
       rot.value = actual.current;
     },
-    onDeactivate: () => irA(caraMasCercana(actual.current)),
+    onDeactivate: (e) => irA(destinoGiro(inicio.current, e.translationX)),
   });
 
   const estiloFrente = useAnimatedStyle(() => ({

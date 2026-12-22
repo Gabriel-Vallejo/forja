@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 
 import { Marco } from '../pruebas/renderizar';
 
-import { Cuerpo } from './Cuerpo';
+import { Cuerpo, destinoGiro } from './Cuerpo';
 import { CuerpoDoble } from './CuerpoDoble';
 import { Emblema, etiquetaEmblema, type Grado, TIPOS_RANGO } from './Emblema';
 import { TabBar } from './TabBar';
@@ -79,6 +79,23 @@ describe('Cuerpo', () => {
 
     expect(screen.getAllByTestId('grupo-dorsal-espalda').length).toBeGreaterThan(0);
     expect(screen.queryAllByTestId('grupo-pecho-frente')).toHaveLength(0);
+  });
+});
+
+describe('destinoGiro', () => {
+  test('un arrastre corto basta para dar media vuelta, hacia donde va el dedo', () => {
+    expect(destinoGiro(0, 30)).toBe(180);
+    expect(destinoGiro(0, -30)).toBe(-180);
+    expect(destinoGiro(180, 30)).toBe(360);
+  });
+
+  test('un roce no gira: vuelve a la cara de partida', () => {
+    expect(destinoGiro(180, 12)).toBe(180);
+    expect(destinoGiro(0, -12)).toBe(0);
+  });
+
+  test('un arrastre largo puede dar más de media vuelta', () => {
+    expect(destinoGiro(0, 200)).toBe(360);
   });
 });
 

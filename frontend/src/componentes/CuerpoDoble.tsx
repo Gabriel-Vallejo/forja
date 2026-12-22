@@ -20,7 +20,7 @@ interface PropsCuerpoDoble {
 export function CuerpoDoble({ musculos, ancho, hueco = 4 }: PropsCuerpoDoble) {
   const tema = useTheme();
   return (
-    <View style={[estilos.fila, { gap: hueco, height: ancho * PROPORCION }]}>
+    <View testID="cuerpo-doble" style={[estilos.fila, { gap: hueco, height: ancho * PROPORCION }]}>
       <Cuerpo ancho={ancho} girable={false} cara="frente" colores={coloresCuerpo(musculos, tema, 'frente')} decorativo />
       <Cuerpo ancho={ancho} girable={false} cara="espalda" colores={coloresCuerpo(musculos, tema, 'espalda')} decorativo />
     </View>
