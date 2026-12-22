@@ -11,7 +11,7 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 | **C. Con profesional sanitario** | INV-18 a INV-21, INV-26 | Gabriel y un profesional |
 | **D. Con datos reales** | INV-22, INV-23 | Gabriel, con consentimientos |
 
-**Estado a 2026-12-22, 15:30 UTC.** Los PR 6, 11 y 16 están fusionados en `main`. Eso no significa publicado ni desplegado.
+**Estado a 2026-12-22, 16:15 UTC.** Los PR 6, 11, 15, 16, 19 y 21 están fusionados en `main`. Eso no significa publicado ni desplegado.
 
 | Propuesta | Estado |
 |---|---|
@@ -20,8 +20,9 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 | INV-04 | En `main` (PR 11), pero sin cumplir: 23 de 44 en el lote ciego, **no llega a la meta**. «Cuéntame» sigue oculta |
 | INV-26 | Elegida por Gabriel el 2026-12-22. [Diseño](diseno-cuentame.md) en `main` (PR 15), oculto y desactivado; falta el sanitario |
 | INV-27 | En `main` (PR 16), con un test sobre el catálogo real |
-| INV-13 | Aprobada por Gabriel el 2026-12-22. En el PR 19, sin fusionar |
-| INV-24 | Aprobada, solo para que cada persona vea lo suyo. **Ya existía en parte:** la racha enseña «Días cumplidos». Se queda esa cifra; el PR 21, que añadía la cuenta de las últimas semanas, está aparcado |
+| INV-13 | Aprobada por Gabriel el 2026-12-22. En `main` (PR 19). Un tramo de fémur ya guardado se conserva sin usarse; queda por cerrar que el servidor todavía lo acepta si se le envía a mano |
+| INV-24 | Aprobada, solo para que cada persona vea lo suyo. **Ya existía en parte:** la racha enseña «Días cumplidos». En `main` (PR 21) la racha enseña las dos: el porcentaje desde el principio y la cuenta de las últimas semanas completas |
+| Experiencia y objetivo | Aprobado dejar de pedirlos, sin borrar lo guardado. En el PR 20, sin fusionar. No tiene número INV: aquí INV-27 es la del hombro |
 | Resto | Sin empezar |
 
 **Orden recomendado:** INV-01 (antes del 1 de enero), INV-02 y INV-03, INV-04, INV-09, INV-10, INV-11.

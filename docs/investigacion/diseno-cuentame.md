@@ -1,6 +1,6 @@
 # Diseño de INV-26: preguntas obligatorias en «Cuéntame»
 
-**Estado:** propuesta de diseño, 2026-12-22. Gabriel eligió este camino ese día. El código está en `main` (PR 15). «Cuéntame» sigue oculta y desactivada, y este documento no autoriza a activarla.
+**Estado:** diseño aplicado, 2026-12-22. Gabriel eligió este camino ese día. El código está en `main` (PR 15). «Cuéntame» sigue oculta y desactivada, y este documento no autoriza a activarla.
 
 ## El problema
 Hoy el texto libre decide solo si hay una señal de alarma. Si la lista de palabras no la reconoce, el texto pasa al modelo y la persona recibe propuestas. En el lote ciego reconoce 23 de 44 ([I-04](seguimiento.md)): las otras 21 habrían seguido adelante.
@@ -19,8 +19,8 @@ Las preguntas ya existen: son las del cuestionario de dolor (`Dolor.tsx`), con s
 
 Las preguntas van antes del texto para que la persona vea las señales antes de contar su caso.
 
-## Contrato propuesto
-`POST /api/v1/limitaciones/texto` pasa de `{"texto"}` a `{"texto", "senales"}`. `senales` es el `SolicitudBanderas` que ya usa `POST /api/v1/banderas`.
+## Contrato
+`POST /api/v1/limitaciones/texto` pasó de `{"texto"}` a `{"texto", "senales"}`. `senales` es el `SolicitudBanderas` que ya usa `POST /api/v1/banderas`.
 
 | Caso | Respuesta | Efecto |
 |---|---|---|
@@ -51,6 +51,15 @@ Al bloquear se borran también las transcripciones anteriores de esa persona, pa
 | Un fallo a medias no levanta bloqueos | Ampliar `ServicioTextoLibreOrdenTest` |
 | No se puede enviar sin contestar y ninguna respuesta viene marcada | Test de `Cuentame.tsx` |
 | Las respuestas no se guardan ni van al log | Revisión del diff y test del log |
+
+### Contraste con lo que entró en `main` (PR 15)
+Leído el código el 2026-12-22. El contrato, el orden y los efectos de la tabla coinciden con el diseño. La función sigue apagada en la app y en el servidor.
+
+Queda por debajo de la tabla de pruebas:
+- **Bloqueo por cada señal:** la ruta se prueba con dolor en el pecho y con mareo. Las diez reglas se prueban aparte, en `BanderasRojasTest`.
+- **Respuestas en el log:** estas clases no escriben ninguno, pero ningún test lo vigila en esta ruta.
+
+Las dos van antes de activarla; ninguna afecta a nadie mientras siga oculta.
 
 **Lo que esto no demuestra:** que la gente entienda las preguntas o las conteste bien. Garantiza que se hacen, no que se acierte. Medirlo exige personas, y por tanto autorización y consentimientos.
 
