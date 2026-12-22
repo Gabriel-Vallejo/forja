@@ -96,8 +96,8 @@ sequenceDiagram
     participant O as Ollama
 
     U->>A: cribado con botones, preguntas guiadas y texto libre
-    A->>B: envía la entrada de limitaciones
-    B->>B: banderas rojas por reglas
+    A->>B: envía la entrada de limitaciones (el texto libre, siempre con las diez señales contestadas)
+    B->>B: banderas rojas por reglas: primero los botones, después el texto
     alt hay bandera roja o perfil que no se adapta
         B-->>A: para y recomienda un profesional
     else sin banderas

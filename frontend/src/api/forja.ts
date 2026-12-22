@@ -154,7 +154,7 @@ export interface ApiForja {
   estadoBloqueo(): Promise<EstadoBloqueo>;
   restricciones(): Promise<Restriccion[]>;
   /** «Cuéntame»: la misma `clave` con el mismo texto no encola dos trabajos. */
-  contarLimitaciones(texto: string, clave: string): Promise<TextoLibre>;
+  contarLimitaciones(texto: string, senales: SolicitudBanderas, clave: string): Promise<TextoLibre>;
   trabajo(uuid: string): Promise<Trabajo>;
   /** Encola la explicación de un ejercicio del plan y devuelve el trabajo. */
   pedirExplicacion(dia: number, idExterno: string): Promise<string>;
@@ -366,8 +366,8 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
     },
     cestaMasBarata: (limites) =>
       cliente.pedir({ metodo: 'POST', ruta: '/api/v1/dieta/cesta/optimizar', cuerpo: { limites }, esquema: esquemaCesta }),
-    contarLimitaciones: (texto, clave) =>
-      cliente.pedir({ metodo: 'POST', ruta: '/api/v1/limitaciones/texto', cuerpo: { texto }, cabeceras: { 'Idempotency-Key': clave }, esquema: esquemaTextoLibre }),
+    contarLimitaciones: (texto, senales, clave) =>
+      cliente.pedir({ metodo: 'POST', ruta: '/api/v1/limitaciones/texto', cuerpo: { texto, senales }, cabeceras: { 'Idempotency-Key': clave }, esquema: esquemaTextoLibre }),
     trabajo: (uuid) => cliente.pedir({ ruta: `/api/v1/trabajos/${encodeURIComponent(uuid)}`, esquema: esquemaTrabajo }),
     async pedirExplicacion(dia, idExterno) {
       const ruta = `/api/v1/planes/actual/ejercicios/${dia}/${encodeURIComponent(idExterno)}/explicacion`;

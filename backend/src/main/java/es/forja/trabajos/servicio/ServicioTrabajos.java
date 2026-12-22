@@ -207,6 +207,12 @@ public class ServicioTrabajos {
 	 * explicación puede citar una limitación); el de medidas o el de fotos del cuerpo, las explicaciones, que pueden
 	 * citar la movilidad o las proporciones.
 	 */
+	/** Tras un bloqueo, las propuestas de textos anteriores dejan de estar disponibles (INV-26). */
+	@Transactional
+	public void borrarTranscripciones(long usuarioId) {
+		trabajos.borrarDeUsuario(usuarioId, List.of(TipoTrabajo.TRANSCRIBIR_LIMITACIONES));
+	}
+
 	@EventListener
 	public void alRevocarUnConsentimiento(ConsentimientoRevocado revocado) {
 		switch (revocado.tipo()) {

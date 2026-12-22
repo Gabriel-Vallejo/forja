@@ -14,6 +14,9 @@ import es.forja.comun.vision.ContratoVision.BanderaTexto;
 import es.forja.consentimiento.modelo.TipoConsentimiento;
 import es.forja.consentimiento.servicio.ServicioConsentimientos;
 import es.forja.cuenta.servicio.LimitadorIntentos;
+import es.forja.restricciones.banderas.BanderaRoja;
+import es.forja.restricciones.banderas.BanderasRojas;
+import es.forja.restricciones.banderas.RespuestasGuiadas;
 import es.forja.restricciones.bloqueo.NivelBloqueo;
 import es.forja.restricciones.bloqueo.OrigenBloqueo;
 import es.forja.restricciones.bloqueo.ServicioBloqueo;
@@ -22,7 +25,8 @@ import es.forja.trabajos.modelo.TipoTrabajo;
 import es.forja.trabajos.servicio.ServicioTrabajos;
 
 /**
- * Limitaciones contadas en texto libre (ADR 0010 §4): primero las banderas rojas, por reglas, en {@code vision-service}.
+ * Limitaciones contadas en texto libre (ADR 0010 §4): primero las diez señales de alarma contestadas con botones ({@link BanderasRojas}), después las
+ * banderas rojas del texto, por reglas, en {@code vision-service}.
  * Con alguna, se guarda el bloqueo (origen {@code texto}) y no se encola nada. Sin ninguna, se levanta el bloqueo de
  * texto anterior (cada origen gestiona el suyo, como los cuestionarios) y se encola la transcripción para el LLM, que
  * solo propone: el usuario confirma. Sin {@code vision-service}, 503 (falla cerrado). El texto no va al log.
@@ -52,6 +56,7 @@ public class ServicioTextoLibre {
 	private final ServicioBloqueo bloqueo;
 	private final ServicioTrabajos trabajos;
 	private final boolean activo;
+	private final BanderasRojas reglas = new BanderasRojas();
 
 	public ServicioTextoLibre(ServicioConsentimientos consentimientos, LimitadorIntentos limitador,
 			ClienteVision vision, ServicioBloqueo bloqueo, ServicioTrabajos trabajos,
@@ -65,23 +70,43 @@ public class ServicioTextoLibre {
 	}
 
 	/** @param clave de idempotencia que manda la app, o nula */
-	public Resultado evaluar(UUID usuario, String texto, @Nullable String clave) {
+	public Resultado evaluar(UUID usuario, String texto, RespuestasGuiadas senales, @Nullable String clave) {
 		long usuarioId = consentimientos.exigirVigente(usuario, TipoConsentimiento.LIMITACIONES);
 		limitador.exigirPorClave(ACCION, usuario.toString(), TEXTOS_POR_VENTANA, VENTANA);
 		if (!activo) {
 			throw ErrorNegocio.noDisponible("«Cuéntame» está desactivado.", "vision_no_disponible");
 		}
+		// Primero los botones: con una señal, el texto no sale del backend (INV-26).
+		List<BanderaRoja> marcadas = reglas.evaluar(senales);
+		if (!marcadas.isEmpty()) {
+			return bloquear(usuarioId, OrigenBloqueo.BANDERAS, comoTexto(marcadas));
+		}
+		// El texto solo puede añadir un bloqueo: no encontrar nada en él no significa nada.
 		List<BanderaTexto> banderas = vision.banderas(texto);
-		NivelBloqueo nivel = banderas.stream().map(ServicioTextoLibre::nivel).max(Enum::compareTo).orElse(null);
-		if (nivel != null) {
-			bloqueo.registrar(usuarioId, OrigenBloqueo.TEXTO, nivel);
-			return new Resultado(banderas, null);
+		if (!banderas.isEmpty()) {
+			return bloquear(usuarioId, OrigenBloqueo.TEXTO, banderas);
 		}
 		UUID trabajo = trabajos.crear(usuarioId, TipoTrabajo.TRANSCRIBIR_LIMITACIONES, new CargaTranscripcion(texto),
 				clave == null ? null : claveDe(clave, texto));
-		// El bloqueo anterior se levanta solo con el texto nuevo ya encolado: un 429 no puede quitarlo.
+		// Los bloqueos anteriores se levantan solo con el texto nuevo ya encolado: un 429 no puede quitarlos.
+		bloqueo.registrar(usuarioId, OrigenBloqueo.BANDERAS, null);
 		bloqueo.registrar(usuarioId, OrigenBloqueo.TEXTO, null);
 		return new Resultado(List.of(), trabajo);
+	}
+
+	/** Guarda el bloqueo y borra las transcripciones anteriores, para que no queden propuestas viejas a mano. */
+	private Resultado bloquear(long usuarioId, OrigenBloqueo origen, List<BanderaTexto> banderas) {
+		bloqueo.registrar(usuarioId, origen,
+				banderas.stream().map(ServicioTextoLibre::nivel).max(Enum::compareTo).orElseThrow());
+		trabajos.borrarTranscripciones(usuarioId);
+		return new Resultado(banderas, null);
+	}
+
+	private static List<BanderaTexto> comoTexto(List<BanderaRoja> banderas) {
+		return java.util.stream.IntStream.range(0, banderas.size())
+				.mapToObj(i -> new BanderaTexto("senales_" + i,
+						banderas.get(i).nivel().name().toLowerCase(java.util.Locale.ROOT), banderas.get(i).motivo()))
+				.toList();
 	}
 
 	/** Con la clave sola, reutilizarla con otro texto devolvía la transcripción del viejo; el hash lo separa. */

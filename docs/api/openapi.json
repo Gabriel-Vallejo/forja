@@ -2499,13 +2499,16 @@
       },
       "SolicitudTextoLibre" : {
         "properties" : {
+          "senales" : {
+            "$ref" : "#/components/schemas/SolicitudBanderas"
+          },
           "texto" : {
             "maxLength" : 2000,
             "minLength" : 0,
             "type" : "string"
           }
         },
-        "required" : [ "texto" ],
+        "required" : [ "senales", "texto" ],
         "type" : "object"
       },
       "Sustituto" : {

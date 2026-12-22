@@ -26,7 +26,12 @@ const conResultado = (restricciones: unknown[], ambiguedades: unknown[] = [], ex
 async function contar(api: ReturnType<typeof apiFalsa>, texto = 'me duele la rodilla izquierda') {
   await renderizar(<Cuentame />, api);
   await fireEvent.changeText(await screen.findByLabelText('Cuéntame qué te limita'), texto);
+  await contestarPreguntas();
   await fireEvent.press(screen.getByRole('button', { name: 'Enviar' }));
+}
+
+async function contestarPreguntas() {
+  for (const no of screen.getAllByRole('radio', { name: /No/ })) await fireEvent.press(no);
 }
 
 test('dice que responde una IA', async () => {
@@ -36,6 +41,29 @@ test('dice que responde una IA', async () => {
 });
 
 describe('Cuéntame', () => {
+  test('no deja enviar hasta contestar las diez preguntas, y ninguna viene marcada', async () => {
+    await renderizar(<Cuentame />, con());
+    await fireEvent.changeText(await screen.findByLabelText('Cuéntame qué te limita'), 'me duele la rodilla');
+    const noes = screen.getAllByRole('radio', { name: /No/ });
+    expect(noes).toHaveLength(10);
+    expect(screen.queryAllByRole('radio', { checked: true })).toHaveLength(0);
+
+    for (const no of noes.slice(0, 9)) await fireEvent.press(no);
+    expect(screen.getByRole('button', { name: 'Enviar' })).toBeDisabled();
+    await fireEvent.press(noes[9]!);
+
+    expect(screen.getByRole('button', { name: 'Enviar' })).toBeEnabled();
+  });
+
+  test('manda las respuestas junto al texto', async () => {
+    const api = con();
+
+    await contar(api, 'me duele la rodilla');
+
+    await waitFor(() => expect(api.contarLimitaciones).toHaveBeenCalledTimes(1));
+    expect(api.contarLimitaciones.mock.calls[0]?.[1]).toMatchObject({ dolorPorZona: {}, dolorToracico: false, mareoODesmayo: false });
+  });
+
   test('con bandera roja enseña el motivo y no consulta ningún trabajo', async () => {
     const api = con({ contarLimitaciones: jest.fn().mockResolvedValue({ banderas: [{ codigo: 'dolor_toracico', nivel: 'urgencias_hoy', motivo: 'Notas dolor en el pecho: acude hoy a urgencias.' }] }) });
 
@@ -66,7 +94,7 @@ describe('Cuéntame', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Enviar' }));
 
     await waitFor(() => expect(api.contarLimitaciones).toHaveBeenCalledTimes(3));
-    expect(api.contarLimitaciones.mock.calls.map(([, clave]) => clave)).toEqual(['clave-1', 'clave-1', 'clave-2']);
+    expect(api.contarLimitaciones.mock.calls.map(([, , clave]) => clave)).toEqual(['clave-1', 'clave-1', 'clave-2']);
   });
 
   test('sin visión (503) ofrece el formulario guiado', async () => {
