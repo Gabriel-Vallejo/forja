@@ -66,6 +66,7 @@ function Contenido() {
   const limpio = texto.trim();
   return (
     <>
+      <Texto estilo="mini" tono="secundario">Te responde una IA: propone limitaciones y tú las confirmas.</Texto>
       <CampoTexto
         etiqueta="Cuéntame qué te limita"
         ayuda="Con tus palabras: qué zona, qué lado y qué no puedes hacer. Sin nombres de nadie."

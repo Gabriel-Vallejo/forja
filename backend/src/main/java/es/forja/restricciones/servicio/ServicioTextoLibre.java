@@ -5,8 +5,10 @@ import java.util.List;
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import es.forja.comun.api.ErrorNegocio;
 import es.forja.comun.vision.ClienteVision;
 import es.forja.comun.vision.ContratoVision.BanderaTexto;
 import es.forja.consentimiento.modelo.TipoConsentimiento;
@@ -24,6 +26,9 @@ import es.forja.trabajos.servicio.ServicioTrabajos;
  * Con alguna, se guarda el bloqueo (origen {@code texto}) y no se encola nada. Sin ninguna, se levanta el bloqueo de
  * texto anterior (cada origen gestiona el suyo, como los cuestionarios) y se encola la transcripción para el LLM, que
  * solo propone: el usuario confirma. Sin {@code vision-service}, 503 (falla cerrado). El texto no va al log.
+ * <p>
+ * Desactivado por defecto ({@code forja.texto-libre.activo}), aunque haya {@code vision-service}: hasta que las
+ * banderas mejoren, superen el lote ciego y las revise un profesional sanitario (decisión de Gabriel, 2026-12-22).
  */
 @Service
 public class ServicioTextoLibre {
@@ -46,9 +51,12 @@ public class ServicioTextoLibre {
 	private final ClienteVision vision;
 	private final ServicioBloqueo bloqueo;
 	private final ServicioTrabajos trabajos;
+	private final boolean activo;
 
 	public ServicioTextoLibre(ServicioConsentimientos consentimientos, LimitadorIntentos limitador,
-			ClienteVision vision, ServicioBloqueo bloqueo, ServicioTrabajos trabajos) {
+			ClienteVision vision, ServicioBloqueo bloqueo, ServicioTrabajos trabajos,
+			@Value("${forja.texto-libre.activo:false}") boolean activo) {
+		this.activo = activo;
 		this.consentimientos = consentimientos;
 		this.limitador = limitador;
 		this.vision = vision;
@@ -60,6 +68,9 @@ public class ServicioTextoLibre {
 	public Resultado evaluar(UUID usuario, String texto, @Nullable String clave) {
 		long usuarioId = consentimientos.exigirVigente(usuario, TipoConsentimiento.LIMITACIONES);
 		limitador.exigirPorClave(ACCION, usuario.toString(), TEXTOS_POR_VENTANA, VENTANA);
+		if (!activo) {
+			throw ErrorNegocio.noDisponible("«Cuéntame» está desactivado.", "vision_no_disponible");
+		}
 		List<BanderaTexto> banderas = vision.banderas(texto);
 		NivelBloqueo nivel = banderas.stream().map(ServicioTextoLibre::nivel).max(Enum::compareTo).orElse(null);
 		if (nivel != null) {

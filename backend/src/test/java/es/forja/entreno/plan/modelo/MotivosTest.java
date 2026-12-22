@@ -39,7 +39,7 @@ class MotivosTest {
 	void repetirNombraLasSeriesPrevistas(int series, String esperado) {
 		ReglaEjercicio regla = new ReglaEjercicio(series, 6, 10, 2, new BigDecimal("2.5"), null);
 
-		assertThat(Motivos.de(Estado.ACUMULANDO, regla, new BigDecimal("50"), 6, 10, false, false))
+		assertThat(Motivos.de(Estado.ACUMULANDO, regla, new BigDecimal("50"), 6, 10, false, false, false))
 				.isEqualTo(esperado);
 	}
 }

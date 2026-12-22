@@ -24,6 +24,15 @@ public final class E1rm {
 				.divide(BigDecimal.valueOf(DIVISOR_EPLEY), DECIMALES, RoundingMode.HALF_UP));
 	}
 
+	/**
+	 * El máximo de la sesión contando las repeticiones en reserva como hechas. Solo para detectar estancamiento; las
+	 * marcas y los percentiles no lo usan. El tope de repeticiones se aplica después de sumar el RIR.
+	 */
+	public static Optional<BigDecimal> deSesionConReserva(List<SerieTrabajo> series, int maximoRepeticiones) {
+		return deSesion(series.stream().map(s -> new SerieTrabajo(s.pesoKg(),
+				s.repeticiones() + (s.rir() == null ? 0 : s.rir()), s.rir())).toList(), maximoRepeticiones);
+	}
+
 	/** El máximo de las series que cuentan. */
 	public static Optional<BigDecimal> deSesion(List<SerieTrabajo> series, int maximoRepeticiones) {
 		return series.stream().map(s -> deSerie(s, maximoRepeticiones)).flatMap(Optional::stream)

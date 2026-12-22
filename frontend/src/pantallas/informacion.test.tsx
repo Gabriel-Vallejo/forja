@@ -12,7 +12,7 @@ describe('Datos y licencias', () => {
     /This page uses data from the OpenPowerlifting project/,
     /datos CC0/,
     /free-exercise-db · Unlicense/,
-    /BOE-A-2025-25042/,
+    /BOE-A-2026-26479/,
     /MediaPipe Pose Landmarker \(Apache-2\.0\)/,
     /RapidOCR/,
     /Qwen 3\.5 9B \(Apache-2\.0\)/,

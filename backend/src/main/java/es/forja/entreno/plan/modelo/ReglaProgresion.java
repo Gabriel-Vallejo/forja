@@ -7,7 +7,7 @@ import java.util.Optional;
 /**
  * La regla de la siguiente sesión (ADR 0008 §5): si haces al menos las {@code seriesPrevistas} y en todas tus
  * series de trabajo completas {@code repeticionesMax} con {@code rirObjetivo} o menos, la próxima vez
- * +{@code incrementoKg}; si no, repite.
+ * +{@code incrementoKg}; si no, repite. Tampoco sube si con la carga nueva no se esperan las repeticiones mínimas.
  * Es la misma regla que viaja en el plan para que la app la aplique sin red.
  */
 public final class ReglaProgresion {
@@ -22,9 +22,20 @@ public final class ReglaProgresion {
 
 	/** Carga de la próxima vez a partir de las series de trabajo vigentes de la última sesión. */
 	public static Optional<BigDecimal> siguienteCarga(List<SerieTrabajo> series, int seriesPrevistas,
-			int repeticionesMax, int rirObjetivo, BigDecimal incrementoKg) {
+			int repeticionesMin, int repeticionesMax, int rirObjetivo, BigDecimal incrementoKg) {
 		boolean cumplida = cumplida(series, seriesPrevistas, repeticionesMax, rirObjetivo);
-		return cargaBase(series).map(base -> cumplida ? base.add(incrementoKg) : base);
+		return cargaBase(series).map(base -> cumplida && saltoCabe(base, incrementoKg, repeticionesMin, repeticionesMax)
+				? base.add(incrementoKg) : base);
+	}
+
+	/**
+	 * Según Epley, ¿quien completa {@code repeticionesMax} con {@code base} llega a {@code repeticionesMin} con un
+	 * incremento más? Sin divisiones: {@code base × (30 + máx) ≥ nueva × (30 + mín)}. Con 0 kg no hay cálculo posible.
+	 */
+	public static boolean saltoCabe(BigDecimal base, BigDecimal incrementoKg, int repeticionesMin,
+			int repeticionesMax) {
+		return base.signum() == 0 || base.multiply(BigDecimal.valueOf(30L + repeticionesMax))
+				.compareTo(base.add(incrementoKg).multiply(BigDecimal.valueOf(30L + repeticionesMin))) >= 0;
 	}
 
 	/**

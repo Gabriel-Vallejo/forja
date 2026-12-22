@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { CUENTAME_DISPONIBLE } from '../limitaciones/disponible';
 import { Boton } from '../componentes/Boton';
 import { FichaOpcion, opcionesFila } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
@@ -54,7 +55,11 @@ export function AjustarPlan() {
             etiqueta="Más variedad"
             onPress={() => router.push({ pathname: '/vista-previa', params: { tipo: 'variedad' } })}
           />
-          <Boton variante="secundario" etiqueta="Me molesta algo: cuéntalo" onPress={() => router.push('/cuentame')} />
+          <Boton
+            variante="secundario"
+            etiqueta={CUENTAME_DISPONIBLE ? 'Me molesta algo: cuéntalo' : 'Me molesta algo: añadir limitación'}
+            onPress={() => router.push(CUENTAME_DISPONIBLE ? '/cuentame' : '/limitaciones')}
+          />
         </>
       )}
     </View>

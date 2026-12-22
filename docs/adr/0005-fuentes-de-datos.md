@@ -52,6 +52,9 @@ Forja necesita cinco catálogos que no puede inventar: ejercicios, estándares d
 - [BOE-A-2025-25042](https://www.boe.es/boe/dias/2025/12/09/pdfs/BOE-A-2025-25042.pdf)
 - [opl-data](https://gitlab.com/openpowerlifting/opl-data) · [free-exercise-db](https://github.com/yuhonas/free-exercise-db) · [mercaapi](https://github.com/m0wer/mercaapi)
 
+## Enmienda (2026-12-22)
+El escáner carga la lista de 2027, [BOE-A-2026-26479](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26479), que sustituye a la de 2026 el 2027-01-01. Se adelanta unos días porque el escáner no está publicado. Cada lista lleva `vigenteHasta` y, pasada esa fecha, la ficha lo avisa.
+
 ## Enmienda (2026-11-15, revisión)
 1. **Sinónimos de sustancias.** El BOE no trae sinónimos, y sin ellos la DMAA anunciada como «extracto de geranio» o «methylhexanamine» da un falso negativo, que es el fallo peligroso del módulo.
    - Hace falta una fuente de sinónimos con licencia comprobada (PubChem es candidata **[verificar licencia en la fase 4]**).

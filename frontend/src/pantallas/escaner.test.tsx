@@ -19,6 +19,7 @@ const ESCANEO: Escaneo = {
   confianzaOcr: 0.8,
   versionOcr: 'prueba',
   versionLista: '2026',
+  listaCaducada: true,
   coberturaAlertas: { fuentes: ['AESAN'], alertas: 3, fechaCorte: '2026-01-01', completa: false },
   hallazgos: [{ sustancia: 'Sustancia de prueba', categoria: 'S6', ambito: 'en_competicion', coincidencia: 'aproximada', textoLeido: 'sustancia de prueb', url: undefined }],
   sellos: [],
@@ -47,6 +48,7 @@ test('sube una foto y enseña la ficha de riesgo con la lectura incompleta', asy
   expect(await screen.findByText('Declara una sustancia de la lista de prohibidas')).toBeTruthy();
   expect(screen.getByText('Sustancia de prueba')).toBeTruthy();
   expect(screen.getByText(/La lectura está incompleta/)).toBeTruthy();
+  expect(screen.getByText(/ya no está vigente/)).toBeTruthy();
   expect(screen.getByText(/parecido, no exacto/)).toBeTruthy();
 });
 

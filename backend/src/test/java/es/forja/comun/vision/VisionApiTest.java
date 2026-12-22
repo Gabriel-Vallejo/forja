@@ -17,6 +17,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -33,6 +34,7 @@ import es.forja.sesiones.api.SoporteSesiones;
  * Rutas de la app que usan vision-service (ADR 0010 §5.4), con el cliente simulado: consentimientos, qué se guarda,
  * bloqueo por texto libre, falla cerrado y el tope de 8 MiB solo en las dos rutas exactas de imagen.
  */
+@TestPropertySource(properties = "forja.texto-libre.activo=true")
 class VisionApiTest extends SoporteSesiones {
 
 	private static final String FOTO = "/api/v1/perfil/proporciones/foto";
@@ -148,7 +150,7 @@ class VisionApiTest extends SoporteSesiones {
 		Cliente sin = con();
 		Cliente cliente = con("suplementos");
 		when(vision.escanearSuplemento(any(InputStream.class))).thenReturn(new EscaneoSuplemento("NO_LEGIBLE",
-				true, 0.5, "rapidocr-3.10.0", "boe-2026", new CoberturaAlertas(List.of("AESAN"), 3, "2026-11-01",
+				true, 0.5, "rapidocr-3.10.0", "boe-2026", false, new CoberturaAlertas(List.of("AESAN"), 3, "2026-11-01",
 						false), List.of(), List.of(), "Riesgo por ingredientes declarados."));
 
 		imagen(ESCANEO, sin, new byte[] { 1 }).andExpect(status().isForbidden());

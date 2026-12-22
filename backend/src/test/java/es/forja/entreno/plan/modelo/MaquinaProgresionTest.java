@@ -49,6 +49,73 @@ class MaquinaProgresionTest {
 		return MaquinaProgresion.evaluar(List.of(sesiones), regla, PARAMETROS);
 	}
 
+	/** Los valores de producción (INV-11): 4 semanas y caída de más del 2,5 %, con el RIR sumado. */
+	private static final ParametrosProgresion TOLERANTE = new ParametrosProgresion(
+			new ParametrosProgresion.Deload(4, 3, new BigDecimal("-2.5"), new BigDecimal("0.9"),
+					new BigDecimal("0.5"), new BigDecimal("0.5")),
+			12, 20);
+
+	private static ResultadoProgresion trasCuatroSemanas(int repeticiones, int rir) {
+		return MaquinaProgresion.evaluar(List.of(sesion(0, "60", 8, 2), sesion(30, "60", repeticiones, rir),
+				sesion(35, "60", repeticiones, rir), sesion(40, "60", repeticiones, rir)), CON_CARGA, TOLERANTE);
+	}
+
+	@Test
+	void mantenerLaMarcaYaNoEsEstancamiento() {
+		assertThat(trasCuatroSemanas(8, 2).estado()).isNotEqualTo(Estado.DELOAD);
+	}
+
+	@Test
+	void caerMasDeUnDosYMedioPorCientoSiPideDeload() {
+		ResultadoProgresion r = trasCuatroSemanas(6, 2);
+
+		assertThat(r.estado()).isEqualTo(Estado.DELOAD);
+		assertThat(r.motivo()).contains("4 semanas", "2.5 %");
+	}
+
+	@Test
+	void lasRepeticionesEnReservaCuentanParaLaMarcaDelDeload() {
+		// 6 repeticiones con 4 en reserva son más que las 8 con 2 del principio.
+		assertThat(trasCuatroSemanas(6, 4).estado()).isNotEqualTo(Estado.DELOAD);
+	}
+
+	/** 3 series, 10-15 repeticiones, RIR 1 y +5 kg: un aislado en polea. */
+	private static final ReglaEjercicio POLEA = new ReglaEjercicio(3, 10, 15, 1, new BigDecimal("5"), null);
+
+	@ParameterizedTest
+	@ValueSource(strings = { "10", "20" })
+	void siElSaltoEsDemasiadoGrandeMantieneLaCargaYPideUnaRepeticionMas(String peso) {
+		ResultadoProgresion r = evaluar(POLEA, sesion(0, peso, 15, 1));
+
+		assertThat(r.cargaKg()).isEqualByComparingTo(peso);
+		assertThat(r.repeticionesMin()).isEqualTo(10);
+		assertThat(r.repeticionesMax()).isEqualTo(16);
+		assertThat(r.motivo()).contains("salto grande", "16 repeticiones");
+	}
+
+	@Test
+	void conCargaSuficienteElSaltoCabeYSubeElPeso() {
+		ResultadoProgresion r = evaluar(POLEA, sesion(0, "45", 15, 1));
+
+		assertThat(r.cargaKg()).isEqualByComparingTo("50");
+		assertThat(r.repeticionesMax()).isEqualTo(15);
+	}
+
+	@Test
+	void cuandoLasRepeticionesBastanSubeElPesoYElTopeVuelveASuSitio() {
+		List<SesionEjercicio> sesiones = new ArrayList<>();
+		for (int i = 0; i <= 5; i++) {
+			sesiones.add(sesion(i * 3, "20", 15 + i, 1));
+		}
+
+		ResultadoProgresion alCaber = MaquinaProgresion.evaluar(sesiones, POLEA, PARAMETROS);
+		sesiones.add(sesion(18, "25", 11, 1));
+		ResultadoProgresion despues = MaquinaProgresion.evaluar(sesiones, POLEA, PARAMETROS);
+
+		assertThat(alCaber.cargaKg()).isEqualByComparingTo("25");
+		assertThat(despues.repeticionesMax()).isEqualTo(15);
+	}
+
 	/** Un pico de e1RM y luego tres sesiones sin superarlo en las últimas tres semanas. */
 	private static List<SesionEjercicio> hastaElDeload() {
 		return List.of(sesion(0, "60", 10, 2), sesion(30, "60", 8, 2), sesion(35, "60", 8, 2), sesion(40, "60", 8, 2));

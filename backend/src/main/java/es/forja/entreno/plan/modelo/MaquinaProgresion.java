@@ -53,6 +53,9 @@ public final class MaquinaProgresion {
 		private Instant reinicio;
 		private int desplazamiento;
 		private boolean enElTope;
+		private boolean saltoGrande;
+		/** Carga con la que se pidieron repeticiones de más; al pasar de ella, el rango vuelve a su sitio. */
+		private BigDecimal cargaConExtra;
 		private boolean trasDeload;
 
 		Recorrido(ReglaEjercicio regla, ParametrosProgresion parametros) {
@@ -69,6 +72,11 @@ public final class MaquinaProgresion {
 			SesionEjercicio actual = hasta.getLast();
 			haHabidoSesiones = true;
 			enElTope = false;
+			saltoGrande = false;
+			if (cargaConExtra != null && actual.cargaMaxima().compareTo(cargaConExtra) > 0) {
+				cargaConExtra = null;
+				desplazamiento = 0;
+			}
 			// Cada sesión se juzga con las series que le pedía su plan: si luego cambió, no se reescribe el pasado.
 			int previstas = actual.seriesPrevistas() != null ? actual.seriesPrevistas() : regla.series();
 			boolean cumplida = ReglaProgresion.cumplida(actual.series(), previstas, repeticionesMax(),
@@ -95,7 +103,14 @@ public final class MaquinaProgresion {
 
 		private void subir() {
 			if (!regla.pesoCorporal()) {
-				cargaObjetivo = cargaObjetivo.add(regla.incrementoKg());
+				if (ReglaProgresion.saltoCabe(cargaObjetivo, regla.incrementoKg(), regla.repeticionesMin(),
+						repeticionesMax())) {
+					cargaObjetivo = cargaObjetivo.add(regla.incrementoKg());
+				} else {
+					saltoGrande = true;
+					cargaConExtra = cargaObjetivo;
+					desplazamiento++;
+				}
 			} else if (repeticionesMax() < parametros.pesoCorporalTopeRepeticiones()) {
 				desplazamiento++;
 			} else {
@@ -131,7 +146,8 @@ public final class MaquinaProgresion {
 		}
 
 		private Optional<BigDecimal> mejorE1rm(List<SesionEjercicio> sesiones) {
-			return sesiones.stream().map(s -> E1rm.deSesion(s.series(), parametros.e1rmRepeticionesMaximas()))
+			return sesiones.stream()
+					.map(s -> E1rm.deSesionConReserva(s.series(), parametros.e1rmRepeticionesMaximas()))
 					.flatMap(Optional::stream).max(BigDecimal::compareTo);
 		}
 
@@ -140,7 +156,8 @@ public final class MaquinaProgresion {
 				return new ResultadoProgresion(Estado.ACUMULANDO, cargaObjetivo, regla.series(),
 						regla.repeticionesMin(), regla.repeticionesMax(), Motivos.sinSesiones(regla), historial);
 			}
-			int minimo = regla.repeticionesMin() + desplazamiento;
+			// Con carga solo se alarga el tope; con peso corporal sube el rango entero.
+			int minimo = regla.repeticionesMin() + (regla.pesoCorporal() ? desplazamiento : 0);
 			if (estado == Estado.DELOAD) {
 				ParametrosProgresion.Deload d = parametros.deload();
 				int series = BigDecimal.valueOf(regla.series()).multiply(d.factorSeries())
@@ -148,7 +165,7 @@ public final class MaquinaProgresion {
 				return new ResultadoProgresion(estado, cargaDeload(cargaAntesDelDeload), series, minimo,
 						repeticionesMax(), Motivos.deload(d), historial);
 			}
-			String motivo = Motivos.de(estado, regla, cargaObjetivo, minimo, repeticionesMax(), enElTope, trasDeload);
+			String motivo = Motivos.de(estado, regla, cargaObjetivo, minimo, repeticionesMax(), enElTope, saltoGrande, trasDeload);
 			return new ResultadoProgresion(estado, cargaObjetivo, regla.series(), minimo, repeticionesMax(), motivo,
 					historial);
 		}

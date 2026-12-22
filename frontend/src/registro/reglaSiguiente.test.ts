@@ -57,6 +57,16 @@ describe('regla de la siguiente sesión', () => {
     expect(cargaSiguiente(objetivo(), series)).toBe(87.5);
   });
 
+  test.each([
+    [10, 10],
+    [20, 20],
+    [45, 50],
+  ])('aislado de polea a %i kg con +5: la próxima vez %i kg', (peso, siguiente) => {
+    const polea = objetivo({ series: 1, repeticionesMin: 10, repeticionesMax: 15, rirObjetivo: 1, incrementoKg: 5 });
+
+    expect(cargaSiguiente(polea, [trabajo(15, 1, { pesoKg: peso })])).toBe(siguiente);
+  });
+
   test('peso corporal (sin carga) o sin series de trabajo: no hay carga que calcular', () => {
     expect(cargaSiguiente(objetivo({ cargaKg: undefined }), cuatro(10, 2))).toBeUndefined();
     expect(cargaSiguiente(objetivo(), [trabajo(10, 2, { calentamiento: true })])).toBeUndefined();

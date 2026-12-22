@@ -69,6 +69,7 @@ Las palancas no filtran ni excluyen. Reglas (H, «suele ir bien a gente con tus 
 - El LLM nunca genera rutinas, series, repeticiones, cargas ni diagnósticos, y no toca los suplementos.
 - Sin `vision-service`, las rutas de foto, etiqueta y texto libre responden 503 `vision_no_disponible` (**falla cerrado**: sin reglas de banderas no se acepta texto libre). Todo lo demás funciona igual. Sin worker GPU, los trabajos caducan y la app usa el formulario guiado y los motivos deterministas.
 - `limitaciones/texto` llama primero a las banderas. Con alguna: guarda el bloqueo (origen `texto`), no encola nada y devuelve las banderas. Una lista de perfiles que no se adaptan sin profesional (embarazo, lesión medular, enfermedad neuromuscular, cardiopatía) cuenta como bandera. La lista es P y la tiene que revisar un fisio.
+- **Desactivado (2026-12-22, decisión de Gabriel).** «Cuéntame» no se ofrece en la app y `limitaciones/texto` responde 503 aunque haya `vision-service` (`forja.texto-libre.activo`, `false` por defecto). Se reactiva cuando las banderas reconozcan mejor las señales que ya existen, superen el lote ciego y las revise un profesional sanitario.
 
 ### 4.1 OCR
 **RapidOCR 3.10.0** (modelos PP-OCR en ONNX dentro del paquete, Apache-2.0, CPU). Si no supera los umbrales con etiquetas reales, se reconsidera. Preprocesado en OpenCV: ROI, perspectiva, CLAHE y enderezado; se lee la imagen original y la procesada y **se unen** los hallazgos. La corrección cilíndrica no se implementa: una etiqueta curva que no se lee es `NO_LEGIBLE` y se pide otra foto.

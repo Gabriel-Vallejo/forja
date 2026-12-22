@@ -158,7 +158,7 @@ Pantallas del [boceto](https://claude.ai/artifact/CxhwtdbdyZYnWAj3nYoHuP) (2026-
 | RF-23 | Las series solo se añaden: corrección con `corrige_a`, anulación con `anulada` | v0.1 | [0008](adr/0008-sincronizacion-sin-conexion.md) |
 | RF-24 | Outbox en `expo-sqlite`; una sesión `rechazada` se enseña y nunca se borra sola | v0.1 | [0008](adr/0008-sincronizacion-sin-conexion.md) |
 | RF-25 | El plan lleva la regla de la siguiente sesión y la app la aplica sin red; al sincronizar manda el servidor | v0.1 | [0008](adr/0008-sincronizacion-sin-conexion.md) |
-| RF-26 | Progresión doble y deload cuando el e1RM se estanca 2-3 semanas | v0.1 | [CONTEXT](../CONTEXT.md) §1.5 |
+| RF-26 | Progresión doble y deload cuando el e1RM (con las repeticiones en reserva) cae un 2,5 % o más durante 4 semanas | v0.1 | [CONTEXT](../CONTEXT.md) §1.5 |
 | RF-27 | Un ejercicio que duele de forma repetida baja por la escalera; nunca se prohíbe sin preguntar | v0.1 | [0007](adr/0007-motor-de-seleccion-de-ejercicios.md) |
 | RF-28 | Plan versionado: cada sesión guarda su `plan_version` | v0.1 | [0008](adr/0008-sincronizacion-sin-conexion.md) |
 | RF-51 | Racha semanal: una semana cuenta si entrenas tus días (los de tus ajustes); descansar no la rompe y la semana en curso no la corta hasta que acaba. Con mejor racha, días entrenados, % de días cumplidos y mapa de 12 semanas, en el día de la zona horaria del móvil | v0.1 | `GET /api/v1/progreso/resumen` |
@@ -182,7 +182,7 @@ Pantallas del [boceto](https://claude.ai/artifact/CxhwtdbdyZYnWAj3nYoHuP) (2026-
 ### Dieta
 | ID | Requisito | Versión | Respaldo |
 |---|---|---|---|
-| RF-33 | Proteína por defecto 1,6 g/kg, ajustable hasta 2,2, con la fuente (Morton 2018) | v0.3 | [referencias](referencias.md#proteína) |
+| RF-33 | Energía como rango según las ecuaciones de NASEM 2023. Proteína por defecto 1,6 g/kg, ajustable hasta 2,2, con la fuente (Morton 2018) | v0.3 | [referencias](referencias.md#proteína) |
 | RF-34 | Programación lineal con OR-Tools (GLOP, o CP-SAT si hay raciones enteras), productos excluidos incluidos | v0.3 | [0002](adr/0002-solver-cp-sat.md) |
 | RF-35 | Precios y alimentos detrás de `FuentePrecios` y `FuenteNutricion`; mercaapi solo para productos candidatos y con flag | v0.3 | [0005](adr/0005-fuentes-de-datos.md) |
 | RF-36 | Datos de Open Food Facts y de OCR propio en filas separadas, cada uno con su `fuente` | v0.3 | [0005](adr/0005-fuentes-de-datos.md) |

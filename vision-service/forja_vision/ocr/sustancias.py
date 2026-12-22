@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import dataclass
+from datetime import date
 from functools import cache
 from pathlib import Path
 
@@ -39,6 +40,7 @@ class Lista:
     fuentes_alertas: tuple[str, ...]
     fecha_corte: str
     alertas_completas: bool
+    vigente_hasta: date
 
 
 def _variantes(categoria: dict[str, object], entrada: dict[str, object]) -> list[Variante]:
@@ -70,6 +72,7 @@ def cargar(directorio: Path = DIR_DATOS) -> Lista:
     variantes = [v for c in datos["categorias"] for e in c["sustancias"] for v in _variantes(c, e)]
     return Lista(
         version=datos["version"],
+        vigente_hasta=date.fromisoformat(datos["vigenteHasta"]),
         variantes=tuple(variantes),
         inocuas=frozenset(normalizar(i) for i in datos["inocuas"]),
         alertas=tuple(

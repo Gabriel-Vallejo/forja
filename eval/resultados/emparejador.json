@@ -1,8 +1,8 @@
 {
   "evaluacion": "emparejador",
   "version": "0.1.0",
-  "fecha": "2026-12-02",
-  "modelo": "boe-2025-25042+propio-2026-11-28",
+  "fecha": "2026-12-22",
+  "modelo": "boe-2026-26479+propio-2026-12-22b",
   "metricas": {
     "recall_falsos_negativos": 1.0,
     "confusiones_pares": 0,

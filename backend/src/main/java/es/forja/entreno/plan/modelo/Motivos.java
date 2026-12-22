@@ -33,14 +33,17 @@ final class Motivos {
 		BigDecimal porcentaje = d.factorCarga().multiply(CIEN);
 		String series = d.factorSeries().compareTo(MITAD) == 0 ? "la mitad de series"
 				: "el " + kg(d.factorSeries().multiply(CIEN)) + " % de las series";
-		return d.semanas() + " semanas sin superar tu mejor marca estimada: esta semana, deload al "
+		String caida = d.mejoraMinimaPorcentaje().signum() < 0
+				? " semanas más de un " + kg(d.mejoraMinimaPorcentaje().negate()) + " % por debajo de tu mejor marca estimada"
+				: " semanas sin superar tu mejor marca estimada";
+		return d.semanas() + caida + ": esta semana, deload al "
 				+ kg(porcentaje) + " % y " + series + ".";
 	}
 
 	static String de(Estado estado, ReglaEjercicio regla, BigDecimal carga, int minimo, int maximo,
-			boolean enElTope, boolean trasDeload) {
+			boolean enElTope, boolean saltoGrande, boolean trasDeload) {
 		return switch (estado) {
-			case SUBIR_CARGA -> subir(regla, carga, minimo, maximo, enElTope);
+			case SUBIR_CARGA -> saltoGrande ? alargar(regla, carga, maximo) : subir(regla, carga, minimo, maximo, enElTope);
 			default -> repetir(regla, carga, maximo, trasDeload);
 		};
 	}
@@ -55,6 +58,11 @@ final class Motivos {
 			return "Has llegado a " + maximo + " repeticiones: añade lastre para seguir progresando.";
 		}
 		return "Lo has cumplido con tu peso corporal: el objetivo pasa a " + minimo + "-" + maximo + " repeticiones.";
+	}
+
+	private static String alargar(ReglaEjercicio regla, BigDecimal carga, int maximo) {
+		return "Lo has cumplido, pero +" + kg(regla.incrementoKg()) + " kg es un salto grande para " + kg(carga)
+				+ " kg: repite el peso y apunta a " + maximo + " repeticiones.";
 	}
 
 	private static String enLasSeries(ReglaEjercicio regla) {

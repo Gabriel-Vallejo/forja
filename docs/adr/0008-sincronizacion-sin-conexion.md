@@ -33,3 +33,6 @@ En PC no hay registro sin conexión ([0006](0006-version-de-pc.md)): esto es sol
 - **Cuesta:** una base local y su migración en el móvil, la pantalla de sesiones rechazadas y que la «última versión válida» de una serie se calcule en las consultas (una vista en MySQL).
 - **Modelo de datos:** `sesion` y `serie_realizada` con UUID como clave, `corrige_a`, `anulada`, `plan_version_id`, `realizada_en` y `recibida_en`; tabla `plan_version`; la regla de la siguiente en `ejercicio_plan`.
 - **API:** `PUT /api/v1/sesiones/{uuid}` sustituye a `POST /api/v1/sesiones`.
+
+## Enmienda (2026-12-22): saltos de carga demasiado grandes
+Aprobada por Gabriel. La regla de la siguiente sesión sube el peso solo si, según Epley, con la carga nueva se esperan las repeticiones mínimas: `base × (30 + máx) ≥ (base + incremento) × (30 + mín)`. Si no, se mantiene la carga y el tope del rango sube una repetición hasta que el salto quepa; al subir la carga, el rango vuelve a su sitio. La app aplica la misma condición sin red. Con +5 kg y 10-15 repeticiones, el salto cabe desde 40 kg; con 10 kg hacen falta 30. Epley es una estimación y es menos fiable por encima de 12 repeticiones.

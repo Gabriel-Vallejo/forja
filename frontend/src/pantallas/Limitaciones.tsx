@@ -14,6 +14,7 @@ import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
 import { ESTADOS, LADOS, ORIGENES, PATRONES, REGIONES, TIPOS } from '../limitaciones/catalogo';
 import { CLAVE_EFECTO, CLAVE_RESTRICCIONES, olvidarLimitaciones, useBloqueoSalud, useRestricciones } from '../limitaciones/consultas';
+import { CUENTAME_DISPONIBLE } from '../limitaciones/disponible';
 import { MAXIMO_POR_USUARIO } from '../limitaciones/restriccion';
 import { FINALIDAD, NOTA_PLAN } from '../limitaciones/textos';
 import { useSincronizacion } from '../registro/sincronizacion';
@@ -155,7 +156,7 @@ function Contenido() {
           <>
             <ListaLimitaciones restricciones={lista} />
             <View style={estilos.enlaces}>
-              <FilaEnlace etiqueta="Cuéntamelo con tus palabras" detalle="Un modelo propone las limitaciones y tú las confirmas" alPulsar={() => router.push('/cuentame')} />
+              {CUENTAME_DISPONIBLE ? <FilaEnlace etiqueta="Cuéntamelo con tus palabras" detalle="Un modelo propone las limitaciones y tú las confirmas" alPulsar={() => router.push('/cuentame')} /> : null}
               <FilaEnlace etiqueta="Qué cambia en mis ejercicios" detalle="Qué ejercicios se excluyen, se sustituyen o llevan aviso" alPulsar={() => router.push('/efecto')} />
               <FilaEnlace etiqueta="Cribado previo al ejercicio" detalle="Siete preguntas de sí o no" alPulsar={() => router.push('/cribado')} />
               <FilaEnlace etiqueta="Cuestionario de dolor" detalle="Dolor por zona y señales de aviso" alPulsar={() => router.push('/dolor')} />

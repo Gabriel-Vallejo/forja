@@ -709,6 +709,9 @@
           "lecturaIncompleta" : {
             "type" : "boolean"
           },
+          "listaCaducada" : {
+            "type" : "boolean"
+          },
           "sellos" : {
             "items" : {
               "type" : "string"
@@ -725,7 +728,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "aviso", "coberturaAlertas", "confianzaOcr", "hallazgos", "lecturaIncompleta", "sellos", "veredicto", "versionLista", "versionOcr" ],
+        "required" : [ "aviso", "coberturaAlertas", "confianzaOcr", "hallazgos", "lecturaIncompleta", "listaCaducada", "sellos", "veredicto", "versionLista", "versionOcr" ],
         "type" : "object"
       },
       "EstadoBloqueo" : {
@@ -1138,6 +1141,14 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "kcalMaximas" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "kcalMinimas" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "kcalReposo" : {
             "format" : "int32",
             "type" : "integer"
@@ -1151,7 +1162,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "kcalDiarias", "kcalReposo", "proteinaGramos", "proteinaPorKilo" ],
+        "required" : [ "kcalDiarias", "kcalMaximas", "kcalMinimas", "kcalReposo", "proteinaGramos", "proteinaPorKilo" ],
         "type" : "object"
       },
       "Opcion" : {

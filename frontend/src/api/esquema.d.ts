@@ -1013,6 +1013,7 @@ export interface components {
             confianzaOcr: number;
             hallazgos: components["schemas"]["Hallazgo"][];
             lecturaIncompleta: boolean;
+            listaCaducada: boolean;
             sellos: string[];
             veredicto: string;
             versionLista: string;
@@ -1160,6 +1161,10 @@ export interface components {
         ObjetivosDieta: {
             /** Format: int32 */
             kcalDiarias: number;
+            /** Format: int32 */
+            kcalMaximas: number;
+            /** Format: int32 */
+            kcalMinimas: number;
             /** Format: int32 */
             kcalReposo: number;
             /** Format: int32 */

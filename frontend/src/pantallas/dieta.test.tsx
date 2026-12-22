@@ -32,7 +32,9 @@ describe('Dieta: objetivos', () => {
     await escribir('Peso (kg)', '80,5');
     await pulsar('Calcular objetivos');
 
-    expect(await screen.findByText('2759 kcal y 128 g de proteína al día')).toBeOnTheScreen();
+    expect(await screen.findByText('Entre 2607 y 3285 kcal y 128 g de proteína al día')).toBeOnTheScreen();
+    expect(screen.getByText(/NASEM, 2023/)).toBeOnTheScreen();
+    expect(screen.queryByRole('radio', { name: 'Ligera' })).toBeNull();
     expect(api.objetivosDieta).toHaveBeenCalledWith({ sexo: 'hombre', actividad: 'moderada', edad: 30, alturaCm: 180, pesoKg: 80.5 });
     expect(screen.getByLabelText('Proteína al día (g)').props.value).toBe('128');
   });
@@ -95,6 +97,7 @@ describe('Dieta: productos y cesta', () => {
     await pulsar('Calcular cesta');
 
     expect(await screen.findByText('21,00 € a la semana')).toBeOnTheScreen();
+    expect(screen.getByText(/no tiene en cuenta alergias ni intolerancias/)).toBeOnTheScreen();
     expect(screen.getByText('7 × Pechuga · 21,00 €')).toBeOnTheScreen();
     expect(api.cestaMasBarata).toHaveBeenCalledWith({ proteinaGramos: 100 });
 

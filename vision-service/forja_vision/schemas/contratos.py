@@ -60,6 +60,7 @@ class RespuestaEscaneo(Contrato):
     confianza_ocr: float = Field(ge=0, le=1)
     version_ocr: str
     version_lista: str
+    lista_caducada: bool
     cobertura_alertas: CoberturaAlertas
     hallazgos: list[Hallazgo]
     sellos: list[Literal["informed_sport", "nsf_sport"]]

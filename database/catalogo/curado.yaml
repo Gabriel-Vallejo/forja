@@ -32,16 +32,16 @@ por_defecto:
 
 ejercicios:
   # --- sentadilla: barra -> frontal -> goblet -> hack -> prensa (cada paso, menos carga sobre la espalda) ---
-  - {id: Barbell_Squat, nombre_es: Sentadilla con barra, patron: sentadilla, mecanica: compuesto, familia_sustitucion: sentadilla, implemento: barra, carga_axial: true, musculos_primarios: [cuadriceps, gluteos], musculos_secundarios: [isquiotibiales, lumbares, gemelos]}
-  - {id: Front_Barbell_Squat, nombre_es: Sentadilla frontal con barra, patron: sentadilla, mecanica: compuesto, familia_sustitucion: sentadilla, implemento: barra, carga_axial: true, musculos_primarios: [cuadriceps], musculos_secundarios: [gluteos, isquiotibiales, abdominales]}
+  - {id: Barbell_Squat, nombre_es: Sentadilla con barra, patron: sentadilla, mecanica: compuesto, familia_sustitucion: sentadilla, implemento: barra, carga_axial: true, musculos_primarios: [cuadriceps, gluteos], musculos_secundarios: [lumbares, aductores, gemelos]}
+  - {id: Front_Barbell_Squat, nombre_es: Sentadilla frontal con barra, patron: sentadilla, mecanica: compuesto, familia_sustitucion: sentadilla, implemento: barra, carga_axial: true, musculos_primarios: [cuadriceps], musculos_secundarios: [gluteos, aductores, abdominales]}
   - {id: Goblet_Squat, nombre_es: Sentadilla goblet, patron: sentadilla, mecanica: compuesto, familia_sustitucion: sentadilla, implemento: kettlebell, carga_axial: true, musculos_primarios: [cuadriceps], musculos_secundarios: [gluteos, aductores, abdominales]}  # carga ligera y delantera, pero sigue cargando la columna: true por prudencia
-  - {id: Hack_Squat, nombre_es: Sentadilla hack en máquina, patron: sentadilla, mecanica: compuesto, familia_sustitucion: sentadilla, implemento: maquina, carga_axial: true, musculos_primarios: [cuadriceps], musculos_secundarios: [gluteos, isquiotibiales]}  # con hombreras la columna soporta parte de la carga
-  - {id: Leg_Press, nombre_es: Prensa de piernas, patron: sentadilla, mecanica: compuesto, familia_sustitucion: sentadilla, implemento: maquina, rango_movimiento: reducido, musculos_primarios: [cuadriceps, gluteos], musculos_secundarios: [isquiotibiales, aductores]}
+  - {id: Hack_Squat, nombre_es: Sentadilla hack en máquina, patron: sentadilla, mecanica: compuesto, familia_sustitucion: sentadilla, implemento: maquina, carga_axial: true, musculos_primarios: [cuadriceps], musculos_secundarios: [gluteos]}  # con hombreras la columna soporta parte de la carga
+  - {id: Leg_Press, nombre_es: Prensa de piernas, patron: sentadilla, mecanica: compuesto, familia_sustitucion: sentadilla, implemento: maquina, rango_movimiento: reducido, musculos_primarios: [cuadriceps, gluteos], musculos_secundarios: [aductores]}
 
   # --- zancada ---
-  - {id: Barbell_Lunge, nombre_es: Zancada con barra, patron: zancada, mecanica: compuesto, familia_sustitucion: zancada, implemento: barra, carga_axial: true, lateralidad: unilateral, musculos_primarios: [cuadriceps, gluteos], musculos_secundarios: [isquiotibiales, aductores]}
-  - {id: Dumbbell_Lunges, nombre_es: Zancadas con mancuernas, patron: zancada, mecanica: compuesto, familia_sustitucion: zancada, implemento: mancuerna, carga_axial: true, agarre: ligero, lateralidad: unilateral, musculos_primarios: [cuadriceps, gluteos], musculos_secundarios: [isquiotibiales, aductores]}
-  - {id: Split_Squat_with_Dumbbells, nombre_es: Sentadilla dividida con mancuernas, patron: zancada, mecanica: compuesto, familia_sustitucion: zancada, implemento: mancuerna, carga_axial: true, agarre: ligero, lateralidad: unilateral, rango_movimiento: reducido, musculos_primarios: [cuadriceps, gluteos], musculos_secundarios: [isquiotibiales, aductores]}
+  - {id: Barbell_Lunge, nombre_es: Zancada con barra, patron: zancada, mecanica: compuesto, familia_sustitucion: zancada, implemento: barra, carga_axial: true, lateralidad: unilateral, musculos_primarios: [cuadriceps, gluteos], musculos_secundarios: [aductores]}
+  - {id: Dumbbell_Lunges, nombre_es: Zancadas con mancuernas, patron: zancada, mecanica: compuesto, familia_sustitucion: zancada, implemento: mancuerna, carga_axial: true, agarre: ligero, lateralidad: unilateral, musculos_primarios: [cuadriceps, gluteos], musculos_secundarios: [aductores]}
+  - {id: Split_Squat_with_Dumbbells, nombre_es: Sentadilla dividida con mancuernas, patron: zancada, mecanica: compuesto, familia_sustitucion: zancada, implemento: mancuerna, carga_axial: true, agarre: ligero, lateralidad: unilateral, rango_movimiento: reducido, musculos_primarios: [cuadriceps, gluteos], musculos_secundarios: [aductores]}
 
   # --- peso muerto ---
   - {id: Barbell_Deadlift, nombre_es: Peso muerto convencional, patron: bisagra, mecanica: compuesto, familia_sustitucion: peso_muerto, implemento: barra, carga_axial: true, agarre: pesado, musculos_primarios: [gluteos, isquiotibiales, lumbares], musculos_secundarios: [cuadriceps, dorsales, trapecio, espalda_media, antebrazos]}
@@ -53,7 +53,7 @@ ejercicios:
   - {id: Stiff-Legged_Dumbbell_Deadlift, nombre_es: Peso muerto con piernas rígidas con mancuernas, patron: bisagra, mecanica: compuesto, familia_sustitucion: peso_muerto_rumano, implemento: mancuerna, carga_axial: true, agarre: pesado, posicion_estirada: true, musculos_primarios: [isquiotibiales, gluteos], musculos_secundarios: [lumbares, antebrazos]}  # fuente: [Pedrosa 2026], indirecta
 
   # --- puente de cadera ---
-  - {id: Barbell_Hip_Thrust, nombre_es: Hip thrust con barra, patron: bisagra, mecanica: compuesto, familia_sustitucion: puente_cadera, implemento: barra, musculos_primarios: [gluteos], musculos_secundarios: [isquiotibiales, cuadriceps, aductores]}
+  - {id: Barbell_Hip_Thrust, nombre_es: Hip thrust con barra, patron: bisagra, mecanica: compuesto, familia_sustitucion: puente_cadera, implemento: barra, musculos_primarios: [gluteos], musculos_secundarios: [cuadriceps, aductores]}
   - {id: Single_Leg_Glute_Bridge, nombre_es: Puente de glúteo a una pierna, patron: bisagra, mecanica: aislamiento, familia_sustitucion: puente_cadera, implemento: peso_corporal, lateralidad: unilateral, rango_movimiento: reducido, musculos_primarios: [gluteos], musculos_secundarios: [isquiotibiales]}
 
   # --- press horizontal ---
@@ -137,7 +137,7 @@ ejercicios:
 
 # Fichas propias: ejercicios que free-exercise-db no tiene. Etiquetas y nombre son de Forja (fuente «forja»).
 propios:
-  - {id: forja_sentadilla_bulgara, nombre_original: Bulgarian split squat, nombre_es: Sentadilla búlgara con mancuernas, patron: zancada, mecanica: compuesto, familia_sustitucion: zancada, implemento: mancuerna, nivel: intermedio, carga_axial: true, agarre: ligero, lateralidad: unilateral, musculos_primarios: [cuadriceps, gluteos], musculos_secundarios: [isquiotibiales, aductores]}
+  - {id: forja_sentadilla_bulgara, nombre_original: Bulgarian split squat, nombre_es: Sentadilla búlgara con mancuernas, patron: zancada, mecanica: compuesto, familia_sustitucion: zancada, implemento: mancuerna, nivel: intermedio, carga_axial: true, agarre: ligero, lateralidad: unilateral, musculos_primarios: [cuadriceps, gluteos], musculos_secundarios: [aductores]}
 
 # Ejercicios que pedía el encargo y siguen sin ficha.
 faltan: []
