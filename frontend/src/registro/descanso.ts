@@ -16,8 +16,17 @@ export interface Descanso {
   saltar(): void;
 }
 
-export function useDescanso(reloj: () => number = Date.now): Descanso {
-  const [finEn, setFinEn] = useState<number | null>(null);
+/** Dónde dejar la hora de fin para que el descanso siga al salir de la pantalla y volver. */
+export interface MemoriaDescanso {
+  leer(): number | null;
+  escribir(finEn: number | null): void;
+}
+
+export function useDescanso(reloj: () => number = Date.now, memoria?: MemoriaDescanso): Descanso {
+  const [finEn, setFinEn] = useState<number | null>(() => {
+    const guardado = memoria?.leer() ?? null;
+    return guardado !== null && guardado > reloj() ? guardado : null;
+  });
   const [, setRepintado] = useState(0);
 
   useEffect(() => {
@@ -28,6 +37,10 @@ export function useDescanso(reloj: () => number = Date.now): Descanso {
     }, REPINTADO_MS);
     return () => clearInterval(id);
   }, [finEn, reloj]);
+
+  useEffect(() => {
+    memoria?.escribir(finEn);
+  }, [finEn, memoria]);
 
   return {
     restanteMs: finEn === null ? null : Math.max(0, finEn - reloj()),

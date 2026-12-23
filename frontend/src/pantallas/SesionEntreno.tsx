@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Vibration, View } from 'react-native';
@@ -13,7 +14,7 @@ import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
 import { kilos, pesoCorporal, prescripcion } from '../plan/plan';
 import type { SerieLocal, SesionLocal } from '../registro/almacen';
-import { type Descanso, formatoDescanso, useDescanso } from '../registro/descanso';
+import { type Descanso, formatoDescanso, type MemoriaDescanso, useDescanso } from '../registro/descanso';
 import { ErrorRegistro, mensajeDeRegistro, type Outbox } from '../registro/outbox';
 import { useCargasSiguientes, useSincronizacion } from '../registro/sincronizacion';
 import { type Theme, useTheme } from '../theme';
@@ -21,6 +22,7 @@ import { ConOutbox } from './ConOutbox';
 import { ConPlanParaEntrenar } from './ConPlanParaEntrenar';
 import { DOLOR_ALTO, FilaSerie, type ValoresIniciales, type ValoresSerie } from './FilaSerie';
 
+const CLAVE_DESCANSO = ['sesion', 'descanso'] as const;
 const ICONO_HECHA = 14;
 /** Lo que dura «Deshacer» tras guardar una serie (§5.3). */
 export const DESHACER_MS = 5000;
@@ -332,6 +334,8 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
   const [errorFinal, setErrorFinal] = useState<string>();
   const [terminada, setTerminada] = useState(false);
   const [recien, setRecien] = useState<string | null>(null);
+  // El ejercicio a la vista; sin elegir, el primero al que le faltan series.
+  const [visto, setVisto] = useState<string | null>(null);
 
   useEffect(() => {
     if (!recien) return undefined;
@@ -353,17 +357,26 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
   const dia = plan.dias.find((d) => d.dia === sesion.diaPlan) ?? plan.dias.find((d) => d.dia === plan.diaDeHoy);
   const ejercicios = dia?.ejercicios ?? [];
   const deEjercicio = (id: string) => series.filter((s) => s.ejercicio === id);
-  // Sin elección, la fila activa es la siguiente serie prevista: el primer ejercicio al que le faltan series.
+  const hechasDe = (e: ObjetivoEjercicio) => deEjercicio(e.idExterno).filter((s) => !s.calentamiento).length;
+  const pendiente = ejercicios.find((e) => hechasDe(e) < e.series);
+  const posicion = Math.max(0, ejercicios.findIndex((e) => e.idExterno === (visto ?? (pendiente ?? ejercicios.at(-1))?.idExterno)));
+  const actual = ejercicios[posicion];
+  // Sin elección, la fila activa es la siguiente serie prevista del ejercicio a la vista.
   const activo: Activo = pausada
     ? null
-    : elegido ??
-    (() => {
-      const siguiente = ejercicios.find((e) => deEjercicio(e.idExterno).filter((s) => !s.calentamiento).length < e.series);
-      return siguiente ? { ejercicio: siguiente.idExterno } : null;
-    })();
+    : (elegido ?? (actual && hechasDe(actual) < actual.series ? { ejercicio: actual.idExterno } : null));
+  const irA = (indice: number) => {
+    const destino = ejercicios[indice];
+    if (!destino) return;
+    setVisto(destino.idExterno);
+    setElegido(null);
+    setPorAnular(null);
+  };
 
   const guardar = async (e: ObjetivoEjercicio, v: ValoresSerie, corrige?: SerieLocal) => {
     const conDolorAlto = v.dolor !== undefined && v.dolor >= DOLOR_ALTO;
+    // Se queda en este ejercicio aunque sea su última serie: si no, «Deshacer» desaparecería de la vista.
+    setVisto(e.idExterno);
     if (corrige) {
       await conMensaje(outbox.corregirSerie(sesion.uuid, corrige.uuid, aDatos(e.idExterno, corrige.orden, v)));
       if (conDolorAlto) alDolorAlto(corrige.uuid);
@@ -413,7 +426,6 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
 
   const trabajo = series.filter((s) => !s.calentamiento).length;
   const calentamiento = series.length - trabajo;
-  const hechasDe = (e: ObjetivoEjercicio) => deEjercicio(e.idExterno).filter((s) => !s.calentamiento).length;
   // Las series extra no suman: el avance es sobre lo previsto.
   const previstas = ejercicios.reduce((total, e) => total + e.series, 0);
   const hechas = ejercicios.reduce((total, e) => total + Math.min(e.series, hechasDe(e)), 0);
@@ -428,22 +440,47 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
         <Texto estilo="nota" tono="secundario">Cada serie se guarda en el móvil al momento, con o sin conexión.</Texto>
       </View>
       {ejercicios.length === 0 ? <Aviso tipo="aviso" mensaje="Este día ya no está en tu plan." /> : null}
-      {ejercicios.map((e) => (
-        <BloqueEjercicio
-          key={e.idExterno}
-          e={e}
-          carga={cargas.get(e.idExterno)}
-          hechas={deEjercicio(e.idExterno)}
-          activo={activo}
-          porAnular={porAnular}
-          alActivar={setElegido}
-          alGuardar={guardar}
-          alPedirAnular={setPorAnular}
-          alAnular={anular}
-          recien={recien}
-          alDeshacer={deshacer}
-        />
-      ))}
+      {actual ? (
+        <>
+          <View accessibilityRole="tablist" accessibilityLabel="Ejercicios de la sesión" style={estilos.pasos}>
+            {ejercicios.map((e, i) => (
+              <Pressable
+                key={e.idExterno}
+                accessibilityRole="tab"
+                accessibilityLabel={`Ejercicio ${i + 1}: ${e.nombre}, ${hechasDe(e)} de ${e.series} series`}
+                accessibilityState={{ selected: i === posicion }}
+                onPress={() => irA(i)}
+                style={estilos.paso}
+              >
+                <View style={[estilos.barra, hechasDe(e) >= e.series && estilos.barraHecha, i === posicion && estilos.barraActual]} />
+              </Pressable>
+            ))}
+          </View>
+          <Texto estilo="etiquetaEstrecha" tono="secundario">{`Ejercicio ${posicion + 1} de ${ejercicios.length}`}</Texto>
+          <BloqueEjercicio
+            key={actual.idExterno}
+            e={actual}
+            carga={cargas.get(actual.idExterno)}
+            hechas={deEjercicio(actual.idExterno)}
+            activo={activo}
+            porAnular={porAnular}
+            alActivar={setElegido}
+            alGuardar={guardar}
+            alPedirAnular={setPorAnular}
+            alAnular={anular}
+            recien={recien}
+            alDeshacer={deshacer}
+          />
+          <View style={estilos.navegacion}>
+            <View style={estilos.boton}>
+              <Boton variante="secundario" etiqueta="Anterior" deshabilitado={posicion === 0} onPress={() => irA(posicion - 1)} />
+            </View>
+            <View style={estilos.boton}>
+              <Boton variante="secundario" etiqueta="Siguiente ejercicio" deshabilitado={posicion === ejercicios.length - 1} onPress={() => irA(posicion + 1)} />
+            </View>
+          </View>
+        </>
+      ) : null}
       <View style={estilos.final}>
         {final ? (
           <Confirmacion
@@ -485,7 +522,16 @@ function PanelDescanso({ descanso, restanteMs }: { descanso: Descanso; restanteM
 
 /** Sesión en curso del día de hoy (RF-21 a RF-25): registro de series sin conexión. */
 export function SesionEntreno() {
-  const descanso = useDescanso();
+  // En la caché en memoria: sobrevive a salir de la pantalla y se vacía al cerrar sesión.
+  const consultas = useQueryClient();
+  const [memoria] = useState<MemoriaDescanso>(() => ({
+    leer: () => consultas.getQueryData<number | null>(CLAVE_DESCANSO) ?? null,
+    escribir: (finEn) => {
+      consultas.setQueryDefaults(CLAVE_DESCANSO, { gcTime: Infinity });
+      consultas.setQueryData(CLAVE_DESCANSO, finEn);
+    },
+  }));
+  const descanso = useDescanso(Date.now, memoria);
   const { restanteMs } = descanso;
   const [confirmando, setConfirmando] = useState(false);
   // La serie que provocó el aviso de dolor alto (si se deshace, el aviso se va con ella).
@@ -524,6 +570,13 @@ function crearEstilos(tema: Theme) {
     pendiente: { minHeight: tema.hit.min, justifyContent: 'center', gap: tema.space.s05, paddingHorizontal: tema.space.s25, borderRadius: tema.radius.sm },
     pulsada: { backgroundColor: tema.color.surfaceHigh },
     final: { gap: tema.space.s2 },
+    pasos: { flexDirection: 'row', gap: tema.space.s1 },
+    paso: { flex: 1, minHeight: tema.hit.icono, justifyContent: 'center' },
+    barra: { height: tema.space.s1, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant },
+    barraHecha: { backgroundColor: tema.color.success },
+    barraActual: { backgroundColor: tema.color.primary },
+    navegacion: { flexDirection: 'row', gap: tema.space.s2 },
+    boton: { flex: 1 },
     descanso: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2, paddingTop: tema.space.s2, borderTopWidth: tema.border.fino, borderTopColor: tema.color.outline },
     reloj: { flex: 1 },
     // §5.5: borde completo de 2 px en `error`, nunca solo color (va con icono y la palabra «Aviso»).

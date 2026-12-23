@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- La sesión enseña un ejercicio cada vez, con barra de avance para saltar entre ellos, y el descanso sigue aunque salgas de la pantalla.
 - Al generar el plan ves qué ejercicios salen o cambian por tus limitaciones, con el motivo.
 - En la sesión ves cuántas series y ejercicios llevas.
 - La figura del cuerpo gira con un arrastre corto.

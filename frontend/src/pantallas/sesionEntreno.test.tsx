@@ -1,4 +1,5 @@
-import { ScrollView, Vibration } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, Vibration } from 'react-native';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { ErrorApi } from '../api/errores';
@@ -43,7 +44,6 @@ describe('Sesión en curso', () => {
 
     expect(screen.getByText('Día 1 · TORSO')).toBeOnTheScreen();
     expect(screen.getByText('4 × 6-10 · RIR 2 · 80 kg')).toBeOnTheScreen();
-    expect(screen.getByText('4 × 6-10 · RIR 2 · tu peso')).toBeOnTheScreen();
     const [sesion, ...otras] = await almacen.listarSesiones();
     expect(otras).toEqual([]);
     expect(sesion).toMatchObject({ estado: 'en_curso', diaPlan: 1, planVersion: PLAN.uuid, usuario: USUARIO_ID });
@@ -80,6 +80,59 @@ describe('Sesión en curso', () => {
     await guardar();
 
     expect(await screen.findByText('1 de 12 series · 0 de 3 ejercicios')).toBeOnTheScreen();
+  });
+
+  test('enseña un ejercicio cada vez y deja moverse entre ellos', async () => {
+    await abrir();
+    expect(screen.getByText('Ejercicio 1 de 3')).toBeOnTheScreen();
+    expect(screen.queryByText('Remo en máquina')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Anterior' })).toBeDisabled();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Siguiente ejercicio' }));
+
+    expect(screen.getByText('Ejercicio 2 de 3')).toBeOnTheScreen();
+    expect(screen.getByText('Remo en máquina')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Ejercicio 3: Fondos en paralelas, 0 de 4 series' }));
+    expect(screen.getByText('4 × 6-10 · RIR 2 · tu peso')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Siguiente ejercicio' })).toBeDisabled();
+  });
+
+  test('al completar un ejercicio se queda en él (se puede deshacer) y al retomar abre el primero pendiente', async () => {
+    const almacen = crearAlmacenMemoria();
+    const outbox = outboxDe(almacen);
+    const { uuid } = await outbox.empezarSesion({ diaPlan: 1, planVersion: PLAN.uuid });
+    for (let i = 1; i <= 3; i++) await outbox.registrarSerie(uuid, { ejercicio: 'press_banca', orden: i, pesoKg: 80, repeticiones: 10, rir: 2 });
+    await renderizar(<SesionEntreno />, conPlan(), almacen);
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Guardar serie, Press de banca, serie 4' }));
+
+    expect(await screen.findByRole('button', { name: 'Deshacer serie 4 de Press de banca' })).toBeOnTheScreen();
+    expect(screen.getByText('Ejercicio 1 de 3')).toBeOnTheScreen();
+    await screen.unmount();
+    await renderizar(<SesionEntreno />, conPlan(), almacen);
+    expect(await screen.findByText('Ejercicio 2 de 3')).toBeOnTheScreen();
+  });
+
+  test('el descanso sigue contando si sales de la sesión y vuelves', async () => {
+    // Salir y volver dentro de la misma app: se desmonta la pantalla, no los proveedores.
+    function ConSalida() {
+      const [dentro, setDentro] = useState(true);
+      return (
+        <>
+          <Pressable accessibilityRole="button" accessibilityLabel="salir o volver" onPress={() => setDentro((d) => !d)} />
+          {dentro ? <SesionEntreno /> : null}
+        </>
+      );
+    }
+    await renderizar(<ConSalida />, conPlan(), crearAlmacenMemoria());
+    await fireEvent.press(await screen.findByRole('button', { name: `Guardar serie, ${PRESS}` }));
+    expect(await screen.findByText('Descanso')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'salir o volver' }));
+    expect(screen.queryByText('Descanso')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'salir o volver' }));
+
+    expect(await screen.findByText('Descanso')).toBeOnTheScreen();
   });
 
   test('el peso también se teclea; si no es un número no guarda y lo dice', async () => {
@@ -301,6 +354,7 @@ describe('Sesión en curso', () => {
     for (let i = 1; i <= 4; i++) await outbox.registrarSerie(uuid, { ejercicio: 'press_banca', orden: i, pesoKg: 80, repeticiones: 10, rir: 2 });
     await renderizar(<SesionEntreno />, conPlan(), almacen);
 
+    await fireEvent.press(await screen.findByRole('button', { name: 'Anterior' }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Añadir serie extra de Press de banca' }));
     await guardar('Press de banca, serie extra');
 
