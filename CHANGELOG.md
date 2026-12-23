@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Sin publicar]
+- Con una sola repetición, tu máximo estimado es justo lo que has levantado: antes salía un 3,3 % de más.
+- El servidor cuenta las series hechas por músculo y semana, separando las directas de las indirectas.
 - El servidor también enseña el plan antes de guardarlo, propone sustitutos, acepta un plan armado a mano y estima cuánto dura cada día.
 - El servidor ya guarda tus ajustes (unidades, tema, descanso, días preferidos y avisos) y da el catálogo completo de ejercicios; las pantallas que los usan están en desarrollo.
 - La figura del cuerpo gira con un arrastre corto.

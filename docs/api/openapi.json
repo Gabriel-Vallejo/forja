@@ -1189,6 +1189,30 @@
         "required" : [ "cadera", "hombro", "tobillo" ],
         "type" : "object"
       },
+      "Musculo" : {
+        "properties" : {
+          "directas" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "indirectas" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "musculo" : {
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "ponderadas" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "required" : [ "directas", "indirectas", "musculo", "nombre", "ponderadas" ],
+        "type" : "object"
+      },
       "MusculoEjercicio" : {
         "properties" : {
           "grupo" : {
@@ -2918,6 +2942,22 @@
         },
         "required" : [ "fuente", "maximo", "minimo", "musculo", "nombre", "objetivo", "series" ],
         "type" : "object"
+      },
+      "VolumenSemana" : {
+        "properties" : {
+          "lunes" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "musculos" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Musculo"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "lunes", "musculos" ],
+        "type" : "object"
       }
     }
   },
@@ -4232,6 +4272,37 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ResumenProgreso"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "progreso-controlador" ]
+      }
+    },
+    "/api/v1/progreso/volumen" : {
+      "get" : {
+        "operationId" : "volumen",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "zona",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VolumenSemana"
+                  },
+                  "type" : "array"
                 }
               }
             },

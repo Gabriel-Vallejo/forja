@@ -223,6 +223,23 @@ public class SesionRepositorio implements HistorialSesiones {
 				.list();
 	}
 
+	/** Una fila por serie de trabajo y músculo desde una fecha. */
+	public record SerieMusculo(Instant realizadaEn, String musculo, String nombre, boolean directa) {
+	}
+
+	public List<SerieMusculo> seriesPorMusculo(long usuarioId, Instant desde) {
+		return jdbc.sql("""
+				SELECT x.realizada_en, m.codigo, m.nombre, em.rol FROM sesion x
+				JOIN serie_vigente s ON s.sesion_uuid = x.uuid
+				JOIN ejercicio_musculo em ON em.ejercicio_id = s.ejercicio_id JOIN musculo m ON m.id = em.musculo_id
+				WHERE x.usuario_id = :usuario AND x.realizada_en >= :desde AND s.calentamiento = FALSE
+				  AND s.repeticiones > 0""")
+				.param("usuario", usuarioId).param("desde", Conversiones.aSql(desde))
+				.query((rs, n) -> new SerieMusculo(Conversiones.instante(rs, "realizada_en"), rs.getString("codigo"),
+						rs.getString("nombre"), "primario".equals(rs.getString("rol"))))
+				.list();
+	}
+
 	/** Códigos de catálogo de los músculos primarios de cada ejercicio. */
 	public Map<String, List<String>> musculosPrimarios(Collection<String> idsExternos) {
 		if (idsExternos.isEmpty()) {

@@ -714,6 +714,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/progreso/volumen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["volumen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/restricciones": {
         parameters: {
             query?: never;
@@ -1249,6 +1265,16 @@ export interface components {
             cadera: components["schemas"]["ResultadoMovilidad"] | null;
             hombro: components["schemas"]["ResultadoMovilidad"] | null;
             tobillo: components["schemas"]["ResultadoMovilidad"] | null;
+        };
+        Musculo: {
+            /** Format: int32 */
+            directas: number;
+            /** Format: int32 */
+            indirectas: number;
+            musculo: string;
+            nombre: string;
+            /** Format: double */
+            ponderadas: number;
         };
         MusculoEjercicio: {
             /** @enum {string} */
@@ -1811,6 +1837,11 @@ export interface components {
             objetivo: number | null;
             /** Format: double */
             series: number;
+        };
+        VolumenSemana: {
+            /** Format: date */
+            lunes: string;
+            musculos: components["schemas"]["Musculo"][];
         };
     };
     responses: never;
@@ -3031,6 +3062,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ResumenProgreso"];
+                };
+            };
+        };
+    };
+    volumen: {
+        parameters: {
+            query?: {
+                zona?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VolumenSemana"][];
                 };
             };
         };

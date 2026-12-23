@@ -26,6 +26,11 @@ class E1rmLastreTest {
 	}
 
 	@Test
+	void conUnaRepeticionElMaximoEsLoLevantado() {
+		assertThat(ServicioProgreso.e1rm(serie("20", 1), "dominada_lastre", OCHENTA)).hasValue(new BigDecimal("20.00"));
+	}
+
+	@Test
 	void sinPesoCorporalEsEpleySobreElLastreYSinLastreNoCuenta() {
 		assertThat(ServicioProgreso.e1rm(serie("20", 5), "dominada_lastre", null)).hasValue(new BigDecimal("23.33"));
 		assertThat(ServicioProgreso.e1rm(serie("0", 12), "dominada_lastre", null)).isEmpty();
