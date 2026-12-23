@@ -24,7 +24,7 @@ class OrdenYTiempoTest {
 	private static EjercicioRutina ejercicio(String id, Patron patron, boolean axial, boolean compuesto,
 			boolean unilateral) {
 		return new EjercicioRutina(new EjercicioCandidato(id, id, patron, Set.of(), axial, false, Agarre.NINGUNO, false,
-				null, RangoMovimiento.COMPLETO, "maquina", true), true, compuesto, false, "Máquina",
+				null, RangoMovimiento.COMPLETO, "maquina", true, Set.of("cuadriceps")), true, compuesto, false, "Máquina",
 				Map.of("cuadriceps", 2), unilateral);
 	}
 

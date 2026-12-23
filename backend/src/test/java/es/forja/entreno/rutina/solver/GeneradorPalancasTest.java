@@ -92,13 +92,13 @@ class GeneradorPalancasTest {
 
 	private static EjercicioRutina gemela(String id, boolean posicionEstirada) {
 		return new EjercicioRutina(new EjercicioCandidato(id, id, Patron.SENTADILLA, Set.of(), false, false,
-				Agarre.NINGUNO, false, "sentadilla", RangoMovimiento.COMPLETO, "maquina", true), true, true, posicionEstirada,
+				Agarre.NINGUNO, false, "sentadilla", RangoMovimiento.COMPLETO, "maquina", true, Set.of("cuadriceps")), true, true, posicionEstirada,
 				"Máquina", Map.of("cuadriceps", 2, "gluteos", 1));
 	}
 
 	private static EjercicioRutina otro(String id, Patron patron, String musculo) {
 		return new EjercicioRutina(new EjercicioCandidato(id, id, patron, Set.of(), false, false, Agarre.NINGUNO,
-				false, null, RangoMovimiento.COMPLETO, "maquina", true), true, true, false, "Máquina",
+				false, null, RangoMovimiento.COMPLETO, "maquina", true, Set.of(musculo)), true, true, false, "Máquina",
 				Map.of(musculo, 2));
 	}
 

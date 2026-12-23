@@ -4,7 +4,7 @@ Mide qué rutinas produce el solver para poder comparar antes y después de cada
 
 - **Origen:** 30 configuraciones sintéticas (2 a 6 días; 45, 60 y 90 min; gimnasio con todo el material y casa con mancuernas y peso corporal), sin limitaciones, sobre el catálogo curado que siembra Flyway. No hay datos de personas.
 - **Sustituciones y retiradas:** el filtro de cada material con una sola limitación (cada zona y cada patrón con cada tipo, origen usuario). Se listan los cambios entre ejercicios sin músculo primario común y se cuenta cuántos ejercicios se sustituyen y se retiran.
-- **Planes con limitación:** un plan de 4 días y 60 min por cada una de las 22 combinaciones de material, zona o patrón y tipo que daban algún cambio sin primario común.
+- **Planes con limitación:** un plan de 4 días y 60 min por cada una de las 22 combinaciones de material, zona o patrón y tipo que daban algún cambio sin primario común antes de corregirlo.
 - **Licencia:** la del repositorio; el catálogo conserva la suya por ejercicio.
 - **Limitaciones:** mide el código, no el resultado en personas. No cubre limitaciones combinadas, planes con limitación de otros días o duraciones, músculos a enfocar, «más variedad», ajustes ni planes de partida.
 
@@ -44,17 +44,20 @@ Falla ante cualquier diferencia con la línea base en los cinco archivos compara
 | Series | 2.188 |
 | Series de core | 4 |
 | Familias repetidas en un día | 24 |
-| Sustituciones sin primario común | 43 filas (36 en gimnasio, 7 en casa; 27 parejas distintas) |
+| Sustituciones sin primario común | 0 (antes 43 filas: 36 en gimnasio, 7 en casa; 27 parejas distintas) |
 
 Tiempo de reloj de `generar` (con sus alternativas) en un contenedor de 4 núcleos: media 3,2 s, máximo 4,4 s. Depende de la máquina y no se compara.
 
 Ejecuciones seguidas en la misma máquina dan los mismos archivos.
 
-### Con limitaciones (antes de corregir las sustituciones)
+### Con limitaciones
 
-| Métrica | Valor |
-|---|---|
-| Sustituidos, sumando el barrido | 352 |
-| Retirados, sumando el barrido | 552 |
+| Métrica, sumando el barrido | Antes | Después |
+|---|---|---|
+| Sustituidos | 352 | 323 |
+| Retirados | 552 | 581 |
+| Sustituciones sin primario común | 43 | 0 |
+
+Las 29 sustituciones que pasan a retirada son ejercicios sin ningún relevo que trabaje lo mismo; las otras 14 cambian de sustituto. Los planes no cambian, porque al solver solo entran los ejercicios permitidos.
 
 El detalle por plan está en `limitaciones.csv`.

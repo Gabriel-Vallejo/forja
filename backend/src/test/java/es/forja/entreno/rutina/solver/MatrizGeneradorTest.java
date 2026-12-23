@@ -70,8 +70,8 @@ class MatrizGeneradorTest {
 	private static final int DIAS_CON_LIMITACION = 4;
 	private static final int MINUTOS_CON_LIMITACION = 60;
 	/**
-	 * {@code material;zona_o_patron;tipo} con alguna sustitución sin músculo primario común al medir la línea base. La
-	 * lista es fija para que se sigan midiendo cuando esas sustituciones desaparezcan.
+	 * {@code material;zona_o_patron;tipo} que daban alguna sustitución sin músculo primario común antes de corregirlo.
+	 * La lista es fija para seguir midiendo esos casos.
 	 */
 	private static final List<String> CASOS_CON_LIMITACION = List.of(
 			"casa;AISLAMIENTO_BRAZO;SIN_POR_ENCIMA_CABEZA", "casa;CODO;LIMITAR_RANGO",
@@ -133,8 +133,12 @@ class MatrizGeneradorTest {
 			resultado.forEach((nombre, lineas) -> escribirFichero(LINEA_BASE.resolve(nombre), lineas));
 		}
 
-		SoftAssertions.assertSoftly(comprobar -> resultado.forEach((nombre, lineas) -> comprobar
-				.assertThat(lineas).as(nombre).containsExactlyElementsOf(leer(LINEA_BASE.resolve(nombre)))));
+		SoftAssertions.assertSoftly(comprobar -> {
+			comprobar.assertThat(sustituciones).as("sustituciones sin músculo primario común, solo la cabecera")
+					.hasSize(1);
+			resultado.forEach((nombre, lineas) -> comprobar.assertThat(lineas).as(nombre)
+					.containsExactlyElementsOf(leer(LINEA_BASE.resolve(nombre))));
+		});
 	}
 
 	private static EntradaRutina entrada(int dias, int minutos, Set<String> material,
