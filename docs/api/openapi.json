@@ -2633,7 +2633,6 @@
             "type" : "string"
           }
         },
-        "required" : [ "idExterno", "nombre" ],
         "type" : "object"
       },
       "TablaEstandar" : {
@@ -3057,6 +3056,36 @@
         },
         "summary" : "Catálogo completo de ejercicios, ordenado por nombre",
         "tags" : [ "biblioteca-controlador" ]
+      }
+    },
+    "/api/v1/catalogo/ejercicios/{idExterno}/sustitutos" : {
+      "get" : {
+        "operationId" : "sustitutos",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "idExterno",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Sustituto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sustitutos con tu material, tus limitaciones y algún músculo principal en común",
+        "tags" : [ "sustitutos-controlador" ]
       }
     },
     "/api/v1/catalogo/materiales" : {
@@ -3839,7 +3868,7 @@
     },
     "/api/v1/planes/actual/ajustes/vista-previa" : {
       "post" : {
-        "operationId" : "vistaPrevia",
+        "operationId" : "vistaPrevia_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -3975,6 +4004,35 @@
           }
         },
         "tags" : [ "ajustes-controlador" ]
+      }
+    },
+    "/api/v1/planes/vista-previa" : {
+      "post" : {
+        "operationId" : "vistaPrevia",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SolicitudRutina"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanRutina"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Resuelve el plan y lo devuelve sin guardarlo",
+        "tags" : [ "vista-previa-controlador" ]
       }
     },
     "/api/v1/progresion/{idExterno}" : {

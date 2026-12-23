@@ -165,6 +165,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalogo/ejercicios/{idExterno}/sustitutos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sustitutos con tu material, tus limitaciones y algún músculo principal en común */
+        get: operations["sustitutos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalogo/materiales": {
         parameters: {
             query?: never;
@@ -560,7 +577,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["vistaPrevia"];
+        post: operations["vistaPrevia_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -609,6 +626,23 @@ export interface paths {
         get: operations["preferencias"];
         put: operations["guardar_1"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planes/vista-previa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resuelve el plan y lo devuelve sin guardarlo */
+        post: operations["vistaPrevia"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1667,8 +1701,8 @@ export interface components {
             texto: string;
         };
         Sustituto: {
-            idExterno: string;
-            nombre: string;
+            idExterno?: string;
+            nombre?: string;
         };
         TablaEstandar: {
             kg: number[];
@@ -1957,6 +1991,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["EjercicioBiblioteca"][];
+                };
+            };
+        };
+    };
+    sustitutos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idExterno: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Sustituto"][];
                 };
             };
         };
@@ -2705,7 +2761,7 @@ export interface operations {
             };
         };
     };
-    vistaPrevia: {
+    vistaPrevia_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -2815,6 +2871,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PreferenciasGuardadas"];
+                };
+            };
+        };
+    };
+    vistaPrevia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitudRutina"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanRutina"];
                 };
             };
         };
