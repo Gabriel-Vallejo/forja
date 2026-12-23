@@ -53,7 +53,8 @@ class BorradoTotalApiTest extends SoporteSesiones {
 		Map<String, Long> antes = filasDelUsuario(usuarioId, dispositivos);
 		assertThat(antes).containsKeys("usuario", "dispositivo", "token_refresco", "token_un_uso", "consentimiento",
 				"restriccion", "bloqueo_salud", "perfil_entreno", "perfil_entreno_material", "test_movilidad", "perfil_datos", "perfil_medidas",
-				"preferencia_plan", "preferencia_ejercicio", "preferencia_musculo", "producto");
+				"preferencia_plan", "preferencia_ejercicio", "preferencia_musculo", "producto",
+				"ajustes_app", "ajustes_app_dia");
 		assertThat(antes.get("test_movilidad")).isEqualTo(3);
 		assertThat(antes.get("consentimiento")).isEqualTo(CONSENTIMIENTOS.size());
 		assertThat(antes.get("restriccion")).isEqualTo(2);

@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- El servidor ya guarda tus ajustes (unidades, tema, descanso, días preferidos y avisos) y da el catálogo completo de ejercicios; las pantallas que los usan están en desarrollo.
 - La figura del cuerpo gira con un arrastre corto.
 - Las tarjetas de los días siguientes en Hoy enseñan su figura, sus ejercicios, sus series y sus grupos.
 - «Explícamelo» queda oculta y apagada hasta cerrar la evaluación de impacto sobre tus datos.

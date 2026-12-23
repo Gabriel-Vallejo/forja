@@ -181,6 +181,7 @@ export function datosExportados(cambios: Partial<DatosExportados> = {}): DatosEx
     planes: [],
     sesiones: [],
     productosDieta: [],
+    ajustesApp: {},
     ...cambios,
   };
 }

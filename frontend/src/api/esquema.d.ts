@@ -148,6 +148,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalogo/ejercicios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catálogo completo de ejercicios, ordenado por nombre */
+        get: operations["ejercicios"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalogo/materiales": {
         parameters: {
             query?: never;
@@ -395,7 +412,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        get: operations["obtener_3"];
+        put: operations["guardar_5"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/perfil/ajustes-app": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ajustes de la app; sin nada guardado, los valores por defecto */
         get: operations["obtener_2"];
+        /** Guarda los ajustes de la app completos */
         put: operations["guardar_4"];
         post?: never;
         delete?: never;
@@ -783,6 +818,17 @@ export interface components {
             /** Format: uuid */
             version?: string;
         };
+        AjustesApp: {
+            avisoDescanso?: boolean;
+            avisoEntreno?: boolean;
+            avisoSincronizacion?: boolean;
+            /** Format: int32 */
+            descansoSegundos?: number;
+            diasPreferidos: number[];
+            horaAvisoEntreno?: string;
+            tema: string;
+            unidad: string;
+        };
         AjustesEntreno: {
             /** Format: int32 */
             diasPorSemana: number;
@@ -890,6 +936,7 @@ export interface components {
             ultimaActividad?: string;
         };
         DatosExportados: {
+            ajustesApp: components["schemas"]["AjustesApp"];
             bloqueos: components["schemas"]["BloqueoActivo"][];
             consentimientos: components["schemas"]["ConsentimientoExportado"][];
             cuenta: components["schemas"]["DatosCuenta"];
@@ -970,6 +1017,24 @@ export interface components {
             sesionesConDolor: number;
             /** Format: int32 */
             sesionesMiradas: number;
+        };
+        EjercicioBiblioteca: {
+            autor: string | null;
+            categoria: string;
+            familia: string | null;
+            fuente: string;
+            idExterno: string;
+            lateralidad: string;
+            licencia: string;
+            material: string[];
+            mecanica: string | null;
+            musculosPrimarios: string[];
+            musculosSecundarios: string[];
+            nivel: string;
+            nombre: string;
+            patron: string;
+            regiones: string[];
+            revisado: boolean;
         };
         EjercicioPlan: {
             anotaciones: string[];
@@ -1876,6 +1941,26 @@ export interface operations {
             };
         };
     };
+    ejercicios: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EjercicioBiblioteca"][];
+                };
+            };
+        };
+    };
     materiales: {
         parameters: {
             query?: never;
@@ -2270,7 +2355,7 @@ export interface operations {
             };
         };
     };
-    obtener_2: {
+    obtener_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -2290,7 +2375,7 @@ export interface operations {
             };
         };
     };
-    guardar_4: {
+    guardar_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2310,6 +2395,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Movilidad"];
+                };
+            };
+        };
+    };
+    obtener_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AjustesApp"];
+                };
+            };
+        };
+    };
+    guardar_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AjustesApp"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AjustesApp"];
                 };
             };
         };

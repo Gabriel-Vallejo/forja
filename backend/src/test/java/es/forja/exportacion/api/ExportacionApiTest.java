@@ -52,6 +52,8 @@ class ExportacionApiTest extends SoporteSesiones {
 			Map.entry("preferencia_musculo", "/preferenciasPlan/prioritarios"),
 			Map.entry("plan_version", "/planes"),
 			Map.entry("ejercicio_plan", "/planes/0/ejercicios"),
+			Map.entry("ajustes_app", "/ajustesApp"),
+			Map.entry("ajustes_app_dia", "/ajustesApp/diasPreferidos"),
 			Map.entry("producto", "/productosDieta"),
 			Map.entry("precio", "/productosDieta/0/precios"),
 			Map.entry("sesion", "/sesiones"),

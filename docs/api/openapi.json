@@ -30,6 +30,50 @@
         "required" : [ "tipo" ],
         "type" : "object"
       },
+      "AjustesApp" : {
+        "properties" : {
+          "avisoDescanso" : {
+            "type" : "boolean"
+          },
+          "avisoEntreno" : {
+            "type" : "boolean"
+          },
+          "avisoSincronizacion" : {
+            "type" : "boolean"
+          },
+          "descansoSegundos" : {
+            "format" : "int32",
+            "maximum" : 600,
+            "minimum" : 15,
+            "type" : "integer"
+          },
+          "diasPreferidos" : {
+            "items" : {
+              "format" : "int32",
+              "maximum" : 7,
+              "minimum" : 1,
+              "type" : "integer"
+            },
+            "maxItems" : 7,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "horaAvisoEntreno" : {
+            "pattern" : "([01]\\d|2[0-3]):[0-5]\\d",
+            "type" : "string"
+          },
+          "tema" : {
+            "pattern" : "sistema|oscuro|claro",
+            "type" : "string"
+          },
+          "unidad" : {
+            "pattern" : "kg|lb",
+            "type" : "string"
+          }
+        },
+        "required" : [ "diasPreferidos", "tema", "unidad" ],
+        "type" : "object"
+      },
       "AjustesEntreno" : {
         "properties" : {
           "diasPorSemana" : {
@@ -329,6 +373,9 @@
       },
       "DatosExportados" : {
         "properties" : {
+          "ajustesApp" : {
+            "$ref" : "#/components/schemas/AjustesApp"
+          },
           "bloqueos" : {
             "items" : {
               "$ref" : "#/components/schemas/BloqueoActivo"
@@ -413,7 +460,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "bloqueos", "consentimientos", "cuenta", "dispositivos", "formato", "generadoEn", "limitaciones", "medidas", "movilidad", "perfilDatos", "perfilEntreno", "planes", "preferenciasPlan", "productosDieta", "proporciones", "sesiones" ],
+        "required" : [ "ajustesApp", "bloqueos", "consentimientos", "cuenta", "dispositivos", "formato", "generadoEn", "limitaciones", "medidas", "movilidad", "perfilDatos", "perfilEntreno", "planes", "preferenciasPlan", "productosDieta", "proporciones", "sesiones" ],
         "type" : "object"
       },
       "DatosObjetivos" : {
@@ -588,6 +635,72 @@
           }
         },
         "required" : [ "idExterno", "sesionesConDolor", "sesionesMiradas" ],
+        "type" : "object"
+      },
+      "EjercicioBiblioteca" : {
+        "properties" : {
+          "autor" : {
+            "type" : [ "string", "null" ]
+          },
+          "categoria" : {
+            "type" : "string"
+          },
+          "familia" : {
+            "type" : [ "string", "null" ]
+          },
+          "fuente" : {
+            "type" : "string"
+          },
+          "idExterno" : {
+            "type" : "string"
+          },
+          "lateralidad" : {
+            "type" : "string"
+          },
+          "licencia" : {
+            "type" : "string"
+          },
+          "material" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "mecanica" : {
+            "type" : [ "string", "null" ]
+          },
+          "musculosPrimarios" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "musculosSecundarios" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "nivel" : {
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "patron" : {
+            "type" : "string"
+          },
+          "regiones" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "revisado" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "autor", "categoria", "familia", "fuente", "idExterno", "lateralidad", "licencia", "material", "mecanica", "musculosPrimarios", "musculosSecundarios", "nivel", "nombre", "patron", "regiones", "revisado" ],
         "type" : "object"
       },
       "EjercicioPlan" : {
@@ -2924,6 +3037,28 @@
         "tags" : [ "evaluacion-controlador" ]
       }
     },
+    "/api/v1/catalogo/ejercicios" : {
+      "get" : {
+        "operationId" : "ejercicios",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/EjercicioBiblioteca"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Catálogo completo de ejercicios, ordenado por nombre",
+        "tags" : [ "biblioteca-controlador" ]
+      }
+    },
     "/api/v1/catalogo/materiales" : {
       "get" : {
         "operationId" : "materiales",
@@ -3354,7 +3489,7 @@
     },
     "/api/v1/movilidad" : {
       "get" : {
-        "operationId" : "obtener_2",
+        "operationId" : "obtener_3",
         "responses" : {
           "200" : {
             "content" : {
@@ -3370,7 +3505,7 @@
         "tags" : [ "movilidad-controlador" ]
       },
       "put" : {
-        "operationId" : "guardar_4",
+        "operationId" : "guardar_5",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -3394,6 +3529,52 @@
           }
         },
         "tags" : [ "movilidad-controlador" ]
+      }
+    },
+    "/api/v1/perfil/ajustes-app" : {
+      "get" : {
+        "operationId" : "obtener_2",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AjustesApp"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ajustes de la app; sin nada guardado, los valores por defecto",
+        "tags" : [ "ajustes-app-controlador" ]
+      },
+      "put" : {
+        "operationId" : "guardar_4",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AjustesApp"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AjustesApp"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Guarda los ajustes de la app completos",
+        "tags" : [ "ajustes-app-controlador" ]
       }
     },
     "/api/v1/perfil/datos" : {
