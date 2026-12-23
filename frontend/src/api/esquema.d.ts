@@ -616,6 +616,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planes/manual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Guarda un plan armado a mano y devuelve lo que conviene revisar */
+        post: operations["guardar_6"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/planes/preferencias": {
         parameters: {
             query?: never;
@@ -1022,11 +1039,18 @@ export interface components {
             nombre: string;
             tipo: string;
         };
+        Dia: {
+            /** Format: int32 */
+            dia: number;
+            ejercicios: components["schemas"]["Ejercicio"][];
+        };
         DiaEntreno: {
             /** Format: int32 */
             dia: number;
             ejercicios: components["schemas"]["ObjetivoEjercicio"][];
             nombre: string;
+            /** Format: int32 */
+            segundos: number | null;
         };
         DiaPlan: {
             /** Format: int32 */
@@ -1052,6 +1076,18 @@ export interface components {
             /** Format: int32 */
             sesionesMiradas: number;
         };
+        Ejercicio: {
+            idExterno: string;
+            rangoOrdenado?: boolean;
+            /** Format: int32 */
+            repeticionesMax: number;
+            /** Format: int32 */
+            repeticionesMin: number;
+            /** Format: int32 */
+            rirObjetivo: number;
+            /** Format: int32 */
+            series: number;
+        };
         EjercicioBiblioteca: {
             autor: string | null;
             categoria: string;
@@ -1067,6 +1103,7 @@ export interface components {
             nivel: string;
             nombre: string;
             patron: string;
+            planificable: boolean;
             regiones: string[];
             revisado: boolean;
         };
@@ -1317,6 +1354,14 @@ export interface components {
             /** Format: uuid */
             uuid: string;
             volumen?: components["schemas"]["VolumenMusculo"][];
+        };
+        PlanManual: {
+            dias: components["schemas"]["Dia"][];
+        };
+        PlanManualGuardado: {
+            avisos: string[];
+            /** Format: uuid */
+            uuid: string;
         };
         PlanRutina: {
             alternativas: components["schemas"]["Alternativa"][];
@@ -1731,6 +1776,9 @@ export interface components {
             descartes: components["schemas"]["Descarte"][];
             /** Format: int64 */
             objetivo: number;
+            segundosPorDia: {
+                [key: string]: number;
+            };
             volumen: components["schemas"]["VolumenMusculo"][];
         };
         VersionPlan: {
@@ -2827,6 +2875,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PorQueEjercicio"];
+                };
+            };
+        };
+    };
+    guardar_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanManual"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanManualGuardado"];
                 };
             };
         };

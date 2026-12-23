@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +22,7 @@ import es.forja.entreno.plan.modelo.GrupoMuscular;
 import es.forja.entreno.plan.modelo.GrupoMuscular.MusculoEjercicio;
 import es.forja.entreno.plan.modelo.HistorialSesiones;
 import es.forja.entreno.plan.modelo.PlanActual;
+import es.forja.entreno.plan.modelo.PlanManual;
 import es.forja.entreno.plan.modelo.PlanActual.DiaEntreno;
 import es.forja.entreno.plan.modelo.PlanActual.ObjetivoEjercicio;
 import es.forja.entreno.plan.modelo.PlanGenerado;
@@ -55,6 +58,8 @@ import tools.jackson.databind.json.JsonMapper;
  */
 @Service
 public class ServicioPlan {
+
+	public static final String ESTADO_MANUAL = "manual";
 
 	public static final String NO_COMPATIBLE = "ejercicio_no_compatible";
 	public static final String PLAN_SIN_EJERCICIOS = "plan_sin_ejercicios_compatibles";
@@ -139,6 +144,32 @@ public class ServicioPlan {
 	 * ejercicios que las limitaciones actuales excluyen o sustituyen salen de la respuesta (sus nombres, en
 	 * {@code retirados}); un día que se queda vacío no sale, y si no queda ninguno, 409. Una sola consulta de historial.
 	 */
+	/** Versión armada a mano, ya revisada por {@link ServicioPlanManual}. La carga sale de tu última sesión. */
+	@Transactional
+	public UUID guardarManual(UUID usuario, PlanManual plan, TrazaGuardada traza) {
+		long usuarioId = idDe(usuario);
+		Map<String, FichaEjercicio> fichas = planes.fichas(plan.dias().stream().flatMap(d -> d.ejercicios().stream())
+				.map(PlanManual.Ejercicio::idExterno).distinct().toList());
+		Revision revision = revisar(usuario);
+		Map<Long, List<SesionEjercicio>> sesiones = historial.sesionesDeTrabajo(usuarioId,
+				fichas.values().stream().map(FichaEjercicio::id).toList());
+		UUID uuid = UUID.randomUUID();
+		long planId = planes.insertarVersion(uuid, usuarioId, reloj.instant(), ESTADO_MANUAL,
+				json.writeValueAsString(traza));
+		for (PlanManual.Dia dia : plan.dias()) {
+			for (int orden = 0; orden < dia.ejercicios().size(); orden++) {
+				PlanManual.Ejercicio e = dia.ejercicios().get(orden);
+				FichaEjercicio ficha = fichas.get(e.idExterno());
+				BigDecimal carga = revision.limitaCarga(e.idExterno()) ? null
+						: cargaDeLaUltimaSesion(sesiones.getOrDefault(ficha.id(), List.of()));
+				planes.insertarEjercicio(planId, new FilaEjercicio(dia.dia(), orden, ficha.id(), e.series(),
+						e.repeticionesMin(), e.repeticionesMax(), e.rirObjetivo(), carga,
+						progresion.incremento(ficha.material())));
+			}
+		}
+		return uuid;
+	}
+
 	public PlanActual actual(UUID usuario) {
 		bloqueo.exigirSinBloqueo(usuario, ServicioBloqueo.MENSAJE_ENTRENAR);
 		long usuarioId = idDe(usuario);
@@ -164,8 +195,14 @@ public class ServicioPlan {
 					musculos.getOrDefault(leida.fila().ejercicioId(), List.of()),
 					revision.limitaCarga(leida.idExterno())));
 		}
+		TrazaGuardada traza = json.readValue(planes.traza(cabecera.id()), TrazaGuardada.class);
+		Set<Integer> recortados = todas.stream().filter(f -> revision.retirado(f.idExterno())).map(f -> f.fila().dia())
+				.collect(Collectors.toSet());
 		List<DiaEntreno> dias = porDia.entrySet().stream()
-				.map(e -> new DiaEntreno(e.getKey(), ReglasDia.nombre(e.getValue()), e.getValue())).toList();
+				.map(e -> new DiaEntreno(e.getKey(), ReglasDia.nombre(e.getValue()), e.getValue(),
+						traza.segundosPorDia() == null || recortados.contains(e.getKey()) ? null
+								: traza.segundosPorDia().get(e.getKey())))
+				.toList();
 		List<Integer> todosLosDias = todas.stream().map(f -> f.fila().dia()).distinct().toList();
 		int diaDeHoy = siguienteQueQueda(ReglasDia.diaDeHoy(todosLosDias,
 				historial.ultimoDiaDePlan(usuarioId, cabecera.id())), todosLosDias, porDia.keySet());

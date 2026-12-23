@@ -35,7 +35,7 @@ public class BibliotecaRepositorio {
 				ORDER BY r.codigo""");
 		return jdbc.sql("""
 				SELECT e.id, e.id_externo, COALESCE(e.nombre_es, e.nombre_original) AS nombre, p.codigo AS patron,
-				    e.mecanica, e.nivel, e.categoria, e.lateralidad, e.familia_sustitucion, e.revisado, e.fuente,
+				    e.mecanica, e.nivel, e.origen_etiquetado, e.apto_fuerza, e.categoria, e.lateralidad, e.familia_sustitucion, e.revisado, e.fuente,
 				    e.licencia, e.autor
 				FROM ejercicio e JOIN patron_movimiento p ON p.id = e.patron_id
 				ORDER BY nombre, e.id_externo""").query((rs, n) -> {
@@ -45,7 +45,8 @@ public class BibliotecaRepositorio {
 					rs.getString("lateralidad"), material.getOrDefault(id, List.of()),
 					primarios.getOrDefault(id, List.of()), secundarios.getOrDefault(id, List.of()),
 					regiones.getOrDefault(id, List.of()), rs.getString("familia_sustitucion"),
-					rs.getBoolean("revisado"), rs.getString("fuente"), rs.getString("licencia"), rs.getString("autor"));
+					rs.getBoolean("revisado"),
+					"curado".equals(rs.getString("origen_etiquetado")) && rs.getBoolean("apto_fuerza"), rs.getString("fuente"), rs.getString("licencia"), rs.getString("autor"));
 		}).list();
 	}
 

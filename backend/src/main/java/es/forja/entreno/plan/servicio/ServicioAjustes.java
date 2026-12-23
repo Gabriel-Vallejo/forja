@@ -134,6 +134,9 @@ public class ServicioAjustes {
 		long usuarioId = idDe(usuario);
 		CabeceraPlan cabecera = planes.ultimo(usuarioId)
 				.orElseThrow(() -> ErrorNegocio.noEncontrado("Todavía no has generado ningún plan."));
+		if (ServicioPlan.ESTADO_MANUAL.equals(cabecera.estado())) {
+			throw ErrorNegocio.conflicto("Este plan lo has armado tú: edítalo a mano o genera uno nuevo.");
+		}
 		if (ajuste.version() != null && !ajuste.version().equals(cabecera.uuid())) {
 			throw ErrorNegocio.conflicto("Tu plan ha cambiado desde la vista previa: vuelve a verla antes de aplicar.");
 		}

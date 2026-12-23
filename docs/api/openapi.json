@@ -557,6 +557,26 @@
         "required" : [ "idExterno", "motivo", "nombre", "tipo" ],
         "type" : "object"
       },
+      "Dia" : {
+        "properties" : {
+          "dia" : {
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "ejercicios" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Ejercicio"
+            },
+            "maxItems" : 15,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "dia", "ejercicios" ],
+        "type" : "object"
+      },
       "DiaEntreno" : {
         "properties" : {
           "dia" : {
@@ -571,9 +591,13 @@
           },
           "nombre" : {
             "type" : "string"
+          },
+          "segundos" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "dia", "ejercicios", "nombre" ],
+        "required" : [ "dia", "ejercicios", "nombre", "segundos" ],
         "type" : "object"
       },
       "DiaPlan" : {
@@ -637,6 +661,44 @@
         "required" : [ "idExterno", "sesionesConDolor", "sesionesMiradas" ],
         "type" : "object"
       },
+      "Ejercicio" : {
+        "properties" : {
+          "idExterno" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "rangoOrdenado" : {
+            "type" : "boolean"
+          },
+          "repeticionesMax" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "repeticionesMin" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "rirObjetivo" : {
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "series" : {
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "idExterno", "repeticionesMax", "repeticionesMin", "rirObjetivo", "series" ],
+        "type" : "object"
+      },
       "EjercicioBiblioteca" : {
         "properties" : {
           "autor" : {
@@ -690,6 +752,9 @@
           "patron" : {
             "type" : "string"
           },
+          "planificable" : {
+            "type" : "boolean"
+          },
           "regiones" : {
             "items" : {
               "type" : "string"
@@ -700,7 +765,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "autor", "categoria", "familia", "fuente", "idExterno", "lateralidad", "licencia", "material", "mecanica", "musculosPrimarios", "musculosSecundarios", "nivel", "nombre", "patron", "regiones", "revisado" ],
+        "required" : [ "autor", "categoria", "familia", "fuente", "idExterno", "lateralidad", "licencia", "material", "mecanica", "musculosPrimarios", "musculosSecundarios", "nivel", "nombre", "patron", "planificable", "regiones", "revisado" ],
         "type" : "object"
       },
       "EjercicioPlan" : {
@@ -1430,6 +1495,36 @@
           }
         },
         "required" : [ "uuid" ],
+        "type" : "object"
+      },
+      "PlanManual" : {
+        "properties" : {
+          "dias" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Dia"
+            },
+            "maxItems" : 7,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "dias" ],
+        "type" : "object"
+      },
+      "PlanManualGuardado" : {
+        "properties" : {
+          "avisos" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "uuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "avisos", "uuid" ],
         "type" : "object"
       },
       "PlanRutina" : {
@@ -2719,6 +2814,13 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "segundosPorDia" : {
+            "additionalProperties" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "object"
+          },
           "volumen" : {
             "items" : {
               "$ref" : "#/components/schemas/VolumenMusculo"
@@ -2726,7 +2828,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "contribuciones", "descartes", "objetivo", "volumen" ],
+        "required" : [ "contribuciones", "descartes", "objetivo", "segundosPorDia", "volumen" ],
         "type" : "object"
       },
       "VersionPlan" : {
@@ -3960,6 +4062,35 @@
           }
         },
         "tags" : [ "planes-controlador" ]
+      }
+    },
+    "/api/v1/planes/manual" : {
+      "post" : {
+        "operationId" : "guardar_6",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlanManual"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanManualGuardado"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Guarda un plan armado a mano y devuelve lo que conviene revisar",
+        "tags" : [ "plan-manual-controlador" ]
       }
     },
     "/api/v1/planes/preferencias" : {
