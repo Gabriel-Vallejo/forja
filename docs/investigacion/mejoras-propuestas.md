@@ -25,6 +25,8 @@ Backlog de la investigación del 2026-12-22. Cada fila acaba en algo que se pued
 | Experiencia y objetivo | Aprobado dejar de pedirlos, sin borrar lo guardado. En `main` (PR 20). No tiene número INV: aquí INV-27 es la del hombro |
 | Resto | Sin empezar |
 
+**Generador y Progreso (2026-12-23):** la [auditoría integral](auditoria-integral-generador-2026.md) lleva su propia matriz de mejoras, evidencia y tests. INV-28 (sustituciones que cambian de músculo) ya está en `main` (PR 37), e INV-12 (cumplir el tiempo) continúa allí con mediciones nuevas.
+
 **Orden recomendado:** INV-01 (antes del 1 de enero), INV-02 y INV-03, INV-04, INV-09, INV-10, INV-11.
 
 ---
