@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Sin publicar]
+- Al generar el plan ves qué ejercicios salen o cambian por tus limitaciones, con el motivo.
+- En la sesión ves cuántas series y ejercicios llevas.
 - La figura del cuerpo gira con un arrastre corto.
 - Las tarjetas de los días siguientes en Hoy enseñan su figura, sus ejercicios, sus series y sus grupos.
 - «Explícamelo» queda oculta y apagada hasta cerrar la evaluación de impacto sobre tus datos.

@@ -102,8 +102,13 @@ export const esquemaPorQue = z.object({
 }) satisfies z.ZodType<Lectura<Esquemas['PorQueEjercicio']>>;
 export type Razon = z.infer<typeof esquemaPorQue>['porQue'][number];
 
-// De la respuesta de generar solo hace falta saber que se guardó: el plan se vuelve a leer de /planes/actual.
-export const esquemaPlanGenerado = z.object({ uuid: z.uuid() }) satisfies z.ZodType<Lectura<Esquemas['PlanGenerado']>>;
+// El plan se vuelve a leer de /planes/actual; de generar solo se usan los descartes y las notas, que no se guardan.
+export const esquemaPlanGenerado = z.object({
+  uuid: z.uuid(),
+  descartes: z.array(z.object({ idExterno: z.string(), nombre: z.string(), tipo: z.string(), motivo: z.string() })).optional(),
+  notas: z.array(z.string()).optional(),
+}) satisfies z.ZodType<Lectura<Esquemas['PlanGenerado']>>;
+export type PlanGenerado = z.infer<typeof esquemaPlanGenerado>;
 
 // El backend manda `null` (o nada) en lo que no aplica; en la app es `undefined`.
 const opcional = <T extends z.ZodType>(esquema: T) =>

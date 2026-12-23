@@ -73,6 +73,15 @@ describe('Sesión en curso', () => {
     expect(screen.queryByText('Descanso')).toBeNull();
   });
 
+  test('arriba dice cuántas series y ejercicios llevas, sin contar los calentamientos', async () => {
+    await abrir();
+    expect(screen.getByText('0 de 12 series · 0 de 3 ejercicios')).toBeOnTheScreen();
+
+    await guardar();
+
+    expect(await screen.findByText('1 de 12 series · 0 de 3 ejercicios')).toBeOnTheScreen();
+  });
+
   test('el peso también se teclea; si no es un número no guarda y lo dice', async () => {
     const almacen = await abrir();
 

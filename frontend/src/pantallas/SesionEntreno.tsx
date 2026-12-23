@@ -413,10 +413,18 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
 
   const trabajo = series.filter((s) => !s.calentamiento).length;
   const calentamiento = series.length - trabajo;
+  const hechasDe = (e: ObjetivoEjercicio) => deEjercicio(e.idExterno).filter((s) => !s.calentamiento).length;
+  // Las series extra no suman: el avance es sobre lo previsto.
+  const previstas = ejercicios.reduce((total, e) => total + e.series, 0);
+  const hechas = ejercicios.reduce((total, e) => total + Math.min(e.series, hechasDe(e)), 0);
+  const completados = ejercicios.filter((e) => hechasDe(e) >= e.series).length;
   return (
     <>
       <View>
         {dia ? <Texto estilo="etiqueta" tono="secundario">{`Día ${dia.dia} · ${dia.nombre}`}</Texto> : null}
+        {ejercicios.length > 0 ? (
+          <Texto estilo="dataMedio">{`${hechas} de ${previstas} series · ${completados} de ${ejercicios.length} ejercicios`}</Texto>
+        ) : null}
         <Texto estilo="nota" tono="secundario">Cada serie se guarda en el móvil al momento, con o sin conexión.</Texto>
       </View>
       {ejercicios.length === 0 ? <Aviso tipo="aviso" mensaje="Este día ya no está en tu plan." /> : null}
