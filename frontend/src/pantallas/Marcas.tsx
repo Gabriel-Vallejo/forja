@@ -1,0 +1,79 @@
+import { useQuery } from '@tanstack/react-query';
+import { StyleSheet, View } from 'react-native';
+
+import type { Marca } from '../rango/rangos';
+import { ConConsulta } from '../componentes/ConConsulta';
+import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
+import { Pantalla } from '../componentes/Pantalla';
+import { Texto } from '../componentes/Texto';
+import { kilos } from '../plan/plan';
+import { CLAVE_MARCAS } from '../rango/consultas';
+import { useSesion } from '../sesion/sesion';
+import { type Theme, useTheme } from '../theme';
+
+export const SIN_MARCAS = 'Aún no hay marcas: registra series en una sesión y aparecerán aquí.';
+
+const serie = (m: Marca) => `${m.pesoKg === 0 ? 'tu peso' : `${kilos(m.pesoKg)} kg`} × ${m.repeticiones}`;
+/** Sin lastre no hay máximo que estimar. */
+const estimado = (m: Marca) => (m.pesoKg === 0 ? null : `${Math.round(m.e1rmKg)} kg`);
+
+function Lista({ marcas }: { marcas: readonly Marca[] }) {
+  const estilos = crearEstilos(useTheme());
+  if (marcas.length === 0) return <Texto tono="secundario">{SIN_MARCAS}</Texto>;
+  const ordenadas = [...marcas].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  return (
+    <>
+      <View accessibilityRole="list" style={estilos.lista}>
+        {ordenadas.map((m, i) => {
+          const maximo = estimado(m);
+          return (
+            <View
+              key={m.idExterno}
+              accessible
+              accessibilityLabel={`${m.nombre}: ${serie(m)}${maximo ? `, máximo estimado ${maximo}` : ''}`}
+              style={[estilos.fila, i > 0 && estilos.separada]}
+            >
+              <View style={estilos.textos}>
+                <Texto estilo="body" peso="700">{m.nombre}</Texto>
+                <Texto estilo="dataMedio" tono="secundario">{serie(m)}</Texto>
+              </View>
+              {maximo ? (
+                <View style={estilos.maximo}>
+                  <Texto estilo="dataMedio">{maximo}</Texto>
+                  <Texto estilo="mini" tono="secundario">1RM estimado</Texto>
+                </View>
+              ) : null}
+            </View>
+          );
+        })}
+      </View>
+      <Texto estilo="mini" tono="secundario">
+        El 1RM se estima con la fórmula de Epley a partir de tu mejor serie. No es un máximo medido y falla más cuantas más repeticiones tenga la serie.
+      </Texto>
+    </>
+  );
+}
+
+/** La mejor serie de cada ejercicio registrado (`GET /progreso/marcas`). */
+export function Marcas() {
+  const { api } = useSesion();
+  const consulta = useQuery({ queryKey: CLAVE_MARCAS, queryFn: () => api.marcas() });
+  return (
+    <Pantalla hueco="s4">
+      <EncabezadoAtras titulo="Marcas" />
+      <ConConsulta consulta={consulta} cargando="Cargando tus marcas…">
+        {(marcas) => <Lista marcas={marcas} />}
+      </ConConsulta>
+    </Pantalla>
+  );
+}
+
+function crearEstilos(tema: Theme) {
+  return StyleSheet.create({
+    lista: { borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
+    fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, minHeight: tema.hit.cta, padding: tema.space.s35 },
+    separada: { borderTopWidth: tema.border.fino, borderTopColor: tema.color.surfaceVariant },
+    textos: { flex: 1, gap: tema.space.s05 },
+    maximo: { alignItems: 'flex-end' },
+  });
+}
