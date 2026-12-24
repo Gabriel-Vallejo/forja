@@ -27,6 +27,7 @@ import es.forja.restricciones.modelo.Estado;
 import es.forja.restricciones.modelo.Lado;
 import es.forja.restricciones.modelo.Origen;
 import es.forja.restricciones.modelo.Patron;
+import es.forja.entreno.rutina.modelo.TipoRutina;
 import es.forja.restricciones.modelo.Restriccion;
 import es.forja.restricciones.modelo.TipoRestriccion;
 
@@ -132,6 +133,21 @@ class GeneradorCatalogoRealTest {
 					.forEach(v -> assertThat(v.series()).as(v.musculo())
 							.isGreaterThanOrEqualTo(config.volumen().rango(v.musculo()).minimo()));
 		}
+	}
+
+	@ParameterizedTest(name = "{0}, {1}×{2}")
+	@CsvSource({ "TORSO_PIERNA, 2, 60", "TORSO_PIERNA, 4, 60", "ANTERIOR_POSTERIOR, 4, 60",
+			"EMPUJE_TIRON_PIERNA, 3, 60", "EMPUJE_TIRON_PIERNA, 6, 45", "FULL_BODY, 3, 60", "FULL_BODY, 6, 30" })
+	void cadaTipoSaleConElCatalogoRealYSeCumpleCadaDia(TipoRutina tipo, int dias, int minutos) {
+		Map<String, EjercicioRutina> porId = porId();
+
+		PlanRutina plan = generar(entrada(dias, minutos, MATERIAL_COMPLETO, List.of()).conTipo(tipo));
+
+		assertThat(plan.dias()).hasSize(dias).allSatisfy(d -> {
+			assertThat(d.ejercicios()).hasSizeGreaterThanOrEqualTo(3);
+			assertThat(d.ejercicios()).allSatisfy(e -> assertThat(tipo.admite(porId.get(e.idExterno()), d.dia() - 1))
+					.as("día %d, %s", d.dia(), e.idExterno()).isTrue());
+		});
 	}
 
 	/** Caso real (auditoría): con un solo músculo «hombros», el plan podía salir sin elevaciones laterales ni pájaros. */

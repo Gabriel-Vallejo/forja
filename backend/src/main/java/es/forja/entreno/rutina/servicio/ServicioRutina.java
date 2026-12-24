@@ -1,5 +1,6 @@
 package es.forja.entreno.rutina.servicio;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -13,6 +14,9 @@ import es.forja.entreno.movilidad.servicio.ServicioMovilidad;
 import es.forja.entreno.proporciones.servicio.ServicioProporciones;
 import es.forja.entreno.rutina.modelo.CatalogoRutina;
 import es.forja.entreno.rutina.modelo.EjercicioRutina;
+import es.forja.entreno.rutina.modelo.EntradaRutina;
+import es.forja.entreno.rutina.modelo.OpcionTipo;
+import es.forja.entreno.rutina.modelo.TipoRutina;
 import es.forja.entreno.rutina.modelo.PlanRutina;
 import es.forja.entreno.rutina.modelo.Preferencias;
 import es.forja.entreno.rutina.modelo.SolicitudRutina;
@@ -72,6 +76,18 @@ public class ServicioRutina {
 		List<Restriccion> suyas = restricciones.paraLaRutina(usuario);
 		return generador.generar(cargado, solicitud.aEntrada(suyas, movilidad.paraLaRutina(usuario),
 				preferencias).conProporciones(proporciones.paraLaRutina(usuario)));
+	}
+
+	/** Los tipos de rutina y si cada uno cabe con esos días, ese material y tus limitaciones. No gasta intento. */
+	public List<OpcionTipo> tipos(UUID usuario, int dias, List<String> material, Preferencias preferencias) {
+		bloqueo.exigirSinBloqueo(usuario);
+		SolicitudRutina solicitud = new SolicitudRutina(dias, EntradaRutina.MINUTOS_MAXIMOS, material, List.of(),
+				List.of(), null);
+		CatalogoRutina cargado = catalogo();
+		validarCodigos(solicitud, cargado);
+		List<EjercicioRutina> candidatos = generador.candidatos(cargado, solicitud.aEntrada(
+				restricciones.paraLaRutina(usuario), movilidad.paraLaRutina(usuario), preferencias));
+		return Arrays.stream(TipoRutina.values()).map(t -> OpcionTipo.de(t, dias, candidatos)).toList();
 	}
 
 	/** Los curados del catálogo, con lo que mira el filtro y lo que necesita el modelo. */

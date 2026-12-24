@@ -811,6 +811,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rutinas/tipos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tipos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sesiones": {
         parameters: {
             query?: never;
@@ -1361,6 +1377,15 @@ export interface components {
             codigo: string;
             nombre: string;
         };
+        OpcionTipo: {
+            cabe: boolean;
+            /** @enum {string} */
+            codigo: "AUTO" | "TORSO_PIERNA" | "ANTERIOR_POSTERIOR" | "EMPUJE_TIRON_PIERNA" | "FULL_BODY";
+            descripcion: string;
+            motivo: string | null;
+            nombre: string;
+            reparto: string[];
+        };
         PaginaSesiones: {
             /** Format: int32 */
             pagina: number;
@@ -1401,6 +1426,8 @@ export interface components {
             /** Format: int64 */
             objetivo?: number;
             resumen?: string;
+            /** @enum {string} */
+            tipo?: "AUTO" | "TORSO_PIERNA" | "ANTERIOR_POSTERIOR" | "EMPUJE_TIRON_PIERNA" | "FULL_BODY";
             /** Format: uuid */
             uuid: string;
             volumen?: components["schemas"]["VolumenMusculo"][];
@@ -1424,6 +1451,8 @@ export interface components {
             /** Format: int64 */
             objetivo: number;
             resumen: string;
+            /** @enum {string} */
+            tipo: "AUTO" | "TORSO_PIERNA" | "ANTERIOR_POSTERIOR" | "EMPUJE_TIRON_PIERNA" | "FULL_BODY";
             volumen: components["schemas"]["VolumenMusculo"][];
         };
         Plantilla: {
@@ -1798,6 +1827,8 @@ export interface components {
             /** Format: int32 */
             minutosPorSesion: number;
             prioritarios?: string[];
+            /** @enum {string} */
+            tipo?: "AUTO" | "TORSO_PIERNA" | "ANTERIOR_POSTERIOR" | "EMPUJE_TIRON_PIERNA" | "FULL_BODY";
         };
         SolicitudTextoLibre: {
             senales: components["schemas"]["SolicitudBanderas"];
@@ -1837,6 +1868,8 @@ export interface components {
             segundosPorDia: {
                 [key: string]: number;
             };
+            /** @enum {string} */
+            tipo: "AUTO" | "TORSO_PIERNA" | "ANTERIOR_POSTERIOR" | "EMPUJE_TIRON_PIERNA" | "FULL_BODY";
             volumen: components["schemas"]["VolumenMusculo"][];
         };
         VersionPlan: {
@@ -3275,6 +3308,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PlanGenerado"];
+                };
+            };
+        };
+    };
+    tipos: {
+        parameters: {
+            query?: {
+                dias?: number;
+                material?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OpcionTipo"][];
                 };
             };
         };

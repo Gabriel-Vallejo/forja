@@ -27,7 +27,7 @@ import es.forja.restricciones.modelo.Restriccion;
 public record EntradaRutina(int dias, int minutos, Set<String> material, Set<String> exclusiones,
 		List<String> prioritarios, int frecuenciaMinima, List<Restriccion> restricciones,
 		Map<TestMovilidad, Tramo> movilidad, Map<String, Integer> seriesSemana, Set<String> evitar,
-		Partida partida, Map<Proporcion, TramoProporcion> proporciones) {
+		Partida partida, Map<Proporcion, TramoProporcion> proporciones, TipoRutina tipo) {
 
 	public static final int DIAS_MINIMOS = 2;
 	public static final int DIAS_MAXIMOS = 6;
@@ -51,6 +51,7 @@ public record EntradaRutina(int dias, int minutos, Set<String> material, Set<Str
 		seriesSemana = Map.copyOf(seriesSemana);
 		evitar = Set.copyOf(evitar);
 		proporciones = Map.copyOf(proporciones);
+		tipo = tipo == null ? TipoRutina.AUTO : tipo;
 	}
 
 	/** Sin proporciones. */
@@ -59,13 +60,28 @@ public record EntradaRutina(int dias, int minutos, Set<String> material, Set<Str
 			Map<TestMovilidad, Tramo> movilidad, Map<String, Integer> seriesSemana, Set<String> evitar,
 			Partida partida) {
 		this(dias, minutos, material, exclusiones, prioritarios, frecuenciaMinima, restricciones, movilidad,
-				seriesSemana, evitar, partida, Map.of());
+				seriesSemana, evitar, partida, Map.of(), TipoRutina.AUTO);
+	}
+
+	/** Sin tipo de rutina elegido. */
+	public EntradaRutina(int dias, int minutos, Set<String> material, Set<String> exclusiones,
+			List<String> prioritarios, int frecuenciaMinima, List<Restriccion> restricciones,
+			Map<TestMovilidad, Tramo> movilidad, Map<String, Integer> seriesSemana, Set<String> evitar,
+			Partida partida, Map<Proporcion, TramoProporcion> proporciones) {
+		this(dias, minutos, material, exclusiones, prioritarios, frecuenciaMinima, restricciones, movilidad,
+				seriesSemana, evitar, partida, proporciones, TipoRutina.AUTO);
 	}
 
 	/** La misma entrada con estas proporciones. */
 	public EntradaRutina conProporciones(Map<Proporcion, TramoProporcion> otras) {
 		return new EntradaRutina(dias, minutos, material, exclusiones, prioritarios, frecuenciaMinima, restricciones,
-				movilidad, seriesSemana, evitar, partida, otras);
+				movilidad, seriesSemana, evitar, partida, otras, tipo);
+	}
+
+	/** La misma entrada con este tipo de rutina. */
+	public EntradaRutina conTipo(TipoRutina elegido) {
+		return new EntradaRutina(dias, minutos, material, exclusiones, prioritarios, frecuenciaMinima, restricciones,
+				movilidad, seriesSemana, evitar, partida, proporciones, elegido);
 	}
 
 	/**
@@ -87,7 +103,7 @@ public record EntradaRutina(int dias, int minutos, Set<String> material, Set<Str
 	/** La misma entrada sin músculos prioritarios: con qué se compara «enfocar». */
 	public EntradaRutina sinEnfoque() {
 		return new EntradaRutina(dias, minutos, material, exclusiones, List.of(), frecuenciaMinima, restricciones,
-				movilidad, seriesSemana, evitar, partida, proporciones);
+				movilidad, seriesSemana, evitar, partida, proporciones, tipo);
 	}
 
 	/** Sin preferencias de los ajustes del plan. */
@@ -101,13 +117,13 @@ public record EntradaRutina(int dias, int minutos, Set<String> material, Set<Str
 	/** La misma entrada sin las series fijadas: cuando no caben, el plan se genera sin ellas. */
 	public EntradaRutina sinSeriesFijadas() {
 		return new EntradaRutina(dias, minutos, material, exclusiones, prioritarios, frecuenciaMinima, restricciones,
-				movilidad, Map.of(), evitar, partida, proporciones);
+				movilidad, Map.of(), evitar, partida, proporciones, tipo);
 	}
 
 	/** La misma entrada sin plan de partida: el «por qué este y no aquel» compara sin el coste de cambiar. */
 	public EntradaRutina sinPartida() {
 		return new EntradaRutina(dias, minutos, material, exclusiones, prioritarios, frecuenciaMinima, restricciones,
-				movilidad, seriesSemana, evitar, Partida.NINGUNA, proporciones);
+				movilidad, seriesSemana, evitar, Partida.NINGUNA, proporciones, tipo);
 	}
 
 	/** Sin tests de movilidad. */

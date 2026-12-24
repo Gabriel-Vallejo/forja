@@ -23,6 +23,7 @@ import es.forja.entreno.rutina.modelo.ConfiguracionRutina;
 import es.forja.entreno.rutina.modelo.ConfiguracionRutina.Rango;
 import es.forja.entreno.rutina.modelo.EjercicioRutina;
 import es.forja.entreno.rutina.modelo.EntradaRutina;
+import es.forja.entreno.rutina.modelo.TipoRutina;
 import es.forja.restricciones.modelo.Patron;
 
 /**
@@ -111,6 +112,7 @@ final class ModeloRutina {
 		this.palancas = ReglasPalancas.puntos(entrada.proporciones());
 		crearVariables();
 		restriccionesPorDia(exigirMinimosPorSesion);
+		tipoElegido(exigirMinimosPorSesion);
 		equilibrio(exigirMinimosPorSesion);
 		basicosPesados();
 		volumen();
@@ -123,6 +125,35 @@ final class ModeloRutina {
 		frecuenciaMaxima();
 		objetivoPrincipal = objetivo(movilidad).build();
 		cp.maximize(objetivoPrincipal);
+	}
+
+	/**
+	 * Con un tipo elegido, cada día solo admite los ejercicios de su bloque. En full body, además, cada sesión con
+	 * mínimos toca torso y pierna.
+	 */
+	private void tipoElegido(boolean exigirMinimos) {
+		TipoRutina tipo = entrada.tipo();
+		for (int e = 0; e < ejercicios.size(); e++) {
+			for (int d = 0; d < dias; d++) {
+				if (!tipo.admite(ejercicios.get(e), d)) {
+					cp.addEquality(series[e][d], 0);
+				}
+			}
+		}
+		if (tipo == TipoRutina.FULL_BODY && exigirMinimos) {
+			for (int d = 0; d < dias; d++) {
+				alMenosUno(d, TipoRutina.Bloque.TORSO);
+				alMenosUno(d, TipoRutina.Bloque.PIERNA);
+			}
+		}
+	}
+
+	private void alMenosUno(int dia, TipoRutina.Bloque bloque) {
+		BoolVar[] suyos = IntStream.range(0, ejercicios.size()).filter(e -> bloque.propio(ejercicios.get(e)))
+				.mapToObj(e -> esta[e][dia]).toArray(BoolVar[]::new);
+		if (suyos.length > 0) {
+			cp.addGreaterOrEqual(LinearExpr.sum(suyos), 1);
+		}
 	}
 
 	/**
@@ -228,7 +259,7 @@ final class ModeloRutina {
 	 * lo demás entra cualquier día. Con menos días cada sesión es de cuerpo completo.
 	 */
 	private boolean fueraDeSuDia(int e, int d) {
-		if (dias < DIAS_PARA_REPARTIR || (dias % 2 == 1 && d == dias - 1)) {
+		if (entrada.tipo() != TipoRutina.AUTO || dias < DIAS_PARA_REPARTIR || (dias % 2 == 1 && d == dias - 1)) {
 			return false;
 		}
 		// Lo que la persona ha pedido enfocar entra cualquier día.

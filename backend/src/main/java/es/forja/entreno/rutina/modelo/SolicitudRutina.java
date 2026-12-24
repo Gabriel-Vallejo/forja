@@ -39,7 +39,8 @@ public record SolicitudRutina(
 		List<@NotBlank @Size(max = LARGO_MAXIMO_CODIGO) String> prioritarios,
 		@Min(value = EntradaRutina.FRECUENCIA_MINIMA, message = "La frecuencia mínima es 1 o 2.")
 		@Max(value = EntradaRutina.FRECUENCIA_POR_DEFECTO, message = "La frecuencia mínima es 1 o 2.")
-		Integer frecuenciaMinima) {
+		Integer frecuenciaMinima,
+		TipoRutina tipo) {
 
 	public static final int MAXIMO_MATERIAL = 20;
 	public static final int MAXIMO_EXCLUSIONES = 100;
@@ -48,6 +49,13 @@ public record SolicitudRutina(
 
 	public SolicitudRutina {
 		prioritarios = musculosAlDia(prioritarios);
+		tipo = tipo == null ? TipoRutina.AUTO : tipo;
+	}
+
+	/** Sin elegir tipo: que elija Forja. */
+	public SolicitudRutina(Integer diasPorSemana, Integer minutosPorSesion, List<String> material,
+			List<String> exclusiones, List<String> prioritarios, Integer frecuenciaMinima) {
+		this(diasPorSemana, minutosPorSesion, material, exclusiones, prioritarios, frecuenciaMinima, TipoRutina.AUTO);
 	}
 
 	// shortcut: el APK 0.1.7 manda «hombros», que V14 partió en tres; quitar cuando ya nadie use esa versión.
@@ -67,6 +75,6 @@ public record SolicitudRutina(
 				: prioritarios;
 		return new EntradaRutina(diasPorSemana, minutosPorSesion, Set.copyOf(material), todas, enfoque,
 				frecuenciaMinima == null ? EntradaRutina.FRECUENCIA_POR_DEFECTO : frecuenciaMinima, restricciones,
-				movilidad, preferencias.series(), preferencias.evitar(), preferencias.partida());
+				movilidad, preferencias.series(), preferencias.evitar(), preferencias.partida()).conTipo(tipo);
 	}
 }
