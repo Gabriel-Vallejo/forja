@@ -6,26 +6,27 @@ import { ConConsulta } from '../componentes/ConConsulta';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
-import { kilos } from '../plan/plan';
 import { CLAVE_MARCAS } from '../rango/consultas';
 import { useSesion } from '../sesion/sesion';
+import { aUnidad, formatoPeso, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
 
 export const SIN_MARCAS = 'Aún no hay marcas: registra series en una sesión y aparecerán aquí.';
 
-const serie = (m: Marca) => `${m.pesoKg === 0 ? 'tu peso' : `${kilos(m.pesoKg)} kg`} × ${m.repeticiones}`;
+const serie = (m: Marca) => `${m.pesoKg === 0 ? 'tu peso' : formatoPeso(m.pesoKg)} × ${m.repeticiones}`;
 /** Sin lastre no hay máximo que estimar. */
-const estimado = (m: Marca) => (m.pesoKg === 0 ? null : `${Math.round(m.e1rmKg)} kg`);
+const estimado = (m: Marca, unidad: string) => (m.pesoKg === 0 ? null : `${Math.round(aUnidad(m.e1rmKg))} ${unidad}`);
 
 function Lista({ marcas }: { marcas: readonly Marca[] }) {
   const estilos = crearEstilos(useTheme());
+  const unidad = useUnidad();
   if (marcas.length === 0) return <Texto tono="secundario">{SIN_MARCAS}</Texto>;
   const ordenadas = [...marcas].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   return (
     <>
       <View accessibilityRole="list" style={estilos.lista}>
         {ordenadas.map((m, i) => {
-          const maximo = estimado(m);
+          const maximo = estimado(m, unidad);
           return (
             <View
               key={m.idExterno}

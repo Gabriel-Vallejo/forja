@@ -21,6 +21,7 @@ import { usePorQue } from '../plan/porQue';
 import { trozosFuente } from '../plan/referencias';
 import { Sustitutos } from '../plan/Sustitutos';
 import { useCargasSiguientes } from '../registro/sincronizacion';
+import { useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
 import { ConPlan } from './ConPlan';
 
@@ -38,6 +39,7 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
   const estilos = crearEstilos(tema);
   const ventana = useWindowDimensions();
   const cargas = useCargasSiguientes(plan);
+  useUnidad();
   const dolor = useDolorRepetido().get(idExterno);
   const ejercicios = plan.dias.find((d) => d.dia === dia)?.ejercicios ?? [];
   const indice = ejercicios.findIndex((e) => e.idExterno === idExterno);

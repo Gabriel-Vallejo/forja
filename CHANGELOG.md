@@ -3,6 +3,7 @@
 ## [Sin publicar]
 - El servidor da la fecha en la que registraste cada limitación.
 - «Crear rutina» enseña cómo quedaría tu plan antes de aplicarlo.
+- Puedes ver y apuntar los pesos en libras; se guardan siempre en kilos. La calculadora y los rangos siguen en kilos.
 - Tu rango Forja ya no se presenta como percentil: el «top» queda solo por levantamiento, frente a quienes compiten.
 - Hoy enseña tu racha semanal y, si tu historial lo permite, el próximo objetivo de carga.
 - En la sesión ves lo que hiciste la última vez con cada ejercicio y puedes pausar y salir sin perder nada.

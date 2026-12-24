@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { kilos, fechaCorta } from '../plan/plan';
+import { fechaCorta } from '../plan/plan';
 import { useSesion } from '../sesion/sesion';
+import { formatoPeso, useUnidad } from '../unidades';
 import { seriesVigentes, sesionesRecientes } from './sesionesRecientes';
 
 /** Con menos sesiones que estas en la última página, se lee también la anterior. */
@@ -13,6 +14,7 @@ const SESIONES_A_MIRAR = 10;
  */
 export function useUltimaVez(sesionActual: string | undefined): (ejercicio: string) => string | undefined {
   const { api } = useSesion();
+  useUnidad();
   const consulta = useQuery({
     queryKey: ['progreso', 'historial', 'ultima-vez'],
     queryFn: async () => {
@@ -26,7 +28,7 @@ export function useUltimaVez(sesionActual: string | undefined): (ejercicio: stri
       if (sesion.uuid === sesionActual) continue;
       const hechas = seriesVigentes(sesion.series).filter((s) => s.ejercicio === ejercicio && !s.calentamiento);
       if (hechas.length > 0) {
-        const series = hechas.map((s) => `${s.pesoKg === 0 ? 'tu peso' : `${kilos(s.pesoKg)} kg`} × ${s.repeticiones}`);
+        const series = hechas.map((s) => `${s.pesoKg === 0 ? 'tu peso' : formatoPeso(s.pesoKg)} × ${s.repeticiones}`);
         return `Última vez (${fechaCorta(sesion.realizadaEn)}): ${series.join(' · ')}`;
       }
     }

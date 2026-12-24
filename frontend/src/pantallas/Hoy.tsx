@@ -12,8 +12,9 @@ import { TarjetaSesion } from '../componentes/TarjetaSesion';
 import { Texto } from '../componentes/Texto';
 import { useResumenProgreso } from '../progreso/resumen';
 import { gruposPrincipales, musculosDelDia } from '../plan/musculos';
-import { diaDeLaSemana, diasDesdeHoy, kilos, seriesDe } from '../plan/plan';
+import { diaDeLaSemana, diasDesdeHoy, seriesDe } from '../plan/plan';
 import { useSincronizacion } from '../registro/sincronizacion';
+import { formatoPeso, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
 import { ConPlanParaEntrenar } from './ConPlanParaEntrenar';
 
@@ -119,12 +120,13 @@ function Semana({ plan }: { plan: PlanActual }) {
 function ProximoObjetivo({ plan }: { plan: PlanActual }) {
   const estilos = crearEstilos(useTheme());
   const [hoy] = diasDesdeHoy(plan);
+  useUnidad();
   const e = hoy?.ejercicios.find((x) => x.estado === 'subir_carga' && !x.primeraSesion && x.cargaKg !== undefined);
   if (!e || e.cargaKg === undefined) return null;
   return (
     <View style={estilos.tarjetaDato}>
       <Texto estilo="etiquetaEstrecha" tono="secundario">Próximo objetivo</Texto>
-      <Texto estilo="body" peso="700">{`${e.nombre} a ${kilos(e.cargaKg)} kg`}</Texto>
+      <Texto estilo="body" peso="700">{`${e.nombre} a ${formatoPeso(e.cargaKg)}`}</Texto>
       <Texto estilo="nota" tono="secundario">{e.motivo}</Texto>
     </View>
   );

@@ -10,8 +10,9 @@ import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
 import { seriesVigentes, sesionesRecientes } from '../progreso/sesionesRecientes';
-import { fechaCorta, kilos, usePlanActual } from '../plan/plan';
+import { fechaCorta, usePlanActual } from '../plan/plan';
 import { useSesion } from '../sesion/sesion';
+import { formatoPeso, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
 
 export const SIN_HISTORIAL = 'Aún no hay sesiones: las que termines aparecerán aquí cuando se envíen.';
@@ -22,12 +23,13 @@ type Serie = Sesion['series'][number];
 
 const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
 const resumenSerie = (s: Serie) =>
-  `${s.pesoKg === 0 ? 'tu peso' : `${kilos(s.pesoKg)} kg`} × ${s.repeticiones}${s.rir === null ? '' : ` · RIR ${s.rir}`}${s.calentamiento ? ' · calentamiento' : ''}`;
+  `${s.pesoKg === 0 ? 'tu peso' : formatoPeso(s.pesoKg)} × ${s.repeticiones}${s.rir === null ? '' : ` · RIR ${s.rir}`}${s.calentamiento ? ' · calentamiento' : ''}`;
 
 function Tarjeta({ sesion, nombre }: { sesion: Sesion; nombre: (id: string) => string }) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const [abierta, setAbierta] = useState(false);
+  useUnidad();
   const series = seriesVigentes(sesion.series);
   const ejercicios = [...new Set(series.map((s) => s.ejercicio))];
   const trabajo = series.filter((s) => !s.calentamiento).length;

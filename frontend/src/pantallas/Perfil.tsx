@@ -157,6 +157,7 @@ export function Perfil() {
             dato: true,
             ruta: '/ajustes-app',
           },
+          { etiqueta: 'Unidad de peso', valor: ajustesApp.data?.unidad ?? 'kg', dato: true, ruta: '/ajustes-app' },
         ]}
       />
       <Grupo

@@ -9,11 +9,14 @@ import { Icono } from '../componentes/Icono';
 import { FichaOpcion, opcionesFila } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
 import { pesoCorporal } from '../plan/plan';
+import { aUnidad, deUnidad, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
 
 /** Paso del peso si el plan no trae `incrementoKg` (peso corporal): el disco más pequeño habitual. */
 export const PASO_PESO_KG = 2.5;
 const MAX_PESO_KG = 1000;
+/** Salto habitual de discos en libras. */
+const PASO_LIBRAS = 5;
 const MAX_REPETICIONES = 100;
 const MAX_RIR = 10;
 const MAX_DOLOR = 10;
@@ -53,7 +56,9 @@ interface PropsFilaSerie {
 export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuardar, alCancelar, sinObjetivo = false }: PropsFilaSerie) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
-  const [peso, setPeso] = useState(inicial.pesoKg === undefined ? '' : aTexto(inicial.pesoKg));
+  const unidad = useUnidad();
+  const [textoInicial] = useState(inicial.pesoKg === undefined ? '' : aTexto(aUnidad(inicial.pesoKg)));
+  const [peso, setPeso] = useState(textoInicial);
   const [repeticiones, setRepeticiones] = useState(aTexto(inicial.repeticiones));
   const [rir, setRir] = useState(aTexto(inicial.rir));
   const [calentamiento, setCalentamiento] = useState(inicial.calentamiento);
@@ -70,7 +75,7 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
     const valores = { pesoKg: aNumero(peso), repeticiones: aNumero(repeticiones), rir: aNumero(rir) };
     if (Number.isNaN(valores.pesoKg) && peso.trim() === '' && !Number.isNaN(valores.repeticiones) && !Number.isNaN(valores.rir)) {
       // Lo normal la primera vez: el peso viene vacío para que lo elijas. Mejor decir justo eso.
-      setError(`Falta el ${corporal ? 'lastre' : 'peso'}: escribe con cuántos kg haces esta serie.`);
+      setError(`Falta el ${corporal ? 'lastre' : 'peso'}: escribe con cuántos ${unidad} haces esta serie.`);
       return;
     }
     if (Object.values(valores).some(Number.isNaN)) {
@@ -80,7 +85,9 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
     setError(null);
     setGuardando(true);
     try {
-      await alGuardar({ ...valores, calentamiento, dolor: conDolor ? dolor : undefined, rpe: conRpe ? rpe : undefined });
+      // Sin tocar el campo se guardan los mismos kg: ida y vuelta por libras no acumula redondeos.
+      const pesoKg = peso === textoInicial && inicial.pesoKg !== undefined ? inicial.pesoKg : deUnidad(valores.pesoKg);
+      await alGuardar({ ...valores, pesoKg, calentamiento, dolor: conDolor ? dolor : undefined, rpe: conRpe ? rpe : undefined });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se ha podido guardar.');
     } finally {
@@ -93,13 +100,13 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
       <Texto estilo="etiquetaEstrecha">{titulo}</Texto>
       <Contador
         etiqueta={corporal ? 'Lastre' : 'Peso'}
-        unidad="kg"
+        unidad={unidad}
         contexto={contexto}
         valor={peso}
         alCambiar={setPeso}
-        paso={objetivo.incrementoKg || PASO_PESO_KG}
+        paso={unidad === 'lb' ? PASO_LIBRAS : objetivo.incrementoKg || PASO_PESO_KG}
         min={0}
-        max={MAX_PESO_KG}
+        max={aUnidad(MAX_PESO_KG)}
         decimales
         sugerencia="elige"
         pista={inicial.pesoKg === undefined ? 'primera vez: elige la carga' : undefined}
