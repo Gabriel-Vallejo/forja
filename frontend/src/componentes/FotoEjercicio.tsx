@@ -1,6 +1,7 @@
-import { Image, type ImageSourcePropType, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 import type { Musculo } from '../api/esquemas';
+import { FOTOS } from '../recursos';
 import { type Theme, useTheme } from '../theme';
 import { FiguraSesion } from './FiguraSesion';
 
@@ -21,9 +22,6 @@ function encuadre(musculos: readonly Musculo[]): number {
   const centro = (principal ? ALTURA[principal.grupo] : ALTURA.pecho) * alto;
   return -Math.round(Math.max(0, Math.min(alto - ALTO_FOTO, centro - ALTO_FOTO / 2)));
 }
-
-/** Las fotos propias de cada ejercicio, por su identificador. Vacío hasta tener originales con licencia. */
-export const FOTOS: Readonly<Record<string, ImageSourcePropType>> = {};
 
 /** El hueco de la foto de un ejercicio; sin foto, la figura con los músculos que trabaja. */
 export function FotoEjercicio({ id, musculos }: { id: string; musculos: readonly Musculo[] }) {

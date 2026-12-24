@@ -1,6 +1,7 @@
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import Svg, { Defs, G, LinearGradient, Path, Stop, Text as TextoSvg } from 'react-native-svg';
 
+import { EMBLEMA_FORJADO, EMBLEMAS, type Recurso } from '../recursos';
 import { useTheme } from '../theme';
 
 export type TipoRango = 'hierro' | 'bronce' | 'plata' | 'oro' | 'acero' | 'titanio' | 'obsidiana' | 'diamante' | 'forjado';
@@ -70,6 +71,22 @@ interface PropsEmblema {
   tam?: number;
 }
 
+/** Lado máximo en dp por cada píxel del recorte: en una pantalla 3x es ampliarlo 2,4 veces; más, se ve borroso. */
+const DP_POR_PIXEL = 0.8;
+/** A partir de aquí el emblema grande del catálogo, que es más nítido, si enseña el mismo grado. */
+const DESDE_GRANDE = 60;
+
+/** La imagen aportada que se ve nítida a ese tamaño, si hay alguna; si no, se dibuja. */
+export function imagenDeEmblema(tipo: TipoRango, grado: Grado, tam: number): Recurso | undefined {
+  const sirve = (r: Recurso) => tam <= r.px * DP_POR_PIXEL;
+  if (tipo === 'forjado') return sirve(EMBLEMA_FORJADO) ? EMBLEMA_FORJADO : undefined;
+  const { grande, grados } = EMBLEMAS[tipo];
+  // En el catálogo, el grande de Hierro es el de grado I y los demás, el de grado II.
+  if (tam > DESDE_GRANDE && grado === (tipo === 'hierro' ? 1 : 2) && sirve(grande)) return grande;
+  const propio = grados[grado - 1];
+  return propio && sirve(propio) ? propio : undefined;
+}
+
 export function Emblema({ tipo, grado = 3, tam = TAM_POR_DEFECTO }: PropsEmblema) {
   const tema = useTheme();
   const { rango, emblema } = tema;
@@ -81,6 +98,15 @@ export function Emblema({ tipo, grado = 3, tam = TAM_POR_DEFECTO }: PropsEmblema
   // Un identificador por rango: en web todos los dibujos comparten los degradados.
   const brillo = `url(#metal-${tipo})`;
   const brilloAcento = `url(#acento-${tipo})`;
+  const imagen = imagenDeEmblema(tipo, grado, tam);
+
+  if (imagen) {
+    return (
+      <View accessible accessibilityRole="image" accessibilityLabel={etiquetaEmblema(tipo, grado)} style={{ width: tam, height: tam }}>
+        <Image source={imagen.fuente} style={{ width: tam, height: tam }} resizeMode="contain" />
+      </View>
+    );
+  }
 
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={etiquetaEmblema(tipo, grado)} style={{ width: tam, height: tam }}>

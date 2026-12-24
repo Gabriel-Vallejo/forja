@@ -27,7 +27,7 @@ function TarjetaRango({ tipo, global }: { tipo: Nivel; global: RangoGlobal | nul
       <Titulo texto={NOMBRE_RANGO[tipo]} />
       <View style={estilos.cuerpo}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Emblema tipo={tipo} grado={mio ? global.grado : tipo === 'hierro' ? 1 : 2} tam={TAM_GRANDE} />
+          <Emblema tipo={tipo} grado={tipo === 'hierro' ? 1 : 2} tam={TAM_GRANDE} />
         </View>
         <View style={estilos.grados}>
           {GRADOS.map((grado) => {
