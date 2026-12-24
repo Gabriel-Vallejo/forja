@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { ResumenProgreso } from '../api/esquemas';
+import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { BotonIcono } from '../componentes/BotonIcono';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { Pantalla } from '../componentes/Pantalla';
@@ -30,7 +31,7 @@ export function Racha() {
   const estilos = crearEstilos(useTheme());
   const consulta = useResumenProgreso();
   return (
-    <Pantalla hueco="s4">
+    <Pantalla bordes={['top', 'left', 'right']} barra={<BarraDeVuelta activo="progreso" />} hueco="s4">
       <Text style={estilos.kanji} accessibilityElementsHidden importantForAccessibility="no">炎</Text>
       <BotonIcono icono="atras" etiqueta="Volver" onPress={() => router.back()} />
       <ConConsulta consulta={consulta} cargando="Contando tus semanas…">
@@ -61,7 +62,7 @@ function Contenido({ resumen }: { resumen: ResumenProgreso }) {
         <Texto estilo="cifraGigante" encabezado>{resumen.semanasDeRacha}</Texto>
         <Texto estilo="heading">{resumen.semanasDeRacha === 1 ? 'Semana de racha' : 'Semanas de racha'}</Texto>
         <Texto estilo="nota" tono="secundario" estiloExtra={estilos.explicacion}>
-          {`Cuenta la semana si entrenas tus ${objetivo} días. Descansar no la rompe, y la semana en curso no corta la racha hasta que acaba.`}
+          {`Cuenta la semana si cumples tus ${objetivo} días. Descansar no la rompe.`}
         </Texto>
       </View>
       <View style={estilos.bloque}>
@@ -71,11 +72,6 @@ function Contenido({ resumen }: { resumen: ResumenProgreso }) {
             <View key={i} style={[estilos.barra, i < resumen.hechosEstaSemana ? estilos.hecha : estilos.pendiente]} />
           ))}
         </View>
-        {hecho ? (
-          <Texto estilo="nota" tono="secundario">
-            {`${hecho.hechos} de ${hecho.previstos} días previstos en ${hecho.semanas === 1 ? 'tu última semana completa' : `tus últimas ${hecho.semanas} semanas completas`}, contando con tus ${objetivo} días de ahora.`}
-          </Texto>
-        ) : null}
       </View>
       <View style={estilos.estadisticas}>
         {estadisticas.map((e) => (
@@ -117,6 +113,11 @@ function Contenido({ resumen }: { resumen: ResumenProgreso }) {
           ))}
         </View>
       </View>
+      {hecho ? (
+        <Texto estilo="nota" tono="secundario">
+          {`${hecho.hechos} de ${hecho.previstos} días previstos en ${hecho.semanas === 1 ? 'tu última semana completa' : `tus últimas ${hecho.semanas} semanas completas`}, contando con tus ${objetivo} días de ahora.`}
+        </Texto>
+      ) : null}
     </>
   );
 }

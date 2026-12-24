@@ -285,7 +285,7 @@ describe('Perfil', () => {
     expect(await screen.findByText('54')).toBeOnTheScreen();
     expect(screen.getByText('sesiones')).toBeOnTheScreen();
     expect(screen.getByText('312')).toBeOnTheScreen();
-    expect(screen.getByText('t movidos')).toBeOnTheScreen();
+    expect(screen.getByText('t movidas')).toBeOnTheScreen();
   });
 
   test('cerrar sesión llama a la API', async () => {

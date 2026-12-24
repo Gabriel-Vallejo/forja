@@ -3,11 +3,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BotonIcono } from '../componentes/BotonIcono';
 import { Emblema } from '../componentes/Emblema';
-import { Icono, type NombreIcono } from '../componentes/Icono';
+import { Cabecera } from '../componentes/Cabecera';
+import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
 import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
-import { TituloPantalla } from '../componentes/TituloPantalla';
 import { useAjustesApp } from '../plan/ajustesApp';
 import { formatoDescanso, DESCANSO_MS } from '../registro/descanso';
 import { DIETA_DISPONIBLE } from '../dieta/disponible';
@@ -15,7 +15,7 @@ import { useRangos } from '../rango/consultas';
 import { formatoCarga, useResumenProgreso } from '../progreso/resumen';
 import { useResumenLimitaciones } from '../limitaciones/consultas';
 import { useResumenMovilidad } from '../movilidad/consultas';
-import { useResumenMedidas } from '../perfil/consultas';
+import { usePerfilDatos, useResumenMedidas } from '../perfil/consultas';
 import { useResumenPrivacidad } from '../privacidad/consultas';
 import { resumenDiasYMinutos, resumenMaterial, usePerfilEntreno } from '../plan/ajustes';
 import { nombreRangoMayusculas } from '../rango/rango';
@@ -24,7 +24,6 @@ import { type Theme, useTheme } from '../theme';
 
 const EMBLEMA = 64;
 const ICONO_BORRAR = 18;
-const ICONO_FILA = 20;
 const ICONO_AVATAR = 34;
 
 const RUTA_AJUSTES = '/ajustes-plan';
@@ -34,8 +33,10 @@ const NOMBRE_TEMA: Record<string, string> = { oscuro: 'Oscuro', claro: 'Claro', 
 
 const textoSinAjustes = (fallo: boolean) => (fallo ? 'No disponible' : '…');
 
+/** El objetivo ya no se pregunta; si lo guardaste en una versión anterior, se enseña. */
+const NOMBRE_OBJETIVO: Record<string, string> = { fuerza: 'Fuerza', hipertrofia: 'Hipertrofia', fuerza_hipertrofia: 'Fuerza e hipertrofia' };
+
 interface Opcion {
-  icono: NombreIcono;
   etiqueta: string;
   valor: string;
   dato?: boolean;
@@ -48,7 +49,7 @@ function Grupo({ titulo, opciones, peligro }: { titulo: string; opciones: readon
   const router = useRouter();
   const tema = useTheme();
   const estilos = crearEstilos(tema);
-  const ir = (o: Omit<Opcion, 'icono'>) => (o.ruta ? router.push(o.ruta) : router.push({ pathname: '/proximamente', params: { titulo: o.etiqueta } }));
+  const ir = (o: Opcion) => (o.ruta ? router.push(o.ruta) : router.push({ pathname: '/proximamente', params: { titulo: o.etiqueta } }));
   return (
     <>
       <Texto estilo="etiquetaEstrecha" tono="secundario" encabezado>{titulo}</Texto>
@@ -61,7 +62,6 @@ function Grupo({ titulo, opciones, peligro }: { titulo: string; opciones: readon
             onPress={() => ir(o)}
             style={({ pressed }) => [estilos.opcion, i > 0 && estilos.separada, pressed && estilos.pulsada]}
           >
-            <Icono nombre={o.icono} tam={ICONO_FILA} color={tema.color.onSurfaceVariant} />
             <Texto estilo="body" estiloExtra={estilos.encoge}>{o.etiqueta}</Texto>
             <Texto estilo={o.dato ? 'dataMedio' : 'texto'} color={o.pendiente ? tema.color.warning : tema.color.onSurfaceVariant} estiloExtra={estilos.valor}>
               {`${o.valor} ›`.trim()}
@@ -99,24 +99,23 @@ export function Perfil() {
   const privacidad = useResumenPrivacidad();
   const resumen = useResumenProgreso();
   const medidas = useResumenMedidas();
+  const guardado = usePerfilDatos().data?.objetivo;
+  const objetivo = guardado ? NOMBRE_OBJETIVO[guardado] : undefined;
+  const descanso = formatoDescanso(ajustesApp.data?.descansoSegundos ? ajustesApp.data.descansoSegundos * 1000 : DESCANSO_MS);
   const entreno: readonly Opcion[] = [
-    { icono: 'regla', etiqueta: 'Medidas', ...medidas, ruta: RUTA_DATOS },
+    ...(objetivo ? [{ etiqueta: 'Objetivo', valor: objetivo, ruta: RUTA_DATOS }] : []),
     {
-      icono: 'calendario',
       etiqueta: 'Días y minutos',
       valor: ajustes.data ? resumenDiasYMinutos(ajustes.data) : textoSinAjustes(ajustes.isError),
       dato: true,
       ruta: RUTA_AJUSTES,
     },
-    {
-      icono: 'entreno',
-      etiqueta: 'Material y gimnasio',
-      valor: ajustes.data ? resumenMaterial(ajustes.data) : textoSinAjustes(ajustes.isError),
-      ruta: RUTA_AJUSTES,
-    },
-    { icono: 'escudo', etiqueta: 'Limitaciones', ...limitaciones, ruta: '/limitaciones' },
-    { icono: 'correr', etiqueta: 'Tests de movilidad', ...movilidad, ruta: '/movilidad' },
-    { icono: 'camara', etiqueta: 'Proporciones', valor: 'Foto o cinta', ruta: '/proporciones' },
+    { etiqueta: 'Material y gimnasio', valor: ajustes.data ? resumenMaterial(ajustes.data) : textoSinAjustes(ajustes.isError), ruta: RUTA_AJUSTES },
+    { etiqueta: 'Limitaciones', ...limitaciones, ruta: '/limitaciones' },
+    { etiqueta: 'Tests de movilidad', ...movilidad, ruta: '/movilidad' },
+    // No salen en la referencia, pero son funciones de la app: al final del grupo.
+    { etiqueta: 'Medidas', ...medidas, ruta: RUTA_DATOS },
+    { etiqueta: 'Proporciones', valor: 'Foto o cinta', ruta: '/proporciones' },
   ];
   const r = resumen.data;
   const carga = formatoCarga(r?.kgMovidos ?? 0);
@@ -124,12 +123,12 @@ export function Perfil() {
   const estadisticas = [
     { valor: r ? String(r.sesiones) : '–', texto: r?.sesiones === 1 ? 'sesión' : 'sesiones' },
     { valor: r ? String(r.semanasDeRacha) : '–', texto: r?.semanasDeRacha === 1 ? 'semana de racha' : 'semanas de racha', acento: true },
-    { valor: r ? carga.valor : '–', texto: `${carga.unidad} movidos` },
+    { valor: r ? carga.valor : '–', texto: `${carga.unidad} ${carga.unidad === 't' ? 'movidas' : 'movidos'}` },
   ];
 
   return (
     <Pantalla bordes={['top']} hueco="s2">
-      <TituloPantalla titulo="Perfil" kanji="我" derecha={<BotonIcono icono="ajustes" etiqueta="Ajustes" onPress={() => router.push('/ajustes-app')} />} />
+      <Cabecera derecha={<BotonIcono icono="ajustes" etiqueta="Ajustes" onPress={() => router.push('/ajustes-app')} />} />
       <View style={estilos.tarjeta}>
         <View style={estilos.fila}>
           {g ? (
@@ -144,6 +143,7 @@ export function Perfil() {
             <Texto estilo="texto" peso="700" color={g ? tema.rango[g.tipo].texto : tema.color.onSurfaceVariant}>
               {g ? nombreRangoMayusculas(g.tipo, g.grado) : 'Sin rango todavía'}
             </Texto>
+            {objetivo ? <Texto estilo="mini" tono="secundario">{objetivo}</Texto> : null}
           </View>
         </View>
         <View style={estilos.estadisticas}>
@@ -157,34 +157,27 @@ export function Perfil() {
       </View>
       <Grupo titulo="Entreno" opciones={entreno} />
       <Grupo
-        titulo={DIETA_DISPONIBLE ? 'Dieta y suplementos' : 'Suplementos'}
-        opciones={[
-          ...(DIETA_DISPONIBLE ? [{ icono: 'casa', etiqueta: 'Cesta de proteína', valor: 'La más barata', ruta: '/dieta' } as const] : []),
-          { icono: 'camara', etiqueta: 'Escáner de suplementos', valor: '', ruta: '/escaner' },
-        ]}
-      />
-      <Grupo
         titulo="Personaliza"
         opciones={[
-          {
-            icono: 'reloj',
-            etiqueta: 'Descanso entre series',
-            valor: formatoDescanso(ajustesApp.data?.descansoSegundos ? ajustesApp.data.descansoSegundos * 1000 : DESCANSO_MS),
-            dato: true,
-            ruta: '/ajustes-app',
-          },
-          { icono: 'luna', etiqueta: 'Tema', valor: NOMBRE_TEMA[ajustesApp.data?.tema ?? 'oscuro'] ?? 'Oscuro', ruta: '/ajustes-app' },
-          { icono: 'entreno', etiqueta: 'Unidad de peso', valor: ajustesApp.data?.unidad ?? 'kg', dato: true, ruta: '/ajustes-app' },
+          { etiqueta: 'Tema', valor: NOMBRE_TEMA[ajustesApp.data?.tema ?? 'oscuro'] ?? 'Oscuro', ruta: '/ajustes-app' },
+          { etiqueta: 'Unidades · descanso', valor: `${ajustesApp.data?.unidad ?? 'kg'} · ${descanso}`, dato: true, ruta: '/ajustes-app' },
         ]}
       />
       <Grupo
         titulo="Privacidad"
         opciones={[
-          { icono: 'escudo', etiqueta: 'Consentimientos y dispositivos', valor: privacidad, ruta: '/privacidad' },
-          { icono: 'descargar', etiqueta: 'Descargar mis datos', valor: 'JSON', ruta: '/privacidad?seccion=datos' },
-          { icono: 'documento', etiqueta: 'Datos y licencias', valor: 'Fuentes', ruta: '/licencias' },
+          { etiqueta: 'Consentimientos y dispositivos', valor: privacidad, ruta: '/privacidad' },
+          { etiqueta: 'Descargar mis datos', valor: 'JSON', ruta: '/privacidad?seccion=datos' },
+          { etiqueta: 'Datos y licencias', valor: 'Fuentes', ruta: '/licencias' },
         ]}
         peligro={{ etiqueta: 'Borrar mi cuenta', ruta: '/borrar-cuenta' }}
+      />
+      <Grupo
+        titulo={DIETA_DISPONIBLE ? 'Dieta y suplementos' : 'Suplementos'}
+        opciones={[
+          ...(DIETA_DISPONIBLE ? [{ etiqueta: 'Cesta de proteína', valor: 'La más barata', ruta: '/dieta' } as const] : []),
+          { etiqueta: 'Escáner de suplementos', valor: '', ruta: '/escaner' },
+        ]}
       />
       <CerrarSesion />
     </Pantalla>
