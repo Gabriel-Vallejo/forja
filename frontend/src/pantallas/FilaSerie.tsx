@@ -1,16 +1,16 @@
 import { type ReactNode, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import type { ObjetivoEjercicio } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
-import { aNumero, aTexto, Contador } from '../componentes/Contador';
+import { aNumero, aTexto, Contador, VENTANA_ESTRECHA } from '../componentes/Contador';
 import { FichaOpcion, opcionesFila } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
 import { pesoCorporal } from '../plan/plan';
 import { aUnidad, deUnidad, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
-import { BotonGuardarSerie, usePieDeSerie } from './PieDeSerie';
+import { BotonGuardarSerie, usePantallaBaja, usePieDeSerie } from './PieDeSerie';
 import { FilaActiva } from './TablaSeries';
 
 /** Paso del peso si el plan no trae `incrementoKg` (peso corporal): el disco más pequeño habitual. */
@@ -108,18 +108,22 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
   const textoBoton = guardando ? 'Guardando…' : etiquetaGuardar;
   const boton = { etiqueta: textoBoton, accesible: `${textoBoton}, ${contexto}`, guardando, error, guardar: () => void guardar() };
   const enLaFila = usePieDeSerie(boton);
+  // En pantallas bajas los controles van justo bajo su fila, y el resto de series después: así se ven sin desplazarse.
+  const baja = usePantallaBaja();
+  const estrecha = useWindowDimensions().width < VENTANA_ESTRECHA;
+  const resto = [...tabla.antes, ...tabla.despues];
 
   return (
     <View style={estilos.fila} accessibilityLabel={`${objetivo.nombre}, ${titulo}`}>
       <View style={estilos.tabla}>
         {tabla.cabecera}
-        {tabla.antes}
+        {baja ? null : tabla.antes}
         <FilaActiva serie={tabla.numero} peso={peso.trim() === '' ? '–' : `${peso} ${unidad}`} reps={repeticiones || '–'} rir={rir || '–'} />
-        {tabla.despues}
+        {baja ? null : tabla.despues}
       </View>
       {titulo.includes('(') || titulo === 'Serie extra' ? <Texto estilo="etiquetaEstrecha" tono="secundario">{titulo}</Texto> : null}
       {anterior ? <Texto estilo="dataMini" tono="secundario">{`última vez: ${anterior}`}</Texto> : null}
-      <View style={estilos.contadores}>
+      <View style={[estilos.contadores, estrecha && estilos.contadoresEstrechos]}>
         <Contador
           etiqueta={corporal ? 'Lastre' : 'Peso'}
           unidad={unidad}
@@ -226,6 +230,7 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
           </View>
         </View>
       ) : null}
+      {baja && resto.length > 0 ? <View style={estilos.tabla}>{resto}</View> : null}
       {enLaFila ? <BotonGuardarSerie {...boton} /> : null}
       {alCancelar ? <Boton variante="texto" etiqueta="Cancelar" onPress={alCancelar} /> : null}
     </View>
@@ -238,6 +243,7 @@ function crearEstilos(tema: Theme) {
     tabla: { gap: tema.space.s1 },
     // Lado a lado; si no caben, uno debajo del otro.
     contadores: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
+    contadoresEstrechos: { gap: tema.space.s1 },
     opciones: opcionesFila(tema),
     rir: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s1 },
     secundarias: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },

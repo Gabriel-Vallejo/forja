@@ -15,12 +15,15 @@ export const aTexto = (n: number) => String(Math.round(n * 100) / 100).replace('
  * longitud: «102,5» cabe a tamaño completo desde 360 dp; más larga, o en pantallas estrechas, baja un escalón.
  */
 export function estiloDeCifra(caracteres: number, anchoVentana: number) {
-  return caracteres <= 4 && anchoVentana >= VENTANA_ESTRECHA ? 'cifraMedia' : 'cifraPequena';
+  if (anchoVentana >= VENTANA_ESTRECHA) return caracteres <= 4 ? 'cifraMedia' : 'cifraPequena';
+  return caracteres <= 4 ? 'cifraPequena' : 'dataMedio';
 }
 
-const VENTANA_ESTRECHA = 360;
+export const VENTANA_ESTRECHA = 360;
 /** Hueco de la cifra entre −/+: con menos, «102,5» no cabe y el otro campo baja de línea. */
 const ANCHO_CIFRA = 72;
+/** En 320 dp: con este, los dos campos siguen lado a lado (2 × (44 + 54 + 44) + 4 = 288). */
+const ANCHO_CIFRA_ESTRECHA = 54;
 /** La cifra ya es muy grande: con la letra del sistema al máximo no crece hasta salirse. */
 const MAXIMO_LETRA_CIFRA = 1.1;
 
@@ -52,6 +55,7 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
   const actual = aNumero(valor);
   const { width: anchoVentana } = useWindowDimensions();
   const rotulo = unidad ?? 'reps';
+  const anchoCifra = anchoVentana < VENTANA_ESTRECHA ? ANCHO_CIFRA_ESTRECHA : ANCHO_CIFRA;
   const entrada = useRef<ComponentRef<typeof TextInput>>(null);
   const [editando, setEditando] = useState(false);
   // Esconder el teclado con «atrás» no quita el foco en Android, y el campo seguiría quedándose el arrastre.
@@ -100,7 +104,7 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
         !grande && !compacto && estilos.campoElastico,
         compacto && estilos.campoCompacto,
         grande && estilos.campoGrande,
-        grande && { fontSize: tamano.size, lineHeight: tamano.line },
+        grande && { width: anchoCifra, fontSize: tamano.size, lineHeight: tamano.line },
       ]}
     />
   );
@@ -108,7 +112,7 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
   if (grande) {
     const rotuloDeUnidad = <Texto estilo="dataMini" tono="secundario">{rotulo}</Texto>;
     return (
-      <View style={estilos.contenedorGrande}>
+      <View style={[estilos.contenedorGrande, { flexBasis: tema.hit.icono * 2 + anchoCifra }]}>
         <View style={estilos.filaGrande}>
           {boton(-1)}
           {/*
@@ -186,7 +190,7 @@ function crearEstilos(tema: Theme) {
     campoElastico: { flex: 1 },
     campoCompacto: { alignSelf: 'stretch' },
     cabecera: { gap: tema.space.s05 },
-    contenedorGrande: { flexGrow: 1, flexBasis: tema.hit.icono * 2 + ANCHO_CIFRA, gap: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surface },
+    contenedorGrande: { flexGrow: 1, gap: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surface },
     cifra: { flex: 1, alignItems: 'center' },
     cifraPulsable: { alignSelf: 'stretch', minHeight: tema.hit.icono, alignItems: 'center', justifyContent: 'center' },
     pasoGrande: { width: tema.hit.icono, minHeight: tema.hit.icono, borderRadius: tema.radius.sm, borderWidth: 0, backgroundColor: tema.color.surfaceHighest },

@@ -24,7 +24,7 @@ import { type Theme, useTheme } from '../theme';
 import { ConOutbox } from './ConOutbox';
 import { ConPlanParaEntrenar } from './ConPlanParaEntrenar';
 import { DOLOR_ALTO, FilaSerie, type ValoresIniciales, type ValoresSerie } from './FilaSerie';
-import { BotonGuardarSerie, type BotonSerie, PieDeSerie } from './PieDeSerie';
+import { BotonGuardarSerie, type BotonSerie, PieDeSerie, usePantallaBaja } from './PieDeSerie';
 import { CabeceraDeSeries, Casilla, Celdas } from './TablaSeries';
 
 const CLAVE_DESCANSO = ['sesion', 'descanso'] as const;
@@ -323,19 +323,35 @@ type Navegacion = { posicion: number; total: number; irA: (indice: number) => vo
 
 const PieDeNavegacion = createContext<((navegacion: Navegacion | null) => void) | null>(null);
 
-/** «Anterior» y «Siguiente» van fijos al pie, a la vista sin desplazarse: la sesión los publica y el pie los pinta. */
-function NavegacionEnElPie({ posicion, total, irA }: Navegacion) {
+function BotonesDeNavegacion({ posicion, total, irA }: Navegacion) {
+  const estilos = crearEstilos(useTheme());
+  return (
+    <View style={estilos.navegacion}>
+      <View style={estilos.boton}>
+        <Boton variante="secundario" etiqueta="Anterior" deshabilitado={posicion === 0} onPress={() => irA(posicion - 1)} />
+      </View>
+      <View style={estilos.boton}>
+        <Boton variante="secundario" etiqueta="Siguiente" etiquetaAccesible="Siguiente ejercicio" deshabilitado={posicion === total - 1} onPress={() => irA(posicion + 1)} />
+      </View>
+    </View>
+  );
+}
+
+/** «Anterior» y «Siguiente»: fijos al pie si la pantalla es alta (la sesión los publica); si no, en el contenido. */
+function NavegacionDeEjercicio(props: Navegacion) {
+  const { posicion, total, irA } = props;
   const publicar = useContext(PieDeNavegacion);
+  const baja = usePantallaBaja();
   const ultimo = useRef(irA);
   useEffect(() => {
     ultimo.current = irA;
   });
   const [ir] = useState(() => (indice: number) => ultimo.current(indice));
   useEffect(() => {
-    publicar?.({ posicion, total, irA: ir });
+    publicar?.(baja ? null : { posicion, total, irA: ir });
     return () => publicar?.(null);
-  }, [publicar, posicion, total, ir]);
-  return null;
+  }, [publicar, baja, posicion, total, ir]);
+  return baja ? <BotonesDeNavegacion {...props} /> : null;
 }
 
 function useTecladoAbierto(): boolean {
@@ -590,7 +606,7 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
             recien={recien}
             alDeshacer={deshacer}
           />
-          <NavegacionEnElPie posicion={posicion} total={ejercicios.length} irA={irA} />
+          <NavegacionDeEjercicio posicion={posicion} total={ejercicios.length} irA={irA} />
         </>
       ) : null}
       <View style={estilos.final}>
@@ -735,16 +751,7 @@ export function SesionEntreno() {
       <>
         {dolorAlto !== null ? <AvisoDolorAlto alCerrar={() => setDolorAlto(null)} /> : null}
         {enDescanso && !tecladoAbierto ? <PanelDescanso descanso={descanso} restanteMs={restanteMs} /> : null}
-        {navegacion === null || tecladoAbierto ? null : (
-          <View style={estilos.navegacion}>
-            <View style={estilos.boton}>
-              <Boton variante="secundario" etiqueta="Anterior" deshabilitado={navegacion.posicion === 0} onPress={() => navegacion.irA(navegacion.posicion - 1)} />
-            </View>
-            <View style={estilos.boton}>
-              <Boton variante="secundario" etiqueta="Siguiente" etiquetaAccesible="Siguiente ejercicio" deshabilitado={navegacion.posicion === navegacion.total - 1} onPress={() => navegacion.irA(navegacion.posicion + 1)} />
-            </View>
-          </View>
-        )}
+        {navegacion === null || tecladoAbierto ? null : <BotonesDeNavegacion {...navegacion} />}
         {botonSerie === null || tecladoAbierto ? null : <BotonGuardarSerie {...botonSerie} />}
       </>
     ) : undefined;

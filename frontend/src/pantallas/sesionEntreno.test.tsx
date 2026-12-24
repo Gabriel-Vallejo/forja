@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Keyboard, Pressable, ScrollView, Vibration } from 'react-native';
+import { Dimensions, Keyboard, Pressable, ScrollView, Vibration } from 'react-native';
 import { onlineManager } from '@tanstack/react-query';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
@@ -34,7 +34,15 @@ const guardar = (contexto = PRESS) => fireEvent.press(screen.getByRole('button',
 /** Toca una serie hecha: ahí salen «Deshacer», «Corregir» y «Anular». */
 const abrirFila = async (serie: string) => fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${serie} hecha`) }));
 
-beforeEach(() => jest.clearAllMocks());
+const ventana = Dimensions.get('window');
+/** Jest parte de letra 2, que cuenta como pantalla baja. */
+const pantalla = (height: number, fontScale = 1) => Dimensions.set({ window: { ...ventana, height, fontScale } });
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  pantalla(850);
+});
+afterAll(() => Dimensions.set({ window: ventana }));
 
 describe('Sesión en curso', () => {
   test('en Expo Go o en el navegador (sin outbox) lo explica y deja volver', async () => {
@@ -53,6 +61,21 @@ describe('Sesión en curso', () => {
     const [sesion, ...otras] = await almacen.listarSesiones();
     expect(otras).toEqual([]);
     expect(sesion).toMatchObject({ estado: 'en_curso', diaPlan: 1, planVersion: PLAN.uuid, usuario: USUARIO_ID });
+  });
+
+  test('en pantalla alta «Siguiente» va fijo al pie; en baja, en el contenido y solo se fija «Completar serie»', async () => {
+    const enElDesplazable = () => {
+      let nodo = screen.getByRole('button', { name: 'Siguiente ejercicio' }).parent;
+      while (nodo && nodo.props.testID !== 'pantalla-desplazable') nodo = nodo.parent;
+      return nodo !== null;
+    };
+    await abrir();
+    expect(enElDesplazable()).toBe(false);
+
+    await act(async () => pantalla(592));
+
+    expect(enElDesplazable()).toBe(true);
+    expect(screen.getAllByRole('button', { name: 'Siguiente ejercicio' })).toHaveLength(1);
   });
 
   test('con el teclado abierto el pie se retira para no tapar la cifra que se edita', async () => {

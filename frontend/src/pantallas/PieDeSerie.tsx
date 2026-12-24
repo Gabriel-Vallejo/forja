@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 
 import { Aviso } from '../componentes/Aviso';
 import { Icono } from '../componentes/Icono';
@@ -8,6 +8,14 @@ import { type Theme, useTheme } from '../theme';
 
 // En la sesión, «Guardar serie» va fijo abajo, al alcance del pulgar. La fila que se edita publica aquí su botón;
 // sin proveedor (entreno libre, con varias filas a la vez) el botón se queda dentro de la fila.
+
+/** Por debajo de este alto (ya descontada la letra grande) no cabe fijar más que «Completar serie». */
+const ALTO_MINIMO_CON_NAVEGACION = 700;
+
+export function usePantallaBaja(): boolean {
+  const { height, fontScale } = useWindowDimensions();
+  return height / Math.max(1, fontScale) < ALTO_MINIMO_CON_NAVEGACION;
+}
 
 export interface BotonSerie {
   etiqueta: string;

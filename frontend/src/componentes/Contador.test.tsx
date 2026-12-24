@@ -10,6 +10,7 @@ test.each([
   ['102,5', 393, 'cifraPequena'],
   ['2204,62', 393, 'cifraPequena'],
   ['82,5', 320, 'cifraPequena'],
+  ['102,5', 320, 'dataMedio'],
 ])('«%s» en %i dp usa %s', (valor, ventana, estilo) => {
   expect(estiloDeCifra(valor.length, ventana)).toBe(estilo);
 });

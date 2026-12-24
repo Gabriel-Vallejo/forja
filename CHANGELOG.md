@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- Sesión en pantallas bajas: solo «Completar serie» queda fijo, y peso, repeticiones y RIR van justo bajo su serie.
 - Sesión: el pie se retira con el teclado abierto y tocar «kg» o «reps» abre el campo. Hoy a 320 de ancho, sin figura.
 - Sesión: «Anterior» y «Siguiente» quedan fijos abajo. Hoy: con la letra muy grande, la figura deja todo el sitio al texto.
 - Sesión en Android: lo tecleado en las repeticiones ya no se guarda en el peso.
