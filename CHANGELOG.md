@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- Al volver o caerse la red con la sesión abierta, la pantalla ya no se reinicia ni empieza una sesión vacía tras «Sesión terminada».
 - El servidor da la fecha en la que registraste cada limitación.
 - «Crear rutina» enseña cómo quedaría tu plan antes de aplicarlo.
 - Puedes ver y apuntar los pesos en libras; se guardan siempre en kilos. La calculadora y los rangos siguen en kilos.
