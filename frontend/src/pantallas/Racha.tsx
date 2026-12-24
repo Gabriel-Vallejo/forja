@@ -78,7 +78,7 @@ function Contenido({ resumen }: { resumen: ResumenProgreso }) {
       </View>
       <View testID="cifras" style={[estilos.estadisticas, enFilas && estilos.apiladas]}>
         {estadisticas.map((e) => (
-          <View key={e.texto} accessible accessibilityLabel={`${e.valor} ${e.texto.replace('\n', ' ')}`} style={[estilos.estadistica, enFilas && estilos.enFila]}>
+          <View key={e.texto} accessible accessibilityLabel={`${e.valor} ${e.texto.replace(/\n/g, ' ')}`} style={[estilos.estadistica, enFilas && estilos.enFila]}>
             <Texto estilo="cifraMedia">{e.valor}</Texto>
             <Texto estilo="nota" tono="secundario" estiloExtra={enFilas ? estilos.rotulo : undefined}>{e.texto}</Texto>
           </View>
