@@ -154,11 +154,11 @@ describe('Plan', () => {
 });
 
 describe('Detalle de ejercicio', () => {
-  test('chips con los músculos (los secundarios con «½») y el cuerpo con ellos resaltados', async () => {
+  test('lo que suma cada serie a cada músculo y el cuerpo con ellos resaltados', async () => {
     await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPlan());
 
-    expect(await screen.findByText('Dorsal')).toBeOnTheScreen();
-    expect(screen.getByText('Bíceps ½')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Dorsal: 1 serie')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Bíceps: media serie')).toBeOnTheScreen();
     expect(fill('grupo-dorsal-espalda')).toBe(processColor(dark.color.primary));
     expect(fill('grupo-lumbar-espalda')).toBe(processColor(dark.cuerpo.neutro));
   });
@@ -168,7 +168,7 @@ describe('Detalle de ejercicio', () => {
 
     expect(await screen.findByRole('header', { name: 'REMO EN MÁQUINA' })).toBeOnTheScreen();
     expect(screen.getByText('Día 1 · ejercicio 02')).toBeOnTheScreen();
-    expect(screen.getByLabelText('4 × 6-10 · RIR 2 · 60 kg')).toBeOnTheScreen();
+    expect(screen.getByText('4 × 6-10 · RIR 2 · 60 kg')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Empezar' }));
 
     expect(mockRouter.push).toHaveBeenCalledWith('/sesion');

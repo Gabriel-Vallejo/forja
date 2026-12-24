@@ -5,7 +5,7 @@ name: Vista previa de una rutina
 - runFlow: comun/abrir.yaml
 - runFlow: comun/entrar.yaml
 - tapOn: Entreno
-- tapOn: Crear rutina
+- tapOn: Cambiar
 - scrollUntilVisible:
     element: Ver vista previa
     direction: DOWN

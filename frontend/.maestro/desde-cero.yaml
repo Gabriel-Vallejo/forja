@@ -5,7 +5,7 @@ name: Rutina desde cero
 - runFlow: comun/abrir.yaml
 - runFlow: comun/entrar.yaml
 - tapOn: Entreno
-- tapOn: Crear rutina
+- tapOn: Cambiar
 - tapOn: Desde cero
 - tapOn: Añadir ejercicio
 - inputText: press

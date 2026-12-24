@@ -13,13 +13,15 @@ interface PropsFilaEjercicio {
   prescripcion: string;
   /** Línea de abajo (el porqué o qué toca); sin ella la fila queda en dos líneas. */
   nota?: string;
+  /** Recorta la nota a estas líneas; el lector de pantalla la oye entera. */
+  lineasNota?: number;
   /** Primera fila de la lista: sin separador encima. */
   primera?: boolean;
   alPulsar: () => void;
 }
 
 /** Fila numerada del plan (boceto Plan.dc.html). */
-export function FilaEjercicio({ numero, nombre, prescripcion, nota, primera = false, alPulsar }: PropsFilaEjercicio) {
+export function FilaEjercicio({ numero, nombre, prescripcion, nota, lineasNota, primera = false, alPulsar }: PropsFilaEjercicio) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   return (
@@ -36,7 +38,7 @@ export function FilaEjercicio({ numero, nombre, prescripcion, nota, primera = fa
       <View style={estilos.textos}>
         <Texto estilo="body" peso="700">{nombre}</Texto>
         <Texto estilo="dataMini" tono="secundario">{prescripcion}</Texto>
-        {nota ? <Texto estilo="mini" tono="secundario">{nota}</Texto> : null}
+        {nota ? <Texto estilo="mini" tono="secundario" lineas={lineasNota}>{nota}</Texto> : null}
       </View>
       <Icono nombre="chevron" tam={CHEVRON} color={tema.color.onSurfaceVariant} />
     </Pressable>

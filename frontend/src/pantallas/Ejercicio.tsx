@@ -1,23 +1,23 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { PlanActual, Razon } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { BotonIcono } from '../componentes/BotonIcono';
-import { Chips } from '../componentes/Chips';
 import { ConConsulta } from '../componentes/ConConsulta';
-import { CuerpoDoble } from '../componentes/CuerpoDoble';
+import { NOMBRE_GRUPO } from '../componentes/cuerpoTrazados';
+import { Emblema } from '../componentes/Emblema';
+import { FiguraSesion } from '../componentes/FiguraSesion';
 import { InsigniaNivel } from '../componentes/InsigniaNivel';
 import { Pantalla } from '../componentes/Pantalla';
 import { Segmentado } from '../componentes/Segmentado';
 import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
 import { DibujoEjercicio } from '../plan/DibujoEjercicio';
-import { etiquetaMusculo } from '../plan/musculos';
-import { NOMBRE_ESTADO, numeroDeOrden, pesoCorporal, prescripcion } from '../plan/plan';
+import { NOMBRE_ESTADO, numeroDeOrden, prescripcion, usePlanActual } from '../plan/plan';
 import { textoDolorRepetido, useDolorRepetido } from '../plan/dolorRepetido';
 import { EXPLICACION_DISPONIBLE } from '../ia/disponible';
 import { Explicacion } from '../plan/Explicacion';
@@ -25,15 +25,17 @@ import { HistorialEjercicio } from '../plan/HistorialEjercicio';
 import { usePorQue } from '../plan/porQue';
 import { trozosFuente } from '../plan/referencias';
 import { Sustitutos } from '../plan/Sustitutos';
+import { useRangos } from '../rango/consultas';
+import { nombreRango, tipoEmblema } from '../rango/rango';
 import { useCargasSiguientes } from '../registro/sincronizacion';
 import { useSesion } from '../sesion/sesion';
-import { formatoPeso, useUnidad } from '../unidades';
+import { useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
 import { ConPlan } from './ConPlan';
 
-// Frente y espalda lado a lado: así se ve cualquier músculo, también gemelos o espalda.
 const ANCHO_DIBUJO = 200;
-const ANCHO_CUERPO = 104;
+const ANCHO_CUERPO = 92;
+const ANCHO_MUSCULO = 88;
 
 const PESTANAS = ['Por qué', 'Cómo se hace', 'Historial'] as const;
 export const SIN_INSTRUCCIONES = 'Forja todavía no tiene instrucciones para este ejercicio.';
@@ -74,65 +76,76 @@ interface PropsEjercicio {
   idExterno: string;
 }
 
-function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }) {
+/** El rango de este ejercicio, solo si tiene tabla y marca; nunca uno inventado. */
+function RangoDelEjercicio({ nombre }: { nombre: string }) {
   const router = useRouter();
   const tema = useTheme();
   const estilos = crearEstilos(tema);
+  const { musculos } = useRangos();
+  const marca = Object.values(musculos).flatMap((m) => m.ejercicios).find((x) => x.nombre === nombre);
+  if (!marca || marca.tipo === 'sin') return null;
+  const tipo = tipoEmblema(marca.tipo);
+  const color = tema.rango[tipo];
+  const titulo = `${nombreRango(marca.tipo, marca.grado).toUpperCase()} en este ejercicio`;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${titulo}. Mejor serie ${marca.serie}`}
+      onPress={() => router.navigate('/progreso')}
+      style={[estilos.rango, { backgroundColor: color.fondo, borderColor: color.borde }]}
+    >
+      <Emblema tipo={tipo} grado={marca.grado} />
+      <View style={estilos.fuente}>
+        <Texto peso="700" color={color.texto}>{titulo}</Texto>
+        <Texto estilo="dataMini" tono="secundario">{`Mejor serie ${marca.serie}`}</Texto>
+      </View>
+    </Pressable>
+  );
+}
+
+/** Lo que suma cada serie a cada músculo: entera al principal, media a los que ayudan. */
+function CuentaPorSerie({ musculos }: { musculos: PlanActual['dias'][number]['ejercicios'][number]['musculos'] }) {
+  const estilos = crearEstilos(useTheme());
+  if (musculos.length === 0) return null;
+  return (
+    <View style={estilos.tarjeta}>
+      <Texto estilo="etiquetaEstrecha" tono="secundario">Cuenta por serie</Texto>
+      {musculos.map((m) => {
+        const primario = m.rol === 'primario';
+        return (
+          <View key={m.grupo} style={estilos.musculo} accessible accessibilityLabel={`${NOMBRE_GRUPO[m.grupo]}: ${primario ? '1 serie' : 'media serie'}`}>
+            <Texto estilo="texto" estiloExtra={estilos.nombreMusculo}>{NOMBRE_GRUPO[m.grupo]}</Texto>
+            <View style={estilos.pista}>
+              <View style={[estilos.barra, primario ? null : estilos.barraMedia]} />
+            </View>
+            <Texto estilo="dataMedio">{primario ? '1' : '½'}</Texto>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }) {
+  const router = useRouter();
+  const estilos = crearEstilos(useTheme());
   const cargas = useCargasSiguientes(plan);
   useUnidad();
   const dolor = useDolorRepetido().get(idExterno);
   const [pestana, setPestana] = useState<(typeof PESTANAS)[number]>('Por qué');
-  const ejercicios = plan.dias.find((d) => d.dia === dia)?.ejercicios ?? [];
-  const indice = ejercicios.findIndex((e) => e.idExterno === idExterno);
-  const e = ejercicios[indice];
+  const e = plan.dias.find((d) => d.dia === dia)?.ejercicios.find((x) => x.idExterno === idExterno);
   if (!e) return <Aviso tipo="aviso" mensaje="Este ejercicio ya no está en tu plan." />;
-  const carga = cargas.get(e.idExterno) ?? e.cargaKg;
-  const casillas = [
-    { nombre: 'Series', valor: String(e.series) },
-    { nombre: 'Reps', valor: `${e.repeticionesMin}-${e.repeticionesMax}` },
-    { nombre: 'RIR', valor: String(e.rirObjetivo) },
-    { nombre: 'Carga', valor: pesoCorporal(e) ? 'tu peso' : carga === undefined ? 'elige' : formatoPeso(carga) },
-  ];
 
   return (
     <>
-      <Texto estilo="etiquetaEstrecha" tono="secundario" centrado>{`Día ${dia} · ejercicio ${numeroDeOrden(indice)}`}</Texto>
-      <Texto estilo="ejercicio" encabezado centrado>{e.nombre.toUpperCase()}</Texto>
       <View style={estilos.ficha}>
-        <DibujoEjercicio idExterno={e.idExterno} ancho={ANCHO_DIBUJO} />
-        <CuerpoDoble musculos={e.musculos} ancho={ANCHO_CUERPO} hueco={tema.space.s4} />
-        <Chips textos={e.musculos.map(etiquetaMusculo)} />
-      </View>
-      <View style={estilos.casillas} accessible accessibilityLabel={prescripcion(e, cargas.get(e.idExterno))}>
-        {casillas.map((c) => (
-          <View key={c.nombre} style={estilos.casilla}>
-            <Texto estilo="mini" tono="secundario">{c.nombre}</Texto>
-            <Texto estilo="dataMedio" peso="700">{c.valor}</Texto>
-          </View>
-        ))}
-      </View>
-      <Segmentado etiqueta="Ficha" opciones={PESTANAS} valor={pestana} alElegir={setPestana} />
-      {pestana === 'Cómo se hace' ? (
-        <View style={estilos.tarjeta}>
-          <Instrucciones idExterno={idExterno} />
+        <View style={estilos.fichaTextos}>
+          <Texto estilo="ejercicio" encabezado>{e.nombre.toUpperCase()}</Texto>
+          <Texto estilo="dataMini" tono="secundario">{prescripcion(e, cargas.get(e.idExterno))}</Texto>
         </View>
-      ) : null}
-      {pestana === 'Historial' ? (
-        <View style={estilos.tarjeta} accessibilityLabel="Historial">
-          <HistorialEjercicio idExterno={idExterno} />
-        </View>
-      ) : null}
-      {pestana === 'Por qué' ? (
-      <View style={estilos.tarjeta} accessibilityLabel="Qué toca">
-        <View style={estilos.cabecera}>
-          <Texto estilo="etiquetaEstrecha" tono="secundario">Qué toca</Texto>
-          <View style={estilos.estado}>
-            <Texto estilo="mini">{NOMBRE_ESTADO[e.estado]}</Texto>
-          </View>
-        </View>
-        <Texto estilo="texto">{e.motivo}</Texto>
+        <FiguraSesion musculos={e.musculos} ancho={ANCHO_CUERPO} />
       </View>
-      ) : null}
+      <RangoDelEjercicio nombre={e.nombre} />
       {dolor ? (
         <View style={estilos.tarjeta} accessibilityLabel="Te ha dolido">
           <Aviso
@@ -146,8 +159,35 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
           />
         </View>
       ) : null}
-      {pestana === 'Por qué' ? <PorQue plan={plan.uuid} dia={dia} idExterno={idExterno} /> : null}
-      <Boton etiqueta="Empezar" onPress={() => router.push('/sesion')} />
+      <Segmentado etiqueta="Ficha" opciones={PESTANAS} valor={pestana} alElegir={setPestana} subrayado />
+      {pestana === 'Cómo se hace' ? (
+        <View style={estilos.tarjeta}>
+          <View style={estilos.dibujo}>
+            <DibujoEjercicio idExterno={idExterno} ancho={ANCHO_DIBUJO} />
+          </View>
+          <Instrucciones idExterno={idExterno} />
+        </View>
+      ) : null}
+      {pestana === 'Historial' ? (
+        <View style={estilos.tarjeta} accessibilityLabel="Historial">
+          <HistorialEjercicio idExterno={idExterno} />
+        </View>
+      ) : null}
+      {pestana === 'Por qué' ? (
+        <>
+          <PorQue plan={plan.uuid} dia={dia} idExterno={idExterno} />
+          <CuentaPorSerie musculos={e.musculos} />
+          <View style={estilos.tarjeta} accessibilityLabel="Qué toca">
+            <View style={estilos.cabecera}>
+              <Texto estilo="etiquetaEstrecha" tono="secundario">Qué toca</Texto>
+              <View style={estilos.estado}>
+                <Texto estilo="mini">{NOMBRE_ESTADO[e.estado]}</Texto>
+              </View>
+            </View>
+            <Texto estilo="texto">{e.motivo}</Texto>
+          </View>
+        </>
+      ) : null}
       <View style={estilos.tarjeta} accessibilityLabel="Sustitutos">
         <Texto estilo="etiquetaEstrecha" tono="secundario">Sustitutos</Texto>
         <Sustitutos idExterno={idExterno} />
@@ -160,7 +200,6 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
 const AJUSTES_EJERCICIO = [
   { tipo: 'mas', etiqueta: 'Una serie más' },
   { tipo: 'menos', etiqueta: 'Una serie menos' },
-  { tipo: 'reemplazar', etiqueta: 'Reemplazar' },
   { tipo: 'no_recomendar', etiqueta: 'No recomendar' },
 ] as const;
 
@@ -190,7 +229,7 @@ function PorQue({ plan, dia, idExterno }: PropsEjercicio & { plan: string }) {
   const consulta = usePorQue(plan, dia, idExterno);
   return (
     <View style={estilos.tarjeta} accessibilityLabel="Por qué este ejercicio">
-      <Texto estilo="etiquetaEstrecha" tono="secundario">Por qué este ejercicio</Texto>
+      <Texto estilo="etiquetaEstrecha" tono="secundario">Por qué está</Texto>
       <ConConsulta consulta={consulta} cargando="Buscando por qué…">
         {(razones) =>
           razones.length === 0 ? (
@@ -237,9 +276,40 @@ function FilaRazon({ razon }: { razon: Razon }) {
 
 export function Ejercicio({ dia, idExterno }: PropsEjercicio) {
   const router = useRouter();
+  const tema = useTheme();
+  const estilos = crearEstilos(tema);
+  const ejercicios = usePlanActual().data?.dias.find((d) => d.dia === dia)?.ejercicios ?? [];
+  const indice = ejercicios.findIndex((e) => e.idExterno === idExterno);
+  const esta = indice >= 0;
   return (
-    <Pantalla hueco="s3">
-      <BotonIcono icono="atras" etiqueta="Volver" onPress={() => router.back()} />
+    <Pantalla
+      hueco="s3"
+      pie={
+        esta ? (
+          <View style={estilos.acciones}>
+            <View style={estilos.accion}>
+              <Boton
+                variante="secundario"
+                grande
+                etiqueta="Reemplazar"
+                onPress={() => router.push({ pathname: '/vista-previa', params: { tipo: 'reemplazar', id: idExterno } })}
+              />
+            </View>
+            <View style={estilos.accion}>
+              <Boton grande etiqueta="Empezar" onPress={() => router.push('/sesion')} />
+            </View>
+          </View>
+        ) : null
+      }
+    >
+      <View style={estilos.encabezado}>
+        <BotonIcono icono="atras" etiqueta="Volver" onPress={() => router.back()} />
+        {esta ? (
+          <Texto estilo="etiquetaEstrecha" tono="secundario" centrado estiloExtra={estilos.fuente}>{`Día ${dia} · ejercicio ${numeroDeOrden(indice)}`}</Texto>
+        ) : null}
+        {/* Del ancho del botón de volver, para que el rótulo quede centrado. */}
+        <View style={estilos.contrapeso} />
+      </View>
       <ConPlan>{(plan) => <Detalle plan={plan} dia={dia} idExterno={idExterno} />}</ConPlan>
     </Pantalla>
   );
@@ -247,9 +317,19 @@ export function Ejercicio({ dia, idExterno }: PropsEjercicio) {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
-    ficha: { ...estiloTarjeta(tema), alignItems: 'center', gap: tema.space.s3, padding: tema.space.s4 },
-    casillas: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
-    casilla: { ...estiloTarjeta(tema), flexGrow: 1, alignItems: 'center', paddingVertical: tema.space.s2, paddingHorizontal: tema.space.s2 },
+    encabezado: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
+    contrapeso: { width: tema.hit.icono },
+    ficha: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, padding: tema.space.s4, borderRadius: tema.radius.hoja },
+    fichaTextos: { flex: 1, gap: tema.space.s2 },
+    rango: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, padding: tema.space.s35, borderWidth: tema.border.fino, borderRadius: tema.radius.md },
+    musculo: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
+    nombreMusculo: { width: ANCHO_MUSCULO },
+    pista: { flex: 1, height: tema.space.s2, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceHighest },
+    barra: { width: '100%', height: '100%', borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
+    barraMedia: { width: '50%', backgroundColor: tema.color.secondary },
+    dibujo: { alignItems: 'center' },
+    acciones: { flexDirection: 'row', gap: tema.space.s3 },
+    accion: { flex: 1 },
     tarjeta: {
       gap: tema.space.s25,
       paddingVertical: tema.space.s35,
