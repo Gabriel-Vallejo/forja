@@ -1299,6 +1299,10 @@ export interface components {
             /** @enum {string} */
             rol: "primario" | "secundario";
         };
+        NotasPlan: {
+            avisos: string[];
+            cambios: components["schemas"]["Descarte"][];
+        };
         NuevoProducto: {
             cadena?: string;
             /** Format: double */
@@ -1379,6 +1383,7 @@ export interface components {
             diaDeHoy: number;
             dias: components["schemas"]["DiaEntreno"][];
             estado: string;
+            notas: components["schemas"]["NotasPlan"] | null;
             retirados: string[];
             /** Format: uuid */
             uuid: string;
@@ -1838,6 +1843,7 @@ export interface components {
             creadoEn: string;
             ejercicios: components["schemas"]["EjercicioVersion"][];
             estado: string;
+            notas: components["schemas"]["NotasPlan"] | null;
             traza: components["schemas"]["TrazaGuardada"];
             /** Format: uuid */
             uuid: string;

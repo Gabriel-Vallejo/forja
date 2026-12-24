@@ -16,9 +16,11 @@ import es.forja.entreno.plan.modelo.GrupoMuscular.MusculoEjercicio;
  *            Si ese día se quedó sin ejercicios, el siguiente que tiene
  * @param retirados nombres de los ejercicios de la versión guardada que las limitaciones actuales excluyen o
  *            sustituyen y no salen en {@code dias} (ADR 0010 §3.1); vacío si no hay ninguno
+ * @param notas lo que se contó al generarlo; nulo si no hubo nada, en planes a mano o antiguos, o si desde entonces se
+ *            editó o borró una limitación
  */
 public record PlanActual(UUID uuid, Instant creadoEn, String estado, int diaDeHoy, List<DiaEntreno> dias,
-		List<String> retirados) {
+		List<String> retirados, @Nullable NotasPlan notas) {
 
 	public PlanActual {
 		dias = List.copyOf(dias);

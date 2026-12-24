@@ -1,6 +1,7 @@
 package es.forja.entreno.plan.servicio;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -13,10 +14,16 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.forja.comun.api.ErrorNegocio;
+import es.forja.comun.cifrado.Cifrador;
+import es.forja.consentimiento.modelo.ConsentimientoRevocado;
+import es.forja.consentimiento.modelo.TipoConsentimiento;
+import es.forja.entreno.plan.modelo.NotasPlan;
 import es.forja.cuenta.repositorio.UsuarioRepositorio;
 import es.forja.entreno.plan.modelo.GrupoMuscular;
 import es.forja.entreno.plan.modelo.GrupoMuscular.MusculoEjercicio;
@@ -47,6 +54,7 @@ import es.forja.restricciones.bloqueo.ServicioBloqueo;
 import es.forja.restricciones.filtro.EjercicioCandidato;
 import es.forja.restricciones.filtro.FiltroRestricciones;
 import es.forja.restricciones.modelo.Restriccion;
+import es.forja.restricciones.modelo.RestriccionesCambiadas;
 import es.forja.restricciones.servicio.ServicioEfecto;
 import es.forja.restricciones.servicio.ServicioRestricciones;
 import tools.jackson.databind.json.JsonMapper;
@@ -89,10 +97,12 @@ public class ServicioPlan {
 	private final ServicioBloqueo bloqueo;
 	private final ServicioRestricciones restricciones;
 	private final ServicioEfecto efecto;
+	private final Cifrador cifrador;
 
 	public ServicioPlan(PlanRepositorio planes, UsuarioRepositorio usuarios, HistorialSesiones historial,
 			PropiedadesProgresion progresion, JsonMapper json, Clock reloj, ServicioBloqueo bloqueo,
-			ServicioRestricciones restricciones, ServicioEfecto efecto) {
+			ServicioRestricciones restricciones, ServicioEfecto efecto, Cifrador cifrador) {
+		this.cifrador = cifrador;
 		this.bloqueo = bloqueo;
 		this.restricciones = restricciones;
 		this.efecto = efecto;
@@ -122,6 +132,11 @@ public class ServicioPlan {
 		UUID uuid = UUID.randomUUID();
 		long planId = planes.insertarVersion(uuid, usuarioId, reloj.instant(), estado(plan),
 				json.writeValueAsString(TrazaGuardada.de(plan)));
+		NotasPlan notas = NotasPlan.de(plan);
+		if (notas != null) {
+			planes.guardarNotas(planId, cifrador.cifrar("plan_version", "notas", uuid,
+					json.writeValueAsString(notas).getBytes(StandardCharsets.UTF_8)));
+		}
 		for (DiaPlan dia : plan.dias()) {
 			for (int orden = 0; orden < dia.ejercicios().size(); orden++) {
 				EjercicioPlan e = dia.ejercicios().get(orden);
@@ -206,7 +221,7 @@ public class ServicioPlan {
 		List<Integer> todosLosDias = todas.stream().map(f -> f.fila().dia()).distinct().toList();
 		int diaDeHoy = siguienteQueQueda(ReglasDia.diaDeHoy(todosLosDias,
 				historial.ultimoDiaDePlan(usuarioId, cabecera.id())), todosLosDias, porDia.keySet());
-		return new PlanActual(cabecera.uuid(), cabecera.creadoEn(), cabecera.estado(), diaDeHoy, dias, retirados);
+		return new PlanActual(cabecera.uuid(), cabecera.creadoEn(), cabecera.estado(), diaDeHoy, dias, retirados, notas(cabecera));
 	}
 
 	/** El día que toca o, si se quedó vacío, el siguiente del ciclo que tiene ejercicios. */
@@ -246,9 +261,30 @@ public class ServicioPlan {
 					l.fila().repeticionesMin(), l.fila().repeticionesMax(), l.fila().rirObjetivo(),
 					l.fila().cargaKg(), l.fila().incrementoKg())).toList();
 			versiones.add(new VersionPlan(c.uuid(), c.creadoEn(), c.estado(), i == cabeceras.size() - 1, ejercicios,
-					json.readValue(planes.traza(c.id()), TrazaGuardada.class)));
+					json.readValue(planes.traza(c.id()), TrazaGuardada.class), notas(c)));
 		}
 		return versiones;
+	}
+
+	private @Nullable NotasPlan notas(CabeceraPlan plan) {
+		return planes.notas(plan.id())
+				.map(cifradas -> json.readValue(new String(
+						cifrador.descifrar("plan_version", "notas", plan.uuid(), cifradas), StandardCharsets.UTF_8),
+						NotasPlan.class))
+				.orElse(null);
+	}
+
+	/** Las notas citan limitaciones: al editar o borrar una, o al retirar el permiso, se borran de verdad. */
+	@EventListener
+	public void alCambiarLasRestricciones(RestriccionesCambiadas cambio) {
+		planes.borrarNotas(cambio.usuarioId());
+	}
+
+	@EventListener
+	public void alRevocarUnConsentimiento(ConsentimientoRevocado revocado) {
+		if (revocado.tipo() == TipoConsentimiento.LIMITACIONES) {
+			planes.borrarNotas(revocado.usuarioId());
+		}
 	}
 
 	/** Los grupos del cuerpo de cada ejercicio del plan, con una sola consulta. */
