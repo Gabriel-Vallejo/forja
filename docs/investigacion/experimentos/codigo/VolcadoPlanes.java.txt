@@ -26,9 +26,26 @@ class DumpMain {
 	static final Set<String> GIM = Set.of("barra","mancuerna","maquina","polea","peso_corporal","kettlebell","banda","barra_ez","balon_medicinal","fitball","rodillo","otro");
 	static final Set<String> CASA = Set.of("mancuerna","peso_corporal");
 
+	static final List<List<String>> FOCOS = List.of(List.of("pecho"), List.of("dorsales"), List.of("espalda_media"), List.of("cuadriceps"), List.of("isquiotibiales"), List.of("gluteos"), List.of("biceps"), List.of("triceps"), List.of("gemelos"), List.of("deltoides_lateral"), List.of("deltoides_posterior"), List.of("gluteos", "cuadriceps"), List.of("pecho", "dorsales", "deltoides_lateral"));
+
 	record Caso(String id, int d, int m, Set<String> mat, List<Restriccion> r, List<String> prio) {}
 	static Restriccion reg(Region r, TipoRestriccion t) { return new Restriccion(r, Lado.values()[0], null, t, null, Estado.ACTUAL, Origen.USUARIO, null); }
 	static Restriccion pat(Patron p, TipoRestriccion t) { return new Restriccion(null, Lado.values()[0], p, t, null, Estado.ACTUAL, Origen.USUARIO, null); }
+	/** Para «enfocar» sobre un plan ya hecho: el plan sin enfoque, con los 6 cambios libres de application.yml. */
+	static EntradaRutina.Partida partida(CatalogoRutina cat, Caso c) {
+		if (!c.id.startsWith("ajuste|")) return EntradaRutina.Partida.NINGUNA;
+		var series = new TreeMap<String, List<Integer>>();
+		for (var d : new GeneradorRutina(ConfiguracionDePrueba.conTiempo(1.0, 0.01)).generar(cat, new EntradaRutina(c.d, c.m, c.mat, Set.of(), List.of(), 2, c.r, Map.of(), Map.of(), Set.of(), EntradaRutina.Partida.NINGUNA)).dias())
+			for (var e : d.ejercicios()) series.computeIfAbsent(e.idExterno(), i -> new ArrayList<>(Collections.nCopies(c.d, 0))).set(d.dia() - 1, e.series());
+		return new EntradaRutina.Partida(series, 6);
+	}
+
+	/** Para «más variedad»: los ejercicios del plan que saldría sin pedirla. */
+	static Set<String> anterior(CatalogoRutina cat, Caso c) {
+		if (!c.id.startsWith("variedad|")) return Set.of();
+		return new GeneradorRutina(ConfiguracionDePrueba.conTiempo(1.0, 0.01)).generar(cat, new EntradaRutina(c.d, c.m, c.mat, Set.of(), c.prio, 2, c.r, Map.of(), Map.of(), Set.of(), EntradaRutina.Partida.NINGUNA))
+				.dias().stream().flatMap(d -> d.ejercicios().stream()).map(e -> e.idExterno()).collect(Collectors.toSet());
+	}
 	public static void main(String[] a) throws Exception {
 		var cat = leer(); var cands = cat.ejercicios().stream().map(EjercicioRutina::candidato).toList();
 		var casos = new ArrayList<Caso>();
@@ -53,12 +70,21 @@ class DumpMain {
 				casos.add(new Caso("prio|" + mn + "|" + d + "x60|pecho,biceps", d, 60, mat, List.of(), List.of("pecho", "biceps")));
 			}
 		}
+		for (var mat : List.of(GIM, CASA)) { String mn = mat == GIM ? "gim" : "casa";
+			for (var f : List.of(new int[]{3, 60}, new int[]{4, 60}, new int[]{5, 45})) for (var foco : FOCOS)
+				casos.add(new Caso("foco|" + mn + "|" + f[0] + "x" + f[1] + "|" + String.join("+", foco), f[0], f[1], mat, List.of(), foco));
+			for (var f : List.of(new int[]{2, 60}, new int[]{3, 45}, new int[]{5, 60}, new int[]{6, 60})) for (var r : List.of(Region.RODILLA, Region.HOMBRO)) for (var t : TipoRestriccion.values())
+				casos.add(new Caso("art|" + mn + "|" + f[0] + "x" + f[1] + "|R:" + r + "/" + t, f[0], f[1], mat, List.of(reg(r, t)), List.of()));
+			for (int d : new int[]{3, 4}) for (var foco : FOCOS) if (foco.size() == 1)
+				casos.add(new Caso("ajuste|" + mn + "|" + d + "x60|" + foco.getFirst(), d, 60, mat, List.of(), foco));
+			for (int d = 2; d <= 6; d++) casos.add(new Caso("variedad|" + mn + "|" + d + "x60", d, 60, mat, List.of(), List.of()));
+		}
 		if (a.length > 1) casos.removeIf(c -> !c.id().startsWith(a[1]));
 		var pool = Executors.newFixedThreadPool(4); var fs = new ArrayList<Future<String>>();
 		for (var c : casos) fs.add(pool.submit(() -> {
 			var sb = new StringBuilder(); long t = System.nanoTime();
 			try {
-				var p = new GeneradorRutina(ConfiguracionDePrueba.conTiempo(1.0, 0.01)).generar(cat, new EntradaRutina(c.d, c.m, c.mat, Set.of(), c.prio, 2, c.r, Map.of(), Map.of(), Set.of(), EntradaRutina.Partida.NINGUNA));
+				var p = new GeneradorRutina(ConfiguracionDePrueba.conTiempo(1.0, 0.01)).generar(cat, new EntradaRutina(c.d, c.m, c.mat, Set.of(), c.prio, 2, c.r, Map.of(), Map.of(), anterior(cat, c), partida(cat, c)));
 				sb.append("C\t" + c.id + "\t" + p.estado() + "\t" + (System.nanoTime() - t) / 1000000 + "\t" + p.notas() + "\n");
 				for (var d : p.dias()) for (var e : d.ejercicios()) sb.append("E\t" + c.id + "\t" + d.dia() + "\t" + d.segundos() + "\t" + e.idExterno() + "\t" + e.series() + "\t" + e.anotaciones() + "\n");
 				for (var h : p.holguras()) sb.append("H\t" + c.id + "\t" + h.tipo() + "\t" + h.codigo() + "\t" + h.faltan() + "\t" + h.mensaje() + "\n");
