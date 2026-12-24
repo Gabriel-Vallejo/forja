@@ -84,6 +84,12 @@ public record EntradaRutina(int dias, int minutos, Set<String> material, Set<Str
 		}
 	}
 
+	/** La misma entrada sin músculos prioritarios: con qué se compara «enfocar». */
+	public EntradaRutina sinEnfoque() {
+		return new EntradaRutina(dias, minutos, material, exclusiones, List.of(), frecuenciaMinima, restricciones,
+				movilidad, seriesSemana, evitar, partida, proporciones);
+	}
+
 	/** Sin preferencias de los ajustes del plan. */
 	public EntradaRutina(int dias, int minutos, Set<String> material, Set<String> exclusiones,
 			List<String> prioritarios, int frecuenciaMinima, List<Restriccion> restricciones,
