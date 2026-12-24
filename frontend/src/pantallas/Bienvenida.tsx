@@ -1,51 +1,41 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Boton } from '../componentes/Boton';
-import { Icono, type NombreIcono } from '../componentes/Icono';
-import { MarcaAcceso } from '../componentes/MarcaAcceso';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
+import { PORTADA } from '../recursos';
 import { type Theme, useTheme } from '../theme';
 
-/** Solo lo que ya está encendido en la app. */
-const PUNTOS: readonly { icono: NombreIcono; texto: string }[] = [
-  { icono: 'entreno', texto: 'Plan a tu medida' },
-  { icono: 'info', texto: 'Cada ejercicio, con su porqué' },
-  { icono: 'progreso', texto: 'Progreso y rangos' },
-  { icono: 'nube', texto: 'Registro sin conexión' },
-];
+/** Parte del alto que ocupa el dibujo: con el texto y los dos botones cabe sin desplazar. */
+const PARTE_DIBUJO = 0.6;
 
-/** La primera pantalla sin sesión: qué es Forja y por dónde se entra. */
+/** La primera pantalla sin sesión: el dibujo del yunque (lleva la marca) y por dónde se entra. */
 export function Bienvenida() {
   const router = useRouter();
-  const tema = useTheme();
-  const estilos = crearEstilos(tema);
-  return (
-    <Pantalla hueco="s4">
-      <MarcaAcceso />
-      <View style={estilos.saludo}>
-        <Texto estilo="pantalla" encabezado centrado>Bienvenido a Forja</Texto>
-        <Texto estilo="nota" tono="secundario" centrado>Entrenamiento y progreso, con un plan que se ajusta a lo que tú indicas.</Texto>
-      </View>
-      <View>
-        {PUNTOS.map((p) => (
-          <View key={p.texto} style={estilos.punto}>
-            <Icono nombre={p.icono} color={tema.color.primary} />
-            <Texto estilo="texto" peso="700" estiloExtra={estilos.texto}>{p.texto}</Texto>
-          </View>
-        ))}
-      </View>
+  const estilos = crearEstilos(useTheme());
+  const { height } = useWindowDimensions();
+  const pie = (
+    <>
       <Boton etiqueta="Empezar" grande onPress={() => router.push('/registro')} />
       <Boton variante="texto" etiqueta="Ya tengo cuenta" onPress={() => router.push('/entrar')} />
+    </>
+  );
+  return (
+    <Pantalla hueco="s2" pie={pie}>
+      <Image source={PORTADA} accessibilityLabel="Forja" resizeMode="cover" style={[estilos.dibujo, { height: Math.round(height * PARTE_DIBUJO) }]} />
+      <View style={estilos.saludo}>
+        <Texto estilo="pantalla" encabezado centrado>Bienvenido a Forja</Texto>
+        <Texto estilo="texto" tono="secundario" centrado>Tu herramienta para entrenar, progresar y seguir un plan que se ajusta a lo que tú indicas.</Texto>
+      </View>
     </Pantalla>
   );
 }
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
+    // A sangre: se come el margen de la pantalla por arriba y por los lados.
+    dibujo: { alignSelf: 'stretch', width: 'auto', marginTop: -tema.space.s4, marginHorizontal: -tema.space.s4 },
     saludo: { gap: tema.space.s2 },
-    punto: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, minHeight: tema.hit.min, borderBottomWidth: tema.border.fino, borderBottomColor: tema.color.surfaceVariant },
-    texto: { flex: 1 },
   });
 }

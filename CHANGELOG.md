@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- La bienvenida estrena el dibujo del yunque a sangre, con los botones al pie.
 - Sin sesión, la app abre una pantalla de bienvenida; los ajustes de entrenamiento llevan un icono por fila.
 - «Crear rutina» se ordena en «Forja la arma», «Plantillas» y «Desde cero», y la vista previa enseña un día cada vez con «Cancelar» y «Aplicar plan».
 - La sesión cambia: todas las series en una tabla, peso y repeticiones lado a lado, el descanso encima de «Completar serie» y «Pausar y salir» arriba. Arrastrar empezando sobre el peso ya desplaza la pantalla.
