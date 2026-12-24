@@ -311,3 +311,43 @@ describe('Perfil', () => {
     expect(screen.queryByText(/ACERO/)).toBeNull();
   });
 });
+
+describe('Cambios del plan recién generado', () => {
+  const descarte = (tipo: string, nombre: string, motivo: string) => ({ idExterno: nombre, nombre, tipo, motivo });
+
+  test('al regenerar enseña qué salió o se cambió por las limitaciones, y las notas; no lo de material', async () => {
+    const api = conPlan();
+    api.generarPlan.mockResolvedValue({
+      uuid: planDePrueba().uuid,
+      descartes: [
+        descarte('restriccion', 'Press militar', 'Sin variante compatible para press militar.'),
+        descarte('sustitucion', 'Sentadilla', 'Cambiada por prensa.'),
+        descarte('material', 'Remo con barra', 'Necesita barra y no lo tienes a mano.'),
+      ],
+      notas: ['Las series fijadas no caben en ese tiempo.'],
+    });
+    await renderizar(<MiPlan />, api);
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Regenerar mi plan' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Sí, regenerar' }));
+
+    expect(await screen.findByText('Cambios al generar')).toBeOnTheScreen();
+    expect(screen.getByText('Las series fijadas no caben en ese tiempo.')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver 2 ejercicios retirados o cambiados' }));
+    expect(screen.getByText('Sin variante compatible para press militar.')).toBeOnTheScreen();
+    expect(screen.getByText('Cambiada por prensa.')).toBeOnTheScreen();
+    expect(screen.queryByText('Remo con barra')).toBeNull();
+  });
+
+  test('sin cambios que contar no sale el bloque', async () => {
+    const api = conPlan();
+    api.generarPlan.mockResolvedValue({ uuid: planDePrueba().uuid });
+    await renderizar(<MiPlan />, api);
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Regenerar mi plan' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Sí, regenerar' }));
+
+    await waitFor(() => expect(api.generarPlan).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText('Cambios al generar')).toBeNull();
+  });
+});

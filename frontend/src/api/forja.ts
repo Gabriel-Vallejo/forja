@@ -64,6 +64,7 @@ import {
   type AjustesEntreno,
   type Material,
   type PerfilEntreno,
+  type PlanGenerado,
   esquemaMateriales,
   esquemaPerfilEntreno,
   esquemaSesionGuardada,
@@ -125,7 +126,7 @@ export interface ApiForja {
   /** La mejor serie de cada ejercicio hecho; vacía en una cuenta nueva. */
   marcas(): Promise<Marca[]>;
   /** Sin ajustes, usa los guardados del perfil (o los de por defecto del backend). */
-  generarPlan(ajustes?: AjustesEntreno): Promise<void>;
+  generarPlan(ajustes?: AjustesEntreno): Promise<PlanGenerado>;
   /** Días, minutos y material del plan; sin guardar, los de por defecto con `porDefecto: true`. */
   perfilEntreno(): Promise<PerfilEntreno>;
   guardarPerfilEntreno(ajustes: AjustesEntreno): Promise<PerfilEntreno>;
@@ -300,7 +301,7 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
     },
     async generarPlan(ajustes) {
       const { diasPorSemana, minutosPorSesion, material } = ajustes ?? (await leerPerfilEntreno());
-      await cliente.pedir({
+      return cliente.pedir({
         metodo: 'POST',
         ruta: '/api/v1/rutinas/generar',
         cuerpo: { diasPorSemana, minutosPorSesion, material, exclusiones: [], prioritarios: [] },

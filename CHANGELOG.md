@@ -2,6 +2,9 @@
 
 ## [Sin publicar]
 - Plantillas de entrenamiento (cuerpo completo, torso y pierna, empuje-tracción-pierna y fuerza e hipertrofia), adaptadas al material, los días, los minutos y las limitaciones (`GET /planes/plantillas`). Son heurísticas de entrenadores. Solo con peso corporal no sale ninguna: el catálogo revisado no tiene sentadilla ni zancada sin material.
+- La sesión enseña un ejercicio cada vez, con barra de avance para saltar entre ellos, y el descanso sigue aunque salgas de la pantalla.
+- Al generar el plan ves qué ejercicios salen o cambian por tus limitaciones, con el motivo.
+- En la sesión ves cuántas series y ejercicios llevas.
 - Con una sola repetición, tu máximo estimado es justo lo que has levantado: antes salía un 3,3 % de más.
 - El servidor cuenta las series hechas por músculo y semana, separando las directas de las indirectas.
 - El servidor también enseña el plan antes de guardarlo, propone sustitutos, acepta un plan armado a mano y estima cuánto dura cada día.
