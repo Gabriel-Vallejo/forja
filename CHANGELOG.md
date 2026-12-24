@@ -2,6 +2,7 @@
 
 ## [Sin publicar]
 - «Crear rutina» enseña cómo quedaría tu plan antes de aplicarlo.
+- La ficha de cada ejercicio enseña sus sustitutos.
 - La calculadora admite hasta 12 repeticiones y avisa desde 11; sin rango ya no sale el emblema de Hierro.
 - «Entreno libre»: registra series fuera del plan, con ejercicios tuyos o con una propuesta exprés de 30 minutos.
 - En Progreso, «Volumen» enseña tus series por músculo y semana.
