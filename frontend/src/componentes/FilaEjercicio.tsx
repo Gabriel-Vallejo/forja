@@ -41,14 +41,19 @@ export function FilaEjercicio({ numero, nombre, prescripcion, nota, lineasNota, 
         <Texto estilo="body" peso="700">{nombre}</Texto>
         <Texto estilo="dataMini" tono="secundario">{prescripcion}</Texto>
         {nota ? (
-          <View style={estilos.nota}>
-            <Texto estilo="mini" tono="secundario" lineas={lineasNota} estiloExtra={estilos.textoNota}>{nota}</Texto>
+          // La insignia va dentro del texto para quedar tras la última palabra. Con nivel no se recorta:
+          // el recorte se llevaría la insignia por delante.
+          <Texto estilo="mini" tono="secundario" lineas={nivel ? undefined : lineasNota}>
+            {nota}
             {nivel ? (
-              <View style={estilos.nivel}>
-                <Texto estilo="micro" tono="secundario">{nivel}</Texto>
-              </View>
+              <>
+                {' '}
+                <View style={estilos.nivel}>
+                  <Texto estilo="micro" tono="secundario">{nivel}</Texto>
+                </View>
+              </>
             ) : null}
-          </View>
+          </Texto>
         ) : null}
       </View>
       <Icono nombre="chevron" tam={CHEVRON} color={tema.color.onSurfaceVariant} />
@@ -76,8 +81,6 @@ function crearEstilos(tema: Theme) {
       justifyContent: 'center',
     },
     textos: { flex: 1, gap: tema.space.s075 },
-    nota: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s15 },
-    textoNota: { flexShrink: 1 },
     nivel: { paddingHorizontal: tema.space.s15, borderRadius: tema.radius.xs, borderWidth: tema.border.fino, borderColor: tema.color.onSurfaceVariant },
   });
 }
