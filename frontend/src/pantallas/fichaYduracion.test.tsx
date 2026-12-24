@@ -2,7 +2,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 
 import { apiFalsa, planDePrueba } from '../pruebas/dobles';
 import { renderizar } from '../pruebas/renderizar';
-import { Ejercicio, SIN_INSTRUCCIONES } from './Ejercicio';
+import { AVISO_INSTRUCCIONES, Ejercicio, SIN_INSTRUCCIONES } from './Ejercicio';
 import { MiPlan } from './MiPlan';
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn(), push: jest.fn() }) }));
@@ -24,7 +24,7 @@ test('la ficha enseña el historial real del ejercicio, sin calentamientos ni ot
   expect(screen.queryByText('Qué toca')).toBeNull();
 
   await fireEvent.press(screen.getByRole('tab', { name: 'Cómo se hace' }));
-  expect(screen.getByText(SIN_INSTRUCCIONES)).toBeOnTheScreen();
+  expect(await screen.findByText(SIN_INSTRUCCIONES)).toBeOnTheScreen();
 });
 
 test('Mi plan dice la duración estimada del día si el servidor la manda', async () => {
@@ -36,4 +36,17 @@ test('Mi plan dice la duración estimada del día si el servidor la manda', asyn
 test('la ficha enseña a la vista series, repeticiones, RIR y carga', async () => {
   await renderizar(<Ejercicio dia={1} idExterno="press_banca" />, apiFalsa({ planActual: jest.fn().mockResolvedValue(PLAN) }));
   for (const texto of ['Series', '4', 'Reps', '6-10', 'RIR', '2', 'Carga', '80 kg']) expect(await screen.findByText(texto)).toBeOnTheScreen();
+});
+
+test('la ficha enseña los pasos de Forja y avisa de que no los ha revisado un entrenador', async () => {
+  const biblioteca = jest.fn().mockResolvedValue([{
+    idExterno: 'press_banca', nombre: 'Press de banca', patron: 'empuje_horizontal', nivel: 'principiante', material: ['barra'],
+    musculosPrimarios: ['pecho'], musculosSecundarios: [], planificable: true, fuente: 'free-exercise-db', licencia: 'Unlicense', autor: null,
+    instrucciones: ['Túmbate en el banco.', 'Baja la barra al pecho.'],
+  }]);
+  await renderizar(<Ejercicio dia={1} idExterno="press_banca" />, apiFalsa({ planActual: jest.fn().mockResolvedValue(PLAN), biblioteca }));
+  await fireEvent.press(await screen.findByRole('tab', { name: 'Cómo se hace' }));
+  expect(await screen.findByText('Baja la barra al pecho.')).toBeOnTheScreen();
+  expect(screen.getByText(AVISO_INSTRUCCIONES)).toBeOnTheScreen();
+  expect(screen.queryByText(SIN_INSTRUCCIONES)).toBeNull();
 });
