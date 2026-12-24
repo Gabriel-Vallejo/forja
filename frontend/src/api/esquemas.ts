@@ -290,6 +290,8 @@ export const esquemaBiblioteca = z.array(
   z.object({
     idExterno: z.string(),
     nombre: z.string(),
+    /** El nombre en inglés de la fuente; un servidor anterior no lo manda. */
+    nombreOriginal: z.string().nullish(),
     patron: z.string(),
     nivel: z.string(),
     material: z.array(z.string()),
