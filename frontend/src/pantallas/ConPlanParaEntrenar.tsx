@@ -22,6 +22,8 @@ export interface PlanParaEntrenar {
   consulta: ReturnType<typeof usePlanActual>;
   /** La red ha fallado o tarda: toca el plan guardado. */
   sinRed: boolean;
+  /** 409: ahora no se entrena. */
+  rechazado: boolean;
   /** undefined mientras se lee; null si no hay (o no hay registro local). */
   guardado: { plan: PlanActual; guardadoEn: number } | null | undefined;
 }
@@ -38,7 +40,13 @@ export function usePlanParaEntrenar(): PlanParaEntrenar {
 
   useEffect(() => {
     // Si no se puede guardar, se sigue con el de red: solo se pierde el respaldo sin conexión.
-    if (outbox && isSuccess) outbox.guardarPlan(data).catch(() => undefined);
+    if (!outbox || !isSuccess) return;
+    outbox
+      .guardarPlan(data)
+      // Se relee para que, si la red se cae después, el respaldo sea este y no lo que había al abrir.
+      .then(() => outbox.planGuardado())
+      .then(setGuardado)
+      .catch(() => undefined);
   }, [outbox, isSuccess, data]);
 
   useEffect(() => {
@@ -64,28 +72,35 @@ export function usePlanParaEntrenar(): PlanParaEntrenar {
     return () => clearTimeout(id);
   }, [isPending]);
 
-  const sinRed = !isSuccess && !rechazado && (consulta.isError || consulta.failureCount > 0 || agotada);
-  return { consulta, sinRed, guardado: outbox && !rechazado ? guardado : null };
+  const caida = !isSuccess && !rechazado && (consulta.isError || consulta.failureCount > 0);
+  // Una vez caída, se sigue con el guardado hasta que el plan llegue: al reintentar, la consulta sin datos vuelve a
+  // «pendiente» y la pantalla de entreno parpadearía a «Cargando tu plan…», perdiendo lo que hubiera a la vista.
+  if (caida && !agotada) setAgotada(true);
+  const sinRed = !isSuccess && !rechazado && (caida || agotada);
+  return { consulta, sinRed, rechazado, guardado: outbox && !rechazado ? guardado : null };
 }
 
 /** Como `ConPlan`, pero con registro local y sin red pinta `children` con el plan guardado y lo dice. */
 export function ConPlanParaEntrenar({ children }: { children: (plan: PlanActual) => ReactNode }) {
   const { outbox } = useSincronizacion();
-  const { consulta, sinRed, guardado } = usePlanParaEntrenar();
-  if (!outbox || !sinRed) return <ConPlan>{children}</ConPlan>;
-  if (guardado === undefined) return <Texto tono="secundario">Cargando tu plan…</Texto>;
-  if (guardado === null) {
+  const { consulta, sinRed, rechazado, guardado } = usePlanParaEntrenar();
+  // Con y sin red, `children` cuelga del mismo sitio del árbol: si cambiara, la sesión se montaría de nuevo y, al
+  // volver la red tras terminar, «Sesión terminada» se convertiría en una sesión nueva y vacía.
+  const plan = !outbox || rechazado ? null : (consulta.data ?? (sinRed ? guardado?.plan : null));
+  if (plan) {
     return (
       <>
-        <Aviso tipo="aviso" mensaje={SIN_PLAN_SIN_RED} />
-        <Boton variante="secundario" etiqueta="Reintentar" onPress={() => consulta.refetch()} />
+        {sinRed && guardado ? <Texto estilo="nota" tono="secundario">{`Sin conexión: usas el plan guardado el ${fechaCorta(guardado.guardadoEn)}`}</Texto> : null}
+        {children(plan)}
       </>
     );
   }
+  if (!outbox || !sinRed) return <ConPlan>{children}</ConPlan>;
+  if (guardado === undefined) return <Texto tono="secundario">Cargando tu plan…</Texto>;
   return (
     <>
-      <Texto estilo="nota" tono="secundario">{`Sin conexión: usas el plan guardado el ${fechaCorta(guardado.guardadoEn)}`}</Texto>
-      {children(guardado.plan)}
+      <Aviso tipo="aviso" mensaje={SIN_PLAN_SIN_RED} />
+      <Boton variante="secundario" etiqueta="Reintentar" onPress={() => consulta.refetch()} />
     </>
   );
 }

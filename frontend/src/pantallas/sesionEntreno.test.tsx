@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, Vibration } from 'react-native';
+import { onlineManager } from '@tanstack/react-query';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { ErrorApi } from '../api/errores';
@@ -422,5 +423,54 @@ describe('Sesión sin conexión con el plan guardado', () => {
     expect(peso.props.placeholder).toBe('elige');
     await guardar();
     expect(await screen.findByText('Falta el peso: escribe con cuántos kg haces esta serie.')).toBeOnTheScreen();
+  });
+});
+
+describe('La red cambia con la sesión abierta', () => {
+  afterEach(() => onlineManager.setOnline(true));
+  const sinConexion = () => Promise.reject(new ErrorApi(0, 'sin red'));
+  const cambiarRed = () =>
+    act(async () => {
+      onlineManager.setOnline(false);
+      onlineManager.setOnline(true);
+    });
+
+  test('al volver la red tras terminar, sigue el resumen y no empieza otra sesión', async () => {
+    const almacen = crearAlmacenMemoria();
+    await outboxDe(almacen).guardarPlan(PLAN);
+    const api = conPlan({ planActual: jest.fn(sinConexion) });
+    await abrir(almacen, api);
+    await guardar();
+    await screen.findByText('1 de 12 series · 0 de 3 ejercicios');
+    await fireEvent.press(screen.getByRole('button', { name: 'Terminar sesión' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Sí, terminar' }));
+    expect(await screen.findByText('Sesión terminada')).toBeOnTheScreen();
+
+    jest.mocked(api.planActual).mockResolvedValue(PLAN);
+    await cambiarRed();
+
+    await waitFor(() => expect(screen.queryByText(/Sin conexión: usas el plan/)).toBeNull());
+    expect(screen.getByText('Sesión terminada')).toBeOnTheScreen();
+    expect(await almacen.listarSesiones()).toHaveLength(1);
+  });
+
+  test.each([
+    ['vuelve', sinConexion, () => Promise.resolve(PLAN)],
+    ['se cae', () => Promise.resolve(PLAN), sinConexion],
+  ])('a mitad de sesión, si la red %s, se conservan el ejercicio a la vista y lo tecleado', async (_, antes, despues) => {
+    const almacen = crearAlmacenMemoria();
+    await outboxDe(almacen).guardarPlan(PLAN);
+    const api = conPlan({ planActual: jest.fn(antes) });
+    await abrir(almacen, api);
+    await fireEvent.press(screen.getByRole('button', { name: 'Siguiente ejercicio' }));
+    await fireEvent.changeText(screen.getByLabelText(/^Peso, /), '41');
+
+    jest.mocked(api.planActual).mockImplementation(despues);
+    await cambiarRed();
+    await waitFor(() => expect(api.planActual).toHaveBeenCalledTimes(2));
+    await act(async () => new Promise((r) => setTimeout(r, 50)));
+
+    expect(screen.getByText('Ejercicio 2 de 3')).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Peso, /).props.value).toBe('41');
   });
 });
