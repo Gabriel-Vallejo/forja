@@ -187,3 +187,9 @@ Antes, «más variedad» restaba 3 puntos por serie a todo lo del plan anterior,
 | 4 | 2/11 → 9/11 | 5/6 → 4/6 |
 
 La matriz no cambia: sin «más variedad» no hay plan anterior que puntuar.
+
+## Zonas que faltaban en el catálogo
+
+Investigación midió que, con el hombro en «evitar», seguían saliendo extensiones de tríceps por encima de la cabeza, elevaciones de piernas colgado y rueda abdominal. Ahora todo lo que va por encima de la cabeza, colgado o en apoyo de brazos carga el hombro (regla en `derivar.py`), y a los curados se les añaden a mano las zonas que faltaban (`regiones_extra`, criterio propio y solo hacia más restricción).
+
+Cambian `limitaciones.csv` y `retiradas.csv`: se retiran más ejercicios y algunos planes con limitaciones quedan más cortos. Ejemplo, gimnasio con hombro en «evitar»: de 30 a 35 retirados y de 27 a 32 series por debajo del mínimo. Dos escenarios de `GeneradorAjustesTest` se ajustan porque el plan base cambia (con la rodilla «sin carga axial» ya no entra el peso muerto convencional).
