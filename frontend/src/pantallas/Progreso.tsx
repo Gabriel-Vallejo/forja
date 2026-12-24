@@ -121,13 +121,46 @@ function VolumenSemana() {
   );
 }
 
+const PASOS_DE_RANGO = [
+  ['Registra una marca', 'Sentadilla, banca o peso muerto con barra, dominadas o fondos.'],
+  ['Completa tu perfil', 'Necesitamos sexo y peso corporal para comparar.'],
+  ['Calcula tu rango', 'La estimación usa tablas públicas y el 1RM estimado.'],
+] as const;
+
+function SinRango() {
+  const router = useRouter();
+  const estilos = crearEstilos(useTheme());
+  return (
+    <>
+      <View style={estilos.vacio}>
+        <Texto estilo="seccion" encabezado>Cómo conseguir tu rango</Texto>
+        {PASOS_DE_RANGO.map(([titulo, detalle], i) => (
+          <View key={titulo} style={estilos.paso}>
+            <Texto estilo="dataMini" tono="secundario">{`0${i + 1}`}</Texto>
+            <View style={estilos.flex}>
+              <Texto estilo="texto" peso="700">{titulo}</Texto>
+              <Texto estilo="mini" tono="secundario">{detalle}</Texto>
+            </View>
+          </View>
+        ))}
+      </View>
+      <Boton grande etiqueta="Calcular mi rango" onPress={() => router.push('/calculadora')} />
+      <Boton variante="secundario" etiqueta="Completar mi perfil" onPress={() => router.push('/perfil-datos')} />
+      <View style={estilos.aviso}>
+        <Texto estilo="nota" peso="700">Una estimación no es una predicción de tu progreso.</Texto>
+        <Texto estilo="mini" tono="secundario">Es una comparación con tablas de competición.</Texto>
+      </View>
+    </>
+  );
+}
+
 export function Progreso() {
   const router = useRouter();
   const resumen = useResumenProgreso();
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const [sel, setSel] = useState<Grupo>('pecho');
-  const { global, musculos, faltaPerfil } = useRangos();
+  const { global, musculos, faltaPerfil, cargando } = useRangos();
   const colores = useMemo(() => Object.fromEntries(GRUPOS.map((g) => [g, tema.rango[musculos[g].tipo].base])) as ColoresCuerpo, [tema, musculos]);
   const zonas = useMemo(
     () =>
@@ -147,6 +180,9 @@ export function Progreso() {
   const sinRango = faltaPerfil
     ? 'Completa tu sexo y tu peso en el perfil para compararte'
     : 'Registra sentadilla, banca, peso muerto, dominadas o fondos, o usa la calculadora';
+
+  // Sin ninguna marca comparable: antes del mapa se explica cómo conseguir el primer rango.
+  const sinMarcas = !cargando && !global && GRUPOS.every((g) => musculos[g].ejercicios.length === 0);
 
   return (
     <Pantalla bordes={['top']} hueco="s35" refDesplazable={desplazable}>
@@ -168,6 +204,7 @@ export function Progreso() {
         </View>
         {global ? <Emblema tipo={global.tipo} grado={global.grado} tam={EMBLEMA_GLOBAL} /> : null}
       </Pressable>
+      {sinMarcas ? <SinRango /> : null}
       <View style={estilos.mapa}>
         <Texto estilo="nota" tono="secundario">Toca un músculo · arrastra para girar</Texto>
         <Cuerpo ancho={ANCHO_CUERPO} seleccion={sel} alTocar={setSel} colores={colores} etiqueta="Mapa de rangos por músculo" />
@@ -201,6 +238,9 @@ export function Progreso() {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
+    vacio: { gap: tema.space.s2, padding: tema.space.s4, borderRadius: tema.radius.md, borderWidth: tema.border.fino, borderColor: tema.color.surfaceVariant, backgroundColor: tema.color.surface },
+    paso: { flexDirection: 'row', gap: tema.space.s3 },
+    aviso: { gap: tema.space.s1, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.fino, borderColor: tema.color.primary, backgroundColor: tema.color.primaryContainer },
     flex: { flex: 1, gap: tema.space.s075 },
     global: {
       flexDirection: 'row',

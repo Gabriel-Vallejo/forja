@@ -10,9 +10,9 @@ import { useRangos } from '../rango/consultas';
 import { nombreRango, topDe } from '../rango/rango';
 import { type Theme, useTheme } from '../theme';
 
-const TAM_POR_GRADO: Record<Grado, number> = { 1: 22, 2: 26, 3: 28 };
-const HUECO_EMBLEMA = 32;
-const ALTO_FILA = 30;
+const TAM_POR_GRADO: Record<Grado, number> = { 1: 28, 2: 34, 3: 40 };
+const HUECO_EMBLEMA = 44;
+const ALTO_FILA = 52;
 const GRADOS_DE_ARRIBA_ABAJO: readonly Grado[] = [3, 2, 1];
 
 const ESCALONES: readonly { tipo: TipoRango; grado: Grado }[] = [
@@ -57,7 +57,7 @@ export function Escala() {
               <View style={estilos.emblema}>
                 <Emblema tipo={tipo} grado={grado} tam={tipo === 'forjado' ? TAM_POR_GRADO[3] : TAM_POR_GRADO[grado]} />
               </View>
-              <Texto estilo="nota" peso={yo ? '800' : '700'} color={yo ? tema.color.secondary : undefined} estiloExtra={estilos.flex}>
+              <Texto estilo="body" peso={yo ? '800' : '700'} color={yo ? tema.color.secondary : undefined} estiloExtra={estilos.flex}>
                 {nombre}
               </Texto>
               <Texto estilo="dataMini" color={yo ? tema.color.secondary : tema.color.onSurfaceVariant}>{`Top ${top} %`}</Texto>
