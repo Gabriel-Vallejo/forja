@@ -52,10 +52,12 @@ interface PropsFilaSerie {
   alCancelar?: () => void;
   /** Entreno libre: no hay objetivo que enseñar. */
   sinObjetivo?: boolean;
+  /** Lo que hiciste en esta serie la última vez: «60 kg × 8». */
+  anterior?: string;
 }
 
 /** Fila de registro de serie en edición (docs/design-system.md §5.3). Lo imprescindible arriba; el dolor, a demanda. */
-export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuardar, alCancelar, sinObjetivo = false }: PropsFilaSerie) {
+export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuardar, alCancelar, sinObjetivo = false, anterior }: PropsFilaSerie) {
   const estilos = crearEstilos(useTheme());
   const unidad = useUnidad();
   const [textoInicial] = useState(inicial.pesoKg === undefined ? '' : aTexto(aUnidad(inicial.pesoKg)));
@@ -102,7 +104,10 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
 
   return (
     <View style={estilos.fila} accessibilityLabel={`${objetivo.nombre}, ${titulo}`}>
-      <Texto estilo="seccion" estiloExtra={estilos.titulo}>{titulo}</Texto>
+      <View style={estilos.cabecera}>
+        <Texto estilo="seccion" estiloExtra={estilos.titulo}>{titulo}</Texto>
+        {anterior ? <Texto estilo="dataMini" tono="secundario">{`última vez: ${anterior}`}</Texto> : null}
+      </View>
       <View style={estilos.contadores}>
         <Contador
           etiqueta={corporal ? 'Lastre' : 'Peso'}
@@ -121,7 +126,6 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
         <Contador
           etiqueta="Repeticiones"
           contexto={contexto}
-          pista={sinObjetivo ? undefined : `objetivo ${objetivo.repeticionesMin}-${objetivo.repeticionesMax}`}
           valor={repeticiones}
           alCambiar={setRepeticiones}
           paso={1}
@@ -132,7 +136,7 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
       </View>
       <View accessibilityRole="radiogroup" accessibilityLabel={`RIR, ${contexto}`} style={estilos.dolor}>
         <Texto estilo="etiquetaEstrecha" tono="secundario">
-          {sinObjetivo ? 'RIR · te sobraban' : `RIR · te sobraban · objetivo ${objetivo.rirObjetivo}`}
+          RIR · te sobraban
         </Texto>
         <View style={estilos.rir}>
           {NIVELES_RIR.map((n) => (
@@ -148,30 +152,17 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
           ))}
         </View>
       </View>
-      <View style={estilos.secundarias}>
-        <FichaOpcion discreta etiqueta="Calentamiento" rol="checkbox" marcada={calentamiento} alPulsar={() => setCalentamiento((c) => !c)} />
-        <FichaOpcion
-          discreta
-          etiqueta="¿Te ha dolido?"
-          rol="checkbox"
-          marcada={conDolor}
-          alPulsar={() => {
-            setConDolor((c) => !c);
-            setDolor(undefined);
-          }}
-        />
-        <FichaOpcion
-          discreta
-          etiqueta="RPE"
-          etiquetaAccesible="Anotar RPE"
-          rol="checkbox"
-          marcada={conRpe}
-          alPulsar={() => {
-            setConRpe((c) => !c);
-            setRpe(undefined);
-          }}
-        />
-      </View>
+      {/* El dolor va donde la referencia; calentamiento y RPE, que no salen en ella, debajo. */}
+      <FichaOpcion
+        discontinua
+        etiqueta={conDolor && dolor !== undefined ? `Dolor: ${dolor}` : 'Dolor: sin marcar'}
+        rol="checkbox"
+        marcada={conDolor}
+        alPulsar={() => {
+          setConDolor((c) => !c);
+          setDolor(undefined);
+        }}
+      />
       {calentamiento ? <Texto estilo="nota" tono="secundario">El calentamiento no cuenta para el volumen ni para subir la carga.</Texto> : null}
       {conDolor ? (
         <View accessibilityRole="radiogroup" accessibilityLabel={`Dolor de 0 a 10, ${contexto}`} style={estilos.dolor}>
@@ -207,6 +198,20 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
           </View>
         </View>
       ) : null}
+      <View style={estilos.secundarias}>
+        <FichaOpcion discreta etiqueta="Calentamiento" rol="checkbox" marcada={calentamiento} alPulsar={() => setCalentamiento((c) => !c)} />
+        <FichaOpcion
+          discreta
+          etiqueta="RPE"
+          etiquetaAccesible="Anotar RPE"
+          rol="checkbox"
+          marcada={conRpe}
+          alPulsar={() => {
+            setConRpe((c) => !c);
+            setRpe(undefined);
+          }}
+        />
+      </View>
       {enLaFila ? <BotonGuardarSerie {...boton} /> : null}
       {alCancelar ? <Boton variante="texto" etiqueta="Cancelar" onPress={alCancelar} /> : null}
     </View>
@@ -223,6 +228,7 @@ function crearEstilos(tema: Theme) {
       borderColor: tema.color.primary,
       backgroundColor: tema.color.surface,
     },
+    cabecera: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: tema.space.s2 },
     titulo: { textTransform: 'uppercase' },
     contadores: { gap: tema.space.s2 },
     opciones: opcionesFila(tema),

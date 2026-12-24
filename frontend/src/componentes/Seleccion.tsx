@@ -28,10 +28,12 @@ interface PropsFichaOpcion {
   etiquetaAccesible?: string;
   /** Opción de segundo plano: sin caja y en letra pequeña, con el mismo objetivo táctil. */
   discreta?: boolean;
+  /** Borde discontinuo: algo que todavía no has marcado. */
+  discontinua?: boolean;
 }
 
 /** Ficha pulsable de una opción: objetivo táctil mínimo del tema y estado con borde y peso, no solo con color. */
-export function FichaOpcion({ etiqueta, rol, marcada, alPulsar, etiquetaAccesible = etiqueta, discreta = false }: PropsFichaOpcion) {
+export function FichaOpcion({ etiqueta, rol, marcada, alPulsar, etiquetaAccesible = etiqueta, discreta = false, discontinua = false }: PropsFichaOpcion) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   return (
@@ -40,7 +42,7 @@ export function FichaOpcion({ etiqueta, rol, marcada, alPulsar, etiquetaAccesibl
       accessibilityLabel={etiquetaAccesible}
       accessibilityState={{ selected: marcada, checked: marcada }}
       onPress={alPulsar}
-      style={[estilos.opcion, discreta && estilos.discreta, marcada && estilos.elegida]}
+      style={[estilos.opcion, discreta && estilos.discreta, discontinua && !marcada && estilos.discontinua, marcada && estilos.elegida]}
     >
       <Texto
         estilo={discreta ? 'mini' : 'texto'}
@@ -104,6 +106,7 @@ function crearEstilos(tema: Theme) {
       backgroundColor: tema.color.surface,
     },
     discreta: { borderColor: 'transparent', backgroundColor: 'transparent', paddingHorizontal: tema.space.s2 },
+    discontinua: { borderStyle: 'dashed' },
     elegida: { borderColor: tema.color.primary, backgroundColor: tema.color.primaryContainer },
   });
 }

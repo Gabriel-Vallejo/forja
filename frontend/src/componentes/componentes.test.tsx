@@ -132,7 +132,7 @@ describe('TabBar', () => {
     await render(<TabBar activo="progreso" alElegir={alElegir} />);
 
     const pestanas = screen.getAllByRole('tab');
-    expect(pestanas.map((p) => p.props.accessibilityLabel)).toEqual(['Hoy', 'Entreno', 'Ajustar', 'Progreso', 'Perfil']);
+    expect(pestanas.map((p) => p.props.accessibilityLabel)).toEqual(['Hoy', 'Entreno', 'Forja', 'Progreso', 'Perfil']);
     expect(screen.getByRole('tab', { name: 'Progreso' })).toBeSelected();
     await fireEvent.press(screen.getByRole('tab', { name: 'Perfil' }));
 

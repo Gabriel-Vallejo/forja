@@ -5,12 +5,14 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { PlanActual, Razon } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
+import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { Boton } from '../componentes/Boton';
 import { BotonIcono } from '../componentes/BotonIcono';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { NOMBRE_GRUPO } from '../componentes/cuerpoTrazados';
 import { Emblema } from '../componentes/Emblema';
 import { FiguraSesion } from '../componentes/FiguraSesion';
+import { Icono } from '../componentes/Icono';
 import { InsigniaNivel } from '../componentes/InsigniaNivel';
 import { Pantalla } from '../componentes/Pantalla';
 import { Segmentado } from '../componentes/Segmentado';
@@ -34,7 +36,10 @@ import { type Theme, useTheme } from '../theme';
 import { ConPlan } from './ConPlan';
 
 const ANCHO_DIBUJO = 200;
-const ANCHO_CUERPO = 92;
+const ANCHO_CUERPO = 112;
+/** La figura se corta por la cintura: asoma el torso, como en la referencia. */
+const ALTO_TORSO = 112;
+const CHEVRON = 18;
 const ANCHO_MUSCULO = 88;
 
 const PESTANAS = ['Por qué', 'Cómo se hace', 'Historial'] as const;
@@ -87,18 +92,20 @@ function RangoDelEjercicio({ nombre }: { nombre: string }) {
   const tipo = tipoEmblema(marca.tipo);
   const color = tema.rango[tipo];
   const titulo = `${nombreRango(marca.tipo, marca.grado).toUpperCase()} en este ejercicio`;
+  const detalle = `Mejor serie ${marca.serie}${marca.top === undefined ? '' : ` · top ${marca.top} %`}`;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${titulo}. Mejor serie ${marca.serie}`}
+      accessibilityLabel={`${titulo}. ${detalle}`}
       onPress={() => router.navigate('/progreso')}
       style={[estilos.rango, { backgroundColor: color.fondo, borderColor: color.borde }]}
     >
       <Emblema tipo={tipo} grado={marca.grado} />
       <View style={estilos.fuente}>
         <Texto peso="700" color={color.texto}>{titulo}</Texto>
-        <Texto estilo="dataMini" tono="secundario">{`Mejor serie ${marca.serie}`}</Texto>
+        <Texto estilo="dataMini" tono="secundario">{detalle}</Texto>
       </View>
+      <Icono nombre="chevron" tam={CHEVRON} color={color.texto} />
     </Pressable>
   );
 }
@@ -143,7 +150,9 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
           <Texto estilo="ejercicio" encabezado>{e.nombre.toUpperCase()}</Texto>
           <Texto estilo="dataMini" tono="secundario">{prescripcion(e, cargas.get(e.idExterno))}</Texto>
         </View>
-        <FiguraSesion musculos={e.musculos} ancho={ANCHO_CUERPO} />
+        <View style={estilos.torso}>
+          <FiguraSesion musculos={e.musculos} ancho={ANCHO_CUERPO} />
+        </View>
       </View>
       <RangoDelEjercicio nombre={e.nombre} />
       {dolor ? (
@@ -229,14 +238,17 @@ function PorQue({ plan, dia, idExterno }: PropsEjercicio & { plan: string }) {
   const consulta = usePorQue(plan, dia, idExterno);
   return (
     <View style={estilos.tarjeta} accessibilityLabel="Por qué este ejercicio">
-      <Texto estilo="etiquetaEstrecha" tono="secundario">Por qué está</Texto>
+      <View style={estilos.cabecera}>
+        <Texto estilo="etiquetaEstrecha" tono="secundario">Por qué está</Texto>
+        {consulta.data?.[0] ? <NivelDe razon={consulta.data[0]} /> : null}
+      </View>
       <ConConsulta consulta={consulta} cargando="Buscando por qué…">
         {(razones) =>
           razones.length === 0 ? (
             <Texto tono="secundario">No hay razones guardadas para este ejercicio.</Texto>
           ) : (
             <>
-              {razones.map((r) => <FilaRazon key={`${r.codigo}-${r.texto}`} razon={r} />)}
+              {razones.map((r, i) => <FilaRazon key={`${r.codigo}-${r.texto}`} razon={r} principal={i === 0} />)}
               {EXPLICACION_DISPONIBLE ? <Explicacion dia={dia} idExterno={idExterno} razones={razones} /> : null}
             </>
           )
@@ -249,15 +261,22 @@ function PorQue({ plan, dia, idExterno }: PropsEjercicio & { plan: string }) {
 // Sin navegador no hay nada que hacer: la cita sigue a la vista para buscarla a mano.
 const abrir = (url: string) => void Linking.openURL(url).catch(() => undefined);
 
-function FilaRazon({ razon }: { razon: Razon }) {
+/** El nivel de una razón; si cita un artículo, lo abre. */
+function NivelDe({ razon }: { razon: Razon }) {
+  const articulo = trozosFuente(razon.fuente).find((t) => t.url)?.url;
+  return <InsigniaNivel nivel={razon.nivel} alTocar={articulo ? () => abrir(articulo) : undefined} />;
+}
+
+/** La primera razón lleva su nivel en la cabecera de la tarjeta. */
+function FilaRazon({ razon, principal }: { razon: Razon; principal: boolean }) {
   const estilos = crearEstilos(useTheme());
   const trozos = trozosFuente(razon.fuente);
-  const articulo = trozos.find((t) => t.url)?.url;
   return (
     <View style={estilos.razon}>
       <Texto estilo="texto">{razon.texto}</Texto>
       <View style={estilos.pie}>
         <Texto estilo="mini" tono="secundario" estiloExtra={estilos.fuente}>
+          {'Fuente: '}
           {trozos.map(({ texto, url }) =>
             url ? (
               <Text key={texto} style={estilos.enlace} accessibilityRole="link" onPress={() => abrir(url)}>
@@ -268,7 +287,7 @@ function FilaRazon({ razon }: { razon: Razon }) {
             ),
           )}
         </Texto>
-        <InsigniaNivel nivel={razon.nivel} alTocar={articulo ? () => abrir(articulo) : undefined} />
+        {principal ? null : <NivelDe razon={razon} />}
       </View>
     </View>
   );
@@ -284,6 +303,8 @@ export function Ejercicio({ dia, idExterno }: PropsEjercicio) {
   return (
     <Pantalla
       hueco="s3"
+      bordes={['top', 'left', 'right']}
+      barra={<BarraDeVuelta activo="entreno" />}
       pie={
         esta ? (
           <View style={estilos.acciones}>
@@ -319,6 +340,7 @@ function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     encabezado: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     contrapeso: { width: tema.hit.icono },
+    torso: { height: ALTO_TORSO, overflow: 'hidden' },
     ficha: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, padding: tema.space.s4, borderRadius: tema.radius.hoja },
     fichaTextos: { flex: 1, gap: tema.space.s2 },
     rango: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, padding: tema.space.s35, borderWidth: tema.border.fino, borderRadius: tema.radius.md },

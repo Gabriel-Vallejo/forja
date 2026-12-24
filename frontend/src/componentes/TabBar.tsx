@@ -10,7 +10,7 @@ export type IdPestana = 'hoy' | 'entreno' | 'ajustar' | 'progreso' | 'perfil';
 export const PESTANAS: readonly { id: IdPestana; etiqueta: string }[] = [
   { id: 'hoy', etiqueta: 'Hoy' },
   { id: 'entreno', etiqueta: 'Entreno' },
-  { id: 'ajustar', etiqueta: 'Ajustar' },
+  { id: 'ajustar', etiqueta: 'Forja' },
   { id: 'progreso', etiqueta: 'Progreso' },
   { id: 'perfil', etiqueta: 'Perfil' },
 ];

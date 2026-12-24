@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Vibration, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -18,7 +18,7 @@ import type { SerieLocal, SesionLocal } from '../registro/almacen';
 import { useAjustesApp } from '../plan/ajustesApp';
 import { DESCANSO_MS, type Descanso, formatoDescanso, type MemoriaDescanso, useDescanso } from '../registro/descanso';
 import { ErrorRegistro, mensajeDeRegistro, type Outbox } from '../registro/outbox';
-import { useUltimaVez } from '../progreso/ultimaVez';
+import { type UltimaVez, useUltimaVez } from '../progreso/ultimaVez';
 import { useCargasSiguientes, useSincronizacion } from '../registro/sincronizacion';
 import { formatoPeso, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
@@ -44,9 +44,6 @@ export function resumenSerie(s: SerieLocal): string {
   const dolor = s.dolor === null || s.dolor === undefined ? '' : ` · dolor ${s.dolor}`;
   return `${peso} × ${s.repeticiones}${rir}${rpe}${dolor}`;
 }
-
-const pesoObjetivo = (e: ObjetivoEjercicio, pesoKg: number | undefined) =>
-  pesoCorporal(e) ? 'tu peso' : pesoKg === undefined ? 'elige carga' : formatoPeso(pesoKg);
 
 /** Lo que se precarga en la fila: la última serie de ese ejercicio o, si no hay, el objetivo del plan. */
 function valoresIniciales(e: ObjetivoEjercicio, hechas: readonly SerieLocal[], carga: number | undefined): ValoresIniciales {
@@ -136,17 +133,21 @@ interface PropsBloque {
   alDeshacer: (serie: string) => void;
   /** Entreno libre: sin prescripción ni objetivos. */
   libre?: boolean;
-  /** «Última vez (18 dic.): …», si se sabe. */
-  anterior?: string;
+  /** Las series de la última vez, si se saben. */
+  anterior?: UltimaVez;
+  /** El descanso en marcha, que va entre las series hechas y la siguiente. */
+  descanso?: ReactNode;
 }
 
 export function BloqueEjercicio(props: PropsBloque) {
-  const { e, carga, hechas, activo, porAnular, alActivar, alGuardar, alPedirAnular, alAnular, recien, alDeshacer, libre = false, anterior } = props;
+  const { e, carga, hechas, activo, porAnular, alActivar, alGuardar, alPedirAnular, alAnular, recien, alDeshacer, libre = false, anterior, descanso } = props;
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const [anulando, setAnulando] = useState(false);
   useUnidad();
   const [errorAnular, setErrorAnular] = useState<string>();
+  // La serie hecha que se ha tocado: enseña «Corregir» y «Anular».
+  const [abierta, setAbierta] = useState<string | null>(null);
   const trabajo = hechas.filter((s) => !s.calentamiento).length;
   const esActivo = activo?.ejercicio === e.idExterno;
   const nuevaActiva = esActivo && !activo?.corrige;
@@ -159,7 +160,7 @@ export function BloqueEjercicio(props: PropsBloque) {
       <View style={estilos.nombre}>
         <Texto estilo="ejercicio" encabezado estiloExtra={estilos.mayusculas}>{e.nombre}</Texto>
         {libre ? null : <Texto estilo="data" tono="secundario">{`Objetivo ${prescripcion(e, carga)}`}</Texto>}
-        {anterior ? <Texto estilo="nota" tono="secundario">{anterior}</Texto> : null}
+        {libre && anterior ? <Texto estilo="nota" tono="secundario">{anterior.texto}</Texto> : null}
       </View>
       {hechas.map((s) => {
         const titulo = s.calentamiento ? 'Calentamiento' : `Serie ${++numero}`;
@@ -178,29 +179,24 @@ export function BloqueEjercicio(props: PropsBloque) {
           );
         }
         const contexto = `${titulo.toLowerCase()} de ${e.nombre}`;
+        const conAcciones = abierta === s.uuid || porAnular === s.uuid;
         return (
           <View key={s.uuid} style={estilos.hecha}>
-            <View style={estilos.hechaDatos} accessible accessibilityLabel={`${titulo} hecha: ${resumenSerie(s)}`}>
-              <View style={estilos.marca}>
+            <View style={estilos.filaHecha}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${titulo} hecha: ${resumenSerie(s)}`}
+                accessibilityHint="Enseña las opciones de corregir o anular"
+                accessibilityState={{ expanded: conAcciones }}
+                onPress={() => setAbierta(conAcciones ? null : s.uuid)}
+                style={estilos.hechaDatos}
+              >
                 <Icono nombre="check" tam={ICONO_HECHA} color={tema.color.success} />
-                <Texto estilo="texto">{titulo}</Texto>
-              </View>
-              <Texto estilo="dataMedio">{resumenSerie(s)}</Texto>
-            </View>
-            <View style={estilos.acciones}>
-              <Boton variante="texto" etiqueta="Corregir" etiquetaAccesible={`Corregir ${contexto}`} onPress={() => alActivar({ ejercicio: e.idExterno, corrige: s })} />
-              <Boton
-                variante="texto"
-                etiqueta="Anular"
-                etiquetaAccesible={`Anular ${contexto}`}
-                onPress={() => {
-                  setErrorAnular(undefined);
-                  alPedirAnular(s.uuid);
-                }}
-              />
-              {/* Al final: cuando se va a los 5 s no desplaza «Corregir» ni «Anular» bajo el dedo. */}
+                <Texto estilo="texto" estiloExtra={estilos.rotuloHecha}>{titulo}</Texto>
+                <Texto estilo="dataMedio">{resumenSerie(s)}</Texto>
+              </Pressable>
               {recien === s.uuid ? (
-                <Boton variante="secundario" etiqueta="Deshacer" etiquetaAccesible={`Deshacer ${contexto}`} onPress={() => {
+                <Boton variante="texto" etiqueta="Deshacer" etiquetaAccesible={`Deshacer ${contexto}`} onPress={() => {
                     alDeshacer(s.uuid);
                     // Si falla, se abre la confirmación de anular con el error para reintentar.
                     alAnular(s).catch((err: unknown) => {
@@ -211,6 +207,20 @@ export function BloqueEjercicio(props: PropsBloque) {
                 />
               ) : null}
             </View>
+            {conAcciones ? (
+              <View style={estilos.acciones}>
+                <Boton variante="texto" etiqueta="Corregir" etiquetaAccesible={`Corregir ${contexto}`} onPress={() => alActivar({ ejercicio: e.idExterno, corrige: s })} />
+                <Boton
+                  variante="texto"
+                  etiqueta="Anular"
+                  etiquetaAccesible={`Anular ${contexto}`}
+                  onPress={() => {
+                    setErrorAnular(undefined);
+                    alPedirAnular(s.uuid);
+                  }}
+                />
+              </View>
+            ) : null}
             {porAnular === s.uuid ? (
               <Confirmacion
                 mensaje={`¿Anular la ${contexto}? Dejará de contar; queda registrado que la anulaste.`}
@@ -230,13 +240,16 @@ export function BloqueEjercicio(props: PropsBloque) {
           </View>
         );
       })}
-      {Array.from({ length: pendientes }, (_, i) => {
+      {descanso}
+      {/* En el plan solo se ve la serie que toca; en el entreno libre las pendientes se tocan para registrarlas. */}
+      {Array.from({ length: libre || nuevaActiva ? pendientes : 0 }, (_, i) => {
         const titulo = `Serie ${trabajo + i + 1}`;
         if (i === 0 && nuevaActiva) {
           return (
-            <FilaSerie sinObjetivo={libre} key={`nueva-${hechas.length}`} objetivo={e} titulo={titulo} inicial={iniciales} etiquetaGuardar="Guardar serie" alGuardar={(v) => alGuardar(e, v)} />
+            <FilaSerie sinObjetivo={libre} anterior={anterior?.series[trabajo] ?? anterior?.series.at(-1)} key={`nueva-${hechas.length}`} objetivo={e} titulo={titulo} inicial={iniciales} etiquetaGuardar="Guardar serie" alGuardar={(v) => alGuardar(e, v)} />
           );
         }
+        if (!libre) return null;
         return (
           <Pressable
             key={titulo}
@@ -246,9 +259,6 @@ export function BloqueEjercicio(props: PropsBloque) {
             style={({ pressed }) => [estilos.pendiente, pressed && estilos.pulsada]}
           >
             <Texto estilo="etiquetaEstrecha" tono="secundario">{titulo}</Texto>
-            {libre ? null : (
-              <Texto estilo="dataMedio" tono="secundario">{`${pesoObjetivo(e, iniciales.pesoKg)} × ${e.repeticionesMin}-${e.repeticionesMax} · RIR ${e.rirObjetivo}`}</Texto>
-            )}
           </Pressable>
         );
       })}
@@ -332,9 +342,11 @@ interface PropsSesionDelDia {
   alDolorAlto: (serie: string) => void;
   /** Cuándo empezó la sesión, para el reloj de la cabecera. */
   alSaberInicio: (realizadaEn: string) => void;
+  /** El panel del descanso en marcha. */
+  descanso: ReactNode;
 }
 
-function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirmar, pausada, alDolorAlto, alSaberInicio }: PropsSesionDelDia) {
+function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirmar, pausada, alDolorAlto, alSaberInicio, descanso }: PropsSesionDelDia) {
   const router = useRouter();
   const tema = useTheme();
   const estilos = crearEstilos(tema);
@@ -495,6 +507,7 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
             alAnular={anular}
             recien={recien}
             alDeshacer={deshacer}
+            descanso={descanso}
           />
           <View style={estilos.navegacion}>
             <View style={estilos.boton}>
@@ -631,7 +644,8 @@ export function useDescansoDeSesion(): Descanso {
 /** Sesión en curso del día de hoy (RF-21 a RF-25): registro de series sin conexión. */
 export function SesionEntreno() {
   const router = useRouter();
-  const estilos = crearEstilos(useTheme());
+  const tema = useTheme();
+  const estilos = crearEstilos(tema);
   const descanso = useDescansoDeSesion();
   const { restanteMs } = descanso;
   const [confirmando, setConfirmando] = useState(false);
@@ -640,10 +654,9 @@ export function SesionEntreno() {
   const [botonSerie, setBotonSerie] = useState<BotonSerie | null>(null);
   const [inicio, setInicio] = useState<string | null>(null);
   const pie =
-    dolorAlto !== null || restanteMs !== null || botonSerie !== null ? (
+    dolorAlto !== null || botonSerie !== null ? (
       <>
         {dolorAlto !== null ? <AvisoDolorAlto alCerrar={() => setDolorAlto(null)} /> : null}
-        {restanteMs === null ? null : <PanelDescanso descanso={descanso} restanteMs={restanteMs} />}
         {botonSerie === null ? null : <BotonGuardarSerie {...botonSerie} />}
       </>
     ) : undefined;
@@ -653,6 +666,7 @@ export function SesionEntreno() {
         <BotonIcono icono="cerrar" etiqueta="Salir de la sesión" onPress={() => router.back()} />
         <Cronometro desde={inicio} />
         <View style={estilos.enMovil}>
+          <Icono nombre="nube" tam={ICONO_HECHA} color={tema.color.onSurfaceVariant} />
           <Texto estilo="mini">En el móvil</Texto>
         </View>
       </View>
@@ -666,6 +680,7 @@ export function SesionEntreno() {
                 pausada={dolorAlto !== null}
                 alDolorAlto={setDolorAlto}
                 alSaberInicio={setInicio}
+                descanso={restanteMs === null ? null : <PanelDescanso descanso={descanso} restanteMs={restanteMs} />}
               />}</ConPlanParaEntrenar>}
       </ConOutbox>
       </PieDeSerie.Provider>
@@ -677,12 +692,14 @@ function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     cabecera: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     titulo: { flex: 1 },
-    enMovil: { paddingHorizontal: tema.space.s2, paddingVertical: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surface },
+    enMovil: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s1, paddingHorizontal: tema.space.s2, paddingVertical: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surface },
     mayusculas: { textTransform: 'uppercase' },
     nombre: { gap: tema.space.s15 },
     bloque: { gap: tema.space.s2 },
-    hecha: { gap: tema.space.s1, paddingHorizontal: tema.space.s3, paddingVertical: tema.space.s2, borderRadius: tema.radius.sm, backgroundColor: tema.color.surface },
-    hechaDatos: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
+    hecha: { gap: tema.space.s1, paddingHorizontal: tema.space.s3, borderRadius: tema.radius.sm, backgroundColor: tema.color.surface },
+    filaHecha: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
+    hechaDatos: { flex: 1, minHeight: tema.hit.min, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tema.space.s2 },
+    rotuloHecha: { flex: 1 },
     marca: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s1 },
     acciones: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
     pendiente: { minHeight: tema.hit.min, justifyContent: 'center', gap: tema.space.s05, paddingHorizontal: tema.space.s25, borderRadius: tema.radius.sm },
@@ -695,7 +712,7 @@ function crearEstilos(tema: Theme) {
     barraActual: { backgroundColor: tema.color.primary },
     navegacion: { flexDirection: 'row', gap: tema.space.s2 },
     boton: { flex: 1 },
-    descanso: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2, paddingTop: tema.space.s2, borderTopWidth: tema.border.fino, borderTopColor: tema.color.outline },
+    descanso: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2, padding: tema.space.s25, borderRadius: tema.radius.sm, backgroundColor: tema.color.surface },
     reloj: { flex: 1 },
     // §5.5: borde completo de 2 px en `error`, nunca solo color (va con icono y la palabra «Aviso»).
     alerta: { gap: tema.space.s2, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.foco, borderColor: tema.color.error, backgroundColor: tema.color.surfaceHigh },

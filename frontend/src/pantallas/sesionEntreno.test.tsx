@@ -155,7 +155,7 @@ describe('Sesión en curso', () => {
     const almacen = await abrir();
 
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Calentamiento' }));
-    await fireEvent.press(screen.getByRole('checkbox', { name: '¿Te ha dolido?' }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Dolor: sin marcar' }));
     await fireEvent.press(screen.getByRole('radio', { name: '3' }));
     await guardar();
 
@@ -212,7 +212,8 @@ describe('Sesión en curso', () => {
   test('corregir una serie añade una versión nueva y la lista enseña la última', async () => {
     const almacen = await abrir();
     await guardar();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Corregir serie 1 de Press de banca' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Serie 1 hecha:/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Corregir serie 1 de Press de banca' }));
 
     await fireEvent.changeText(screen.getByLabelText('Repeticiones, Press de banca, serie 1 (corrección)'), '7');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar corrección, Press de banca, serie 1 (corrección)' }));
@@ -227,7 +228,8 @@ describe('Sesión en curso', () => {
   test('anular una serie pide confirmación y la quita de la lista sin borrar nada', async () => {
     const almacen = await abrir();
     await guardar();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Anular serie 1 de Press de banca' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Serie 1 hecha:/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Anular serie 1 de Press de banca' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
     expect(screen.getByText('80 kg × 10 · RIR 2')).toBeOnTheScreen();
 
@@ -278,7 +280,7 @@ describe('Sesión en curso', () => {
   test('con dolor 7 o más avisa antes de guardar y, al guardar, para el registro hasta pulsar «Entendido»', async () => {
     await abrir();
 
-    await fireEvent.press(screen.getByRole('checkbox', { name: '¿Te ha dolido?' }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Dolor: sin marcar' }));
     await fireEvent.press(screen.getByRole('radio', { name: '6' }));
     expect(screen.queryByText(/Dolor alto/)).toBeNull();
     await fireEvent.press(screen.getByRole('radio', { name: '8' }));
@@ -296,7 +298,7 @@ describe('Sesión en curso', () => {
 
   test('deshacer la serie que provocó el aviso de dolor alto también lo cierra', async () => {
     await abrir();
-    await fireEvent.press(screen.getByRole('checkbox', { name: '¿Te ha dolido?' }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Dolor: sin marcar' }));
     await fireEvent.press(screen.getByRole('radio', { name: '8' }));
     await guardar();
     expect(await screen.findByText('Para y consulta')).toBeOnTheScreen();
@@ -416,7 +418,7 @@ describe('Sesión sin conexión con el plan guardado', () => {
     primera.dias[0]!.ejercicios[0] = { ...primera.dias[0]!.ejercicios[0]!, cargaKg: undefined };
     await abrir(crearAlmacenMemoria(), conPlan({ planActual: jest.fn().mockResolvedValue(primera) }));
 
-    expect(screen.getAllByText('elige carga × 6-10 · RIR 2')).toHaveLength(3);
+    expect(screen.getByText(/^Objetivo 4 × 6-10 · RIR 2/)).not.toHaveTextContent(/ 0 kg/);
     expect(screen.queryByText(/^0 kg/)).toBeNull();
     const peso = screen.getByLabelText(`Peso, ${PRESS}`);
     expect(peso.props.value).toBe('');

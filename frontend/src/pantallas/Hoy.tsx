@@ -11,7 +11,7 @@ import { Pantalla } from '../componentes/Pantalla';
 import { estiloTarjeta, Tarjeta } from '../componentes/Tarjeta';
 import { TarjetaSesion } from '../componentes/TarjetaSesion';
 import { Texto } from '../componentes/Texto';
-import { useDiasHechos } from '../progreso/historial';
+import { useDiasDeSemanaHechos } from '../progreso/historial';
 import { useResumenProgreso } from '../progreso/resumen';
 import { gruposPrincipales, musculosDelDia } from '../plan/musculos';
 import { diaDeLaSemana, diasDesdeHoy, seriesDe } from '../plan/plan';
@@ -26,7 +26,7 @@ const CHEVRON = 18;
 const ASOMA = 32;
 
 const OTRAS_FORMAS = [
-  { icono: 'plantillas', titulo: 'Plantillas', detalle: 'Repartos ya montados con tu material', ruta: '/plantillas' },
+  { icono: 'plantillas', titulo: 'Plantillas', detalle: 'Full body, torso-pierna, empuje-tracción-pierna', ruta: '/plantillas' },
   { icono: 'ajustar', titulo: 'Sesión exprés de 30 min', detalle: 'Forja la arma con tus días y tu material', ruta: '/entreno-libre' },
   { icono: 'mas', titulo: 'Entreno libre', detalle: 'Añade ejercicios sobre la marcha', ruta: '/entreno-libre' },
 ] as const;
@@ -91,7 +91,7 @@ function Semana({ plan }: { plan: PlanActual }) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const enCurso = useHaySesionEnCurso();
-  const hechos = useDiasHechos(plan.uuid);
+  const hechos = useDiasDeSemanaHechos(plan.uuid);
   const { width } = useWindowDimensions();
   const ancho = width - tema.space.s4 * 2 - ASOMA;
   const dias = diasDesdeHoy(plan);
@@ -111,7 +111,7 @@ function Semana({ plan }: { plan: PlanActual }) {
           <TarjetaSesion
             key={d.dia}
             ancho={ancho}
-            insignia={esHoy ? `Hoy · ${diaDeLaSemana(new Date())}` : 'Después'}
+            insignia={esHoy ? `Hoy · ${diaDeLaSemana(new Date())}` : hecho ? `Hecho · ${hechos.get(d.dia)}` : 'Después'}
             etiqueta={`Día ${d.dia} de ${plan.dias.length}`}
             titulo={d.nombre}
             datos={datosDe(d)}
@@ -150,7 +150,7 @@ export function Hoy() {
   const estilos = crearEstilos(tema);
 
   return (
-    <Pantalla bordes={['top']} hueco="s4">
+    <Pantalla bordes={['top']} hueco="s25">
       <Cabecera racha={resumen.data?.semanasDeRacha} alPulsarRacha={() => router.push('/racha')} />
       <View style={estilos.titulo}>
         <Texto estilo="pantalla" encabezado>Tu semana</Texto>
@@ -183,7 +183,7 @@ export function Hoy() {
               </View>
               <View style={estilos.textos}>
                 <Texto peso="700">{f.titulo}</Texto>
-                <Texto estilo="nota" tono="secundario">{f.detalle}</Texto>
+                <Texto estilo="mini" tono="secundario">{f.detalle}</Texto>
               </View>
               <Icono nombre="chevron" tam={CHEVRON} color={tema.color.onSurfaceVariant} />
             </Pressable>

@@ -1389,6 +1389,8 @@ export interface components {
             retirados: string[];
             /** Format: uuid */
             uuid: string;
+            /** Format: int32 */
+            version: number;
         };
         PlanGenerado: {
             alternativas?: components["schemas"]["Alternativa"][];

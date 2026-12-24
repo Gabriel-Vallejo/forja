@@ -21,6 +21,28 @@ export function diasHechosEstaSemana(sesiones: readonly Sesion[], plan: string, 
   );
 }
 
+const ABREVIATURAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+
+/** Qué día de la semana hiciste cada día del plan, contando desde el lunes (el último, si repetiste). */
+export function diasDeSemanaHechos(sesiones: readonly Sesion[], plan: string, ahora: Date): Map<number, string> {
+  const desde = lunesDe(ahora).getTime();
+  const hechas = sesiones
+    .filter((s) => s.diaPlan !== null && s.planVersion === plan && Date.parse(s.realizadaEn) >= desde)
+    .sort((a, b) => a.realizadaEn.localeCompare(b.realizadaEn));
+  return new Map(hechas.map((s) => [s.diaPlan as number, ABREVIATURAS[new Date(s.realizadaEn).getDay()] ?? '']));
+}
+
+export function useDiasDeSemanaHechos(plan: string): Map<number, string> {
+  const { data } = useUltimasSesiones();
+  return diasDeSemanaHechos(data ?? [], plan, new Date());
+}
+
+/** «Semana 2»: en qué semana (de lunes a domingo) va el plan desde que se generó. */
+export function semanaDelPlan(creadoEn: string, ahora: Date): number {
+  const dias = (lunesDe(ahora).getTime() - lunesDe(new Date(creadoEn)).getTime()) / (24 * 60 * 60 * 1000);
+  return Math.max(0, Math.round(dias / DIAS_SEMANA)) + 1;
+}
+
 export interface PuntoE1rm {
   fecha: string;
   kg: number;

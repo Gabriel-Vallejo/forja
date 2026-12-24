@@ -72,6 +72,9 @@ class PlanActualApiTest extends SoporteSesiones {
 
 		assertThat(plan.get("diaDeHoy").asInt()).isEqualTo(1);
 		assertThat(ejercicios(plan)).allSatisfy(ej -> assertThat(ej.get("primeraSesion").asBoolean()).isTrue());
+		assertThat(plan.get("version").asInt()).isEqualTo(1);
+		generarPlan(cliente);
+		assertThat(planActual(cliente).get("version").asInt()).isEqualTo(2);
 	}
 
 	@Test

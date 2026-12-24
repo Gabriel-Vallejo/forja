@@ -84,6 +84,8 @@ export const esquemaPlanActual = z.object({
   uuid: z.uuid(),
   creadoEn: z.iso.datetime(),
   estado: z.string(),
+  /** Cuántos planes lleva la cuenta; los servidores anteriores no lo mandan. */
+  version: z.number().int().optional(),
   diaDeHoy: z.number().int().positive(),
   dias: z.array(
     z.object({

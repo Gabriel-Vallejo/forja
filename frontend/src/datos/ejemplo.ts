@@ -31,6 +31,8 @@ export const NIVELES_DE_ARRIBA_ABAJO: readonly Nivel[] = [
 ];
 
 export interface MarcaEjercicio {
+  /** «top 35 %» frente a las tablas; sin estándar no hay. */
+  top?: number;
   nombre: string;
   serie: string;
   tipo: RangoMusculo;

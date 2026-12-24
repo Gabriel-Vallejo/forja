@@ -1488,9 +1488,13 @@
           "uuid" : {
             "format" : "uuid",
             "type" : "string"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
           }
         },
-        "required" : [ "creadoEn", "diaDeHoy", "dias", "estado", "notas", "retirados", "uuid" ],
+        "required" : [ "creadoEn", "diaDeHoy", "dias", "estado", "notas", "retirados", "uuid", "version" ],
         "type" : "object"
       },
       "PlanGenerado" : {

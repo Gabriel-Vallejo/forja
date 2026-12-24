@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import type { DolorRepetido, PlanActual } from '../api/esquemas';
+import type { DolorRepetido, ObjetivoEjercicio, PlanActual } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { FilaEjercicio } from '../componentes/FilaEjercicio';
@@ -15,14 +15,14 @@ import {
   AVISO_PRIMERA_SESION,
   calidadPlan,
   numeroDeOrden,
-  fechaCorta,
   hayPrimeraSesion,
   prescripcion,
   seriesDe,
 } from '../plan/plan';
 import { esMaterialCompleto, resumenDiasYMinutos, usePerfilEntreno } from '../plan/ajustes';
 import { AjustarPlan } from '../plan/AjustarPlan';
-import { useDiasHechos } from '../progreso/historial';
+import { semanaDelPlan, useDiasDeSemanaHechos } from '../progreso/historial';
+import { usePorQue } from '../plan/porQue';
 import { CambiosPlan } from '../plan/CambiosPlan';
 import { textoDolorRepetido, useDolorRepetido } from '../plan/dolorRepetido';
 import { RegenerarPlan } from '../plan/RegenerarPlan';
@@ -37,19 +37,36 @@ const ANCHO_DIA = 104;
 /** Lo que ocupa el porqué en la fila; entero se lee en la ficha. */
 const LINEAS_NOTA = 2;
 
+/** La fila dice por qué está el ejercicio, con su nivel; sin razones (o sin red), qué toca. */
+function Fila({ plan, dia, e, indice, cargaSiguiente, dolor }: { plan: string; dia: number; e: ObjetivoEjercicio; indice: number; cargaSiguiente: number | undefined; dolor: DolorRepetido | undefined }) {
+  const router = useRouter();
+  const razon = usePorQue(plan, dia, e.idExterno).data?.[0];
+  return (
+    <FilaEjercicio
+      primera={indice === 0}
+      lineasNota={LINEAS_NOTA}
+      numero={numeroDeOrden(indice)}
+      nombre={e.nombre}
+      prescripcion={prescripcion(e, cargaSiguiente)}
+      nota={notaDe(razon?.texto ?? (e.primeraSesion ? undefined : e.motivo), dolor)}
+      nivel={razon?.nivel}
+      alPulsar={() => router.push({ pathname: '/ejercicio', params: { dia: String(dia), id: e.idExterno } })}
+    />
+  );
+}
+
 /** La línea de abajo de la fila: el dolor repetido delante de qué toca, si lo hay. */
 const notaDe = (motivo: string | undefined, dolor: DolorRepetido | undefined) =>
   [dolor ? textoDolorRepetido(dolor) : undefined, motivo].filter(Boolean).join('. ') || undefined;
 
 function Plan({ plan }: { plan: PlanActual }) {
-  const router = useRouter();
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const cargas = useCargasSiguientes(plan);
   useUnidad();
   const dolor = useDolorRepetido();
   const [elegido, setElegido] = useState(plan.diaDeHoy);
-  const hechos = useDiasHechos(plan.uuid);
+  const hechos = useDiasDeSemanaHechos(plan.uuid);
   const dia = plan.dias.find((d) => d.dia === elegido) ?? plan.dias[0];
   const optimo = plan.estado === 'optimo';
 
@@ -64,6 +81,8 @@ function Plan({ plan }: { plan: PlanActual }) {
     const sel = d.dia === dia?.dia;
     const hoy = d.dia === plan.diaDeHoy;
     const hecho = hechos.has(d.dia);
+    // Los días que vienen no tienen fecha: la app no guarda qué días de la semana entrenas.
+    const cuando = hoy ? ' · hoy' : hecho ? ` · ${hechos.get(d.dia)}` : '';
     return (
       <Pressable
         key={d.dia}
@@ -74,7 +93,7 @@ function Plan({ plan }: { plan: PlanActual }) {
         style={[estilos.dia, sel && estilos.diaElegido]}
       >
         <Texto estilo="etiquetaDia" color={hoy ? tema.color.primary : tema.color.onSurfaceVariant}>
-          {`Día ${d.dia}${hoy ? ' · hoy' : hecho ? ' · ✓' : ''}`}
+          {`Día ${d.dia}${cuando}`}
         </Texto>
         <Texto estilo="destacado" tono={sel ? 'principal' : 'secundario'}>{d.nombre}</Texto>
       </Pressable>
@@ -108,16 +127,7 @@ function Plan({ plan }: { plan: PlanActual }) {
           </View>
           <View accessibilityRole="list" style={estilos.lista}>
             {dia.ejercicios.map((e, i) => (
-              <FilaEjercicio
-                key={e.idExterno}
-                primera={i === 0}
-                lineasNota={LINEAS_NOTA}
-                numero={numeroDeOrden(i)}
-                nombre={e.nombre}
-                prescripcion={prescripcion(e, cargas.get(e.idExterno))}
-                nota={notaDe(e.primeraSesion ? undefined : e.motivo, dolor.get(e.idExterno))}
-                alPulsar={() => router.push({ pathname: '/ejercicio', params: { dia: String(dia.dia), id: e.idExterno } })}
-              />
+              <Fila key={e.idExterno} plan={plan.uuid} dia={dia.dia} e={e} indice={i} cargaSiguiente={cargas.get(e.idExterno)} dolor={dolor.get(e.idExterno)} />
             ))}
           </View>
         </>
@@ -137,7 +147,7 @@ export function MiPlan() {
           <>
             <View style={estilos.cabecera}>
               <View style={estilos.titulos}>
-                <Texto estilo="etiquetaEstrecha" tono="secundario">{`Generado el ${fechaCorta(plan.creadoEn)}`}</Texto>
+                <Texto estilo="etiqueta" tono="secundario">{`Semana ${semanaDelPlan(plan.creadoEn, new Date())}${plan.version ? ` · plan v${plan.version}` : ''}`}</Texto>
                 <Texto estilo="title" encabezado>Mi plan</Texto>
               </View>
               <Boton variante="secundario" etiqueta="Cambiar" onPress={() => router.push('/crear-rutina')} />
@@ -157,7 +167,7 @@ function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
     titulos: { flex: 1 },
-    resumen: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tema.space.s2 },
+    resumen: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     resumenDatos: { flexShrink: 1 },
     calidad: {
       flexDirection: 'row',
