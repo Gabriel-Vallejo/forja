@@ -79,9 +79,6 @@ export const EMBLEMAS = {
   },
 } as const;
 
-/** Provisional: recorte del tablero de la bienvenida, hasta tener el original. */
-export const PORTADA: ImageSourcePropType = require('../assets/aportados/portada/yunque.webp');
-
 export const EMBLEMA_FORJADO = emblema(require('../assets/aportados/emblemas/forjado.png'), 212);
 
 const fondos = require('../assets/aportados/ejercicios/Dips.jpg') as ImageSourcePropType;
