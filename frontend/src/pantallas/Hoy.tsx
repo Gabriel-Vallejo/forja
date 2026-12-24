@@ -23,7 +23,8 @@ const LADO_ICONO = 40;
 const OTRAS_FORMAS = [
   { icono: 'plantillas', titulo: 'Plantillas', detalle: 'Repartos ya montados con tu material', ruta: '/plantillas' },
   { icono: 'ajustar', titulo: 'Crear rutina', detalle: 'Forja la arma y la ves antes de aplicarla', ruta: '/crear-rutina' },
-  { icono: 'mas', titulo: 'Desde cero', detalle: 'Tú eliges días, ejercicios y series', ruta: '/plan-manual' },
+  { icono: 'ajustar', titulo: 'Desde cero', detalle: 'Tú eliges días, ejercicios y series', ruta: '/plan-manual' },
+  { icono: 'mas', titulo: 'Entreno libre', detalle: 'Añade ejercicios sobre la marcha', ruta: '/entreno-libre' },
 ] as const;
 
 const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
@@ -132,7 +133,7 @@ export function Hoy() {
       <ConPlanParaEntrenar>{(plan) => <Semana plan={plan} />}</ConPlanParaEntrenar>
       <EstadoRegistro />
       <View style={estilos.otras}>
-        <Texto estilo="body" peso="700" encabezado>¿Quieres cambiar de rutina?</Texto>
+        <Texto estilo="body" peso="700" encabezado>¿Otra forma de entrenar?</Texto>
         <View style={estilos.grupo}>
           {OTRAS_FORMAS.map((f, i) => (
             <Pressable

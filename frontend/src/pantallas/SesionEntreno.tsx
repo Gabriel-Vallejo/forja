@@ -24,6 +24,7 @@ import { ConPlanParaEntrenar } from './ConPlanParaEntrenar';
 import { DOLOR_ALTO, FilaSerie, type ValoresIniciales, type ValoresSerie } from './FilaSerie';
 
 const CLAVE_DESCANSO = ['sesion', 'descanso'] as const;
+export const HAY_ENTRENO_LIBRE = 'Tienes un entreno libre a medias. Termínalo o descártalo antes de empezar la sesión del plan.';
 const ICONO_HECHA = 14;
 /** Lo que dura «Deshacer» tras guardar una serie (§5.3). */
 export const DESHACER_MS = 5000;
@@ -52,7 +53,7 @@ function valoresIniciales(e: ObjetivoEjercicio, hechas: readonly SerieLocal[], c
   return { pesoKg, repeticiones: e.repeticionesMax, rir: e.rirObjetivo, calentamiento: false };
 }
 
-const aDatos = (ejercicio: string, orden: number, v: ValoresSerie) => ({
+export const aDatos = (ejercicio: string, orden: number, v: ValoresSerie) => ({
   ejercicio,
   orden,
   pesoKg: v.pesoKg,
@@ -64,7 +65,7 @@ const aDatos = (ejercicio: string, orden: number, v: ValoresSerie) => ({
 });
 
 /** Lo de la base local nunca llega tal cual a la interfaz (podría llevar datos de las series). */
-async function conMensaje<T>(accion: Promise<T>): Promise<T> {
+export async function conMensaje<T>(accion: Promise<T>): Promise<T> {
   try {
     return await accion;
   } catch (e) {
@@ -129,10 +130,12 @@ interface PropsBloque {
   recien: string | null;
   /** Avisa de que se deshace (cierra «Deshacer», el descanso y su aviso de dolor); la anulación la hace el bloque. */
   alDeshacer: (serie: string) => void;
+  /** Entreno libre: sin prescripción ni objetivos. */
+  libre?: boolean;
 }
 
-function BloqueEjercicio(props: PropsBloque) {
-  const { e, carga, hechas, activo, porAnular, alActivar, alGuardar, alPedirAnular, alAnular, recien, alDeshacer } = props;
+export function BloqueEjercicio(props: PropsBloque) {
+  const { e, carga, hechas, activo, porAnular, alActivar, alGuardar, alPedirAnular, alAnular, recien, alDeshacer, libre = false } = props;
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const [anulando, setAnulando] = useState(false);
@@ -148,7 +151,7 @@ function BloqueEjercicio(props: PropsBloque) {
     <View style={estilos.bloque}>
       <View>
         <Texto estilo="seccion" encabezado>{e.nombre}</Texto>
-        <Texto estilo="data" tono="secundario">{prescripcion(e, carga)}</Texto>
+        {libre ? null : <Texto estilo="data" tono="secundario">{prescripcion(e, carga)}</Texto>}
       </View>
       {hechas.map((s) => {
         const titulo = s.calentamiento ? 'Calentamiento' : `Serie ${++numero}`;
@@ -156,6 +159,7 @@ function BloqueEjercicio(props: PropsBloque) {
           return (
             <FilaSerie
               key={s.uuid}
+              sinObjetivo={libre}
               objetivo={e}
               titulo={`${titulo} (corrección)`}
               inicial={{ pesoKg: s.pesoKg, repeticiones: s.repeticiones, rir: s.rir ?? e.rirObjetivo, calentamiento: s.calentamiento, dolor: s.dolor ?? undefined, rpe: s.rpe ?? undefined }}
@@ -222,7 +226,7 @@ function BloqueEjercicio(props: PropsBloque) {
         const titulo = `Serie ${trabajo + i + 1}`;
         if (i === 0 && nuevaActiva) {
           return (
-            <FilaSerie key={`nueva-${hechas.length}`} objetivo={e} titulo={titulo} inicial={iniciales} etiquetaGuardar="Guardar serie" alGuardar={(v) => alGuardar(e, v)} />
+            <FilaSerie sinObjetivo={libre} key={`nueva-${hechas.length}`} objetivo={e} titulo={titulo} inicial={iniciales} etiquetaGuardar="Guardar serie" alGuardar={(v) => alGuardar(e, v)} />
           );
         }
         return (
@@ -234,12 +238,14 @@ function BloqueEjercicio(props: PropsBloque) {
             style={({ pressed }) => [estilos.pendiente, pressed && estilos.pulsada]}
           >
             <Texto estilo="etiquetaEstrecha" tono="secundario">{titulo}</Texto>
-            <Texto estilo="dataMedio" tono="secundario">{`${pesoObjetivo(e, iniciales.pesoKg)} × ${e.repeticionesMin}-${e.repeticionesMax} · RIR ${e.rirObjetivo}`}</Texto>
+            {libre ? null : (
+              <Texto estilo="dataMedio" tono="secundario">{`${pesoObjetivo(e, iniciales.pesoKg)} × ${e.repeticionesMin}-${e.repeticionesMax} · RIR ${e.rirObjetivo}`}</Texto>
+            )}
           </Pressable>
         );
       })}
       {pendientes === 0 && nuevaActiva ? (
-        <FilaSerie key={`extra-${hechas.length}`} objetivo={e} titulo="Serie extra" inicial={iniciales} etiquetaGuardar="Guardar serie" alGuardar={(v) => alGuardar(e, v)} alCancelar={() => alActivar(null)} />
+        <FilaSerie sinObjetivo={libre} key={`extra-${hechas.length}`} objetivo={e} titulo="Serie extra" inicial={iniciales} etiquetaGuardar="Guardar serie" alGuardar={(v) => alGuardar(e, v)} alCancelar={() => alActivar(null)} />
       ) : null}
       {pendientes === 0 && !esActivo ? (
         <Boton variante="texto" etiqueta="Añadir serie extra" etiquetaAccesible={`Añadir serie extra de ${e.nombre}`} onPress={() => alActivar({ ejercicio: e.idExterno })} />
@@ -252,7 +258,7 @@ function BloqueEjercicio(props: PropsBloque) {
  * Aviso de §5.5 tras una serie con dolor alto: para el registro hasta cerrarlo. Lo decide una regla, no el LLM. Va
  * fijo abajo: al guardar, la fila de edición desaparece y un aviso dentro de la lista quedaba fuera de la pantalla.
  */
-function AvisoDolorAlto({ alCerrar }: { alCerrar: () => void }) {
+export function AvisoDolorAlto({ alCerrar }: { alCerrar: () => void }) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   return (
@@ -355,6 +361,14 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
   if (!sesion) return <Texto tono="secundario">Preparando la sesión…</Texto>;
   if (terminada) return <Resumen outbox={outbox} sesion={sesion.uuid} series={series} />;
 
+  if (sesion.diaPlan === null) {
+    return (
+      <>
+        <Aviso tipo="info" mensaje={HAY_ENTRENO_LIBRE} />
+        <Boton etiqueta="Ir al entreno libre" onPress={() => router.replace('/entreno-libre')} />
+      </>
+    );
+  }
   const dia = plan.dias.find((d) => d.dia === sesion.diaPlan) ?? plan.dias.find((d) => d.dia === plan.diaDeHoy);
   const ejercicios = dia?.ejercicios ?? [];
   const deEjercicio = (id: string) => series.filter((s) => s.ejercicio === id);
@@ -505,7 +519,7 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
   );
 }
 
-function PanelDescanso({ descanso, restanteMs }: { descanso: Descanso; restanteMs: number }) {
+export function PanelDescanso({ descanso, restanteMs }: { descanso: Descanso; restanteMs: number }) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const total = Math.ceil(restanteMs / 1000);
@@ -521,8 +535,8 @@ function PanelDescanso({ descanso, restanteMs }: { descanso: Descanso; restanteM
   );
 }
 
-/** Sesión en curso del día de hoy (RF-21 a RF-25): registro de series sin conexión. */
-export function SesionEntreno() {
+/** El temporizador, con la duración elegida en Ajustes. */
+export function useDescansoDeSesion(): Descanso {
   // En la caché en memoria: sobrevive a salir de la pantalla y se vacía al cerrar sesión.
   const consultas = useQueryClient();
   const [memoria] = useState<MemoriaDescanso>(() => ({
@@ -534,6 +548,12 @@ export function SesionEntreno() {
   }));
   const segundos = useAjustesApp().data?.descansoSegundos;
   const descanso = useDescanso(Date.now, memoria, segundos ? segundos * 1000 : DESCANSO_MS);
+  return descanso;
+}
+
+/** Sesión en curso del día de hoy (RF-21 a RF-25): registro de series sin conexión. */
+export function SesionEntreno() {
+  const descanso = useDescansoDeSesion();
   const { restanteMs } = descanso;
   const [confirmando, setConfirmando] = useState(false);
   // La serie que provocó el aviso de dolor alto (si se deshace, el aviso se va con ella).

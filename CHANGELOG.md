@@ -2,6 +2,7 @@
 
 ## [Sin publicar]
 - «Crear rutina» enseña cómo quedaría tu plan antes de aplicarlo.
+- «Entreno libre»: registra series de cualquier ejercicio fuera del plan.
 - En Progreso, «Volumen» enseña tus series por músculo y semana.
 - En Perfil eliges el descanso entre series; desaparecen las filas de ejemplo.
 - En Hoy, los accesos de ejemplo pasan a llevar a plantillas, crear rutina y plan desde cero.

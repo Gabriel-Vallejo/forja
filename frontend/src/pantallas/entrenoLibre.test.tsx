@@ -1,0 +1,52 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+
+import { crearAlmacenMemoria } from '../registro/almacenMemoria';
+import { crearOutbox } from '../registro/outbox';
+import { apiFalsa, planDePrueba, USUARIO_ID } from '../pruebas/dobles';
+import { renderizar } from '../pruebas/renderizar';
+import { EntrenoLibre, HAY_SESION_DEL_PLAN } from './EntrenoLibre';
+import { HAY_ENTRENO_LIBRE, SesionEntreno } from './SesionEntreno';
+
+const mockRouter = { replace: jest.fn(), push: jest.fn(), back: jest.fn(), dismissTo: jest.fn() };
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+
+const BANCA = {
+  idExterno: 'press_banca', nombre: 'Press de banca', patron: 'empuje_horizontal', nivel: 'principiante', material: ['barra'],
+  musculosPrimarios: ['pecho'], musculosSecundarios: [], planificable: true, fuente: 'free-exercise-db', licencia: 'Unlicense', autor: null,
+};
+const api = () => apiFalsa({ biblioteca: jest.fn().mockResolvedValue([BANCA]), planActual: jest.fn().mockResolvedValue(planDePrueba()) });
+const outboxDe = (almacen: ReturnType<typeof crearAlmacenMemoria>) => crearOutbox({ almacen, usuarioActual: async () => USUARIO_ID });
+
+test('no crea la sesión hasta guardar la primera serie, sin día de plan', async () => {
+  const almacen = crearAlmacenMemoria();
+  await renderizar(<EntrenoLibre />, api(), almacen);
+  await fireEvent.changeText(await screen.findByLabelText('Añadir ejercicio'), 'banca');
+  await fireEvent.press(screen.getByRole('button', { name: 'Añadir Press de banca' }));
+  expect(await almacen.listarSesiones()).toEqual([]);
+
+  await fireEvent.press(screen.getByRole('button', { name: /Serie 1 de Press de banca/ }));
+  await fireEvent.changeText(screen.getByLabelText('Peso, Press de banca, serie 1'), '60');
+  await fireEvent.press(screen.getByRole('button', { name: 'Guardar serie, Press de banca, serie 1' }));
+
+  expect(await screen.findByText('60 kg × 10 · RIR 2')).toBeOnTheScreen();
+  const [sesion] = await almacen.listarSesiones();
+  expect(sesion).toMatchObject({ diaPlan: null, planVersion: null, estado: 'en_curso' });
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Terminar entreno' }));
+  await waitFor(async () => expect((await almacen.listarSesiones())[0]).not.toMatchObject({ estado: 'en_curso' }));
+  expect(await screen.findByText('Entreno terminado')).toBeOnTheScreen();
+});
+
+test('con una sesión del plan a medias no mezcla las dos', async () => {
+  const almacen = crearAlmacenMemoria();
+  await outboxDe(almacen).empezarSesion({ diaPlan: 1, planVersion: planDePrueba().uuid });
+  await renderizar(<EntrenoLibre />, api(), almacen);
+  expect(await screen.findByText(HAY_SESION_DEL_PLAN)).toBeOnTheScreen();
+});
+
+test('la sesión del plan no retoma un entreno libre como si fuera el día de hoy', async () => {
+  const almacen = crearAlmacenMemoria();
+  await outboxDe(almacen).empezarSesion();
+  await renderizar(<SesionEntreno />, api(), almacen);
+  expect(await screen.findByText(HAY_ENTRENO_LIBRE)).toBeOnTheScreen();
+});
