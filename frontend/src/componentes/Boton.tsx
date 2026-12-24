@@ -45,9 +45,9 @@ export function Boton({
   const estilos = useMemo(() => crearEstilos(tema), [tema]);
   const inactivo = deshabilitado || cargando;
   const visible = cargando ? etiquetaCargando : etiqueta;
-  // La llamada principal va en blanco y en letra grande: sobre el rojo solo cumple AA como texto grande.
-  const cta = grande && variante === 'principal';
-  const colorIcono = cta ? tema.color.onCta : variante === 'principal' ? tema.color.onPrimary : tema.color.onBackground;
+  // Todo botón principal va en blanco y en letra grande: sobre el rojo el blanco solo cumple AA como texto grande.
+  const cta = variante === 'principal';
+  const colorIcono = cta ? tema.color.onCta : tema.color.onBackground;
 
   return (
     <Pressable
@@ -87,14 +87,14 @@ function crearEstilos(tema: Theme) {
     grande: { minHeight: tema.hit.cta },
     bajo: { minHeight: tema.hit.min },
     principal: { backgroundColor: tema.color.primary },
-    principalPulsado: { backgroundColor: tema.color.secondary },
+    principalPulsado: {},
     secundario: { borderWidth: tema.border.control, borderColor: tema.color.outline, backgroundColor: tema.color.surface },
     secundarioPulsado: { backgroundColor: tema.color.surfaceHigh },
     texto: {},
     textoPulsado: { backgroundColor: tema.color.surfaceHigh },
     deshabilitado: { opacity: tema.opacity.deshabilitado },
     etiqueta: { ...texto(tema, 'body'), ...letra(tema, 'sans', '700'), textAlign: 'center' },
-    etiqueta_principal: { color: tema.color.onPrimary },
+    etiqueta_principal: {},
     etiqueta_secundario: { color: tema.color.onBackground },
     // El pulsado normal aclara el rojo y el blanco dejaría de leerse.
     ctaPulsado: { backgroundColor: tema.color.primary, opacity: tema.opacity.pulsado },

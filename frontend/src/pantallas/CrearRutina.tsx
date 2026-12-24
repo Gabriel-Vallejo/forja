@@ -12,7 +12,8 @@ import { Boton } from '../componentes/Boton';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { FilaEnlace } from '../componentes/FilaEnlace';
-import { FotoEjercicio } from '../componentes/FotoEjercicio';
+import { ALTO_FOTO, ANCHO_FOTO, FotoEjercicio } from '../componentes/FotoEjercicio';
+import { Icono } from '../componentes/Icono';
 import { Segmentado } from '../componentes/Segmentado';
 import { Pantalla } from '../componentes/Pantalla';
 import { FichaOpcion, Seleccion } from '../componentes/Seleccion';
@@ -35,7 +36,8 @@ const OPCIONES_MINUTOS = MINUTOS_POSIBLES.map((m) => ({ valor: String(m), etique
 
 /** La vista previa: lo que avisa el generador, un día cada vez y lo que ha quitado o cambiado. */
 function Vista({ vista }: { vista: VistaPreviaPlan }) {
-  const estilos = crearEstilos(useTheme());
+  const tema = useTheme();
+  const estilos = crearEstilos(tema);
   const nombres = vista.dias.map((d) => `Día ${d.dia}`);
   const [elegido, setElegido] = useState(nombres[0]);
   const d = vista.dias[Math.max(0, nombres.indexOf(elegido ?? ''))];
@@ -51,7 +53,14 @@ function Vista({ vista }: { vista: VistaPreviaPlan }) {
           <Texto estilo="seccion" encabezado>{`Día ${d.dia} · ${Math.round(d.segundos / 60)} min`}</Texto>
           {d.ejercicios.map((e) => (
             <View key={e.idExterno} style={estilos.fila}>
-              {FOTOS[e.idExterno] ? <FotoEjercicio id={e.idExterno} musculos={[]} /> : null}
+              {/* La vista previa no trae músculos: sin foto, un hueco con icono para que los nombres sigan alineados. */}
+              {FOTOS[e.idExterno] ? (
+                <FotoEjercicio id={e.idExterno} musculos={[]} />
+              ) : (
+                <View style={estilos.sinFoto}>
+                  <Icono nombre="entreno" color={tema.color.onSurfaceVariant} />
+                </View>
+              )}
               <View style={estilos.nombre}>
                 <Texto peso="700">{e.nombre}</Texto>
                 <Texto estilo="dataMini" tono="secundario">{`${e.series} ${e.series === 1 ? 'serie' : 'series'}`}</Texto>
@@ -250,6 +259,7 @@ function crearEstilos(tema: Theme) {
     grupo: { gap: tema.space.s2 },
     botones: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
     boton: { flexGrow: 1 },
+    sinFoto: { width: ANCHO_FOTO, height: ALTO_FOTO, borderRadius: tema.radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: tema.color.surfaceLow },
     fichas: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
   });
 }

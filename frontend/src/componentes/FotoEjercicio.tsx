@@ -6,7 +6,7 @@ import { type Theme, useTheme } from '../theme';
 import { FiguraSesion } from './FiguraSesion';
 
 export const ANCHO_FOTO = 56;
-const ALTO_FOTO = 72;
+export const ALTO_FOTO = 72;
 const ANCHO_FIGURA = 84;
 
 /** El hueco de la foto de un ejercicio; sin foto, la figura con los músculos que trabaja. */
