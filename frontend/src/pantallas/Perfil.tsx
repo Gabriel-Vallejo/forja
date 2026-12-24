@@ -11,6 +11,8 @@ import { TituloPantalla } from '../componentes/TituloPantalla';
 import { useAjustesApp } from '../plan/ajustesApp';
 import { formatoDescanso, DESCANSO_MS } from '../registro/descanso';
 import { DIETA_DISPONIBLE } from '../dieta/disponible';
+import { ESCANER_DISPONIBLE } from '../escaner/disponible';
+import { FOTO_PROPORCIONES_DISPONIBLE } from '../proporciones/disponible';
 import { useRangos } from '../rango/consultas';
 import { formatoCarga, useResumenProgreso } from '../progreso/resumen';
 import { useResumenLimitaciones } from '../limitaciones/consultas';
@@ -116,7 +118,7 @@ export function Perfil() {
     },
     { icono: 'escudo', etiqueta: 'Limitaciones', ...limitaciones, ruta: '/limitaciones' },
     { icono: 'correr', etiqueta: 'Tests de movilidad', ...movilidad, ruta: '/movilidad' },
-    { icono: 'camara', etiqueta: 'Proporciones', valor: 'Foto o cinta', ruta: '/proporciones' },
+    { icono: 'camara', etiqueta: 'Proporciones', valor: FOTO_PROPORCIONES_DISPONIBLE ? 'Foto o cinta' : 'Con cinta', ruta: '/proporciones' },
   ];
   const r = resumen.data;
   const carga = formatoCarga(r?.kgMovidos ?? 0);
@@ -156,13 +158,15 @@ export function Perfil() {
         </View>
       </View>
       <Grupo titulo="Entreno" opciones={entreno} />
-      <Grupo
-        titulo={DIETA_DISPONIBLE ? 'Dieta y suplementos' : 'Suplementos'}
-        opciones={[
-          ...(DIETA_DISPONIBLE ? [{ icono: 'casa', etiqueta: 'Cesta de proteína', valor: 'La más barata', ruta: '/dieta' } as const] : []),
-          { icono: 'camara', etiqueta: 'Escáner de suplementos', valor: '', ruta: '/escaner' },
-        ]}
-      />
+      {DIETA_DISPONIBLE || ESCANER_DISPONIBLE ? (
+        <Grupo
+          titulo={[DIETA_DISPONIBLE ? 'Dieta' : null, ESCANER_DISPONIBLE ? 'Suplementos' : null].filter(Boolean).join(' y ')}
+          opciones={[
+            ...(DIETA_DISPONIBLE ? [{ icono: 'casa', etiqueta: 'Cesta de proteína', valor: 'La más barata', ruta: '/dieta' } as const] : []),
+            ...(ESCANER_DISPONIBLE ? [{ icono: 'camara', etiqueta: 'Escáner de suplementos', valor: '', ruta: '/escaner' } as const] : []),
+          ]}
+        />
+      ) : null}
       <Grupo
         titulo="Personaliza"
         opciones={[

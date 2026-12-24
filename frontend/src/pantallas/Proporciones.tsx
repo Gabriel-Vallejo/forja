@@ -11,6 +11,7 @@ import { Pantalla } from '../componentes/Pantalla';
 import { Seleccion } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
 import { useConsentimientoFotos, useGuardarProporciones, useProporciones, useRetirarConsentimientoFotos } from '../proporciones/consultas';
+import { FOTO_PROPORCIONES_DISPONIBLE } from '../proporciones/disponible';
 import { DEFINICIONES, HEURISTICA_PALANCAS, VIGENTES } from '../proporciones/textos';
 import { PideConsentimientoFotos } from './ConsentimientoFotos';
 import { FotoProporciones } from './FotoProporciones';
@@ -75,7 +76,7 @@ function Contenido() {
       <ConConsulta consulta={guardadas}>
         {(lista) => (
           <>
-            <FotoProporciones />
+            {FOTO_PROPORCIONES_DISPONIBLE ? <FotoProporciones /> : null}
             {/* La clave rehace el formulario cuando la foto cambia lo guardado. */}
             <Formulario key={JSON.stringify(lista)} guardadas={lista} guardar={guardar} />
           </>
