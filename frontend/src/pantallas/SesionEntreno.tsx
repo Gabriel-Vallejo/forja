@@ -17,6 +17,7 @@ import type { SerieLocal, SesionLocal } from '../registro/almacen';
 import { useAjustesApp } from '../plan/ajustesApp';
 import { DESCANSO_MS, type Descanso, formatoDescanso, type MemoriaDescanso, useDescanso } from '../registro/descanso';
 import { ErrorRegistro, mensajeDeRegistro, type Outbox } from '../registro/outbox';
+import { useUltimaVez } from '../progreso/ultimaVez';
 import { useCargasSiguientes, useSincronizacion } from '../registro/sincronizacion';
 import { type Theme, useTheme } from '../theme';
 import { ConOutbox } from './ConOutbox';
@@ -132,10 +133,12 @@ interface PropsBloque {
   alDeshacer: (serie: string) => void;
   /** Entreno libre: sin prescripción ni objetivos. */
   libre?: boolean;
+  /** «Última vez (18 dic.): …», si se sabe. */
+  anterior?: string;
 }
 
 export function BloqueEjercicio(props: PropsBloque) {
-  const { e, carga, hechas, activo, porAnular, alActivar, alGuardar, alPedirAnular, alAnular, recien, alDeshacer, libre = false } = props;
+  const { e, carga, hechas, activo, porAnular, alActivar, alGuardar, alPedirAnular, alAnular, recien, alDeshacer, libre = false, anterior } = props;
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const [anulando, setAnulando] = useState(false);
@@ -152,6 +155,7 @@ export function BloqueEjercicio(props: PropsBloque) {
       <View>
         <Texto estilo="seccion" encabezado>{e.nombre}</Texto>
         {libre ? null : <Texto estilo="data" tono="secundario">{prescripcion(e, carga)}</Texto>}
+        {anterior ? <Texto estilo="nota" tono="secundario">{anterior}</Texto> : null}
       </View>
       {hechas.map((s) => {
         const titulo = s.calentamiento ? 'Calentamiento' : `Serie ${++numero}`;
@@ -330,6 +334,7 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
   const estilos = crearEstilos(tema);
   const cargas = useCargasSiguientes(plan);
   const { sesion, series, error, recargar, reintentar } = useSesionDelDia(outbox, plan);
+  const ultimaVez = useUltimaVez(sesion?.uuid);
   const [elegido, setElegido] = useState<Activo>(null);
   const [porAnular, setPorAnular] = useState<string | null>(null);
   const [final, setFinalLocal] = useState<Final>(null);
@@ -474,6 +479,7 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
           <Texto estilo="etiquetaEstrecha" tono="secundario">{`Ejercicio ${posicion + 1} de ${ejercicios.length}`}</Texto>
           <BloqueEjercicio
             key={actual.idExterno}
+            anterior={ultimaVez(actual.idExterno)}
             e={actual}
             carga={cargas.get(actual.idExterno)}
             hechas={deEjercicio(actual.idExterno)}
@@ -512,7 +518,11 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
             alCancelar={() => setFinal(null)}
           />
         ) : (
-          <Boton variante="secundario" etiqueta="Terminar sesión" onPress={() => setFinal(series.length > 0 ? 'terminar' : 'descartar')} />
+          <>
+            <Boton variante="secundario" etiqueta="Terminar sesión" onPress={() => setFinal(series.length > 0 ? 'terminar' : 'descartar')} />
+            {/* La sesión ya está en el móvil: al volver, desde Hoy, sigue donde estaba. */}
+            <Boton variante="texto" etiqueta="Pausar y salir" onPress={() => router.back()} />
+          </>
         )}
       </View>
     </>

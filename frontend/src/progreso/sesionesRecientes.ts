@@ -16,3 +16,11 @@ export async function sesionesRecientes(api: ApiForja, pagina?: number): Promise
   }
   return { ...leida, sesiones: [...leida.sesiones].reverse() };
 }
+
+type Serie = PaginaSesiones['sesiones'][number]['series'][number];
+
+/** Lo que cuenta de una sesión enviada: ni las anuladas ni las que otra serie corrige. */
+export function seriesVigentes(series: readonly Serie[]): Serie[] {
+  const corregidas = new Set(series.map((s) => s.corrigeA).filter(Boolean));
+  return series.filter((s) => !s.anulada && !corregidas.has(s.uuid)).sort((a, b) => a.orden - b.orden);
+}
