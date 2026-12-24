@@ -33,6 +33,7 @@ function Pestanas() {
   const otras = [
     { etiqueta: 'Calculadora', ir: () => router.push('/calculadora') },
     { etiqueta: 'Marcas', ir: () => router.push('/marcas') },
+    { etiqueta: 'Historial', ir: () => router.push('/historial') },
   ];
   return (
     <View accessibilityRole="tablist" accessibilityLabel="Vista" style={estilos.pestanas}>

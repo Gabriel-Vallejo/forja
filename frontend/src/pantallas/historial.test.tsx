@@ -1,0 +1,56 @@
+import { fireEvent, screen } from '@testing-library/react-native';
+
+import { ErrorApi } from '../api/errores';
+import { apiFalsa, planDePrueba } from '../pruebas/dobles';
+import { renderizar } from '../pruebas/renderizar';
+import { Historial, SIN_HISTORIAL } from './Historial';
+
+const mockRouter = { back: jest.fn(), push: jest.fn() };
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+
+const serie = (n: number, cambios = {}) => ({
+  uuid: `0193a3c4-7b2e-7c1d-9f00-0000000000${10 + n}`, ejercicio: 'press_banca', orden: n, pesoKg: 80, repeticiones: 8,
+  rir: 2, rpe: null, dolor: null, calentamiento: false, corrigeA: null, anulada: false, realizadaEn: '2026-12-20T10:00:00Z', ...cambios,
+});
+const sesion = (n: number, series: ReturnType<typeof serie>[]) => ({
+  uuid: `0193a3c4-7b2e-7c1d-9f00-00000000000${n}`, diaPlan: 1, planVersion: null, realizadaEn: `2026-12-2${n}T10:00:00Z`, series,
+});
+const conPlan = (sesiones: jest.Mock) => apiFalsa({ sesiones, planActual: jest.fn().mockResolvedValue(planDePrueba()) });
+
+test('cada sesión con su fecha y, al abrirla, las series válidas: la corregida por su corrección y sin las anuladas', async () => {
+  const original = serie(1);
+  const sesiones = jest.fn().mockResolvedValue({
+    total: 1,
+    sesiones: [sesion(1, [original, serie(2, { corrigeA: original.uuid, repeticiones: 6 }), serie(3, { anulada: true }), serie(4, { calentamiento: true, pesoKg: 40 })])],
+  });
+  await renderizar(<Historial />, conPlan(sesiones));
+
+  await fireEvent.press(await screen.findByRole('button', { name: '21 dic.: 1 serie, 1 ejercicio' }));
+
+  expect(screen.getByText('Press de banca')).toBeOnTheScreen();
+  expect(screen.getByText('80 kg × 6 · RIR 2')).toBeOnTheScreen();
+  expect(screen.getByText('40 kg × 8 · RIR 2 · calentamiento')).toBeOnTheScreen();
+  expect(screen.queryByText('80 kg × 8 · RIR 2')).toBeNull();
+});
+
+test('pide la página siguiente con «Ver más»', async () => {
+  const sesiones = jest.fn()
+    .mockResolvedValueOnce({ total: 2, sesiones: [sesion(2, [serie(1)])] })
+    .mockResolvedValue({ total: 2, sesiones: [sesion(1, [serie(1)])] });
+  await renderizar(<Historial />, conPlan(sesiones));
+
+  await fireEvent.press(await screen.findByRole('button', { name: 'Ver más sesiones' }));
+
+  expect(await screen.findByRole('button', { name: '21 dic.: 1 serie, 1 ejercicio' })).toBeOnTheScreen();
+  expect(sesiones).toHaveBeenLastCalledWith(1);
+  expect(screen.queryByRole('button', { name: 'Ver más sesiones' })).toBeNull();
+});
+
+test('sin sesiones lo dice; si falla deja reintentar', async () => {
+  const sesiones = jest.fn().mockRejectedValueOnce(new ErrorApi(0, 'Sin red.')).mockResolvedValue({ total: 0, sesiones: [] });
+  await renderizar(<Historial />, conPlan(sesiones));
+
+  expect(await screen.findByText('Sin red.')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+  expect(await screen.findByText(SIN_HISTORIAL)).toBeOnTheScreen();
+});

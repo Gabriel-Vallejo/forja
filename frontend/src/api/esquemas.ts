@@ -167,6 +167,33 @@ export const esquemaResumenProgreso = z.object({
 }) satisfies z.ZodType<Lectura<Esquemas['ResumenProgreso']>>;
 export type ResumenProgreso = z.infer<typeof esquemaResumenProgreso>;
 
+/** Una página de sesiones enviadas (`GET /sesiones`), de la más reciente a la más antigua. */
+export const esquemaPaginaSesiones = z.object({
+  total: z.number().int(),
+  sesiones: z.array(
+    z.object({
+      uuid: z.uuid(),
+      diaPlan: z.number().int().nullable(),
+      planVersion: z.uuid().nullable(),
+      realizadaEn: z.iso.datetime(),
+      series: z.array(
+        z.object({
+          uuid: z.uuid(),
+          ejercicio: z.string(),
+          orden: z.number().int(),
+          pesoKg: z.number(),
+          repeticiones: z.number().int(),
+          rir: z.number().int().nullable(),
+          calentamiento: z.boolean(),
+          corrigeA: z.uuid().nullable(),
+          anulada: z.boolean(),
+        }),
+      ),
+    }),
+  ),
+}) satisfies z.ZodType<Lectura<Esquemas['PaginaSesiones']>>;
+export type PaginaSesiones = z.infer<typeof esquemaPaginaSesiones>;
+
 /** RF-27: un ejercicio que ha dolido en varias de sus últimas sesiones. Es dato de salud: solo en memoria. */
 export const esquemaDolorRepetido = z.array(
   z.object({ idExterno: z.string(), sesionesConDolor: z.number().int(), sesionesMiradas: z.number().int() }),

@@ -34,6 +34,8 @@ import {
   esquemaAnalisisPose,
   type Proporcion,
   esquemaMarcas,
+  esquemaPaginaSesiones,
+  type PaginaSesiones,
   esquemaResumenProgreso,
   type EfectoEjercicio,
   type EstadoBloqueo,
@@ -125,6 +127,7 @@ export interface ApiForja {
   estandares(): Promise<TablaEstandar[]>;
   /** La mejor serie de cada ejercicio hecho; vacía en una cuenta nueva. */
   marcas(): Promise<Marca[]>;
+  sesiones(pagina: number): Promise<PaginaSesiones>;
   /** Sin ajustes, usa los guardados del perfil (o los de por defecto del backend). */
   generarPlan(ajustes?: AjustesEntreno): Promise<PlanGenerado>;
   /** Días, minutos y material del plan; sin guardar, los de por defecto con `porDefecto: true`. */
@@ -289,6 +292,7 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
     },
     estandares: () => cliente.pedir({ ruta: '/api/v1/estandares', esquema: esquemaEstandares }),
     marcas: () => cliente.pedir({ ruta: '/api/v1/progreso/marcas', esquema: esquemaMarcas }),
+    sesiones: (pagina) => cliente.pedir({ ruta: `/api/v1/sesiones?pagina=${pagina}`, esquema: esquemaPaginaSesiones }),
     dolorRepetido: () => cliente.pedir({ ruta: '/api/v1/sesiones/dolor-repetido', esquema: esquemaDolorRepetido }),
     resumenProgreso: () =>
       cliente.pedir({
