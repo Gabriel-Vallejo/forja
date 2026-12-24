@@ -15,31 +15,43 @@ name: Entreno libre
     index: 1
 - inputText: press
 - pressKey: Enter
-# Por su etiqueta «Añadir …»: «Press.*» a secas casa también con el «press» recién escrito en el buscador.
-# Con el campo aún enfocado, el gesto de scrollUntilVisible sale del centro y no mueve la pantalla: se desliza por el
-# margen, como en sesion.yaml.
-- repeat:
-    while:
-      notVisible: Añadir Press.*
-    times: 8
-    commands:
-      - swipe:
-          start: 3%, 75%
-          end: 3%, 35%
+# La biblioteca trae nombres en inglés («Alternating Cable Shoulder Press»): «press» puede ir en cualquier sitio.
+- extendedWaitUntil:
+    visible: Añadir .*Press.*
+    timeout: 30000
 - tapOn:
-    text: Añadir Press.*
+    text: Añadir .*Press.*
     index: 0
+# En el entreno libre la serie sale plegada: se abre tocándola.
 - scrollUntilVisible:
-    element: Calentamiento
+    element: Serie 1 de .*, pendiente.*
+    direction: DOWN
+- tapOn: Serie 1 de .*, pendiente.*
+- scrollUntilVisible:
+    element: (Peso|Lastre), .*serie 1
     direction: DOWN
 - tapOn: (Peso|Lastre), .*serie 1
 - eraseText: 10
 - inputText: "20"
 - pressKey: Enter
+# Con el campo aún enfocado el gesto se hace por el margen, como en sesion.yaml.
+- repeat:
+    while:
+      notVisible: Calentamiento
+    times: 8
+    commands:
+      - swipe:
+          start: 3%, 75%
+          end: 3%, 35%
 - tapOn: Calentamiento
-- scrollUntilVisible:
-    element: Guardar serie.*
-    direction: DOWN
+- repeat:
+    while:
+      notVisible: Guardar serie.*
+    times: 8
+    commands:
+      - swipe:
+          start: 3%, 75%
+          end: 3%, 35%
 - tapOn: Guardar serie.*
 - extendedWaitUntil:
     visible: Descanso
