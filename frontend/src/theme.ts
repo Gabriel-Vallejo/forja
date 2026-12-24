@@ -80,7 +80,11 @@ const base = {
     curva: '#1a1012',
     espadaFilo: '#ece8e4',
   },
-  cuerpo: { piel: '#121215', sinColor: '#2a2a30', neutro: '#5a5a62', trazo: '#ece8e4', trazoSeleccion: '#ffffff' },
+  cuerpo: {
+    piel: '#121215', sinColor: '#2a2a30', neutro: '#5a5a62', trazo: '#ece8e4', trazoSeleccion: '#ffffff',
+    // La figura de las tarjetas: gris y oscura, con el rojo solo como acento.
+    sobrio: { piel: '#19191d', neutro: '#35353b', trazo: '#85828a', primario: '#c22f34', secundario: '#57292d' },
+  },
   regla: { marcaMenor: '#6a6a72' },
 } as const;
 

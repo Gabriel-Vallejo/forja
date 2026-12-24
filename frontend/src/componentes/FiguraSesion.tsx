@@ -15,5 +15,5 @@ export function caraDelDia(musculos: readonly Musculo[]): 'frente' | 'espalda' {
 export function FiguraSesion({ musculos, ancho }: { musculos: readonly Musculo[]; ancho: number }) {
   const tema = useTheme();
   const cara = caraDelDia(musculos);
-  return <Cuerpo ancho={ancho} girable={false} cara={cara} colores={coloresCuerpo(musculos, tema, cara)} decorativo />;
+  return <Cuerpo ancho={ancho} girable={false} cara={cara} colores={coloresCuerpo(musculos, tema, cara, true)} sobrio decorativo />;
 }

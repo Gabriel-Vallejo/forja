@@ -4,9 +4,9 @@ import type { Musculo } from '../api/esquemas';
 import { type Theme, useTheme } from '../theme';
 import { FiguraSesion } from './FiguraSesion';
 
-export const ANCHO_FOTO = 84;
-const ALTO_FOTO = 100;
-const ANCHO_FIGURA = 124;
+export const ANCHO_FOTO = 56;
+const ALTO_FOTO = 72;
+const ANCHO_FIGURA = 84;
 
 /** Altura de cada grupo en la figura, de 0 (cabeza) a 1 (pies), para encuadrarlo. */
 const ALTURA: Record<Musculo['grupo'], number> = {

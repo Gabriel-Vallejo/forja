@@ -16,7 +16,7 @@ import { tiraDeLaSemana, ultimaCarga, useDiasDeSemanaHechos } from '../progreso/
 import { useUltimasSesiones } from '../progreso/ultimasSesiones';
 import { useResumenProgreso } from '../progreso/resumen';
 import { gruposPrincipales, musculosDelDia } from '../plan/musculos';
-import { diasDesdeHoy, fechaLarga, seriesDe, usePlanActual } from '../plan/plan';
+import { diasDesdeHoy, fechaLarga, nombreCorto, seriesDe, usePlanActual } from '../plan/plan';
 import { useSincronizacion } from '../registro/sincronizacion';
 import { formatoPeso, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
@@ -100,7 +100,7 @@ function SesionDeHoy({ plan }: { plan: PlanActual }) {
     <TarjetaSesion
       ancho={width - tema.space.s4 * 2}
       etiqueta={`Día ${d.dia} de ${plan.dias.length}`}
-      titulo={d.nombre}
+      titulo={nombreCorto(d.nombre)}
       datos={datosDe(d)}
       musculos={gruposPrincipales(d)}
       cuerpo={musculosDelDia(d)}
@@ -119,12 +119,14 @@ function AlPie({ plan }: { plan: PlanActual | undefined }) {
   const estilos = crearEstilos(tema);
   const semanas = useResumenProgreso().data?.semanasDeRacha;
   const sesiones = useUltimasSesiones().data;
+  const hechos = useDiasDeSemanaHechos(plan?.uuid ?? '');
   useUnidad();
   const [hoy] = plan ? diasDesdeHoy(plan) : [];
   const e = hoy?.ejercicios.find((x) => x.estado === 'subir_carga' && !x.primeraSesion && x.cargaKg !== undefined);
   const objetivo = e?.cargaKg;
   const actual = e ? ultimaCarga(sesiones ?? [], e.idExterno) : undefined;
-  if (semanas === undefined && objetivo === undefined) return null;
+  const conObjetivo = e !== undefined && objetivo !== undefined;
+  if (semanas === undefined && !plan) return null;
   return (
     <View style={estilos.pie}>
       {semanas === undefined ? null : (
@@ -141,7 +143,7 @@ function AlPie({ plan }: { plan: PlanActual | undefined }) {
           </View>
         </Pressable>
       )}
-      {e && objetivo !== undefined ? (
+      {conObjetivo ? (
         <View style={[estilos.dato, estilos.objetivo]}>
           <Icono nombre="diana" tam={ICONO_PIE} color={tema.color.primary} />
           <View style={estilos.textos}>
@@ -155,6 +157,14 @@ function AlPie({ plan }: { plan: PlanActual | undefined }) {
                 <Texto estilo="dataMini" tono="secundario">{`${formatoPeso(actual)} de ${formatoPeso(objetivo)}`}</Texto>
               </>
             ) : null}
+          </View>
+        </View>
+      ) : plan ? (
+        <View style={[estilos.dato, estilos.objetivo]}>
+          <Icono nombre="calendario" tam={ICONO_PIE} color={tema.color.primary} />
+          <View style={estilos.textos}>
+            <Texto estilo="mini" tono="secundario">Esta semana</Texto>
+            <Texto estilo="nota" peso="700">{`${hechos.size} de ${plural(plan.dias.length, 'sesión', 'sesiones')}`}</Texto>
           </View>
         </View>
       ) : null}
@@ -214,14 +224,14 @@ function crearEstilos(tema: Theme) {
     porEnviar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
     titulo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
     enlace: { minHeight: tema.hit.icono, justifyContent: 'center' },
-    otras: { gap: tema.space.s15 },
-    acceso: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s4, minHeight: tema.hit.min, paddingHorizontal: tema.space.s4, paddingVertical: tema.space.s1 },
+    otras: { gap: tema.space.s1 },
+    acceso: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s4, minHeight: tema.hit.min, paddingHorizontal: tema.space.s4 },
     pulsada: { backgroundColor: tema.color.surfaceHigh },
-    textos: { flex: 1, gap: tema.space.s05 },
-    pie: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
-    dato: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s25, paddingHorizontal: tema.space.s3, paddingVertical: tema.space.s2 },
-    racha: { flexGrow: 1, flexBasis: '35%' },
-    objetivo: { flexGrow: 2, flexBasis: '55%' },
+    textos: { flex: 1 },
+    pie: { flexDirection: 'row', gap: tema.space.s2 },
+    dato: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s25, paddingHorizontal: tema.space.s3, paddingVertical: tema.space.s1 },
+    racha: { flex: 1 },
+    objetivo: { flex: 1 },
     carril: { height: tema.space.s1, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant, overflow: 'hidden' },
     avance: { height: tema.space.s1, backgroundColor: tema.color.primary },
   });

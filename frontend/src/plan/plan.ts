@@ -73,3 +73,6 @@ export const fechaCorta = (fecha: string | number) => {
   const f = new Date(fecha);
   return `${f.getDate()} ${MESES[f.getMonth()] ?? ''}`;
 };
+
+/** El nombre del día en las tarjetas estrechas; el lector de pantalla oye el entero. */
+export const nombreCorto = (nombre: string) => (nombre === 'FULL BODY' ? 'FULL' : nombre);

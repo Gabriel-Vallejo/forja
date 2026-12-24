@@ -21,6 +21,8 @@ interface PropsBoton {
   icono?: NombreIcono;
   /** `grande`: la llamada principal a pie de pantalla del boceto (56 dp). */
   grande?: boolean;
+  /** El grande en bajo, para dentro de una tarjeta. */
+  bajo?: boolean;
 }
 
 const ICONO = 18;
@@ -37,6 +39,7 @@ export function Boton({
   etiquetaCargando = 'Calculando…',
   icono,
   grande = false,
+  bajo = false,
 }: PropsBoton) {
   const tema = useTheme();
   const estilos = useMemo(() => crearEstilos(tema), [tema]);
@@ -57,6 +60,7 @@ export function Boton({
         estilos.base,
         estilos[variante],
         grande && estilos.grande,
+        bajo && estilos.bajo,
         pressed && estilos[`${variante}Pulsado`],
         pressed && cta && estilos.ctaPulsado,
         deshabilitado && estilos.deshabilitado,
@@ -81,6 +85,7 @@ function crearEstilos(tema: Theme) {
       justifyContent: 'center',
     },
     grande: { minHeight: tema.hit.cta },
+    bajo: { minHeight: tema.hit.min },
     principal: { backgroundColor: tema.color.primary },
     principalPulsado: { backgroundColor: tema.color.secondary },
     secundario: { borderWidth: tema.border.control, borderColor: tema.color.outline, backgroundColor: tema.color.surface },

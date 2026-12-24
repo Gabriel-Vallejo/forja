@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 
 import { crearAlmacenMemoria } from '../registro/almacenMemoria';
 import { crearOutbox } from '../registro/outbox';
@@ -20,7 +20,8 @@ const conNotas = () => ({ ...planDePrueba(), notas: NOTAS });
 
 test('Mi plan enseña las notas guardadas en el servidor, aunque la app se haya reiniciado', async () => {
   await renderizar(<MiPlan />, apiFalsa({ planActual: jest.fn().mockResolvedValue(conNotas()) }));
-  expect(await screen.findByText(NOTAS.avisos[0]!)).toBeOnTheScreen();
+  await fireEvent.press(await screen.findByRole('button', { name: 'Hay 1 aviso del plan' }));
+  expect(screen.getByText(NOTAS.avisos[0]!)).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Ver 1 ejercicio retirado o cambiado' })).toBeOnTheScreen();
 });
 
@@ -32,4 +33,14 @@ test('las notas no se guardan en el móvil: pueden hablar de tus limitaciones', 
   const escrito = (await almacen.leerPlan(USUARIO_ID))?.json;
   expect(escrito).toContain(planDePrueba().uuid);
   expect(escrito).not.toContain('limitado');
+});
+
+test('una nota de limitaciones se ve sin desplegar nada; el resto va plegado', async () => {
+  const limitacion = 'Con tus limitaciones no hay empuje por encima de la cabeza.';
+  const plan = { ...planDePrueba(), notas: { avisos: [limitacion, NOTAS.avisos[0]!], cambios: [] } };
+  await renderizar(<MiPlan />, apiFalsa({ planActual: jest.fn().mockResolvedValue(plan) }));
+
+  expect(await screen.findByText(limitacion)).toBeOnTheScreen();
+  expect(screen.queryByText(NOTAS.avisos[0]!)).toBeNull();
+  expect(screen.getByRole('button', { name: 'Hay 1 aviso del plan' })).toBeOnTheScreen();
 });

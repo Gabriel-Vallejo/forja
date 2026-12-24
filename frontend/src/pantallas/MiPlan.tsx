@@ -20,13 +20,14 @@ import {
   prescripcion,
   seriesDe,
   diasDesdeHoy,
+  nombreCorto,
 } from '../plan/plan';
 import { esMaterialCompleto, resumenDiasYMinutos, usePerfilEntreno } from '../plan/ajustes';
 import { AjustarPlan } from '../plan/AjustarPlan';
 import { useAjustesApp } from '../plan/ajustesApp';
 import { diasPrevistos, semanaDelPlan, useDiasDeSemanaHechos } from '../progreso/historial';
 import { usePorQue } from '../plan/porQue';
-import { CambiosPlan } from '../plan/CambiosPlan';
+import { AvisosDelPlan, CambiosDeSeguridad } from '../plan/CambiosPlan';
 import { textoDolorRepetido, useDolorRepetido } from '../plan/dolorRepetido';
 import { RegenerarPlan } from '../plan/RegenerarPlan';
 import { useCargasSiguientes } from '../registro/sincronizacion';
@@ -38,8 +39,7 @@ const ICONO_CALIDAD = 13;
 const ICONO_RESUMEN = 16;
 /** Con más días que estos, la fila de tarjetas se desliza. */
 const ANCHO_DIA = 104;
-/** Lo que ocupa el porqué en la fila; entero se lee en la ficha. */
-const LINEAS_NOTA = 2;
+const DIAS_A_LO_ANCHO = 3;
 
 /** La fila dice por qué está el ejercicio, con su nivel; sin razones (o sin red), qué toca. */
 function Fila({ plan, dia, e, indice, cargaSiguiente, dolor }: { plan: string; dia: number; e: ObjetivoEjercicio; indice: number; cargaSiguiente: number | undefined; dolor: DolorRepetido | undefined }) {
@@ -49,7 +49,6 @@ function Fila({ plan, dia, e, indice, cargaSiguiente, dolor }: { plan: string; d
     <FilaEjercicio
       id={e.idExterno}
       musculos={e.musculos}
-      lineasNota={LINEAS_NOTA}
       numero={numeroDeOrden(indice)}
       nombre={e.nombre}
       prescripcion={prescripcion(e, cargaSiguiente)}
@@ -103,7 +102,7 @@ function Plan({ plan }: { plan: PlanActual }) {
         <Texto estilo="etiquetaDia" color={hoy ? tema.color.primary : tema.color.onSurfaceVariant}>
           {`Día ${d.dia}${cuando}`}
         </Texto>
-        <Texto estilo="destacado" tono={sel ? 'principal' : 'secundario'}>{d.nombre}</Texto>
+        <Texto estilo="destacado" tono={sel ? 'principal' : 'secundario'} lineas={1} encoger>{nombreCorto(d.nombre)}</Texto>
       </Pressable>
     );
   });
@@ -114,14 +113,17 @@ function Plan({ plan }: { plan: PlanActual }) {
         <Icono nombre="calendario" tam={ICONO_RESUMEN} color={tema.color.onSurfaceVariant} />
         <Texto estilo="dataMini" tono="secundario" estiloExtra={estilos.resumenDatos}>{resumen}</Texto>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" accessibilityLabel="Días" contentContainerStyle={estilos.dias}>
-        {pestanas}
-      </ScrollView>
-      <CambiosPlan plan={plan} />
+      {plan.dias.length <= DIAS_A_LO_ANCHO ? (
+        <View accessibilityRole="tablist" accessibilityLabel="Días" style={estilos.dias}>{pestanas}</View>
+      ) : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" accessibilityLabel="Días" contentContainerStyle={estilos.dias}>
+          {pestanas}
+        </ScrollView>
+      )}
+      <CambiosDeSeguridad plan={plan} />
       {plan.retirados?.length ? (
         <Aviso tipo="aviso" mensaje={`Con tus limitaciones de ahora no salen: ${plan.retirados.join(', ')}.`} />
       ) : null}
-      {dia && hayPrimeraSesion(dia) ? <Aviso tipo="info" mensaje={AVISO_PRIMERA_SESION} /> : null}
       {dia ? (
         <>
           <View style={estilos.cabeceraLista}>
@@ -137,6 +139,7 @@ function Plan({ plan }: { plan: PlanActual }) {
           </View>
         </>
       ) : null}
+      <AvisosDelPlan plan={plan} extra={dia && hayPrimeraSesion(dia) ? AVISO_PRIMERA_SESION : undefined} />
       <View style={estilos.calidad}>
         <Icono nombre={optimo ? 'check' : 'info'} tam={ICONO_CALIDAD} color={optimo ? tema.color.success : tema.color.info} />
         <Texto estilo="nota">{calidadPlan(plan.estado)}</Texto>
@@ -150,7 +153,7 @@ export function MiPlan() {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   return (
-    <Pantalla bordes={['top']} hueco="s35">
+    <Pantalla bordes={['top']} hueco="s25">
       <ConPlan>
         {(plan) => (
           <>
@@ -194,8 +197,8 @@ function crearEstilos(tema: Theme) {
       borderRadius: tema.radius.sm,
       backgroundColor: tema.color.surfaceHigh,
     },
-    dias: { flexGrow: 1, gap: tema.space.s2 },
-    dia: { ...estiloTarjeta(tema), flexGrow: 1, flexBasis: 0, minWidth: ANCHO_DIA, justifyContent: 'space-between', gap: tema.space.s3, padding: tema.space.s3 },
+    dias: { flexDirection: 'row', flexGrow: 1, gap: tema.space.s2 },
+    dia: { ...estiloTarjeta(tema), flexGrow: 1, flexBasis: 0, minWidth: ANCHO_DIA, justifyContent: 'space-between', gap: tema.space.s2, padding: tema.space.s25 },
     diaElegido: { backgroundColor: tema.destaque.fondo, borderColor: tema.color.primary },
     cabeceraLista: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: tema.space.s2 },
     lista: { gap: tema.space.s2 },

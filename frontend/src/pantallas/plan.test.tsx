@@ -39,8 +39,8 @@ describe('Hoy', () => {
 
     expect(await screen.findByText('Día 2 de 2')).toBeOnTheScreen();
     expect(screen.getByText('Cuádriceps')).toBeOnTheScreen();
-    expect(fill('grupo-cuadriceps-frente')).toBe(processColor(dark.color.primary));
-    expect(fill('grupo-abdomen-frente')).toBe(processColor(dark.cuerpo.neutro));
+    expect(fill('grupo-cuadriceps-frente')).toBe(processColor(dark.cuerpo.sobrio.primario));
+    expect(fill('grupo-abdomen-frente')).toBe(processColor(dark.cuerpo.sobrio.neutro));
   });
 
   test('solo sale la tarjeta de hoy, con la semana de lunes a domingo', async () => {
@@ -106,7 +106,8 @@ describe('Plan', () => {
   test('el aviso de primera semana sale una sola vez y no se repite en las filas', async () => {
     await renderizar(<MiPlan />, conPlan(true));
 
-    expect(await screen.findAllByText(AVISO_PRIMERA_SESION)).toHaveLength(1);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hay 1 aviso del plan' }));
+    expect(screen.getAllByText(AVISO_PRIMERA_SESION)).toHaveLength(1);
     expect(screen.queryByText(/elige una carga con la que te queden/)).toBeNull();
   });
 
@@ -119,7 +120,8 @@ describe('Plan', () => {
     expect(await screen.findAllByText(/^Repite 80 kg/)).not.toHaveLength(0);
     expect(screen.queryByText(AVISO_PRIMERA_SESION)).toBeNull();
     await fireEvent.press(screen.getByRole('tab', { name: /^Día 2/ }));
-    expect(await screen.findByText(AVISO_PRIMERA_SESION)).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hay 1 aviso del plan' }));
+    expect(screen.getByText(AVISO_PRIMERA_SESION)).toBeOnTheScreen();
   });
 
   test('sin primera semana no hay aviso y cada fila dice qué toca', async () => {
@@ -157,8 +159,8 @@ describe('Detalle de ejercicio', () => {
 
     expect(await screen.findByLabelText('Dorsal: 1 serie')).toBeOnTheScreen();
     expect(screen.getByLabelText('Bíceps: media serie')).toBeOnTheScreen();
-    expect(fill('grupo-dorsal-espalda')).toBe(processColor(dark.color.primary));
-    expect(fill('grupo-lumbar-espalda')).toBe(processColor(dark.cuerpo.neutro));
+    expect(fill('grupo-dorsal-espalda')).toBe(processColor(dark.cuerpo.sobrio.primario));
+    expect(fill('grupo-lumbar-espalda')).toBe(processColor(dark.cuerpo.sobrio.neutro));
   });
 
   test('enseña el ejercicio del plan con lo que toca y «Empezar» lleva a la sesión', async () => {
@@ -322,7 +324,8 @@ describe('Cambios del plan recién generado', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Regenerar mi plan' }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Sí, regenerar' }));
 
-    expect(await screen.findByText('Cambios al generar')).toBeOnTheScreen();
+    await screen.findByRole('button', { name: 'Ver 2 ejercicios retirados o cambiados' });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hay 1 aviso del plan' }));
     expect(screen.getByText('Las series fijadas no caben en ese tiempo.')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Ver 2 ejercicios retirados o cambiados' }));
     expect(screen.getByText('Sin variante compatible para press militar.')).toBeOnTheScreen();
@@ -339,7 +342,7 @@ describe('Cambios del plan recién generado', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Sí, regenerar' }));
 
     await waitFor(() => expect(api.generarPlan).toHaveBeenCalledTimes(1));
-    expect(screen.queryByText('Cambios al generar')).toBeNull();
+    expect(screen.queryByRole('button', { name: /retirados o cambiados/ })).toBeNull();
   });
 });
 

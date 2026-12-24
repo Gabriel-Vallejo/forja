@@ -7,7 +7,8 @@ import { Icono } from './Icono';
 import { estiloTarjeta } from './Tarjeta';
 import { Texto } from './Texto';
 
-const LADO_NUMERO = 32;
+const LADO_NUMERO = 28;
+const LINEAS_NOTA = 2;
 const CHEVRON = 18;
 
 interface PropsFilaEjercicio {
@@ -19,15 +20,13 @@ interface PropsFilaEjercicio {
   prescripcion: string;
   /** Línea de abajo (el porqué o qué toca); sin ella la fila queda en dos líneas. */
   nota?: string;
-  /** Recorta la nota a estas líneas; el lector de pantalla la oye entera. */
-  lineasNota?: number;
   /** Nivel de evidencia de la nota (A-D, H o P), si es una razón del plan. */
   nivel?: string;
   alPulsar: () => void;
 }
 
 /** Tarjeta numerada de un ejercicio del plan, con su foto. */
-export function FilaEjercicio({ id, musculos, numero, nombre, prescripcion, nota, lineasNota, nivel, alPulsar }: PropsFilaEjercicio) {
+export function FilaEjercicio({ id, musculos, numero, nombre, prescripcion, nota, nivel, alPulsar }: PropsFilaEjercicio) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   return (
@@ -43,22 +42,18 @@ export function FilaEjercicio({ id, musculos, numero, nombre, prescripcion, nota
       </View>
       <FotoEjercicio id={id} musculos={musculos} />
       <View style={estilos.textos}>
-        <Texto estilo="body" peso="700">{nombre}</Texto>
-        <Texto estilo="dataMini" tono="secundario">{prescripcion}</Texto>
+        <Texto estilo="texto" peso="700">{nombre}</Texto>
+        <Texto estilo="dataMini" tono="secundario" lineas={1} encoger>{prescripcion}</Texto>
         {nota ? (
-          // La insignia va dentro del texto para quedar tras la última palabra. Con nivel no se recorta:
-          // el recorte se llevaría la insignia por delante.
-          <Texto estilo="mini" tono="secundario" lineas={nivel ? undefined : lineasNota}>
-            {nota}
+          // La nota se recorta a dos líneas (entera en la ficha); la insignia va aparte para no perderse con ella.
+          <View style={estilos.nota}>
+            <Texto estilo="mini" tono="secundario" lineas={LINEAS_NOTA} estiloExtra={estilos.textoNota}>{nota}</Texto>
             {nivel ? (
-              <>
-                {' '}
-                <View style={estilos.nivel}>
-                  <Texto estilo="micro" tono="secundario">{nivel}</Texto>
-                </View>
-              </>
+              <View style={estilos.nivel}>
+                <Texto estilo="micro" tono="secundario">{nivel}</Texto>
+              </View>
             ) : null}
-          </Texto>
+          </View>
         ) : null}
       </View>
       <Icono nombre="chevron" tam={CHEVRON} color={tema.color.onSurfaceVariant} />
@@ -72,7 +67,7 @@ function crearEstilos(tema: Theme) {
       flexDirection: 'row',
       alignItems: 'center',
       gap: tema.space.s2,
-      padding: tema.space.s2,
+      padding: tema.space.s15,
       ...estiloTarjeta(tema),
     },
     pulsada: { backgroundColor: tema.color.surfaceHigh },
@@ -86,6 +81,8 @@ function crearEstilos(tema: Theme) {
       justifyContent: 'center',
     },
     textos: { flex: 1, gap: tema.space.s075 },
+    nota: { flexDirection: 'row', alignItems: 'flex-end', gap: tema.space.s1 },
+    textoNota: { flex: 1 },
     nivel: { paddingHorizontal: tema.space.s15, borderRadius: tema.radius.xs, borderWidth: tema.border.fino, borderColor: tema.color.onSurfaceVariant },
   });
 }

@@ -45,6 +45,8 @@ export interface PropsCuerpo {
   etiqueta?: string;
   /** Miniaturas: el lector de pantalla lo salta (el texto de al lado ya lo dice). */
   decorativo?: boolean;
+  /** Gris y apagada (solo sin giro). */
+  sobrio?: boolean;
 }
 
 /** Cuerpo de frente y espalda con 14 grupos tocables (boceto `Cuerpo.dc.html`). */
@@ -57,6 +59,7 @@ export function Cuerpo({
   ancho = ANCHO_POR_DEFECTO,
   etiqueta = 'Cuerpo',
   decorativo = false,
+  sobrio = false,
 }: PropsCuerpo) {
   const tema = useTheme();
   const estilos = useMemo(() => crearEstilos(tema), [tema]);
@@ -74,6 +77,7 @@ export function Cuerpo({
             colores={colores}
             seleccion={seleccion}
             alTocar={alTocar}
+            sobrio={sobrio}
           />
         </Svg>
       </View>
