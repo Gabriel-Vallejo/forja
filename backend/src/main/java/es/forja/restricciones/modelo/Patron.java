@@ -1,5 +1,7 @@
 package es.forja.restricciones.modelo;
 
+import java.util.Set;
+
 /** Patrón de movimiento. Mismos códigos que la tabla {@code patron_movimiento}. */
 public enum Patron implements ConCodigo {
 
@@ -17,6 +19,9 @@ public enum Patron implements ConCodigo {
 	PLIOMETRIA("pliometría"),
 	MOVILIDAD("movilidad"),
 	CARDIO("cardio");
+
+	/** Los patrones de tirón: los que trabajan la espalda. */
+	public static final Set<Patron> TRACCIONES = Set.of(TRACCION_HORIZONTAL, TRACCION_VERTICAL);
 
 	private final String nombre;
 
