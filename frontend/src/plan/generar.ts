@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { CODIGO_BANDERA_ROJA, ErrorApi } from '../api/errores';
-import type { AjustesEntreno } from '../api/esquemas';
+import type { AjustesDePlan } from '../api/esquemas';
 import { CLAVE_BLOQUEO } from '../limitaciones/consultas';
 import { useSesion } from '../sesion/sesion';
 import { guardarCambios } from './cambios';
@@ -13,7 +13,7 @@ export function useGenerarPlan() {
   const consultas = useQueryClient();
   return useMutation({
     // Sin ajustes, con los guardados en el perfil.
-    mutationFn: (ajustes?: AjustesEntreno) => (ajustes ? api.generarPlan(ajustes) : api.generarPlan()),
+    mutationFn: (ajustes?: AjustesDePlan) => (ajustes ? api.generarPlan(ajustes) : api.generarPlan()),
     onSuccess: (generado) => {
       guardarCambios(consultas, generado);
       return consultas.invalidateQueries({ queryKey: CLAVE_PLAN_ACTUAL });

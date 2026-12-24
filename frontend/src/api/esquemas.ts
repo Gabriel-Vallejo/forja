@@ -434,6 +434,8 @@ export const esquemaProblema = z.object({
 
 /** Ajustes del plan: lo que se guarda con `PUT /perfil/entreno` y lo que usa «Generar mi plan». */
 export type AjustesEntreno = Required<Esquemas['AjustesEntreno']>;
+/** Los ajustes con los músculos a priorizar, que valen para este plan y no se guardan en el perfil. */
+export type AjustesDePlan = AjustesEntreno & { prioritarios?: string[] };
 
 export const esquemaPerfilEntreno = z.object({
   diasPorSemana: z.number().int(),
