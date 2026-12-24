@@ -43,6 +43,7 @@ class FiltroPropiedadesTest {
 	private static final List<Region> REGIONES = List.of(Region.HOMBRO, Region.RODILLA, Region.COLUMNA_LUMBAR);
 	private static final List<String> FAMILIAS = List.of("f1", "f2", "f3");
 	private static final List<String> IMPLEMENTOS = List.of("barra", "maquina", "mancuerna");
+	private static final List<String> MUSCULOS = List.of("cuadriceps", "gluteos", "dorsales");
 
 	private final FiltroRestricciones filtro = new FiltroRestricciones();
 
@@ -89,7 +90,7 @@ class FiltroPropiedadesTest {
 		return new EjercicioCandidato("e%02d".formatted(indice), "Ejercicio " + indice, elegir(azar, PATRONES),
 				Set.copyOf(regiones), azar.nextBoolean(), azar.nextBoolean(),
 				elegir(azar, List.of(Agarre.values())), azar.nextBoolean(), elegirONulo(azar, FAMILIAS, 0.2),
-				elegir(azar, List.of(RangoMovimiento.values())), elegir(azar, IMPLEMENTOS), azar.nextInt(3) > 0);
+				elegir(azar, List.of(RangoMovimiento.values())), elegir(azar, IMPLEMENTOS), azar.nextInt(3) > 0, Set.of(elegir(azar, MUSCULOS)));
 	}
 
 	private static List<Restriccion> restricciones(Random azar) {
@@ -137,6 +138,20 @@ class FiltroPropiedadesTest {
 					assertThat(sustituto.curado()).isTrue();
 					assertThat(FiltroRestricciones.cumple(sustituto, caso.restricciones())).isTrue();
 				});
+	}
+
+	@ParameterizedTest(name = "semilla {0}")
+	@MethodSource("semillas")
+	void todoSustitutoComparteUnMusculoPrimario(long semilla) {
+		Caso caso = caso(semilla);
+		Map<String, EjercicioCandidato> porId = caso.porId();
+
+		filtro.aplicar(caso.catalogo(), caso.restricciones()).forEach((id, decision) -> {
+			if (decision instanceof Sustituido s) {
+				assertThat(porId.get(s.porIdExterno()).musculosPrimarios())
+						.containsAnyElementsOf(porId.get(id).musculosPrimarios());
+			}
+		});
 	}
 
 	@ParameterizedTest(name = "semilla {0}")

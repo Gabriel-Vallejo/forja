@@ -26,7 +26,7 @@ class ReglasPalancasExplicadasTest {
 
 	private static final EjercicioRutina PRENSA = new EjercicioRutina(new EjercicioCandidato("Sumo_Deadlift", "Peso muerto sumo",
 			Patron.BISAGRA, Set.of(), false, false, Agarre.NINGUNO, false, "sentadilla", RangoMovimiento.REDUCIDO,
-			"maquina", true), true, true, false, "Máquina", Map.of("cuadriceps", 2));
+			"maquina", true, Set.of("cuadriceps")), true, true, false, "Máquina", Map.of("cuadriceps", 2));
 
 	private static Contexto contexto(Map<Proporcion, TramoProporcion> proporciones) {
 		return new Contexto(PRENSA, Map.of(), List.of(), 3, 1, 3, List.of(), Map.of(), proporciones);

@@ -3,6 +3,7 @@ package es.forja.restricciones.filtro;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
+import java.util.Set;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -34,7 +35,9 @@ class FiltroCatalogoRealTest {
 	private EjercicioRepositorio ejercicios;
 
 	private List<EjercicioCandidato> catalogo() {
-		return ejercicios.findAll().stream().map(AdaptadorCatalogo::desde).toList();
+		var primarios = ejercicios.primariosPorIdExterno();
+		return ejercicios.findAll().stream()
+				.map(e -> AdaptadorCatalogo.desde(e, primarios.getOrDefault(e.getIdExterno(), Set.of()))).toList();
 	}
 
 	private static Restriccion restriccion(Patron patron, TipoRestriccion tipo) {
@@ -46,13 +49,15 @@ class FiltroCatalogoRealTest {
 		Ejercicio sentadilla = ejercicios.findAll().stream()
 				.filter(e -> "Barbell_Squat".equals(e.getIdExterno())).findFirst().orElseThrow();
 
-		EjercicioCandidato c = AdaptadorCatalogo.desde(sentadilla);
+		EjercicioCandidato c = AdaptadorCatalogo.desde(sentadilla,
+				ejercicios.primariosPorIdExterno().get("Barbell_Squat"));
 
 		assertThat(c.nombre()).isEqualTo("Sentadilla con barra");
 		assertThat(c.patron()).isEqualTo(Patron.SENTADILLA);
 		assertThat(c.cargaAxial()).isTrue();
 		assertThat(c.curado()).isTrue();
 		assertThat(c.regiones()).contains(Region.RODILLA);
+		assertThat(c.musculosPrimarios()).contains("cuadriceps");
 		assertThat(c.implemento()).isEqualTo("barra");
 		assertThat(c.rango()).isEqualTo(RangoMovimiento.COMPLETO);
 	}

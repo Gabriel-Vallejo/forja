@@ -19,30 +19,38 @@ final class Candidatos {
 	/** Candidato curado, sin carga axial, impacto, agarre ni trabajo por encima de la cabeza, de rango completo. */
 	static EjercicioCandidato base(String id, Patron patron, String familia, String implemento) {
 		return new EjercicioCandidato(id, "Ejercicio " + id, patron, Set.of(), false, false, Agarre.NINGUNO,
-				false, familia, RangoMovimiento.COMPLETO, implemento, true);
+				false, familia, RangoMovimiento.COMPLETO, implemento, true, Set.of("cuadriceps"));
 	}
 
 	static EjercicioCandidato conRegiones(EjercicioCandidato e, Region... regiones) {
 		return new EjercicioCandidato(e.idExterno(), e.nombre(), e.patron(), Set.of(regiones), e.cargaAxial(),
 				e.impacto(), e.agarre(), e.porEncimaCabeza(), e.familiaSustitucion(), e.rango(), e.implemento(),
-				e.curado());
+				e.curado(), e.musculosPrimarios());
 	}
 
 	static EjercicioCandidato axial(EjercicioCandidato e) {
 		return new EjercicioCandidato(e.idExterno(), e.nombre(), e.patron(), e.regiones(), true, e.impacto(),
-				e.agarre(), e.porEncimaCabeza(), e.familiaSustitucion(), e.rango(), e.implemento(), e.curado());
+				e.agarre(), e.porEncimaCabeza(), e.familiaSustitucion(), e.rango(), e.implemento(), e.curado(),
+				e.musculosPrimarios());
 	}
 
 	static EjercicioCandidato reducido(EjercicioCandidato e) {
 		return new EjercicioCandidato(e.idExterno(), e.nombre(), e.patron(), e.regiones(), e.cargaAxial(),
 				e.impacto(), e.agarre(), e.porEncimaCabeza(), e.familiaSustitucion(), RangoMovimiento.REDUCIDO,
-				e.implemento(), e.curado());
+				e.implemento(), e.curado(),
+				e.musculosPrimarios());
 	}
 
 	static EjercicioCandidato noCurado(EjercicioCandidato e) {
 		return new EjercicioCandidato(e.idExterno(), e.nombre(), e.patron(), e.regiones(), e.cargaAxial(),
 				e.impacto(), e.agarre(), e.porEncimaCabeza(), e.familiaSustitucion(), e.rango(), e.implemento(),
-				false);
+				false, e.musculosPrimarios());
+	}
+
+	static EjercicioCandidato conPrimarios(EjercicioCandidato e, String... musculos) {
+		return new EjercicioCandidato(e.idExterno(), e.nombre(), e.patron(), e.regiones(), e.cargaAxial(),
+				e.impacto(), e.agarre(), e.porEncimaCabeza(), e.familiaSustitucion(), e.rango(), e.implemento(),
+				e.curado(), Set.of(musculos));
 	}
 
 	static Restriccion sobrePatron(Patron patron, TipoRestriccion tipo) {
