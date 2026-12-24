@@ -82,7 +82,7 @@ Obtenidas con `license-maven-plugin`, sin las de test.
 
 | Componente | Licencia | Nota |
 |---|---|---|
-| Spring Boot 4.0.9, Flyway 11.14.1, OR-Tools 9.15.6755, springdoc, bucket4j | Apache-2.0 | |
+| Spring Boot 4.0.10, Flyway 11.14.1, OR-Tools 9.15.6755, springdoc, bucket4j | Apache-2.0 | |
 | slf4j | MIT | |
 | protobuf, ANTLR | BSD | |
 | Jakarta, AspectJ, Angus | EPL-2.0 o EDL-1.0 | Sin modificar |
