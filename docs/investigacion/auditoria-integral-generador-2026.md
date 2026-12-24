@@ -166,7 +166,7 @@ Estado revisado en `12ff5ba` (2026-12-24). «Propuesta» significa que no está 
 | Aproximación en la duración | Sí, marcada como heurística; medir la versión solo para básicos | Limitada (Enes 2025, Iversen 2021) | Se cuenta una vez por básico pesado y día | En `main` solo como aviso (PR 63) |
 | Avisar del volumen que no cabe | Sí: es la salida honesta | Sólida para el volumen; la medición es propia | Cada mínimo incumplido sale como holgura con su cifra | En `main`: holguras y aviso de duración (PR 63) |
 | Tipos de sesión de 2 a 6 días | Sí como preferencia, no como regla científica | Sólida (Ramos-Campo 2024) | Quitar la preferencia no hace inviable el plan | En `main` desde 4 días (PR 62), sin perder mínimos; la separación es parcial |
-| Dejar elegir el tipo de rutina | Sí, como preferencia de la persona, no como «el mejor» | Sólida en que, a igual volumen, no se distinguen; el reparto en bloques es convención | Cada día respeta su bloque; AUTO no cambia | En `main` (PR 82), con tres fallos abiertos (sección 15) |
+| Dejar elegir el tipo de rutina | Sí, como preferencia de la persona, no como «el mejor» | Sólida en que, a igual volumen, no se distinguen; el reparto en bloques es convención | Cada día respeta su bloque; AUTO no cambia | En `main` (PR 82); los tres fallos medidos, arreglados en el PR 88 (sección 15) |
 | Peso 0,5 a las indirectas | Mantener | Sólida (Pelland 2026) | `unEjercicioConDosPrimariosReparteSusSeries` y los de volumen existentes | En `main` |
 | Directas e indirectas visibles | Sí | Sólida (Pelland 2026) | Total = directas + 0,5 × indirectas | En `main` para lo entrenado (PR 39 y 45); en el plan, propuesta |
 | Tope de 11 por sesión | Mantener como heurística | Limitada (Remmert 2025) | `GeneradorTopesTest` | En `main` |
@@ -293,3 +293,11 @@ Con 6 días en el gimnasio, ningún tipo se queda bajo mínimo. No significa que
 1. En casa, con el hombro en «evitar» o con rango limitado, «full body» deja 14 días sin torso o sin pierna en 6 planes, aunque promete las dos cosas.
 2. «Anterior y posterior» en casa con 6 días y el hombro limitado falla al generar, pero la comprobación previa dice que cabe (2 casos).
 3. Cuando el déficit viene del tipo elegido, el aviso culpa a los días y los minutos. Ocurre en 220 de los 352 planes con bloques.
+
+**Repetido sobre `68bdc8a`, con el PR 88.** Son los mismos casos y 50 más de 30 min: 740. Resultados en [planes-tipos-68bdc8a.csv](experimentos/planes-tipos-68bdc8a.csv).
+
+- **Los tres fallos están cerrados.** Ningún día incumple el tipo elegido; la comprobación previa y la generación coinciden en los 740 casos; y los avisos de volumen y de frecuencia nombran el tipo.
+- **«No cabe» pasa de 26 a 32 casos.** Dos se suman por los de 30 min; «full body» en casa con el hombro limitado añade seis y «anterior y posterior» quita dos, que ahora sí tienen plan.
+- **Sin elegir tipo**, los 496 planes de la sección 14 siguen idénticos.
+- **Lo que cuesta cada tipo** no cambia de forma apreciable frente a la tabla de arriba.
+- **Queda un caso pobre, no un fallo.** «Anterior y posterior» en casa con el hombro limitado deja días de un solo ejercicio en 6 planes. El plan lo avisa.
