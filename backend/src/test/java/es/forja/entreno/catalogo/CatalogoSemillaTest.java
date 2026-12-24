@@ -89,6 +89,14 @@ class CatalogoSemillaTest {
 	}
 
 	@Test
+	void todoEjercicioPublicadoTieneUnNombreEnEspanolQueNoSeRepite() {
+		assertThat(contar("SELECT COUNT(*) FROM ejercicio WHERE nombre_es IS NULL OR TRIM(nombre_es) = ''")).isZero();
+		assertThat(contar("""
+				SELECT COUNT(*) FROM (SELECT nombre_es FROM ejercicio GROUP BY nombre_es HAVING COUNT(*) > 1) r"""))
+				.isZero();
+	}
+
+	@Test
 	void ningunPesoDeMusculoSeSaleDeUnoOMedio() {
 		assertThat(contar("""
 				SELECT COUNT(*) FROM ejercicio_musculo
