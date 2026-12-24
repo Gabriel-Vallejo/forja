@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- La app: el reloj de descanso ya no se parte; en pantallas estrechas, las cifras de Racha e Historial van en filas y Marcas pone la cifra bajo el nombre.
 - La app: en Android ya no se pierde «ejercicio» en la cuenta de la Biblioteca; con la letra grande, las semanas del volumen van en filas y «Ver todo» baja de línea.
 - La app: el deltoides lateral sale con su nombre (antes, «deltoides_lateral») y la zona «Hombro» de la Biblioteca lo incluye.
 - La app: con la letra grande, las pestañas de día, los nombres de músculo y de rango y la cabecera de «Mi plan» no se parten ni se salen; con el teclado abierto se quita la barra de pestañas para que se vean los resultados.

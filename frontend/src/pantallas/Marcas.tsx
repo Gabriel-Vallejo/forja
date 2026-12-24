@@ -8,6 +8,7 @@ import { LineaE1rm, textoE1rm } from '../progreso/LineaE1rm';
 import { useResumenProgreso } from '../progreso/resumen';
 import { useUltimasSesiones } from '../progreso/ultimasSesiones';
 import type { Marca } from '../rango/rangos';
+import { useCifrasEnFilas } from '../componentes/letraGrande';
 import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { Cabecera } from '../componentes/Cabecera';
 import { ConConsulta } from '../componentes/ConConsulta';
@@ -26,6 +27,8 @@ const serie = (m: Marca) => `${m.pesoKg === 0 ? 'tu peso' : formatoPeso(m.pesoKg
 const estimado = (m: Marca, unidad: string) => (m.pesoKg === 0 ? null : `${Math.round(aUnidad(m.e1rmKg))} ${unidad}`);
 
 function Lista({ marcas }: { marcas: readonly Marca[] }) {
+  // En estrecho, o con la letra grande, la cifra va debajo: al lado partía el nombre del ejercicio.
+  const enFilas = useCifrasEnFilas();
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const unidad = useUnidad();
@@ -43,12 +46,12 @@ function Lista({ marcas }: { marcas: readonly Marca[] }) {
           <Texto estilo="etiquetaEstrecha" tono="secundario">Tus mejores series</Texto>
           <Texto estilo="nota" peso="700">Evolución por ejercicio</Texto>
           <View style={estilos.grafica}>
-            <View style={estilos.cabecera}>
-              <View style={estilos.textos}>
+            <View style={[estilos.cabecera, enFilas && estilos.apilada]}>
+              <View style={enFilas ? estilos.textosApilados : estilos.textos}>
                 <Texto estilo="body" peso="700">{vista.m.nombre}</Texto>
                 <Texto estilo="dataMini" tono="secundario">{`${serie(vista.m)} reps`}</Texto>
               </View>
-              <View style={estilos.maximo}>
+              <View style={enFilas ? undefined : estilos.maximo}>
                 <Texto estilo="dataMedio">{estimado(vista.m, unidad) ?? '—'}</Texto>
                 <Texto estilo="mini" tono="secundario">1RM estimado</Texto>
               </View>
@@ -69,9 +72,9 @@ function Lista({ marcas }: { marcas: readonly Marca[] }) {
               accessibilityRole="button"
               accessibilityLabel={`${m.nombre}: ${serie(m)}${maximo ? `, máximo estimado ${maximo}` : ''}${linea ? `. ${linea}` : ''}`}
               onPress={() => setElegida(m.idExterno)}
-              style={estilos.fila}
+              style={[estilos.fila, enFilas && estilos.apilada]}
             >
-              <View style={estilos.textos}>
+              <View style={enFilas ? estilos.textosApilados : estilos.textos}>
                 <Texto estilo="texto" peso="700">{m.nombre}</Texto>
                 <Texto estilo="dataMini" tono="secundario">{`${serie(m)} · mejor serie`}</Texto>
               </View>
@@ -113,6 +116,8 @@ function crearEstilos(tema: Theme) {
     cabecera: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
     textos: { flex: 1, gap: tema.space.s05 },
     maximo: { alignItems: 'flex-end' },
+    apilada: { flexDirection: 'column', alignItems: 'flex-start', gap: tema.space.s1 },
+    textosApilados: { alignSelf: 'stretch', gap: tema.space.s05 },
     nota: { gap: tema.space.s1, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.fino, borderColor: tema.color.primary, backgroundColor: tema.color.primaryContainer },
   });
 }
