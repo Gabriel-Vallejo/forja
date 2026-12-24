@@ -1,11 +1,10 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { Linking, processColor } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 
 import { ErrorApi } from '../api/errores';
 import { AVISO_PRIMERA_SESION } from '../plan/plan';
 import { apiFalsa, planDePrueba } from '../pruebas/dobles';
 import { renderizar } from '../pruebas/renderizar';
-import { dark } from '../theme';
 import { Ejercicio } from './Ejercicio';
 import { Hoy } from './Hoy';
 import { MiPlan } from './MiPlan';
@@ -17,7 +16,9 @@ jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useFocusEffect: (
 beforeEach(() => jest.clearAllMocks());
 
 /** Relleno del primer trazo del grupo (el cuerpo es decorativo y su espejo repite el testID). */
-const fill = (testID: string) => screen.getAllByTestId(testID, { includeHiddenElements: true })[0]?.props.fill?.payload;
+const OCULTOS = { includeHiddenElements: true };
+/** Opacidad de la capa de un músculo en la figura (es decorativa: oculta al lector de pantalla). */
+const opacidad = (testID: string) => StyleSheet.flatten(screen.getAllByTestId(testID, OCULTOS)[0]!.props.style).opacity;
 
 const conPlan = (primeraSemana = false, diaDeHoy = 1) =>
   apiFalsa({ planActual: jest.fn().mockResolvedValue(planDePrueba(primeraSemana, diaDeHoy)) });
@@ -39,8 +40,8 @@ describe('Hoy', () => {
 
     expect(await screen.findByText('Día 2 de 2')).toBeOnTheScreen();
     expect(screen.getByText('Cuádriceps')).toBeOnTheScreen();
-    expect(fill('grupo-cuadriceps-frente')).toBe(processColor(dark.cuerpo.sobrio.primario));
-    expect(fill('grupo-abdomen-frente')).toBe(processColor(dark.cuerpo.sobrio.neutro));
+    expect(opacidad('capa-cuadriceps')).toBe(1);
+    expect(screen.queryByTestId('capa-abdomen', OCULTOS)).toBeNull();
   });
 
   test('solo sale la tarjeta de hoy, con la semana de lunes a domingo', async () => {
@@ -159,8 +160,8 @@ describe('Detalle de ejercicio', () => {
 
     expect(await screen.findByLabelText('Dorsal: 1 serie')).toBeOnTheScreen();
     expect(screen.getByLabelText('Bíceps: media serie')).toBeOnTheScreen();
-    expect(fill('grupo-dorsal-espalda')).toBe(processColor(dark.cuerpo.sobrio.primario));
-    expect(fill('grupo-lumbar-espalda')).toBe(processColor(dark.cuerpo.sobrio.neutro));
+    expect(opacidad('capa-dorsal')).toBe(1);
+    expect(screen.queryByTestId('capa-lumbar', OCULTOS)).toBeNull();
   });
 
   test('enseña el ejercicio del plan con lo que toca y «Empezar» lleva a la sesión', async () => {

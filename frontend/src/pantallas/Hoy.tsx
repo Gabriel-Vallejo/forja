@@ -15,7 +15,7 @@ import { TiraSemana } from '../componentes/TiraSemana';
 import { tiraDeLaSemana, ultimaCarga, useDiasDeSemanaHechos } from '../progreso/historial';
 import { useUltimasSesiones } from '../progreso/ultimasSesiones';
 import { useResumenProgreso } from '../progreso/resumen';
-import { gruposPrincipales, musculosDelDia } from '../plan/musculos';
+import { grupoGuia, gruposPrincipales, musculosDelDia } from '../plan/musculos';
 import { diasDesdeHoy, fechaLarga, nombreCorto, seriesDe, usePlanActual } from '../plan/plan';
 import { useSincronizacion } from '../registro/sincronizacion';
 import { formatoPeso, useUnidad } from '../unidades';
@@ -104,6 +104,7 @@ function SesionDeHoy({ plan }: { plan: PlanActual }) {
       datos={datosDe(d)}
       musculos={gruposPrincipales(d)}
       cuerpo={musculosDelDia(d)}
+      guia={grupoGuia(d)}
       alEmpezar={() => router.push('/sesion')}
       etiquetaEmpezar={enCurso ? 'Continuar sesión' : 'Empezar sesión'}
       nota={hecho ? '✓ Hecho esta semana' : undefined}

@@ -7,6 +7,7 @@
 - La ficha de un ejercicio cambia: figura grande, músculos, pestañas «Info», «Por qué» e «Historial», y en planes nuevos, frente a qué se eligió.
 - «Progreso» se ordena en «Resumen», «Músculos» y «Marcas», con las series de la semana en barras y tu rango de cada músculo.
 - «Perfil» lleva un icono en cada fila y la biblioteca, una miniatura por ejercicio y el filtro «Core».
+- Las figuras de Hoy, de las filas sin foto y de la ficha son nuevas: en gris, con los músculos del día en rojo (los que solo ayudan, más apagados).
 - En la sesión, los pesos largos («102,5») ya no salen cortados: la cifra tiene sitio fijo y, si es muy larga, baja de tamaño. Con la letra del móvil al máximo ya no se parten palabras en «Perfil» ni en la barra de abajo.
 - Las pantallas principales, los rangos, Perfil y la racha siguen ahora las referencias de diseño. La pestaña central se llama «Forja».
 - Con el mismo diseño: crear rutina, plantillas, plan manual, biblioteca, historial, ajustes, privacidad, cribado, tests de movilidad y el estado sin rango.

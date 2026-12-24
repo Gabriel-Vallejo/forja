@@ -19,8 +19,6 @@ interface PropsFiguraCuerpo {
   alTocar?: (grupo: Grupo) => void;
   /** Sufijo de los `testID` («frente» o «espalda»). */
   lado: string;
-  /** Gris y apagada, para las figuras de las tarjetas. */
-  sobrio?: boolean;
 }
 
 const SIN_COLORES: ColoresCuerpo = {};
@@ -29,10 +27,9 @@ const SIN_COLORES: ColoresCuerpo = {};
  * Una cara del cuerpo como grupo SVG en el lienzo de 300 × 600: se puede meter en cualquier `<Svg>`. Memorizada: son
  * decenas de trazados y en el móvil redibujarlos todos a cada toque se nota.
  */
-export const FiguraCuerpo = memo(function FiguraCuerpo({ cara, colores = SIN_COLORES, seleccion = '', alTocar, lado, sobrio = false }: PropsFiguraCuerpo) {
+export const FiguraCuerpo = memo(function FiguraCuerpo({ cara, colores = SIN_COLORES, seleccion = '', alTocar, lado }: PropsFiguraCuerpo) {
   const tema = useTheme();
-  const { trazoSeleccion, sinColor } = tema.cuerpo;
-  const { piel, trazo } = sobrio ? tema.cuerpo.sobrio : tema.cuerpo;
+  const { piel, trazo, trazoSeleccion, sinColor } = tema.cuerpo;
   const rodilla = cara.rodilla;
 
   return (

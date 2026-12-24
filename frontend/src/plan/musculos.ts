@@ -24,6 +24,18 @@ export function gruposPrincipales(dia: Dia): string[] {
     .map(([grupo]) => NOMBRE_GRUPO[grupo]);
 }
 
+const TORSO: readonly Musculo['grupo'][] = ['pecho', 'hombros', 'brazos', 'antebrazos', 'abdomen', 'trapecio', 'dorsal', 'lumbar', 'triceps'];
+
+/** El músculo que manda en la figura del día: el principal con más series; en un día de cuerpo entero, el del torso. */
+export function grupoGuia(dia: Dia): Musculo['grupo'] | undefined {
+  const series = new Map<Musculo['grupo'], number>();
+  for (const e of dia.ejercicios) {
+    for (const m of e.musculos.filter((x) => x.rol === 'primario')) series.set(m.grupo, (series.get(m.grupo) ?? 0) + e.series);
+  }
+  const ordenados = [...series.entries()].sort((a, b) => b[1] - a[1]).map(([grupo]) => grupo);
+  return (dia.nombre === 'FULL BODY' ? ordenados.find((g) => TORSO.includes(g)) : undefined) ?? ordenados[0];
+}
+
 /** Todos los músculos del día sin repetir; si un grupo es primario en algún ejercicio, queda como primario. */
 export function musculosDelDia(dia: Dia): Musculo[] {
   const roles = new Map<Musculo['grupo'], Musculo['rol']>();
@@ -39,11 +51,9 @@ export const etiquetaMusculo = (m: Musculo) => NOMBRE_GRUPO[m.grupo] + (m.rol ==
 const gruposDe = (cara: Cara) => (cara === 'frente' ? FRENTE : ESPALDA).grupos.map((g) => g.grupo);
 
 /** Primarios en `primary`, secundarios en `secondary` y el resto de esa cara en el neutro del tema. */
-export function coloresCuerpo(musculos: readonly Musculo[], tema: Theme, cara: Cara, sobrio = false): ColoresCuerpo {
-  const colores: ColoresCuerpo = Object.fromEntries(gruposDe(cara).map((g) => [g, sobrio ? tema.cuerpo.sobrio.neutro : tema.cuerpo.neutro]));
-  const porRol = sobrio
-    ? { secundario: tema.cuerpo.sobrio.secundario, primario: tema.cuerpo.sobrio.primario }
-    : { secundario: tema.color.secondary, primario: tema.color.primary };
+export function coloresCuerpo(musculos: readonly Musculo[], tema: Theme, cara: Cara): ColoresCuerpo {
+  const colores: ColoresCuerpo = Object.fromEntries(gruposDe(cara).map((g) => [g, tema.cuerpo.neutro]));
+  const porRol = { secundario: tema.color.secondary, primario: tema.color.primary };
   // Los primarios van después para ganar si un grupo sale con los dos roles.
   for (const [rol, color] of Object.entries(porRol)) {
     for (const m of musculos.filter((x) => x.rol === rol && x.grupo in colores)) colores[m.grupo] = color;

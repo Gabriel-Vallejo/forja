@@ -10,9 +10,9 @@ import { Boton } from '../componentes/Boton';
 import { BotonIcono } from '../componentes/BotonIcono';
 import { Chips } from '../componentes/Chips';
 import { ConConsulta } from '../componentes/ConConsulta';
-import { CuerpoDoble } from '../componentes/CuerpoDoble';
 import { NOMBRE_GRUPO } from '../componentes/cuerpoTrazados';
 import { Emblema } from '../componentes/Emblema';
+import { FiguraSesion } from '../componentes/FiguraSesion';
 import { Icono } from '../componentes/Icono';
 import { InsigniaNivel } from '../componentes/InsigniaNivel';
 import { Pantalla } from '../componentes/Pantalla';
@@ -37,7 +37,7 @@ import { type Theme, useTheme } from '../theme';
 import { ConPlan } from './ConPlan';
 
 const ANCHO_DIBUJO = 200;
-const ANCHO_CUERPO = 104;
+const ANCHO_CUERPO = 220;
 const CHEVRON = 18;
 const EMBLEMA = 40;
 const ANCHO_MUSCULO = 88;
@@ -151,7 +151,7 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
   return (
     <>
       <View style={estilos.ficha}>
-        <CuerpoDoble musculos={e.musculos} ancho={ANCHO_CUERPO} hueco={tema.space.s4} sobrio />
+        <FiguraSesion musculos={e.musculos} ancho={ANCHO_CUERPO} />
       </View>
       <Texto estilo="dataMini" tono="secundario" centrado>{prescripcion(e, cargas.get(e.idExterno))}</Texto>
       <Chips textos={e.musculos.map((m) => NOMBRE_GRUPO[m.grupo])} />

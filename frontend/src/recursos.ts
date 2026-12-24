@@ -92,3 +92,57 @@ export const FOTOS: Readonly<Record<string, ImageSourcePropType>> = {
   Face_Pull: require('../assets/aportados/ejercicios/Face_Pull.jpg'),
   Incline_Dumbbell_Curl: require('../assets/aportados/ejercicios/Incline_Dumbbell_Curl.jpg'),
 };
+
+/** Proporción (alto / ancho) de cada vista de la figura. */
+const TORSO = 166 / 176;
+const PIERNAS = 136 / 176;
+
+/** Una figura en gris por vista y, por cada músculo que se ve en ella, su zona en rojo para ponerla encima. */
+export const FIGURAS = {
+  'torso-frente': {
+    alto: TORSO,
+    base: require('../assets/aportados/musculos/torso-frente.png') as ImageSourcePropType,
+    capas: {
+      pecho: require('../assets/aportados/musculos/pecho.png') as ImageSourcePropType,
+      hombros: require('../assets/aportados/musculos/hombros.png') as ImageSourcePropType,
+      brazos: require('../assets/aportados/musculos/brazos.png') as ImageSourcePropType,
+      antebrazos: require('../assets/aportados/musculos/antebrazos.png') as ImageSourcePropType,
+      abdomen: require('../assets/aportados/musculos/abdomen.png') as ImageSourcePropType,
+    },
+  },
+  'torso-espalda': {
+    alto: TORSO,
+    base: require('../assets/aportados/musculos/torso-espalda.png') as ImageSourcePropType,
+    capas: {
+      trapecio: require('../assets/aportados/musculos/trapecio.png') as ImageSourcePropType,
+      dorsal: require('../assets/aportados/musculos/dorsal.png') as ImageSourcePropType,
+      lumbar: require('../assets/aportados/musculos/lumbar.png') as ImageSourcePropType,
+      triceps: require('../assets/aportados/musculos/triceps.png') as ImageSourcePropType,
+    },
+  },
+  'pierna-frente': {
+    alto: PIERNAS,
+    base: require('../assets/aportados/musculos/pierna-frente.png') as ImageSourcePropType,
+    capas: {
+      cuadriceps: require('../assets/aportados/musculos/cuadriceps.png') as ImageSourcePropType,
+      aductores: require('../assets/aportados/musculos/aductores.png') as ImageSourcePropType,
+    },
+  },
+  'pierna-espalda': {
+    alto: PIERNAS,
+    base: require('../assets/aportados/musculos/pierna-espalda.png') as ImageSourcePropType,
+    capas: {
+      gluteos: require('../assets/aportados/musculos/gluteos.png') as ImageSourcePropType,
+      isquios: require('../assets/aportados/musculos/isquios.png') as ImageSourcePropType,
+    },
+  },
+  pantorrillas: {
+    alto: PIERNAS,
+    base: require('../assets/aportados/musculos/pantorrillas.png') as ImageSourcePropType,
+    capas: {
+      gemelos: require('../assets/aportados/musculos/gemelos.png') as ImageSourcePropType,
+    },
+  },
+} as const;
+
+export type Vista = keyof typeof FIGURAS;
