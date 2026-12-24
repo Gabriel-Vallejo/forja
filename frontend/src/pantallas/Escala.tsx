@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { BotonIcono } from '../componentes/BotonIcono';
+import { VENTANA_ESTRECHA } from '../componentes/Contador';
 import { Emblema, type Grado, NOMBRE_RANGO, ROMANO } from '../componentes/Emblema';
 import { Pantalla } from '../componentes/Pantalla';
 import { estiloTarjeta } from '../componentes/Tarjeta';
@@ -22,14 +23,17 @@ function TarjetaRango({ tipo, global }: { tipo: Nivel; global: RangoGlobal | nul
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const mio = global?.tipo === tipo;
+  // Sin sitio para los tres grados junto al emblema («Top 100 %» se partía), van debajo, a lo ancho.
+  const { width, fontScale } = useWindowDimensions();
+  const apilar = width / Math.min(fontScale, MAXIMO_LETRA) < VENTANA_ESTRECHA;
   return (
     <View style={[estilos.tarjeta, mio && estilos.mia]}>
       <Titulo texto={NOMBRE_RANGO[tipo]} />
-      <View style={estilos.cuerpo}>
+      <View style={apilar ? estilos.cuerpoApilado : estilos.cuerpo}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Emblema tipo={tipo} grado={tipo === 'hierro' ? 1 : 2} tam={TAM_GRANDE} />
         </View>
-        <View style={estilos.grados}>
+        <View style={apilar ? estilos.gradosAbajo : estilos.grados}>
           {GRADOS.map((grado) => {
             const yo = mio && global.grado === grado;
             const top = topDe(tipo, grado);
@@ -119,6 +123,8 @@ function crearEstilos(tema: Theme) {
     marca: { width: tema.border.marca, height: tema.space.s4, backgroundColor: tema.color.primary },
     cuerpo: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     grados: { flex: 1, flexDirection: 'row' },
+    cuerpoApilado: { alignItems: 'center', gap: tema.space.s2 },
+    gradosAbajo: { alignSelf: 'stretch', flexDirection: 'row' },
     grado: { flex: 1, alignItems: 'center', gap: tema.space.s05, paddingVertical: tema.space.s15, borderRadius: tema.radius.sm, borderWidth: tema.border.fino, borderColor: 'transparent' },
     gradoMio: { backgroundColor: tema.destaque.fondo, borderColor: tema.color.primary },
     flex: { flex: 1 },
