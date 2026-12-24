@@ -148,6 +148,17 @@ export const esquemaAjustesApp = z.looseObject({
 });
 export type AjustesDeApp = z.infer<typeof esquemaAjustesApp>;
 
+/** Series hechas por músculo en cada semana. */
+export const esquemaVolumen = z.array(
+  z.object({
+    lunes: z.string(),
+    musculos: z.array(
+      z.object({ musculo: z.string(), nombre: z.string(), directas: z.number().int(), indirectas: z.number().int(), ponderadas: z.number() }),
+    ),
+  }),
+);
+export type SemanaDeVolumen = z.infer<typeof esquemaVolumen>[number];
+
 /** Plantillas ya adaptadas a tu material y tus limitaciones. */
 export const esquemaPlantillas = z.array(
   z.object({

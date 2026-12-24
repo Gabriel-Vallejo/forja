@@ -39,6 +39,8 @@ import {
   type VistaPreviaPlan,
   esquemaPlanGuardado,
   esquemaAjustesApp,
+  esquemaVolumen,
+  type SemanaDeVolumen,
   type AjustesDeApp,
   esquemaPlantillas,
   type PlanAMano,
@@ -150,6 +152,7 @@ export interface ApiForja {
   plantillas(ajustes: AjustesEntreno): Promise<Plantilla[]>;
   /** Sustituye el plan por uno armado a mano; devuelve avisos de volumen, material y duración. */
   guardarPlanManual(plan: PlanAMano): Promise<PlanGuardado>;
+  volumen(): Promise<SemanaDeVolumen[]>;
   ajustesApp(): Promise<AjustesDeApp>;
   guardarAjustesApp(ajustes: AjustesDeApp): Promise<AjustesDeApp>;
   /** Días, minutos y material del plan; sin guardar, los de por defecto con `porDefecto: true`. */
@@ -354,6 +357,11 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
     },
     guardarPlanManual: (plan) =>
       cliente.pedir({ metodo: 'POST', ruta: '/api/v1/planes/manual', cuerpo: plan, esquema: esquemaPlanGuardado }),
+    volumen: () =>
+      cliente.pedir({
+        ruta: `/api/v1/progreso/volumen?zona=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`,
+        esquema: esquemaVolumen,
+      }),
     ajustesApp: () => cliente.pedir({ ruta: '/api/v1/perfil/ajustes-app', esquema: esquemaAjustesApp }),
     guardarAjustesApp: (ajustes) =>
       cliente.pedir({ metodo: 'PUT', ruta: '/api/v1/perfil/ajustes-app', cuerpo: ajustes, esquema: esquemaAjustesApp }),

@@ -34,6 +34,7 @@ function Pestanas() {
     { etiqueta: 'Calculadora', ir: () => router.push('/calculadora') },
     { etiqueta: 'Marcas', ir: () => router.push('/marcas') },
     { etiqueta: 'Historial', ir: () => router.push('/historial') },
+    { etiqueta: 'Volumen', ir: () => router.push('/volumen') },
   ];
   return (
     <View accessibilityRole="tablist" accessibilityLabel="Vista" style={estilos.pestanas}>
