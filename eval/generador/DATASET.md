@@ -172,3 +172,18 @@ El reparto no es completo: donde separar costaría un mínimo, el ejercicio se q
 ## Duración con descansos largos (2026-12-24)
 
 El solver sigue calculando con 40 s por serie y 90 s de descanso. Aparte, el plan estima lo que duraría cada sesión con 3 min de descanso en los básicos pesados, 2 en otros compuestos, 90 s en aislamientos y 3 min de aproximación por básico pesado (heurísticas), y lo dice en sus notas cuando la más larga se pasa más de 5 minutos del tiempo pedido. No cambia ningún plan. La columna `relajado` pasa a contar solo las notas de reglas rebajadas, así que los casos sin tirón dejan de marcar 1.
+
+## Enfoque muscular (2026-12-24)
+
+Al enfocar, cada músculo elegido tiene como suelo las series que tendría sin enfocar, y el plan dice en sus notas cuántas series lleva y cuántas llevaría sin el enfoque. En los 8 casos con prioridad de la medición de investigación, ningún músculo enfocado queda por debajo (antes, glúteos en casa a 3 días bajaba de 16 a 14). La matriz no usa prioridades, así que no cambia.
+
+## «Más variedad» (RUT-05)
+
+Antes, «más variedad» restaba 3 puntos por serie a todo lo del plan anterior, básicos incluidos: con 4 días y 60 min solo seguían 2 de 11 básicos, y sin el mismo ejercicio no se puede comparar la carga de un plan con otro. Ahora resta en los accesorios y suma en los básicos (compuestos de los patrones básicos). Medido sobre gimnasio y 60 min (`VariedadTest`):
+
+| Días | Básicos que siguen (antes → ahora) | Accesorios que cambian (antes → ahora) |
+|---|---|---|
+| 3 | 5/9 → 8/9 | 4/6 → 4/6 |
+| 4 | 2/11 → 9/11 | 5/6 → 4/6 |
+
+La matriz no cambia: sin «más variedad» no hay plan anterior que puntuar.

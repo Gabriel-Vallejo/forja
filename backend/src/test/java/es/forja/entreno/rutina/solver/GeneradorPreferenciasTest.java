@@ -36,6 +36,11 @@ class GeneradorPreferenciasTest {
 		return series;
 	}
 
+	private boolean esBasico(String id) {
+		return servicio.catalogo().ejercicios().stream().anyMatch(e -> e.idExterno().equals(id)
+				&& Terminos.basicoPrincipal(ConfiguracionDePrueba.estandar(), e));
+	}
+
 	@Test
 	void lasSeriesFijadasSeRespetanYSiNoCabenElPlanSaleSinEllasYLoDice() {
 		PlanRutina base = generar(Map.of(), Set.of());
@@ -62,7 +67,14 @@ class GeneradorPreferenciasTest {
 
 		assertThat(seriesSemana(variado).keySet().stream().filter(anteriores::contains).count())
 				.isLessThan(anteriores.size());
-		assertThat(variado.contribuciones()).filteredOn(c -> anteriores.contains(c.idExterno()))
-				.allSatisfy(c -> assertThat(c.terminos().get(Terminos.REPETIR_PLAN)).isNegative());
+		// Los accesorios del plan anterior restan; los básicos suman, para que la carga se pueda seguir comparando.
+		assertThat(variado.contribuciones()).filteredOn(c -> anteriores.contains(c.idExterno())).allSatisfy(c -> {
+			if (esBasico(c.idExterno())) {
+				assertThat(c.terminos().get(Terminos.REPETIR_PLAN)).isPositive();
+			}
+			else {
+				assertThat(c.terminos().get(Terminos.REPETIR_PLAN)).isNegative();
+			}
+		});
 	}
 }

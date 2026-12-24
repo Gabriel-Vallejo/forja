@@ -40,7 +40,14 @@ final class Textos {
 
 	/** Si la nota dice que se ha rebajado una regla del plan; las demás solo informan. */
 	static boolean esRelajacion(String nota) {
-		return !nota.equals(SIN_TIRON) && !nota.startsWith(PREFIJO_DURACION);
+		return !nota.equals(SIN_TIRON) && !nota.startsWith(PREFIJO_DURACION) && !nota.startsWith(PREFIJO_ENFOQUE);
+	}
+
+	static final String PREFIJO_ENFOQUE = "Enfoque en ";
+
+	static String enfoque(String musculo, double series, double sinEnfocar) {
+		return PREFIJO_ENFOQUE + minusculaInicial(musculo) + ": " + numero(series)
+				+ " series por semana (sin enfocar, " + numero(sinEnfocar) + ").";
 	}
 
 	static String holguraVolumen(int dias, int minutos, int minimo, String musculo, double series) {

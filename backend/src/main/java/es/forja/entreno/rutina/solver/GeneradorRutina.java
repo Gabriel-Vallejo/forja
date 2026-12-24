@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
 import es.forja.comun.api.ErrorNegocio;
@@ -75,9 +76,22 @@ public class GeneradorRutina {
 		}
 		Solucion fase1 = resultado.solucion().orElseThrow(() -> ErrorNegocio.noDisponible(
 				"No hemos podido armar tu plan a tiempo. Inténtalo de nuevo o cambia algún ajuste.", SIN_PLAN));
-		Solucion completa = complementar(entrada, filtro.candidatos(), minimos, patrones, modelo, fase1);
-		Solucion repartida = repartir(entrada, filtro.candidatos(), minimos, patrones, modelo, completa);
-		Solucion solucion = desempatar(entrada, filtro.candidatos(), minimos, patrones, modelo, repartida);
+		Map<String, Long> sinEnfocar = sinEnfocar(entrada, filtro.candidatos(), minimos, patrones);
+		EntradaRutina pedida = entrada;
+		boolean conMinimos = minimos;
+		Supplier<ModeloRutina> nuevo = () -> {
+			ModeloRutina otro = new ModeloRutina(config, pedida, filtro.candidatos(), conMinimos, patrones);
+			otro.noBajarDe(sinEnfocar);
+			return otro;
+		};
+		fase1 = sinPerderEnfoque(fase1, modelo, nuevo, sinEnfocar);
+		Solucion completa = complementar(entrada, filtro.candidatos(), nuevo, modelo, fase1);
+		Solucion repartida = repartir(entrada, nuevo, modelo, completa);
+		Solucion solucion = desempatar(filtro.candidatos(), nuevo, modelo, repartida);
+		for (var musculo : sinEnfocar.entrySet()) {
+			notas.add(Textos.enfoque(catalogo.nombresMusculo().getOrDefault(musculo.getKey(), musculo.getKey()),
+					modelo.doblesDe(musculo.getKey(), solucion.series()) / 2.0, musculo.getValue() / 2.0));
+		}
 		Traza traza = new Traza(config, entrada, modelo, solucion, catalogo.nombresMusculo());
 		List<Holgura> holguras = new ArrayList<>(traza.holguras());
 		holguras.addAll(TrazaBasicos.holguras(config.basicos().patrones(), entrada, catalogo.ejercicios(), filtro,
@@ -91,6 +105,34 @@ public class GeneradorRutina {
 				traza.volumen(), holguras, traza.contribuciones(),
 				alternativas(entrada, filtro.candidatos(), minimos, traza, solucion, fase1.objetivo()), filtro.descartes(),
 				notas);
+	}
+
+	/**
+	 * Series dobles que cada músculo enfocado tendría sin enfocar: su suelo. Vacío sin enfoque o en un ajuste, que
+	 * parte del plan actual.
+	 */
+	private Map<String, Long> sinEnfocar(EntradaRutina entrada, List<EjercicioRutina> candidatos, boolean minimos,
+			Map<String, Patron> patrones) {
+		if (entrada.prioritarios().isEmpty() || !entrada.partida().series().isEmpty()) {
+			return Map.of();
+		}
+		ModeloRutina modelo = new ModeloRutina(config, entrada.sinEnfoque(), candidatos, minimos, patrones);
+		return Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista()).solucion().map(s -> {
+			Map<String, Long> suelo = new TreeMap<>();
+			entrada.prioritarios().forEach(m -> suelo.put(m, modelo.doblesDe(m, s.series())));
+			return suelo;
+		}).orElse(Map.of());
+	}
+
+	/** Si al enfocar la búsqueda ha dejado algún músculo enfocado por debajo de su suelo, se repite exigiéndolo. */
+	private Solucion sinPerderEnfoque(Solucion fase1, ModeloRutina base, Supplier<ModeloRutina> nuevo,
+			Map<String, Long> suelo) {
+		if (suelo.entrySet().stream().allMatch(m -> base.doblesDe(m.getKey(), fase1.series()) >= m.getValue())) {
+			return fase1;
+		}
+		ModeloRutina modelo = nuevo.get();
+		return Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista()).solucion()
+				.orElse(fase1);
 	}
 
 	/** Con descansos largos, si alguna sesión se pasa del tiempo pedido, el plan lo dice. */
@@ -110,13 +152,13 @@ public class GeneradorRutina {
 	 * Segunda búsqueda para los músculos complementarios (core): solo se queda si añade series suyas y no empeora
 	 * ningún mínimo, frecuencia ni básico. No se hace en un ajuste, que parte del plan actual y solo cambia lo pedido.
 	 */
-	private Solucion complementar(EntradaRutina entrada, List<EjercicioRutina> candidatos, boolean minimos,
-			Map<String, Patron> patrones, ModeloRutina base, Solucion fase1) {
+	private Solucion complementar(EntradaRutina entrada, List<EjercicioRutina> candidatos,
+			Supplier<ModeloRutina> nuevo, ModeloRutina base, Solucion fase1) {
 		long posibles = base.complementarios(unos(candidatos.size(), base.dias));
 		if (posibles == 0 || !entrada.partida().series().isEmpty()) {
 			return fase1;
 		}
-		ModeloRutina modelo = new ModeloRutina(config, entrada, candidatos, minimos, patrones);
+		ModeloRutina modelo = nuevo.get();
 		modelo.complementar(fase1);
 		return Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista()).solucion()
 				.filter(s -> modelo.complementarios(s.series()) > base.complementarios(fase1.series()))
@@ -135,13 +177,13 @@ public class GeneradorRutina {
 	 * Separa torso y pierna en días distintos (RUT-01) sin perder mínimos, frecuencias, básicos ni series. Sin ajustes
 	 * de por medio: un plan que ya se está ajustando solo se mueve lo que el ajuste obliga.
 	 */
-	private Solucion repartir(EntradaRutina entrada, List<EjercicioRutina> candidatos, boolean minimos,
-			Map<String, Patron> patrones, ModeloRutina base, Solucion previa) {
+	private Solucion repartir(EntradaRutina entrada, Supplier<ModeloRutina> nuevo, ModeloRutina base,
+			Solucion previa) {
 		int fuera = base.fueraDeReparto(previa.series());
 		if (fuera == 0 || !entrada.partida().series().isEmpty()) {
 			return previa;
 		}
-		ModeloRutina modelo = new ModeloRutina(config, entrada, candidatos, minimos, patrones);
+		ModeloRutina modelo = nuevo.get();
 		modelo.repartir(previa);
 		return Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista()).solucion()
 				.filter(s -> modelo.fueraDeReparto(s.series()) < fuera).map(s -> s.conEstado(previa.estado()))
@@ -152,12 +194,12 @@ public class GeneradorRutina {
 	 * Fase 2 del desempate por proporciones (ADR 0010 §2): solo con proporciones que puntúen a algún candidato. Sin
 	 * solución o sin mejora, queda el plan base; si mejora, con el estado de la fase 1.
 	 */
-	private Solucion desempatar(EntradaRutina entrada, List<EjercicioRutina> candidatos, boolean minimos,
-			Map<String, Patron> patrones, ModeloRutina base, Solucion fase1) {
+	private Solucion desempatar(List<EjercicioRutina> candidatos, Supplier<ModeloRutina> nuevo, ModeloRutina base,
+			Solucion fase1) {
 		if (base.puntosPalancas(unos(candidatos.size(), base.dias)) == 0) {
 			return fase1;
 		}
-		ModeloRutina modelo = new ModeloRutina(config, entrada, candidatos, minimos, patrones);
+		ModeloRutina modelo = nuevo.get();
 		modelo.fase2(fase1, config.pesos().palancasTolerancia());
 		return Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista()).solucion()
 				.filter(s -> modelo.puntosPalancas(s.series()) > base.puntosPalancas(fase1.series()))
