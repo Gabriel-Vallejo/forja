@@ -79,16 +79,26 @@ class DumpMain {
 				casos.add(new Caso("ajuste|" + mn + "|" + d + "x60|" + foco.getFirst(), d, 60, mat, List.of(), foco));
 			for (int d = 2; d <= 6; d++) casos.add(new Caso("variedad|" + mn + "|" + d + "x60", d, 60, mat, List.of(), List.of()));
 		}
+		if (Boolean.getBoolean("tipos")) {
+			casos.clear();
+			for (var t : TipoRutina.values()) for (var mat : List.of(GIM, CASA)) { String mn = (mat == GIM ? "gim" : "casa"), z = "@" + t;
+				for (int d = 2; d <= 6; d++) for (int m : new int[]{45, 60, 90}) casos.add(new Caso("base" + z + "|" + mn + "|" + d + "x" + m, d, m, mat, List.of(), List.of()));
+				for (int d : new int[]{3, 4, 6}) for (var r : List.of(Region.RODILLA, Region.HOMBRO)) for (var x : TipoRestriccion.values())
+					casos.add(new Caso("lim" + z + "|" + mn + "|" + d + "x60|R:" + r + "/" + x, d, 60, mat, List.of(reg(r, x)), List.of()));
+				for (int d : new int[]{3, 4}) for (var f : List.of("pecho", "gluteos", "dorsales"))
+					casos.add(new Caso("foco" + z + "|" + mn + "|" + d + "x60|" + f, d, 60, mat, List.of(), List.of(f)));
+			}
+		}
 		if (a.length > 1) casos.removeIf(c -> !c.id().startsWith(a[1]));
 		var pool = Executors.newFixedThreadPool(4); var fs = new ArrayList<Future<String>>();
 		for (var c : casos) fs.add(pool.submit(() -> {
 			var sb = new StringBuilder(); long t = System.nanoTime();
 			try {
-				var p = new GeneradorRutina(ConfiguracionDePrueba.conTiempo(1.0, 0.01)).generar(cat, new EntradaRutina(c.d, c.m, c.mat, Set.of(), c.prio, 2, c.r, Map.of(), Map.of(), anterior(cat, c), partida(cat, c)));
+				var p = new GeneradorRutina(ConfiguracionDePrueba.conTiempo(1.0, 0.01)).generar(cat, new EntradaRutina(c.d, c.m, c.mat, Set.of(), c.prio, 2, c.r, Map.of(), Map.of(), anterior(cat, c), partida(cat, c)).conTipo(c.id.contains("@") ? TipoRutina.valueOf(c.id.substring(c.id.indexOf('@') + 1, c.id.indexOf('|'))) : TipoRutina.AUTO));
 				sb.append("C\t" + c.id + "\t" + p.estado() + "\t" + (System.nanoTime() - t) / 1000000 + "\t" + p.notas() + "\n");
 				for (var d : p.dias()) for (var e : d.ejercicios()) sb.append("E\t" + c.id + "\t" + d.dia() + "\t" + d.segundos() + "\t" + e.idExterno() + "\t" + e.series() + "\t" + e.anotaciones() + "\n");
 				for (var h : p.holguras()) sb.append("H\t" + c.id + "\t" + h.tipo() + "\t" + h.codigo() + "\t" + h.faltan() + "\t" + h.mensaje() + "\n");
-			} catch (RuntimeException x) { sb.append("X\t" + c.id + "\t" + x + "\n"); }
+			} catch (RuntimeException x) { sb.append("X\t" + c.id + "\t" + x.getMessage() + "\n"); }
 			return sb.toString(); }));
 		try (var w = new java.io.PrintWriter(a[0], "UTF-8")) { for (var f : fs) w.print(f.get()); }
 		pool.shutdown();
