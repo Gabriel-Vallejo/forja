@@ -112,3 +112,23 @@ describe.each([
     }
   });
 });
+
+describe.each([
+  ['oscuro', dark],
+  ['claro', light],
+] as const)('rangos legibles en el tema %s', (_nombre, tema) => {
+  test.each(Object.keys(tema.rango) as (keyof Theme['rango'])[])('el texto de %s sobre su fondo y sobre los destacados', (nombre) => {
+    const { texto, fondo } = tema.rango[nombre];
+    for (const f of [fondo, tema.destaque.fondo, tema.destaque.resultado, tema.color.surface, tema.color.background]) {
+      expect(contraste(texto, f)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  test('el título destacado y el texto normal sobre las tarjetas destacadas', () => {
+    for (const f of [tema.destaque.fondo, tema.destaque.resultado]) {
+      expect(contraste(tema.destaque.titulo, f)).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(tema.color.onBackground, f)).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(tema.color.onSurfaceVariant, f)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});

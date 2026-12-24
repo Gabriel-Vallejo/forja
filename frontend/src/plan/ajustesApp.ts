@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 
 import type { AjustesDeApp } from '../api/esquemas';
 import { useSesion } from '../sesion/sesion';
+import { fijarTema } from '../theme';
 import { fijarUnidad } from '../unidades';
 
 const CLAVE_AJUSTES_APP = ['ajustes-app'] as const;
@@ -12,9 +13,13 @@ export function useAjustesApp() {
   const { api } = useSesion();
   const consulta = useQuery({ queryKey: CLAVE_AJUSTES_APP, queryFn: () => api.ajustesApp(), staleTime: Infinity, gcTime: Infinity });
   const unidad = consulta.data?.unidad;
+  const tema = consulta.data?.tema;
   useEffect(() => {
     if (unidad) fijarUnidad(unidad);
   }, [unidad]);
+  useEffect(() => {
+    if (tema) fijarTema(tema);
+  }, [tema]);
   return consulta;
 }
 
