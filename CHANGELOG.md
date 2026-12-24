@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- Sesión: «Anterior» y «Siguiente» quedan fijos abajo. Hoy: con la letra muy grande, la figura deja todo el sitio al texto.
 - Sesión en Android: lo tecleado en las repeticiones ya no se guarda en el peso.
 - Dieta, Proporciones y el escáner usan las tarjetas y la cabecera nuevas.
 - «Progreso» enseña en el resumen la gráfica del 1RM estimado de tus ejercicios con más sesiones.

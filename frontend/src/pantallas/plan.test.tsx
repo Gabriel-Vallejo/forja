@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { Linking, StyleSheet } from 'react-native';
+import { Dimensions, Linking, StyleSheet } from 'react-native';
 
 import { ErrorApi } from '../api/errores';
 import { AVISO_PRIMERA_SESION } from '../plan/plan';
@@ -13,7 +13,12 @@ import { Perfil } from './Perfil';
 const mockRouter = { replace: jest.fn(), push: jest.fn(), back: jest.fn(), navigate: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useFocusEffect: (efecto: () => void) => jest.requireActual('react').useEffect(efecto, [efecto]) }));
 
+const ventana = Dimensions.get('window');
+/** La figura de la tarjeta de Hoy solo sale con la letra sin agrandar (Jest parte de 2). */
+const letra = (fontScale: number) => Dimensions.set({ window: { ...ventana, fontScale } });
+
 beforeEach(() => jest.clearAllMocks());
+afterEach(() => letra(ventana.fontScale));
 
 /** Relleno del primer trazo del grupo (el cuerpo es decorativo y su espejo repite el testID). */
 const OCULTOS = { includeHiddenElements: true };
@@ -35,7 +40,16 @@ describe('Hoy', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/sesion');
   });
 
+  test('con la letra muy grande el texto se queda con la tarjeta: sin figura que lo tape', async () => {
+    letra(2);
+    await renderizar(<Hoy />, conPlan());
+
+    await screen.findByText('Día 1 de 2');
+    expect(screen.queryByTestId('figura-sesion', OCULTOS)).toBeNull();
+  });
+
   test('hoy es el día que dice el servidor, con su nombre, sus grupos y el cuerpo coloreado', async () => {
+    letra(1);
     await renderizar(<Hoy />, conPlan(false, 2));
 
     expect(await screen.findByText('Día 2 de 2')).toBeOnTheScreen();

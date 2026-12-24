@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import type { Musculo } from '../api/esquemas';
 import { type Theme, useTheme } from '../theme';
@@ -8,6 +8,8 @@ import { FiguraSesion } from './FiguraSesion';
 import { Tarjeta } from './Tarjeta';
 import { Texto } from './Texto';
 
+/** Con la letra del sistema más grande que esto, el texto se queda con toda la tarjeta. */
+const LETRA_SIN_FIGURA = 1.3;
 const ANCHO_CUERPO = 194;
 /** Hueco de la figura, pegado al borde derecho de la tarjeta. */
 const ANCHO_HUECO = 170;
@@ -50,21 +52,24 @@ interface PropsTarjetaSesion {
 export function TarjetaSesion({ etiqueta, titulo, datos, musculos = [], cuerpo = [], guia, alEmpezar, etiquetaEmpezar = 'Empezar sesión', nota, nombreAccesible, ancho }: PropsTarjetaSesion) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
-  const hueco = PARTE_TEXTO * (ancho - 2 * (tema.space.s35 + tema.border.fino));
+  const conFigura = useWindowDimensions().fontScale <= LETRA_SIN_FIGURA;
+  const hueco = (conFigura ? PARTE_TEXTO : 1) * (ancho - 2 * (tema.space.s35 + tema.border.fino));
   const tam = tamTitulo(titulo, hueco, tema.type.hero.size);
   return (
     <Tarjeta accessibilityLabel={nombreAccesible} estiloExtra={estilos.tarjeta}>
       <View style={estilos.arriba}>
         {/* Detrás del texto: sobresale por arriba y el botón la corta por abajo. */}
-        <View style={estilos.figura}>
-          <View style={estilos.cuerpo}>
-            <FiguraSesion musculos={cuerpo} guia={guia} ancho={ANCHO_CUERPO} />
+        {conFigura ? (
+          <View testID="figura-sesion" style={estilos.figura}>
+            <View style={estilos.cuerpo}>
+              <FiguraSesion musculos={cuerpo} guia={guia} ancho={ANCHO_CUERPO} />
+            </View>
           </View>
-        </View>
-        <View style={estilos.textos}>
+        ) : null}
+        <View style={[estilos.textos, !conFigura && estilos.textosEnteros]}>
           <Texto estilo="etiqueta" tono="secundario">{etiqueta}</Texto>
           <Texto estilo="hero" estiloExtra={{ fontSize: tam, lineHeight: Math.round(tam * INTERLINEADO_TITULO) }}>{titulo}</Texto>
-          <Texto estilo="dataMini" tono="secundario" estiloExtra={estilos.datos} lineas={1} encoger>{datos}</Texto>
+          <Texto estilo="dataMini" tono="secundario" estiloExtra={estilos.datos} lineas={conFigura ? 1 : undefined} encoger={conFigura}>{datos}</Texto>
           <Chips textos={musculos} compactos unaFila={hueco} />
           {nota ? <Texto estilo="nota" color={tema.color.success}>{nota}</Texto> : null}
         </View>
@@ -80,6 +85,7 @@ function crearEstilos(tema: Theme) {
     // Con este alto la figura se corta por la cadera.
     arriba: { minHeight: ALTO_ARRIBA },
     textos: { width: `${PARTE_TEXTO * 100}%`, gap: tema.space.s15 },
+    textosEnteros: { width: '100%' },
     // Estrecha, para que la línea acabe antes de llegar al brazo.
     datos: { fontSize: tema.type.micro.size, letterSpacing: -0.5 },
     figura: { position: 'absolute', width: ANCHO_HUECO, right: -tema.space.s35, top: -(tema.space.s35 + tema.space.s6), bottom: -tema.space.s25, justifyContent: 'flex-end', overflow: 'hidden' },

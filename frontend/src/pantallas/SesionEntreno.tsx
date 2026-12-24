@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ComponentProps, createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Vibration, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -319,6 +319,25 @@ export function BloqueEjercicio(props: PropsBloque) {
   );
 }
 
+type Navegacion = { posicion: number; total: number; irA: (indice: number) => void };
+
+const PieDeNavegacion = createContext<((navegacion: Navegacion | null) => void) | null>(null);
+
+/** «Anterior» y «Siguiente» van fijos al pie, a la vista sin desplazarse: la sesión los publica y el pie los pinta. */
+function NavegacionEnElPie({ posicion, total, irA }: Navegacion) {
+  const publicar = useContext(PieDeNavegacion);
+  const ultimo = useRef(irA);
+  useEffect(() => {
+    ultimo.current = irA;
+  });
+  const [ir] = useState(() => (indice: number) => ultimo.current(indice));
+  useEffect(() => {
+    publicar?.({ posicion, total, irA: ir });
+    return () => publicar?.(null);
+  }, [publicar, posicion, total, ir]);
+  return null;
+}
+
 /** RPE y dolor, que no tienen columna. */
 function extrasDe(s: SerieLocal): string {
   const rpe = s.rpe === null ? '' : `RPE ${aTexto(s.rpe)}`;
@@ -562,14 +581,7 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
             recien={recien}
             alDeshacer={deshacer}
           />
-          <View style={estilos.navegacion}>
-            <View style={estilos.boton}>
-              <Boton variante="secundario" etiqueta="Anterior" deshabilitado={posicion === 0} onPress={() => irA(posicion - 1)} />
-            </View>
-            <View style={estilos.boton}>
-              <Boton variante="secundario" etiqueta="Siguiente" etiquetaAccesible="Siguiente ejercicio" deshabilitado={posicion === ejercicios.length - 1} onPress={() => irA(posicion + 1)} />
-            </View>
-          </View>
+          <NavegacionEnElPie posicion={posicion} total={ejercicios.length} irA={irA} />
         </>
       ) : null}
       <View style={estilos.final}>
@@ -704,13 +716,24 @@ export function SesionEntreno() {
   const [dolorAlto, setDolorAlto] = useState<string | null>(null);
   const [botonSerie, setBotonSerie] = useState<BotonSerie | null>(null);
   const [inicio, setInicio] = useState<string | null>(null);
+  const [navegacion, setNavegacion] = useState<Navegacion | null>(null);
   // El descanso va al pie, encima de «Completar serie»; con el aviso de dolor alto, el sitio es del aviso.
   const enDescanso = restanteMs !== null && dolorAlto === null;
   const pie =
-    dolorAlto !== null || botonSerie !== null || enDescanso ? (
+    dolorAlto !== null || botonSerie !== null || enDescanso || navegacion !== null ? (
       <>
         {dolorAlto !== null ? <AvisoDolorAlto alCerrar={() => setDolorAlto(null)} /> : null}
         {enDescanso ? <PanelDescanso descanso={descanso} restanteMs={restanteMs} /> : null}
+        {navegacion === null ? null : (
+          <View style={estilos.navegacion}>
+            <View style={estilos.boton}>
+              <Boton variante="secundario" etiqueta="Anterior" deshabilitado={navegacion.posicion === 0} onPress={() => navegacion.irA(navegacion.posicion - 1)} />
+            </View>
+            <View style={estilos.boton}>
+              <Boton variante="secundario" etiqueta="Siguiente" etiquetaAccesible="Siguiente ejercicio" deshabilitado={navegacion.posicion === navegacion.total - 1} onPress={() => navegacion.irA(navegacion.posicion + 1)} />
+            </View>
+          </View>
+        )}
         {botonSerie === null ? null : <BotonGuardarSerie {...botonSerie} />}
       </>
     ) : undefined;
@@ -726,6 +749,7 @@ export function SesionEntreno() {
         </View>
       </View>
       <PieDeSerie.Provider value={setBotonSerie}>
+      <PieDeNavegacion.Provider value={setNavegacion}>
       <ConOutbox>
         {(outbox) => <ConPlanParaEntrenar>{(plan) => <SesionDelDia outbox={outbox} plan={plan} alGuardarSerie={descanso.empezar} alDeshacerSerie={(serie) => {
                   descanso.saltar();
@@ -737,6 +761,7 @@ export function SesionEntreno() {
                 alSaberInicio={setInicio}
               />}</ConPlanParaEntrenar>}
       </ConOutbox>
+      </PieDeNavegacion.Provider>
       </PieDeSerie.Provider>
     </Pantalla>
   );
