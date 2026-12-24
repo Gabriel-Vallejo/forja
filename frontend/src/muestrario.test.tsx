@@ -1,7 +1,9 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { crearApiSintetica } from '../muestrario/apiSintetica';
+import ResultadoDeEscaner from '../muestrario/escaner-resultado';
 import Indice from '../muestrario/index';
+import ResultadoDeVision from '../muestrario/vision-resultado';
 import { Dieta } from './pantallas/Dieta';
 import { Escaner } from './pantallas/Escaner';
 import { Proporciones } from './pantallas/Proporciones';
@@ -31,4 +33,12 @@ test('el índice lleva a las cuatro áreas, y la API sintética rechaza todo lo 
   await fireEvent.press(screen.getByRole('button', { name: 'Nutrición' }));
   expect(mockRouter.push).toHaveBeenCalledWith('/dieta');
   await expect(crearApiSintetica().planActual()).rejects.toThrow('no llama a');
+});
+
+test('los resultados de visión y escáner se ven sin pasar por la cámara', async () => {
+  const vision = await renderizar(<ResultadoDeVision />, crearApiSintetica());
+  expect(screen.getByText('Brazo frente a antebrazo: largo (confianza media)')).toBeOnTheScreen();
+  await vision.unmount();
+  await renderizar(<ResultadoDeEscaner />, crearApiSintetica());
+  expect(screen.getByText('Riesgo por ingredientes declarados')).toBeOnTheScreen();
 });

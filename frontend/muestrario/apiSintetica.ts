@@ -1,6 +1,6 @@
 // Datos inventados para ver las pantallas apagadas. Sin red: cualquier método que no esté aquí falla.
 import type { ApiForja } from '../src/api/forja';
-import type { Cesta, Escaneo, Producto } from '../src/api/esquemas';
+import type { AnalisisPose, Cesta, Escaneo, Producto } from '../src/api/esquemas';
 
 const HOY = '2026-12-24T10:00:00Z';
 
@@ -21,7 +21,7 @@ const CESTA: Cesta = {
   kcalPorDia: 632,
 };
 
-const ESCANEO: Escaneo = {
+export const ESCANEO: Escaneo = {
   veredicto: 'PROHIBIDO',
   lecturaIncompleta: true,
   confianzaOcr: 0.8,
@@ -33,6 +33,11 @@ const ESCANEO: Escaneo = {
   sellos: [],
   aviso: 'Resultado inventado para revisar el diseño: no es un análisis.',
 };
+
+export const MEDIDAS: AnalisisPose['proporciones'] = [
+  { nombre: 'humero_antebrazo', tramo: 'largo', confianza: 'media' },
+  { nombre: 'envergadura_altura', tramo: 'indeterminado', confianza: 'baja' },
+];
 
 export function crearApiSintetica(): ApiForja {
   const consentidos = new Set<string>();
@@ -58,7 +63,7 @@ export function crearApiSintetica(): ApiForja {
     retirarConsentimientoFotos: retirar('fotos'),
     proporciones: async () => [],
     guardarProporciones: async () => [],
-    analizarFoto: async () => ({ versionModelo: 'sintetico', proporciones: [{ nombre: 'humero_antebrazo', tramo: 'largo', confianza: 'media' }] }),
+    analizarFoto: async () => ({ versionModelo: 'sintetico', proporciones: MEDIDAS }),
   };
   return new Proxy(conocidos, {
     get: (metodos, nombre: string) => metodos[nombre] ?? (async () => Promise.reject(new Error(`La vista de pruebas no llama a «${nombre}».`))),

@@ -9,6 +9,8 @@ const VISTAS = [
   ['Nutrición', '/dieta'],
   ['Visión: proporciones', '/proporciones'],
   ['Escáner de suplementos', '/escaner'],
+  ['Visión: resultado de la foto', '/vision-resultado'],
+  ['Escáner: resultado', '/escaner-resultado'],
 ] as const;
 
 export default function Indice() {
