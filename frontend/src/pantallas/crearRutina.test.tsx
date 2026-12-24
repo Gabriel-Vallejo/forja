@@ -90,3 +90,13 @@ test('deja elegir el tipo de rutina y lo manda; el que no cabe dice por qué', a
   await fireEvent.press(screen.getByRole('button', { name: 'Ver vista previa' }));
   await waitFor(() => expect(api.vistaPreviaPlan).toHaveBeenCalledWith(expect.objectContaining({ tipo: 'TORSO_PIERNA' })));
 });
+
+test('parte del tipo del plan actual, y volver a «Lo decide Forja» manda AUTO', async () => {
+  const api = conVista({ tiposRutina: jest.fn().mockResolvedValue(TIPOS), planActual: jest.fn().mockResolvedValue({ tipo: 'TORSO_PIERNA', dias: [] }) });
+  await renderizar(<CrearRutina />, api);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Generar mi plan' }));
+  await waitFor(() => expect(screen.getByRole('radio', { name: 'Torso y pierna' })).toBeSelected());
+  await fireEvent.press(screen.getByRole('radio', { name: 'Lo decide Forja' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver vista previa' }));
+  await waitFor(() => expect(api.vistaPreviaPlan).toHaveBeenCalledWith(expect.objectContaining({ tipo: 'AUTO' })));
+});

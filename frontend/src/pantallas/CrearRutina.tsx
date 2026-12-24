@@ -18,6 +18,7 @@ import { Texto } from '../componentes/Texto';
 import { useBloqueoSalud } from '../limitaciones/consultas';
 import { DIAS_POSIBLES, MINUTOS_POSIBLES, resumenMaterial, useGuardarAjustes, useMateriales, usePerfilEntreno } from '../plan/ajustes';
 import { useGenerarPlan } from '../plan/generar';
+import { usePlanActual } from '../plan/plan';
 import { MAXIMO_ENFOQUE, MUSCULOS_ENFOCABLES } from '../plan/preferencias';
 import { useSesion } from '../sesion/sesion';
 import { ListaPlantillas } from './Plantillas';
@@ -110,12 +111,15 @@ function Formulario({ perfil, materiales }: { perfil: PerfilEntreno; materiales:
   const [prioritarios, setPrioritarios] = useState<string[]>([]);
   const ajustes = { diasPorSemana: Number(dias), minutosPorSesion: Number(minutos), material };
   const tipos = useQuery({ queryKey: ['rutinas', 'tipos', ajustes.diasPorSemana, material], queryFn: () => api.tiposRutina(ajustes.diasPorSemana, material) });
-  const [tipo, setTipo] = useState<TipoRutina>('AUTO');
-  // Si al cambiar los días el elegido deja de caber, vuelve a decidir Forja.
-  const tipoValido = tipos.data?.some((t) => t.codigo === tipo && t.cabe) ? tipo : 'AUTO';
+  const [elegido, setElegido] = useState<TipoRutina>();
+  const delActual = usePlanActual().data?.tipo;
+  // Lo que has tocado; si no, el del plan que tienes. Si ya no cabe con esos días, decide Forja.
+  const pedido = elegido ?? tipos.data?.find((t) => t.codigo === delActual)?.codigo;
+  const tipoValido = tipos.data?.some((t) => t.codigo === pedido && t.cabe) ? pedido : pedido ? 'AUTO' : undefined;
   // Sin ninguno no se manda nada y el solver usa los guardados con «Enfocar músculos».
   const conEnfoque = prioritarios.length > 0 ? { ...ajustes, prioritarios } : ajustes;
-  const delPlan = tipoValido === 'AUTO' ? conEnfoque : { ...conEnfoque, tipo: tipoValido };
+  // «Lo decide Forja» se manda como AUTO: sin tipo, el servidor conserva el del plan.
+  const delPlan = tipoValido ? { ...conEnfoque, tipo: tipoValido } : conEnfoque;
   const estilos = crearEstilos(useTheme());
   const bloqueado = bloqueo.data?.bloquea === true;
 
@@ -150,9 +154,9 @@ function Formulario({ perfil, materiales }: { perfil: PerfilEntreno; materiales:
       <Boton variante="texto" etiqueta="Cambiar el material" onPress={() => router.push('/ajustes-plan')} />
       <SelectorTipo
         tipos={tipos.data ?? []}
-        elegido={tipoValido}
+        elegido={tipoValido ?? 'AUTO'}
         alElegir={(t) => {
-          setTipo(t);
+          setElegido(t);
           olvidarVista();
         }}
       />
