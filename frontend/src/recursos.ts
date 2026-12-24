@@ -94,7 +94,7 @@ export const FOTOS: Readonly<Record<string, ImageSourcePropType>> = {
 };
 
 /** Proporción (alto / ancho) de cada vista de la figura. */
-const TORSO = 166 / 176;
+const TORSO = 178 / 176;
 const PIERNAS = 136 / 176;
 
 /** Una figura en gris por vista y, por cada músculo que se ve en ella, su zona en rojo para ponerla encima. */

@@ -8,11 +8,15 @@ import { FiguraSesion } from './FiguraSesion';
 import { Tarjeta } from './Tarjeta';
 import { Texto } from './Texto';
 
-const ANCHO_CUERPO = 176;
-/** Lo que asoma de la figura: casi todo el torso, apoyado en el botón. */
-const ANCHO_HUECO = 128;
+const ANCHO_CUERPO = 194;
+/** Hueco de la figura, pegado al borde derecho de la tarjeta. */
+const ANCHO_HUECO = 170;
+/** Dónde cae el hombro derecho dentro de la imagen: se apoya en el borde de la tarjeta y el brazo sale por fuera. */
+const HASTA_EL_HOMBRO = 0.82;
 /** Lo que ocupa la columna de texto; la figura llena el resto y se mete un poco por su borde transparente. */
 const PARTE_TEXTO = 0.7;
+/** Con este alto la cabeza asoma por encima de la tarjeta y el botón corta la figura. */
+const ALTO_ARRIBA = 164;
 /** Ancho medio de una mayúscula en negrita, en partes del tamaño de letra. */
 const ANCHO_LETRA = 0.68;
 const MINIMO_TITULO = 24;
@@ -74,10 +78,11 @@ function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     tarjeta: { padding: tema.space.s35, gap: tema.space.s25, borderRadius: tema.radius.hoja },
     // Con este alto la figura se corta por la cadera.
-    arriba: { minHeight: ANCHO_CUERPO - tema.space.s4 },
+    arriba: { minHeight: ALTO_ARRIBA },
     textos: { width: `${PARTE_TEXTO * 100}%`, gap: tema.space.s15 },
-    datos: { fontSize: tema.type.micro.size },
-    figura: { position: 'absolute', width: ANCHO_HUECO, right: -tema.space.s35, top: -(tema.space.s35 + tema.space.s3), bottom: -tema.space.s25, justifyContent: 'flex-end', overflow: 'hidden' },
-    cuerpo: { width: ANCHO_CUERPO, marginLeft: (ANCHO_HUECO - ANCHO_CUERPO) / 2 },
+    // Estrecha, para que la línea acabe antes de llegar al brazo.
+    datos: { fontSize: tema.type.micro.size, letterSpacing: -0.5 },
+    figura: { position: 'absolute', width: ANCHO_HUECO, right: -tema.space.s35, top: -(tema.space.s35 + tema.space.s6), bottom: -tema.space.s25, justifyContent: 'flex-end', overflow: 'hidden' },
+    cuerpo: { width: ANCHO_CUERPO, marginLeft: ANCHO_HUECO - ANCHO_CUERPO * HASTA_EL_HOMBRO },
   });
 }
