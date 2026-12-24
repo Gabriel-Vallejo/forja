@@ -43,6 +43,8 @@ El plan completo. La v0.1 cubre el entreno (ver la sección siguiente); dieta, s
 - Registro de series sin conexión: RPE, dolor (con aviso desde 7), deshacer, progresión doble con deload y aviso si un ejercicio te duele en 2 de sus 3 últimas sesiones.
 - Racha semanal y cifras del perfil con tus sesiones. Rango global y mapa por músculo con tus marcas reales: percentiles de OpenPowerlifting en sentadilla, banca y peso muerto (también en la calculadora) y de OpenStreetlifting en dominadas y fondos con lastre; una cuenta nueva sale sin rango.
 
+**En `main`, sin publicar todavía (servidor):** biblioteca de ejercicios y sustitutos, vista previa del plan, plan armado a mano, plantillas ([ADR 0012](docs/adr/0012-plan-manual-plantillas-y-ajustes.md)), volumen hecho por músculo y ajustes de la app.
+
 ## ◆ Visión, IA y dieta
 Están en `main`, pero apagadas u ocultas en el APK publicado. El detalle de cada cambio está en el [CHANGELOG](CHANGELOG.md).
 - **Visión e IA** ([ADR 0010](docs/adr/0010-limites-y-arquitectura-vision-ia.md)): proporciones por foto, que solo desempatan en el solver; cola de trabajos cifrada con worker de GPU; y «Explícamelo», que redacta las razones que ya han calculado las reglas (apagada por defecto a partir de la próxima versión, hasta cerrar la evaluación de impacto). Las imágenes se procesan en memoria y no se guardan. `vision-service` no está activado en producción.
