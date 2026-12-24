@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { letra, texto, type Theme, useTheme } from '../theme';
 import { Icono } from './Icono';
+import { useTecladoAbierto } from './useTecladoAbierto';
 
 export type IdPestana = 'hoy' | 'entreno' | 'ajustar' | 'progreso' | 'perfil';
 
@@ -33,6 +34,9 @@ export function TabBar({ activo, alElegir }: PropsTabBar) {
   const tema = useTheme();
   const estilos = useMemo(() => crearEstilos(tema), [tema]);
   const { bottom } = useSafeAreaInsets();
+  const tecladoAbierto = useTecladoAbierto();
+  // Android encoge la ventana con el teclado y la barra quedaría encima de lo que se está buscando.
+  if (tecladoAbierto) return null;
 
   return (
     <View accessibilityRole="tablist" accessibilityLabel="Secciones" style={[estilos.barra, { paddingBottom: Math.max(tema.space.s3, bottom) }]}>

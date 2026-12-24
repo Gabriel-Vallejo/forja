@@ -21,3 +21,5 @@ Las 57 son recortes provisionales, no originales. No se amplían ni se retocan p
 | 19 figuras y capas (`musculos/`) | Hoy, ficha, Crear rutina, Plantillas, Biblioteca, Volumen | 1056 px de ancho, transparentes; base y capas del mismo archivo y lienzo |
 | Icono de Forja (hoy, el de la plantilla de Expo, en `assets/`) | App, web y PC | 1024×1024, con primer plano, fondo y monocromo para Android |
 | Ilustración de la técnica (hoy, un dibujo de palo en `src/componentes/DibujoPatron.tsx`) | Ficha de ejercicio | Una por patrón de movimiento, en dos posiciones, 1056 px de ancho |
+
+Dos defectos vienen de los recortes y solo se arreglan con los originales de las figuras: en `torso-frente.png` el pelo acaba en una línea recta por arriba (el recorte lo cortó, no hay píxeles que recuperar) y en `torso-espalda.png` queda un borde irregular mínimo junto al brazo izquierdo.

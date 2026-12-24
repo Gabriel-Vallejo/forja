@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { type ComponentProps, createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, Vibration, View } from 'react-native';
+import { Pressable, StyleSheet, Vibration, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import type { ObjetivoEjercicio, PlanActual } from '../api/esquemas';
+import { useTecladoAbierto } from '../componentes/useTecladoAbierto';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { Confirmacion } from '../componentes/Confirmacion';
@@ -352,15 +353,6 @@ function NavegacionDeEjercicio({ series, ...props }: Navegacion & { series: numb
     return () => publicar?.(null);
   }, [publicar, baja, posicion, total, ir]);
   return baja ? <BotonesDeNavegacion {...props} /> : null;
-}
-
-function useTecladoAbierto(): boolean {
-  const [abierto, setAbierto] = useState(false);
-  useEffect(() => {
-    const escuchas = [Keyboard.addListener('keyboardDidShow', () => setAbierto(true)), Keyboard.addListener('keyboardDidHide', () => setAbierto(false))];
-    return () => escuchas.forEach((e) => e.remove());
-  }, []);
-  return abierto;
 }
 
 /** RPE y dolor, que no tienen columna. */

@@ -174,7 +174,7 @@ export function MiPlan() {
             <View>
               <View style={estilos.vuelta}>
                 <BotonIcono icono="atras" etiqueta="Volver a Hoy" onPress={() => router.navigate('/hoy')} />
-                <Texto estilo="dataMini" tono="secundario">{`Semana ${semanaDelPlan(plan.creadoEn, new Date())}${plan.version ? ` · Plan v${plan.version}` : ''}`}</Texto>
+                <Texto estilo="dataMini" tono="secundario" estiloExtra={estilos.version}>{`Semana ${semanaDelPlan(plan.creadoEn, new Date())}${plan.version ? ` · Plan v${plan.version}` : ''}`}</Texto>
               </View>
               <View style={estilos.cabecera}>
                 <View style={estilos.titulos}>
@@ -200,6 +200,8 @@ function crearEstilos(tema: Theme) {
     cabecera: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
     vuelta: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     titulos: { flexGrow: 1 },
+    // Ocupa lo que queda junto a la flecha y, si no cabe, sigue debajo en vez de salirse.
+    version: { flex: 1 },
     resumen: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tema.space.s2 },
     resumenDatos: { flex: 1 },
     calidad: {
