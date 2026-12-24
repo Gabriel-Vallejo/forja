@@ -276,7 +276,7 @@ export function crearOutbox({ almacen, usuarioActual, reloj = Date.now, nuevoId 
       const usuario = await usuarioActual();
       if (!usuario) return;
       if (!plan) return almacen.borrarPlan(usuario);
-      await almacen.guardarPlan({ usuario, planUuid: plan.uuid, json: JSON.stringify(plan, conCargaNula), guardadoEn: reloj() });
+      await almacen.guardarPlan({ usuario, planUuid: plan.uuid, json: JSON.stringify({ ...plan, notas: undefined }, conCargaNula), guardadoEn: reloj() });
     },
 
     async planGuardado() {

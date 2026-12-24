@@ -87,7 +87,7 @@ function Plan({ plan }: { plan: PlanActual }) {
       <View accessibilityRole="tablist" accessibilityLabel="Días" style={estilos.dias}>
         {pestanas}
       </View>
-      <CambiosPlan uuid={plan.uuid} />
+      <CambiosPlan plan={plan} />
       {plan.retirados?.length ? (
         <Aviso tipo="aviso" mensaje={`Con tus limitaciones de ahora no salen: ${plan.retirados.join(', ')}.`} />
       ) : null}

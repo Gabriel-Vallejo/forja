@@ -90,6 +90,17 @@ export const esquemaPlanActual = z.object({
   ),
   /** Nombres de los ejercicios que las limitaciones actuales dejan fuera; los planes guardados antes no lo traen. */
   retirados: z.array(z.string()).optional(),
+  /**
+   * Lo que el generador avisó y cambió al hacer este plan; null en planes a mano, antiguos o tras tocar una
+   * limitación. Puede hablar de limitaciones: no se guarda en el móvil.
+   */
+  notas: z
+    .object({
+      avisos: z.array(z.string()),
+      cambios: z.array(z.object({ idExterno: z.string(), nombre: z.string(), tipo: z.string(), motivo: z.string() })),
+    })
+    .nullable()
+    .optional(),
 }) satisfies z.ZodType<Lectura<Esquemas['PlanActual']>>;
 export type PlanActual = z.infer<typeof esquemaPlanActual>;
 
