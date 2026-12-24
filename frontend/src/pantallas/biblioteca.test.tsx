@@ -29,6 +29,7 @@ test('busca sin distinguir tildes y filtra por músculo y material', async () =>
   expect(screen.getByRole('button', { name: 'Press de banca' })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Remo con barra' })).toBeNull();
 
+  await fireEvent.press(screen.getByRole('button', { name: 'Filtrar' }));
   await fireEvent.press(screen.getByRole('radio', { name: 'Mancuerna' }));
   expect(screen.getByText(SIN_RESULTADOS)).toBeOnTheScreen();
 });
