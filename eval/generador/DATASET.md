@@ -175,7 +175,7 @@ El solver sigue calculando con 40 s por serie y 90 s de descanso. Aparte, el pla
 
 ## Enfoque muscular (2026-12-24)
 
-Al enfocar, cada músculo elegido tiene como suelo las series que tendría sin enfocar, y el plan dice en sus notas cuántas series lleva y cuántas llevaría sin el enfoque. En los 8 casos con prioridad de la medición de investigación, ningún músculo enfocado queda por debajo (antes, glúteos en casa a 3 días bajaba de 16 a 14). La matriz no usa prioridades, así que no cambia.
+Al enfocar, cada músculo elegido tiene como suelo las series que tendría sin enfocar, y el plan dice en sus notas cuántas series lleva (o que no se han podido añadir más). No da la cifra «sin enfocar»: la de la primera búsqueda no coincidía con el plan real sin enfoque en 27 de 108 casos medidos. En los 8 casos con prioridad de la medición de investigación, ningún músculo enfocado queda por debajo (antes, glúteos en casa a 3 días bajaba de 16 a 14). La matriz no usa prioridades, así que no cambia.
 
 ## «Más variedad» (RUT-05)
 

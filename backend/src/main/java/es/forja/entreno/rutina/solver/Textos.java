@@ -50,7 +50,8 @@ final class Textos {
 		if (series <= sinEnfocar) {
 			return inicio + ". Con tus días, tu tiempo y tu material no hemos encontrado cómo añadir más.";
 		}
-		return inicio + " (sin enfocar, " + numero(sinEnfocar) + ").";
+		// Sin cifra «sin enfocar»: la de la primera búsqueda no coincide a menudo con el plan real sin enfoque.
+		return inicio + ".";
 	}
 
 	static String holguraVolumen(int dias, int minutos, int minimo, String musculo, double series) {

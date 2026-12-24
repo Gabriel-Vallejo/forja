@@ -7,9 +7,9 @@ import org.junit.jupiter.api.Test;
 class TextosEnfoqueTest {
 
 	@Test
-	void siGanaSeriesDiceCuantas() {
+	void siGanaSeriesDiceCuantasTiene() {
 		assertThat(Textos.enfoque("Bíceps", 16, 14))
-				.isEqualTo("Enfoque en bíceps: 16 series por semana (sin enfocar, 14).");
+				.isEqualTo("Enfoque en bíceps: 16 series por semana.");
 	}
 
 	@Test
