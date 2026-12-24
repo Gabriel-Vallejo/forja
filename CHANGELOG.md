@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- El servidor da la fecha en la que registraste cada limitación.
 - «Crear rutina» enseña cómo quedaría tu plan antes de aplicarlo.
 - «Entreno libre»: registra series fuera del plan, con ejercicios tuyos o con una propuesta exprés de 30 minutos.
 - En Progreso, «Volumen» enseña tus series por músculo y semana.

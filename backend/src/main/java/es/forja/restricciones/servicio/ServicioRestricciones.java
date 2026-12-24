@@ -2,6 +2,7 @@ package es.forja.restricciones.servicio;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -72,8 +73,9 @@ public class ServicioRestricciones {
 			throw ErrorNegocio.conflicto("Has llegado al máximo de " + MAXIMO_POR_USUARIO + " limitaciones.");
 		}
 		UUID uuid = UUID.randomUUID();
-		restricciones.insertar(uuid, usuarioId, cifrar(uuid, restriccion), reloj.instant());
-		return new RestriccionGuardada(uuid, restriccion);
+		Instant ahora = reloj.instant();
+		restricciones.insertar(uuid, usuarioId, cifrar(uuid, restriccion), ahora);
+		return new RestriccionGuardada(uuid, restriccion, ahora);
 	}
 
 	@Transactional
@@ -83,7 +85,7 @@ public class ServicioRestricciones {
 		if (restricciones.actualizar(usuarioId, uuid, cifrar(uuid, restriccion), reloj.instant()) == 0) {
 			throw noEncontrada();
 		}
-		return new RestriccionGuardada(uuid, restriccion);
+		return descifrar(restricciones.deUsuario(usuarioId, uuid).orElseThrow(ServicioRestricciones::noEncontrada));
 	}
 
 	@Transactional
@@ -135,6 +137,6 @@ public class ServicioRestricciones {
 				fila.uuid(), fila.datos());
 		RestriccionCodificada datos = json.readValue(new String(claro, StandardCharsets.UTF_8),
 				RestriccionCodificada.class);
-		return new RestriccionGuardada(fila.uuid(), datos.aRestriccion());
+		return new RestriccionGuardada(fila.uuid(), datos.aRestriccion(), fila.creadoEn());
 	}
 }

@@ -1,5 +1,6 @@
 package es.forja.restricciones.api;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -34,12 +35,12 @@ import es.forja.restricciones.servicio.ServicioRestricciones;
 public class RestriccionesControlador {
 
 	public record RespuestaRestriccion(UUID uuid, @Nullable String region, String lado, @Nullable String patron,
-			String tipo, @Nullable String parametro, String estado, String origen, @Nullable String textoOriginal) {
+			String tipo, @Nullable String parametro, String estado, String origen, @Nullable String textoOriginal, Instant creadaEn) {
 
 		public static RespuestaRestriccion de(RestriccionGuardada guardada) {
 			RestriccionCodificada c = RestriccionCodificada.de(guardada.restriccion());
 			return new RespuestaRestriccion(guardada.uuid(), c.region(), c.lado(), c.patron(), c.tipo(),
-					c.parametro(), c.estado(), c.origen(), c.textoOriginal());
+					c.parametro(), c.estado(), c.origen(), c.textoOriginal(), guardada.creadaEn());
 		}
 	}
 
