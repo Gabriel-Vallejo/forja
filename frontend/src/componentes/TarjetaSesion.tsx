@@ -60,7 +60,7 @@ export function TarjetaSesion({ cuando, etiqueta, titulo, datos, musculos = [], 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     tarjeta: {
-      height: ALTO_TARJETA,
+      minHeight: ALTO_TARJETA,
       padding: tema.space.s45,
       borderRadius: tema.radius.md,
       backgroundColor: tema.color.surface,

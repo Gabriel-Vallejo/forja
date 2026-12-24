@@ -166,7 +166,7 @@ function crearEstilos(tema: Theme) {
     dias: { flexDirection: 'row', gap: tema.space.s2 },
     dia: {
       flex: 1,
-      height: ALTO_DIA,
+      minHeight: ALTO_DIA,
       padding: tema.space.s25,
       borderRadius: tema.radius.md,
       backgroundColor: tema.color.surface,
