@@ -73,3 +73,20 @@ test('los músculos prioritarios van en la vista previa y al generar, como mucho
   await waitFor(() => expect(api.generarPlan).toHaveBeenCalledWith(conPrioritarios));
   expect(api.guardarPerfilEntreno).toHaveBeenCalledWith(expect.not.objectContaining({ prioritarios: expect.anything() }));
 });
+
+const TIPOS = [
+  { codigo: 'AUTO', nombre: 'Lo decide Forja', descripcion: 'Según tus días.', cabe: true, motivo: null, reparto: [] },
+  { codigo: 'TORSO_PIERNA', nombre: 'Torso y pierna', descripcion: 'Alterna.', cabe: true, motivo: null, reparto: ['Torso', 'Pierna'] },
+  { codigo: 'FULL_BODY', nombre: 'Cuerpo entero', descripcion: 'Todo cada día.', cabe: false, motivo: 'No cabe con 6 días.', reparto: [] },
+];
+
+test('deja elegir el tipo de rutina y lo manda; el que no cabe dice por qué', async () => {
+  const api = conVista({ tiposRutina: jest.fn().mockResolvedValue(TIPOS) });
+  await renderizar(<CrearRutina />, api);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Generar mi plan' }));
+  await fireEvent.press(await screen.findByRole('radio', { name: 'Torso y pierna' }));
+  expect(screen.getByRole('radio', { name: 'Cuerpo entero' })).toBeDisabled();
+  expect(screen.getByText('No cabe con 6 días.')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver vista previa' }));
+  await waitFor(() => expect(api.vistaPreviaPlan).toHaveBeenCalledWith(expect.objectContaining({ tipo: 'TORSO_PIERNA' })));
+});

@@ -1,10 +1,10 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ErrorApi, mensajeDeError } from '../api/errores';
-import type { AjustesDePlan, Material, PerfilEntreno, VistaPreviaPlan } from '../api/esquemas';
+import type { AjustesDePlan, Material, OpcionTipo, PerfilEntreno, TipoRutina, VistaPreviaPlan } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { AvisoBloqueo } from '../componentes/AvisoBloqueo';
 import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
@@ -65,6 +65,37 @@ function Vista({ vista }: { vista: VistaPreviaPlan }) {
   );
 }
 
+/** Cómo repartir la semana. Sin respuesta del servidor no sale nada y decide Forja, como hasta ahora. */
+function SelectorTipo({ tipos, elegido, alElegir }: { tipos: readonly OpcionTipo[]; elegido: TipoRutina; alElegir: (tipo: TipoRutina) => void }) {
+  const estilos = crearEstilos(useTheme());
+  if (tipos.length === 0) return null;
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel="Tipo de rutina" style={estilos.grupo}>
+      <Texto peso="700">Tipo de rutina</Texto>
+      {tipos.map((t) => {
+        const marcada = t.codigo === elegido;
+        return (
+          <Pressable
+            key={t.codigo}
+            accessibilityRole="radio"
+            accessibilityLabel={t.nombre}
+            accessibilityHint={t.cabe ? t.descripcion : (t.motivo ?? t.descripcion)}
+            accessibilityState={{ selected: marcada, checked: marcada, disabled: !t.cabe }}
+            disabled={!t.cabe}
+            onPress={() => alElegir(t.codigo)}
+            style={[estilos.tipo, marcada && estilos.tipoElegido]}
+          >
+            <Texto estilo="texto" peso="700" tono={t.cabe ? undefined : 'secundario'}>{t.nombre}</Texto>
+            <Texto estilo="mini" tono="secundario">{t.descripcion}</Texto>
+            {t.cabe && t.reparto.length > 0 ? <Texto estilo="dataMini" tono="secundario">{t.reparto.join(' · ')}</Texto> : null}
+            {t.cabe ? null : <Texto estilo="mini" peso="700">{t.motivo}</Texto>}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 function Formulario({ perfil, materiales }: { perfil: PerfilEntreno; materiales: readonly Material[] }) {
   const router = useRouter();
   const { api } = useSesion();
@@ -78,8 +109,13 @@ function Formulario({ perfil, materiales }: { perfil: PerfilEntreno; materiales:
   const material = perfil.material.filter((m) => materiales.some((o) => o.codigo === m));
   const [prioritarios, setPrioritarios] = useState<string[]>([]);
   const ajustes = { diasPorSemana: Number(dias), minutosPorSesion: Number(minutos), material };
+  const tipos = useQuery({ queryKey: ['rutinas', 'tipos', ajustes.diasPorSemana, material], queryFn: () => api.tiposRutina(ajustes.diasPorSemana, material) });
+  const [tipo, setTipo] = useState<TipoRutina>('AUTO');
+  // Si al cambiar los días el elegido deja de caber, vuelve a decidir Forja.
+  const tipoValido = tipos.data?.some((t) => t.codigo === tipo && t.cabe) ? tipo : 'AUTO';
   // Sin ninguno no se manda nada y el solver usa los guardados con «Enfocar músculos».
-  const delPlan = prioritarios.length > 0 ? { ...ajustes, prioritarios } : ajustes;
+  const conEnfoque = prioritarios.length > 0 ? { ...ajustes, prioritarios } : ajustes;
+  const delPlan = tipoValido === 'AUTO' ? conEnfoque : { ...conEnfoque, tipo: tipoValido };
   const estilos = crearEstilos(useTheme());
   const bloqueado = bloqueo.data?.bloquea === true;
 
@@ -112,6 +148,14 @@ function Formulario({ perfil, materiales }: { perfil: PerfilEntreno; materiales:
       <Seleccion etiqueta="Minutos por sesión" opciones={OPCIONES_MINUTOS} valor={minutos} alCambiar={cambiar(setMinutos)} />
       <Texto estilo="nota" tono="secundario">{`Material: ${resumenMaterial(perfil)}.`}</Texto>
       <Boton variante="texto" etiqueta="Cambiar el material" onPress={() => router.push('/ajustes-plan')} />
+      <SelectorTipo
+        tipos={tipos.data ?? []}
+        elegido={tipoValido}
+        alElegir={(t) => {
+          setTipo(t);
+          olvidarVista();
+        }}
+      />
       <View accessibilityRole="group" accessibilityLabel="Músculos prioritarios" style={estilos.grupo}>
         <Texto peso="700">Músculos prioritarios</Texto>
         <Texto estilo="nota" tono="secundario">
@@ -206,6 +250,8 @@ export function CrearRutina() {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
+    tipo: { gap: tema.space.s05, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.control, borderColor: tema.color.outline, backgroundColor: tema.color.surface },
+    tipoElegido: { borderColor: tema.color.primary, backgroundColor: tema.color.primaryContainer },
     recomendado: { gap: tema.space.s2, padding: tema.space.s4, overflow: 'hidden', borderRadius: tema.radius.md, borderWidth: tema.border.control, borderColor: tema.color.primary, backgroundColor: tema.color.surface },
     marcaDeAgua: { position: 'absolute', right: 0, bottom: -tema.space.s4, fontFamily: tema.font.kanji, fontSize: TAM_MARCA, color: tema.color.primaryContainer },
     accion: { alignSelf: 'flex-start' },

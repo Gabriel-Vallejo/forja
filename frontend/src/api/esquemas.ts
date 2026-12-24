@@ -452,7 +452,20 @@ export const esquemaProblema = z.object({
 /** Ajustes del plan: lo que se guarda con `PUT /perfil/entreno` y lo que usa «Generar mi plan». */
 export type AjustesEntreno = Required<Esquemas['AjustesEntreno']>;
 /** Los ajustes con los músculos a priorizar, que valen para este plan y no se guardan en el perfil. */
-export type AjustesDePlan = AjustesEntreno & { prioritarios?: string[] };
+export type TipoRutina = Esquemas['OpcionTipo']['codigo'];
+export type AjustesDePlan = AjustesEntreno & { prioritarios?: string[]; tipo?: TipoRutina };
+
+export const esquemaTiposRutina = z.array(
+  z.object({
+    codigo: z.enum(['AUTO', 'TORSO_PIERNA', 'ANTERIOR_POSTERIOR', 'EMPUJE_TIRON_PIERNA', 'FULL_BODY']),
+    nombre: z.string(),
+    descripcion: z.string(),
+    cabe: z.boolean(),
+    motivo: z.string().nullish(),
+    reparto: z.array(z.string()),
+  }),
+);
+export type OpcionTipo = z.infer<typeof esquemaTiposRutina>[number];
 
 export const esquemaPerfilEntreno = z.object({
   diasPorSemana: z.number().int(),
