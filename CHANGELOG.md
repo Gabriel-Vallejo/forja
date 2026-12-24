@@ -2,6 +2,8 @@
 
 ## [Sin publicar]
 - «Mi plan» vuelve a abrirse cuando tus limitaciones retiran algún ejercicio del plan: antes daba «no tiene el formato esperado».
+- En la zona de rangos el toque responde sin redibujar todas las figuras, salen todos los grupos musculares y la pantalla baja hasta el panel del que tocas.
+- En «Perfil», las cifras de arriba quedan centradas y la fila del escáner no se parte.
 
 Versión de prueba 0.1.14 (APK privado) y backend `435b8a3`; sin release pública.
 
