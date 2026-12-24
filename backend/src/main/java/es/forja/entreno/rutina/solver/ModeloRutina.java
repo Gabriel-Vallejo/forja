@@ -1,6 +1,7 @@
 package es.forja.entreno.rutina.solver;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +53,8 @@ final class ModeloRutina {
 	private static final int SEGUNDOS_POR_MINUTO = 60;
 	private static final int DOBLE = 2;
 	private static final int CIEN = 100;
+
+	private static final int DIAS_PARA_REPARTIR = 4;
 
 	final CpModel cp = new CpModel();
 	final List<EjercicioRutina> ejercicios;
@@ -127,6 +130,15 @@ final class ModeloRutina {
 	 */
 	void fase2(Resolutor.Solucion base, long tolerancia) {
 		cp.addGreaterOrEqual(objetivoPrincipal, base.bruto() - tolerancia);
+		LinearExprBuilder fuera = LinearExpr.newBuilder();
+		for (int e = 0; e < ejercicios.size(); e++) {
+			for (int d = 0; d < dias; d++) {
+				if (fueraDeSuDia(e, d)) {
+					fuera.add(esta[e][d]);
+				}
+			}
+		}
+		cp.addLessOrEqual(fuera, fueraDeReparto(base.series()));
 		for (String m : musculos()) {
 			long dobles = 0;
 			for (int e = 0; e < ejercicios.size(); e++) {
@@ -165,6 +177,70 @@ final class ModeloRutina {
 		LinearExprBuilder objetivo = LinearExpr.newBuilder().add(objetivoPrincipal);
 		complementario.values().forEach(h -> objetivo.addTerm(h, config.pesos().serieComplementaria()));
 		cp.maximize(objetivo);
+	}
+
+	/**
+	 * Convierte este modelo (recién construido con la misma entrada) en la fase de reparto: ninguna holgura peor que
+	 * la del plan base, ni más ejercicios de la misma familia en un día, ni menos series; además del objetivo
+	 * principal se penaliza cada ejercicio de pierna en un día de torso y al revés.
+	 */
+	void repartir(Resolutor.Solucion base) {
+		mantenerHolguras(base);
+		sugerir(base.series());
+		cp.addLessOrEqual(LinearExpr.sum(repetidosDeFamilia.toArray(IntVar[]::new)), repetidos(base.series()));
+		LinearExprBuilder total = LinearExpr.newBuilder();
+		LinearExprBuilder objetivo = LinearExpr.newBuilder().add(objetivoPrincipal);
+		for (int e = 0; e < ejercicios.size(); e++) {
+			for (int d = 0; d < dias; d++) {
+				total.add(series[e][d]);
+				if (fueraDeSuDia(e, d)) {
+					objetivo.addTerm(esta[e][d], -config.pesos().fueraDeReparto());
+				}
+			}
+		}
+		cp.addGreaterOrEqual(total, Arrays.stream(base.series()).flatMapToInt(IntStream::of).sum());
+		cp.maximize(objetivo);
+	}
+
+	/** Ejercicios de pierna puestos en un día de torso, y de torso en uno de pierna. */
+	int fueraDeReparto(int[][] plan) {
+		int fuera = 0;
+		for (int e = 0; e < ejercicios.size(); e++) {
+			for (int d = 0; d < dias; d++) {
+				fuera += plan[e][d] > 0 && fueraDeSuDia(e, d) ? 1 : 0;
+			}
+		}
+		return fuera;
+	}
+
+	/**
+	 * Con cuatro días o más, los impares son de torso y los pares de pierna; con cinco, el último es libre. El core y
+	 * lo demás entra cualquier día. Con menos días cada sesión es de cuerpo completo.
+	 */
+	private boolean fueraDeSuDia(int e, int d) {
+		if (dias < DIAS_PARA_REPARTIR || (dias % 2 == 1 && d == dias - 1)) {
+			return false;
+		}
+		return switch (ejercicios.get(e).patron()) {
+			case SENTADILLA, BISAGRA, ZANCADA, AISLAMIENTO_PIERNA -> d % 2 == 0;
+			case EMPUJE_HORIZONTAL, EMPUJE_VERTICAL, TRACCION_HORIZONTAL, TRACCION_VERTICAL, AISLAMIENTO_BRAZO -> d % 2 == 1;
+			case CORE, ACARREO, PLIOMETRIA, MOVILIDAD, CARDIO -> false;
+		};
+	}
+
+	private long repetidos(int[][] plan) {
+		long total = 0;
+		for (int d = 0; d < dias; d++) {
+			Map<String, Integer> porFamilia = new TreeMap<>();
+			for (int e = 0; e < ejercicios.size(); e++) {
+				String familia = ejercicios.get(e).candidato().familiaSustitucion();
+				if (plan[e][d] > 0 && familia != null) {
+					porFamilia.merge(familia, 1, Integer::sum);
+				}
+			}
+			total += porFamilia.values().stream().mapToInt(n -> n - 1).sum();
+		}
+		return total;
 	}
 
 	/** Series dobles de complementarios que se premian en un plan: lo que busca ampliar esa fase. */

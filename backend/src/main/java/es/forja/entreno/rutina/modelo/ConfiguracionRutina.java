@@ -30,12 +30,14 @@ public record ConfiguracionRutina(Pesos pesos, Volumen volumen, Basicos basicos,
 	 * @param serieSinMeta coste por serie de un ejercicio que no es básico principal ni tiene un primario con meta,
 	 *            para que no rellene la sesión
 	 * @param familiaRepetida coste por cada ejercicio de más de una familia de sustitución en un mismo día
+	 * @param fueraDeReparto coste, en la fase de reparto, por cada ejercicio de pierna en un día de torso o al revés
 	 */
 	public record Pesos(int coberturaPrioritarios, int posicionEstirada, int variedad, int fatiga,
 			int serieHastaObjetivo, int serieSobreObjetivo, int serieCompuesto, int holguraVolumen,
 			int holguraFrecuencia, int holguraBasicos, int desequilibrioSesiones, int movilidad, int repetirPlan,
 			int cambioPlan, int cambiosLibresEnfocar, int palancasTolerancia, int serieComplementaria,
-			int serieSinMeta, int familiaRepetida) {
+			int serieSinMeta, int familiaRepetida,
+			int fueraDeReparto) {
 	}
 
 	/** Series semanales efectivas por músculo; los secundarios cuentan 0,5. */

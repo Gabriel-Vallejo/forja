@@ -45,6 +45,7 @@ forja:
       serie-hasta-objetivo: 10    # premio por serie doble de un músculo hasta su objetivo
       serie-sobre-objetivo: 3     # penalización suave por serie doble por encima del objetivo o del tope suave
       serie-complementaria: 50    # premio por serie doble complementaria, solo en la segunda búsqueda, que no puede perder mínimos, frecuencias ni básicos [propuesta]
+      fuera-de-reparto: 60        # con 4 días o más, por cada ejercicio de pierna en un día de torso o al revés; la fase no puede perder mínimos, frecuencias, básicos ni series [propuesta]
       familia-repetida: 60        # por cada ejercicio de más de una familia en el mismo día: dos prensas o dos curls iguales [propuesta]
       serie-sin-meta: 3           # coste por serie sin ningún primario con meta (salvo básicos): el core y los accesorios no rellenan [propuesta]
       serie-compuesto: 4          # premio por serie de compuesto; mayor que la fatiga

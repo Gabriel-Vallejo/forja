@@ -115,3 +115,18 @@ Cada ejercicio de más de una familia de sustitución en el mismo día resta 60 
 | Planes con core | 18 de 30 | 19 de 30 |
 
 En los 22 planes con limitación las repeticiones pasan de 9 a 0 sin perder mínimos.
+
+## Paso 5: torso y pierna en días distintos (2026-12-24)
+
+Con cuatro días o más, los días impares son de torso y los pares de pierna (con cinco, el último queda libre). Es una fase aparte, después de la de complementarios: resta 60 puntos (heurística propia, no hay evidencia de que un reparto sea superior a otro) por cada ejercicio fuera de su día y tiene prohibido perder mínimos, frecuencias, básicos o series, o repetir familia. Con dos o tres días las sesiones siguen siendo de cuerpo completo.
+
+| Suma de las 30 | Paso 4 | Paso 5 |
+|---|---|---|
+| Ejercicios de torso o pierna fuera de su día (4 días o más) | 209 de 401 | 131 de 384 |
+| Músculos bajo mínimo (series que faltan) | 55 (174) | 53 (170) |
+| Frecuencias incumplidas | 31 | 31 |
+| Básicos que faltan | 17 | 17 |
+| Series / de core | 2233 / 54 | 2254 / 82 |
+| Familias repetidas en un día | 0 | 0 |
+
+Ninguna configuración empeora en mínimos, frecuencias ni básicos. Tres planes de casa alargan su sesión más larga, dentro del tiempo pedido. El reparto no es completo: donde separar costaría un mínimo, el ejercicio se queda donde estaba.

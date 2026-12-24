@@ -73,7 +73,8 @@ public class GeneradorRutina {
 		Solucion fase1 = resultado.solucion().orElseThrow(() -> ErrorNegocio.noDisponible(
 				"No hemos podido armar tu plan a tiempo. Inténtalo de nuevo o cambia algún ajuste.", SIN_PLAN));
 		Solucion completa = complementar(entrada, filtro.candidatos(), minimos, patrones, modelo, fase1);
-		Solucion solucion = desempatar(entrada, filtro.candidatos(), minimos, patrones, modelo, completa);
+		Solucion repartida = repartir(entrada, filtro.candidatos(), minimos, patrones, modelo, completa);
+		Solucion solucion = desempatar(entrada, filtro.candidatos(), minimos, patrones, modelo, repartida);
 		Traza traza = new Traza(config, entrada, modelo, solucion, catalogo.nombresMusculo());
 		List<Holgura> holguras = new ArrayList<>(traza.holguras());
 		holguras.addAll(TrazaBasicos.holguras(config.basicos().patrones(), entrada, catalogo.ejercicios(), filtro,
@@ -102,6 +103,23 @@ public class GeneradorRutina {
 		return Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista()).solucion()
 				.filter(s -> modelo.complementarios(s.series()) > base.complementarios(fase1.series()))
 				.map(s -> s.conEstado(fase1.estado())).orElse(fase1);
+	}
+
+	/**
+	 * Separa torso y pierna en días distintos (RUT-01) sin perder mínimos, frecuencias, básicos ni series. Sin ajustes
+	 * de por medio: un plan que ya se está ajustando solo se mueve lo que el ajuste obliga.
+	 */
+	private Solucion repartir(EntradaRutina entrada, List<EjercicioRutina> candidatos, boolean minimos,
+			Map<String, Patron> patrones, ModeloRutina base, Solucion previa) {
+		int fuera = base.fueraDeReparto(previa.series());
+		if (fuera == 0 || !entrada.partida().series().isEmpty()) {
+			return previa;
+		}
+		ModeloRutina modelo = new ModeloRutina(config, entrada, candidatos, minimos, patrones);
+		modelo.repartir(previa);
+		return Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista()).solucion()
+				.filter(s -> modelo.fueraDeReparto(s.series()) < fuera).map(s -> s.conEstado(previa.estado()))
+				.orElse(previa);
 	}
 
 	/**
