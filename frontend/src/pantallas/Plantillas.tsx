@@ -4,11 +4,12 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ErrorApi, mensajeDeError } from '../api/errores';
-import type { PerfilEntreno, Plantilla } from '../api/esquemas';
+import type { Musculo, PerfilEntreno, Plantilla } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
+import { FigurasDeMusculos } from '../componentes/FigurasDeMusculos';
 import { Pantalla } from '../componentes/Pantalla';
 import { FichaOpcion } from '../componentes/Seleccion';
 import { FotoEjercicio } from '../componentes/FotoEjercicio';
@@ -24,6 +25,8 @@ import { type Theme, useTheme } from '../theme';
 
 export const SIN_SERVIDOR = 'El servidor todavía no tiene plantillas: llegarán cuando se actualice.';
 export const SIN_PLANTILLAS = 'Ninguna plantilla se puede hacer entera con tu material y tus limitaciones.';
+/** Cinco vistas como mucho: a este ancho caben en dos filas en un móvil estrecho. */
+const ANCHO_FIGURA = 56;
 
 function Detalle({ plantilla }: { plantilla: Plantilla }) {
   const router = useRouter();
@@ -75,6 +78,22 @@ function Detalle({ plantilla }: { plantilla: Plantilla }) {
         </>
       )}
     </>
+  );
+}
+
+/** Lo que trabaja la plantilla entera, en figuras: se ve sin desplegarla. */
+function MusculosDePlantilla({ plantilla }: { plantilla: Plantilla }) {
+  const estilos = crearEstilos(useTheme());
+  const musculosDe = useMusculosDeCatalogo();
+  const porGrupo = new Map<Musculo['grupo'], Musculo>();
+  for (const e of plantilla.dias.flatMap((d) => d.ejercicios)) {
+    for (const m of musculosDe(e.idExterno)) if (m.rol === 'primario' || !porGrupo.has(m.grupo)) porGrupo.set(m.grupo, m);
+  }
+  if (porGrupo.size === 0) return null;
+  return (
+    <View style={estilos.figuras}>
+      <FigurasDeMusculos musculos={[...porGrupo.values()]} ancho={ANCHO_FIGURA} />
+    </View>
   );
 }
 
@@ -136,6 +155,7 @@ export function ListaPlantillas({ perfil, conTitulo = true }: { perfil: PerfilEn
                     </View>
                     <Texto estilo="texto" tono="secundario">›</Texto>
                   </Pressable>
+                  <MusculosDePlantilla plantilla={p} />
                   {abierta ? <Detalle plantilla={p} /> : null}
                 </View>
               );
@@ -168,6 +188,7 @@ function crearEstilos(tema: Theme) {
     titulo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: tema.space.s2 },
     sitios: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
     plantilla: { ...estiloTarjeta(tema), paddingHorizontal: tema.space.s3, paddingVertical: tema.space.s15 },
+    figuras: { paddingBottom: tema.space.s2 },
     fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, minHeight: tema.hit.cta, paddingVertical: tema.space.s15 },
     dias: { width: tema.hit.cta, height: tema.hit.cta, borderRadius: tema.radius.mini, backgroundColor: tema.color.surfaceHigh, alignItems: 'center', justifyContent: 'center' },
     textos: { flex: 1, gap: tema.space.s05 },

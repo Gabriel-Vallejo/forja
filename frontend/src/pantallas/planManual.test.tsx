@@ -68,6 +68,12 @@ describe('plantillas', () => {
     );
   });
 
+  test('cada plantilla enseña sus músculos sin desplegarla', async () => {
+    await renderizar(<Plantillas />, apiFalsa({ plantillas: jest.fn().mockResolvedValue([PLANTILLA]), biblioteca: biblioteca() }));
+    expect(await screen.findByTestId('figura-torso-frente', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.queryByText('Día A · 45 min')).toBeNull();
+  });
+
   test('sin el servidor actualizado lo dice', async () => {
     const plantillas = jest.fn().mockRejectedValue(new ErrorApi(404, 'No'));
     await renderizar(<Plantillas />, apiFalsa({ plantillas }));
