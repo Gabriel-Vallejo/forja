@@ -186,6 +186,14 @@ final class ModeloRutina {
 	 */
 	void repartir(Resolutor.Solucion base) {
 		mantenerHolguras(base);
+		// Ningún músculo gana volumen aquí: el hueco que quede es el que luego usa «enfocar».
+		for (String musculo : config.volumen().musculosConMinimo()) {
+			long dobles = 0;
+			for (int e = 0; e < ejercicios.size(); e++) {
+				dobles += (long) ejercicios.get(e).pesoDoble(musculo) * IntStream.of(base.series()[e]).sum();
+			}
+			cp.addLessOrEqual(seriesDobles(musculo), dobles);
+		}
 		sugerir(base.series());
 		cp.addLessOrEqual(LinearExpr.sum(repetidosDeFamilia.toArray(IntVar[]::new)), repetidos(base.series()));
 		LinearExprBuilder total = LinearExpr.newBuilder();
@@ -219,6 +227,11 @@ final class ModeloRutina {
 	 */
 	private boolean fueraDeSuDia(int e, int d) {
 		if (dias < DIAS_PARA_REPARTIR || (dias % 2 == 1 && d == dias - 1)) {
+			return false;
+		}
+		// Lo que la persona ha pedido enfocar entra cualquier día.
+		if (entrada.prioritarios().stream()
+				.anyMatch(m -> ejercicios.get(e).pesoDoble(m) == EjercicioRutina.PESO_PRIMARIO)) {
 			return false;
 		}
 		return switch (ejercicios.get(e).patron()) {
@@ -694,6 +707,16 @@ final class ModeloRutina {
 		repetidosDeFamilia.forEach(r -> objetivo.addTerm(r, -p.familiaRepetida()));
 		objetivo.addTerm(desequilibrio, -p.desequilibrioSesiones());
 		objetivo.addTerm(cambiosDeMas, -p.cambioPlan());
+		// Al ajustar un plan ya repartido, el reparto cuenta: si no, los cambios libres lo volverían a mezclar.
+		if (!entrada.partida().series().isEmpty()) {
+			for (int e = 0; e < ejercicios.size(); e++) {
+				for (int d = 0; d < dias; d++) {
+					if (fueraDeSuDia(e, d)) {
+						objetivo.addTerm(esta[e][d], -p.fueraDeReparto());
+					}
+				}
+			}
+		}
 		return objetivo;
 	}
 }

@@ -25,10 +25,10 @@ d2 Barbell_Bench_Press_-_Medium_Grip x5, Face_Pull x2, Seated_Cable_Rows x2, Sea
 d3 Barbell_Deadlift x4, Dips_-_Triceps_Version x4, Seated_Cable_Rows x2, Standing_Calf_Raises x3, Side_Lateral_Raise x3
 d4 Barbell_Squat x5, Barbell_Bench_Press_-_Medium_Grip x2, Face_Pull x2, Underhand_Cable_Pulldowns x5, Cable_Crunch x2
 # gimnasio;4;60
-d1 Front_Barbell_Squat x4, Dips_-_Chest_Version x5, Seated_Cable_Rows x3, Seated_Dumbbell_Press x2, Incline_Dumbbell_Curl x2, Side_Lateral_Raise x3, Hanging_Leg_Raise x2
-d2 Barbell_Squat x4, Face_Pull x4, Machine_Bench_Press x5, Seated_Leg_Curl x5, Standing_Dumbbell_Calf_Raise x5
-d3 Leg_Press x5, Chin-Up x4, Dips_-_Triceps_Version x4, Leverage_Iso_Row x2, Seated_Leg_Curl x5, Standing_Calf_Raises x2
-d4 Romanian_Deadlift x4, Chin-Up x5, Dips_-_Triceps_Version x4, Face_Pull x5, Cable_Seated_Lateral_Raise x5
+d1 Barbell_Bench_Press_-_Medium_Grip x4, Chin-Up x4, Dips_-_Triceps_Version x2, Face_Pull x5, Incline_Dumbbell_Curl x2, Cable_Seated_Lateral_Raise x5
+d2 Front_Barbell_Squat x5, Barbell_Hip_Thrust x5, Dips_-_Chest_Version x4, Seated_Leg_Curl x5, Standing_Calf_Raises x4
+d3 Chin-Up x4, Dips_-_Triceps_Version x2, Face_Pull x3, Leverage_Iso_Row x2, Machine_Bench_Press x4, Seated_Dumbbell_Press x4, Cable_Seated_Lateral_Raise x2
+d4 Trap_Bar_Deadlift x5, Seated_Cable_Rows x4, Seated_Leg_Curl x5, Standing_Calf_Raises x5, Plank x4
 # gimnasio;4;90
 d1 Goblet_Squat x4, Incline_Dumbbell_Press x4, Leverage_Iso_Row x3, Machine_Bench_Press x2, Underhand_Cable_Pulldowns x3, Standing_Dumbbell_Calf_Raise x5, Cable_Seated_Lateral_Raise x4
 d2 Face_Pull x5, Incline_Dumbbell_Press x4, Machine_Bench_Press x2, Seated_Leg_Curl x4, Incline_Dumbbell_Curl x5, Side_Lateral_Raise x3, Hanging_Leg_Raise x2
@@ -95,56 +95,56 @@ d1 Stiff-Legged_Dumbbell_Deadlift x4, Dumbbell_Lunges x2, Chin-Up x3, Dips_-_Tri
 d2 Split_Squat_with_Dumbbells x4, forja_sentadilla_bulgara x2, Incline_Dumbbell_Press x5, One-Arm_Dumbbell_Row x5, Seated_Dumbbell_Press x4, Standing_Dumbbell_Calf_Raise x5
 d3 Stiff-Legged_Dumbbell_Deadlift x4, Dumbbell_Lunges x2, Chin-Up x3, Dips_-_Triceps_Version x3, Dumbbell_Bench_Press x3, Standing_Dumbbell_Calf_Raise x5, Reverse_Flyes x3, Side_Lateral_Raise x2
 # casa;4;45
-d1 Stiff-Legged_Dumbbell_Deadlift x5, Incline_Dumbbell_Press x4, Standing_Dumbbell_Calf_Raise x5, Side_Lateral_Raise x3
-d2 Split_Squat_with_Dumbbells x2, Chin-Up x3, Dips_-_Triceps_Version x3, One-Arm_Dumbbell_Row x2, Seated_Dumbbell_Press x2, Reverse_Flyes x2
-d3 Stiff-Legged_Dumbbell_Deadlift x5, Chin-Up x5, Standing_Dumbbell_Calf_Raise x5, Side_Lateral_Raise x2
-d4 forja_sentadilla_bulgara x4, Dips_-_Triceps_Version x3, Dumbbell_Bench_Press x3, One-Arm_Dumbbell_Row x2, Reverse_Flyes x2
+d1 Split_Squat_with_Dumbbells x4, Dips_-_Triceps_Version x4, Dumbbell_Bench_Press x2, One-Arm_Dumbbell_Row x2, Side_Lateral_Raise x2
+d2 Stiff-Legged_Dumbbell_Deadlift x5, Chin-Up x5, Seated_Dumbbell_Press x2, Standing_Dumbbell_Calf_Raise x5
+d3 forja_sentadilla_bulgara x2, Chin-Up x3, Dips_-_Triceps_Version x2, One-Arm_Dumbbell_Row x2, Reverse_Flyes x2, Side_Lateral_Raise x3
+d4 Stiff-Legged_Dumbbell_Deadlift x5, Incline_Dumbbell_Press x5, Standing_Dumbbell_Calf_Raise x5, Reverse_Flyes x2
 # casa;4;60
-d1 Stiff-Legged_Dumbbell_Deadlift x5, Chin-Up x3, Dips_-_Triceps_Version x4, Standing_Dumbbell_Calf_Raise x5, Reverse_Flyes x2, Side_Lateral_Raise x3
-d2 Split_Squat_with_Dumbbells x5, Chin-Up x2, Incline_Dumbbell_Press x5, One-Arm_Dumbbell_Row x4, Hanging_Leg_Raise x4
-d3 Stiff-Legged_Dumbbell_Deadlift x5, Incline_Dumbbell_Press x5, Standing_Dumbbell_Calf_Raise x5, Reverse_Flyes x3, Side_Lateral_Raise x5
-d4 forja_sentadilla_bulgara x5, Dips_-_Triceps_Version x4, One-Arm_Dumbbell_Row x5, Seated_Dumbbell_Press x2, Incline_Dumbbell_Curl x4
+d1 Stiff-Legged_Dumbbell_Deadlift x5, Dips_-_Chest_Version x5, Seated_Dumbbell_Press x4, Incline_Dumbbell_Curl x4, Reverse_Flyes x2, Side_Lateral_Raise x2
+d2 Dumbbell_Lunges x5, Dips_-_Triceps_Version x3, One-Arm_Dumbbell_Row x5, Standing_Dumbbell_Calf_Raise x5, Plank x2
+d3 Stiff-Legged_Dumbbell_Deadlift x5, Chin-Up x5, Dips_-_Triceps_Version x5, Reverse_Flyes x3, Side_Lateral_Raise x5
+d4 Dumbbell_Lunges x5, Dips_-_Chest_Version x3, One-Arm_Dumbbell_Row x4, Standing_Dumbbell_Calf_Raise x5, Hanging_Leg_Raise x3
 # casa;4;90
 d1 Stiff-Legged_Dumbbell_Deadlift x5, Dips_-_Chest_Version x4, One-Arm_Dumbbell_Row x5, Standing_Dumbbell_Calf_Raise x5, Side_Lateral_Raise x4, Plank x2
 d2 forja_sentadilla_bulgara x5, Dips_-_Triceps_Version x4, One-Arm_Dumbbell_Row x5, Seated_Dumbbell_Press x4, Standing_Dumbbell_Calf_Raise x4, Plank x2
 d3 Stiff-Legged_Dumbbell_Deadlift x5, Dumbbell_Bench_Press x4, Incline_Dumbbell_Press x2, Standing_Dumbbell_Calf_Raise x5, Incline_Dumbbell_Curl x2, Standing_Dumbbell_Triceps_Extension x2, Reverse_Flyes x3, Hanging_Leg_Raise x2
 d4 Dumbbell_Lunges x5, Dumbbell_Bench_Press x2, Pullups x4, Incline_Dumbbell_Curl x5, Reverse_Flyes x2, Side_Lateral_Raise x4, Hanging_Leg_Raise x2
 # casa;5;45
-d1 Stiff-Legged_Dumbbell_Deadlift x5, Dips_-_Chest_Version x4, Seated_Dumbbell_Press x2, Reverse_Flyes x3, Side_Lateral_Raise x2
-d2 Chin-Up x3, Dips_-_Triceps_Version x4, One-Arm_Dumbbell_Row x3, Reverse_Flyes x3, Hanging_Leg_Raise x2
-d3 Stiff-Legged_Dumbbell_Deadlift x5, Chin-Up x3, Incline_Dumbbell_Press x4, Standing_Dumbbell_Calf_Raise x5
-d4 forja_sentadilla_bulgara x5, Standing_Dumbbell_Calf_Raise x5, Side_Lateral_Raise x3, Hanging_Leg_Raise x2
-d5 Split_Squat_with_Dumbbells x5, Dips_-_Triceps_Version x4, One-Arm_Dumbbell_Row x5
+d1 Split_Squat_with_Dumbbells x5, Dips_-_Triceps_Version x4, One-Arm_Dumbbell_Row x3, Side_Lateral_Raise x2
+d2 Stiff-Legged_Dumbbell_Deadlift x5, One-Arm_Dumbbell_Row x5, Standing_Dumbbell_Calf_Raise x5
+d3 Chin-Up x3, Dips_-_Chest_Version x5, Seated_Dumbbell_Press x4, Standing_Dumbbell_Triceps_Extension x2, Reverse_Flyes x2
+d4 Stiff-Legged_Dumbbell_Deadlift x5, Standing_Dumbbell_Calf_Raise x5, Reverse_Flyes x4, Hanging_Leg_Raise x3
+d5 Dumbbell_Lunges x5, Chin-Up x3, Dips_-_Chest_Version x5, Side_Lateral_Raise x2
 # casa;5;60
-d1 Split_Squat_with_Dumbbells x5, One-Arm_Dumbbell_Row x3, Incline_Dumbbell_Curl x2, Reverse_Flyes x3, Side_Lateral_Raise x5
-d2 forja_sentadilla_bulgara x5, Incline_Dumbbell_Press x5, Pullups x5, Standing_Dumbbell_Triceps_Extension x2, Plank x2
-d3 Stiff-Legged_Dumbbell_Deadlift x5, Dips_-_Triceps_Version x5, Standing_Dumbbell_Calf_Raise x4, Reverse_Flyes x4, Side_Lateral_Raise x3
-d4 Dips_-_Chest_Version x4, Incline_Dumbbell_Press x2, One-Arm_Dumbbell_Row x4, Pullups x2, Standing_Dumbbell_Calf_Raise x5, Hanging_Leg_Raise x2
-d5 Stiff-Legged_Dumbbell_Deadlift x5, Seated_Dumbbell_Press x4, Standing_Dumbbell_Calf_Raise x5, Incline_Dumbbell_Curl x5, Hanging_Leg_Raise x2
+d1 Dips_-_Triceps_Version x5, Seated_Dumbbell_Press x4, Incline_Dumbbell_Curl x3, Reverse_Flyes x3, Side_Lateral_Raise x5
+d2 Dumbbell_Lunges x5, One-Arm_Dumbbell_Row x5, Standing_Dumbbell_Calf_Raise x5, Hanging_Leg_Raise x2, Plank x2
+d3 Stiff-Legged_Dumbbell_Deadlift x5, Chin-Up x4, Dumbbell_Bench_Press x2, Incline_Dumbbell_Press x4, Reverse_Flyes x3, Side_Lateral_Raise x3
+d4 forja_sentadilla_bulgara x5, One-Arm_Dumbbell_Row x3, Standing_Dumbbell_Calf_Raise x4, Hanging_Leg_Raise x4, Plank x2
+d5 Stiff-Legged_Dumbbell_Deadlift x5, Dips_-_Triceps_Version x2, Dumbbell_Bench_Press x4, Pullups x2, Standing_Dumbbell_Calf_Raise x5, Incline_Dumbbell_Curl x2
 # casa;5;90
-d1 forja_sentadilla_bulgara x5, One-Arm_Dumbbell_Row x4, Pullups x2, Incline_Dumbbell_Curl x5, Hanging_Leg_Raise x2
-d2 Incline_Dumbbell_Press x5, Seated_Dumbbell_Press x4, Standing_Dumbbell_Calf_Raise x5, Reverse_Flyes x2, Side_Lateral_Raise x3
-d3 Stiff-Legged_Dumbbell_Deadlift x5, Incline_Dumbbell_Press x5, Reverse_Flyes x4, Side_Lateral_Raise x5, Plank x2
-d4 Split_Squat_with_Dumbbells x5, Dips_-_Triceps_Version x4, One-Arm_Dumbbell_Row x4, Standing_Dumbbell_Calf_Raise x5
-d5 Stiff-Legged_Dumbbell_Deadlift x5, Dips_-_Triceps_Version x4, Pullups x4, Standing_Dumbbell_Calf_Raise x4, Incline_Dumbbell_Curl x2
+d1 Dumbbell_Shoulder_Press x2, Dips_-_Chest_Version x3, One-Arm_Dumbbell_Row x4, Hammer_Curls x4, Reverse_Flyes x2, Side_Lateral_Raise x3
+d2 Split_Squat_with_Dumbbells x5, Dips_-_Chest_Version x4, Standing_Dumbbell_Calf_Raise x5, Hanging_Leg_Raise x5
+d3 Stiff-Legged_Dumbbell_Deadlift x5, Chin-Up x5, Dips_-_Triceps_Version x2, Incline_Dumbbell_Press x4, Side_Lateral_Raise x4
+d4 Dumbbell_Lunges x5, One-Arm_Dumbbell_Row x5, Standing_Dumbbell_Calf_Raise x5, Hanging_Leg_Raise x3
+d5 Stiff-Legged_Dumbbell_Deadlift x5, Dips_-_Triceps_Version x4, Seated_Dumbbell_Press x4, Standing_Dumbbell_Calf_Raise x4, Reverse_Flyes x3
 # casa;6;45
-d1 Dumbbell_Bench_Press x3, One-Arm_Dumbbell_Row x5, Incline_Dumbbell_Curl x2, Side_Lateral_Raise x4
-d2 Stiff-Legged_Dumbbell_Deadlift x5, Dips_-_Chest_Version x2, Incline_Dumbbell_Press x4, Incline_Dumbbell_Curl x5
-d3 Dips_-_Triceps_Version x3, Pullups x5, Standing_Dumbbell_Calf_Raise x5, Side_Lateral_Raise x3
-d4 Stiff-Legged_Dumbbell_Deadlift x5, Dumbbell_Bench_Press x3, Standing_Dumbbell_Calf_Raise x5, Reverse_Flyes x3
-d5 Dumbbell_Lunges x5, Seated_Dumbbell_Press x3, Standing_Dumbbell_Triceps_Extension x2, Hanging_Leg_Raise x4
-d6 forja_sentadilla_bulgara x5, One-Arm_Dumbbell_Row x4, Seated_Dumbbell_Press x3, Reverse_Flyes x2
+d1 Dips_-_Triceps_Version x5, Seated_Dumbbell_Press x4, Reverse_Flyes x3, Side_Lateral_Raise x5
+d2 Stiff-Legged_Dumbbell_Deadlift x5, Standing_Dumbbell_Calf_Raise x5, Hanging_Leg_Raise x4, Plank x2
+d3 forja_sentadilla_bulgara x5, Dumbbell_Bench_Press x2, Incline_Dumbbell_Press x4, Incline_Dumbbell_Curl x4
+d4 Stiff-Legged_Dumbbell_Deadlift x5, One-Arm_Dumbbell_Row x5, Hanging_Leg_Raise x5
+d5 Chin-Up x5, Dips_-_Triceps_Version x2, Incline_Dumbbell_Press x4, Reverse_Flyes x2, Side_Lateral_Raise x3
+d6 Split_Squat_with_Dumbbells x5, One-Arm_Dumbbell_Row x4, Standing_Dumbbell_Calf_Raise x5
 # casa;6;60
-d1 Dips_-_Chest_Version x4, Dumbbell_Bench_Press x2, Incline_Dumbbell_Curl x2, Reverse_Flyes x4, Side_Lateral_Raise x3, Hanging_Leg_Raise x2
-d2 Dips_-_Chest_Version x5, One-Arm_Dumbbell_Row x5, Standing_Dumbbell_Calf_Raise x5, Hanging_Leg_Raise x2
-d3 forja_sentadilla_bulgara x5, Standing_Dumbbell_Calf_Raise x5, Incline_Dumbbell_Curl x5
-d4 Stiff-Legged_Dumbbell_Deadlift x5, Standing_Dumbbell_Calf_Raise x4, Reverse_Flyes x2, Side_Lateral_Raise x5
-d5 Dumbbell_Lunges x5, Dips_-_Triceps_Version x5, Pullups x5
-d6 Stiff-Legged_Dumbbell_Deadlift x5, Dips_-_Triceps_Version x2, One-Arm_Dumbbell_Row x4, Seated_Dumbbell_Press x4
+d1 Incline_Dumbbell_Press x4, One-Arm_Dumbbell_Row x5, Seated_Dumbbell_Press x4, Incline_Dumbbell_Curl x4
+d2 Dumbbell_Lunges x5, Dips_-_Chest_Version x5, Standing_Dumbbell_Calf_Raise x4, Plank x2
+d3 Chin-Up x3, Incline_Dumbbell_Press x3, One-Arm_Dumbbell_Row x3, Standing_Dumbbell_Triceps_Extension x2, Reverse_Flyes x2, Side_Lateral_Raise x3
+d4 Stiff-Legged_Dumbbell_Deadlift x5, Standing_Dumbbell_Calf_Raise x5, Hanging_Leg_Raise x4, Plank x2
+d5 forja_sentadilla_bulgara x5, Chin-Up x3, Reverse_Flyes x4, Side_Lateral_Raise x5
+d6 Stiff-Legged_Dumbbell_Deadlift x5, Dips_-_Triceps_Version x4, Standing_Dumbbell_Calf_Raise x5, Hanging_Leg_Raise x2
 # casa;6;90
-d1 Pullups x3, Seated_Dumbbell_Press x2, Standing_Dumbbell_Calf_Raise x4, Standing_Dumbbell_Triceps_Extension x3, Reverse_Flyes x4, Hanging_Leg_Raise x2
-d2 Dumbbell_Lunges x2, Dips_-_Chest_Version x2, Dumbbell_Bench_Press x2, Standing_Dumbbell_Calf_Raise x5, Incline_Dumbbell_Curl x2, Reverse_Flyes x2
-d3 One-Arm_Dumbbell_Row x4, Pullups x2, Seated_Dumbbell_Press x5, Incline_Dumbbell_Curl x5, Hanging_Leg_Raise x2
-d4 Stiff-Legged_Dumbbell_Deadlift x4, Dumbbell_Lunges x2, Dumbbell_Bench_Press x4, Dumbbell_Flyes x2, Side_Lateral_Raise x4
-d5 forja_sentadilla_bulgara x4, Incline_Dumbbell_Press x3, One-Arm_Dumbbell_Row x5, Single_Leg_Glute_Bridge x2
-d6 Stiff-Legged_Dumbbell_Deadlift x4, Split_Squat_with_Dumbbells x2, Dips_-_Triceps_Version x2, Standing_Dumbbell_Calf_Raise x5, Side_Lateral_Raise x3
+d1 Stiff-Legged_Dumbbell_Deadlift x2, Dips_-_Chest_Version x5, One-Arm_Dumbbell_Row x5, Incline_Dumbbell_Curl x2, Side_Lateral_Raise x4
+d2 forja_sentadilla_bulgara x4, Standing_Dumbbell_Calf_Raise x5, Single_Leg_Glute_Bridge x2, Plank x5
+d3 Chin-Up x3, Dips_-_Triceps_Version x2, Incline_Dumbbell_Press x4, Seated_Dumbbell_Press x4, Incline_Dumbbell_Curl x2, Reverse_Flyes x4
+d4 Stiff-Legged_Dumbbell_Deadlift x2, Dumbbell_Lunges x4, Standing_Dumbbell_Calf_Raise x5, Hanging_Leg_Raise x5
+d5 Chin-Up x3, Dips_-_Triceps_Version x4, Incline_Dumbbell_Press x2, One-Arm_Dumbbell_Row x3, Reverse_Flyes x2, Side_Lateral_Raise x4
+d6 Stiff-Legged_Dumbbell_Deadlift x4, Split_Squat_with_Dumbbells x2, Standing_Dumbbell_Calf_Raise x4, Hanging_Leg_Raise x4, Plank x2
