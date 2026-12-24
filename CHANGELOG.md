@@ -2,6 +2,8 @@
 
 ## [Sin publicar]
 - Las pantallas principales, los rangos, Perfil y la racha siguen ahora las referencias de diseño. La pestaña central se llama «Forja».
+- Con el mismo diseño: crear rutina, plantillas, plan manual, biblioteca, historial, ajustes, privacidad, cribado, tests de movilidad y el estado sin rango.
+- En «Ajustes» puedes marcar qué días sueles entrenar; «Hoy» y «Mi plan» colocan la semana con ellos.
 - «Mi plan» dice en qué semana y versión del plan vas; los días que vienen llevan fecha si tienes días preferidos guardados.
 - «Mi plan» vuelve a abrirse cuando tus limitaciones retiran algún ejercicio del plan: antes daba «no tiene el formato esperado».
 - En la zona de rangos el toque responde sin redibujar todas las figuras, salen todos los grupos musculares y la pantalla baja hasta el panel del que tocas.
