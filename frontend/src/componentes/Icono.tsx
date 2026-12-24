@@ -16,6 +16,7 @@ const ICONOS = {
   descargar: [{ d: 'M12 4v11M7 11l5 5 5-5M5 20h14' }],
   documento: [{ d: 'M6 3h8l4 4v14H6z' }, { d: 'M9 12h6M9 16h6' }],
   camara: [{ d: 'M4 8h4l2-3h4l2 3h4v12H4z' }, { circulo: [12, 13, 3] }],
+  fuego: [{ d: 'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 4 1-2 2-5 1-8z' }],
   atras: [{ d: 'M15 5l-7 7 7 7' }],
   flecha: [{ d: 'M5 12h14M13 6l6 6-6 6' }],
   chevron: [{ d: 'M9 6l6 6-6 6' }],

@@ -25,7 +25,8 @@ export const estiloTarjeta = (tema: Theme) =>
     borderRadius: tema.radius.md,
     borderWidth: tema.border.fino,
     borderColor: tema.color.surfaceVariant,
-    backgroundColor: tema.color.surface,
+    // En claro, tarjeta blanca sobre el papel; con `surface` se veía turbia.
+    backgroundColor: tema.mode === 'light' ? tema.color.surfaceLowest : tema.color.surface,
   }) as const;
 
 function crearEstilos(tema: Theme) {

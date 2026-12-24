@@ -98,7 +98,11 @@ function SesionDeHoy({ plan }: { plan: PlanActual }) {
     <TarjetaSesion
       etiqueta={`Día ${hoy.dia} de ${plan.dias.length}`}
       titulo={hoy.nombre}
-      datos={datosDe(hoy)}
+      datos={[
+        { icono: 'entreno', texto: plural(hoy.ejercicios.length, 'ejercicio', 'ejercicios') },
+        { icono: 'documento', texto: `${seriesDe(hoy)} series` },
+        ...(hoy.segundos ? [{ icono: 'reloj' as const, texto: `≈ ${Math.round(hoy.segundos / 60)} min (estimación)` }] : []),
+      ]}
       musculos={gruposPrincipales(hoy)}
       cuerpo={musculosDelDia(hoy)}
       alEmpezar={() => router.push('/sesion')}
@@ -147,11 +151,15 @@ function ProximoObjetivo({ plan }: { plan: PlanActual }) {
 
 /** Racha en semanas y el objetivo de entrenos de esta, con una casilla por entreno. */
 function Racha({ semanas, hechos, objetivo }: { semanas: number; hechos: number; objetivo: number }) {
-  const estilos = crearEstilos(useTheme());
+  const tema = useTheme();
+  const estilos = crearEstilos(tema);
   return (
     <Tarjeta>
       <Texto estilo="etiquetaEstrecha" tono="secundario">Racha semanal</Texto>
-      <Texto estilo="cifraMedia">{plural(semanas, 'semana', 'semanas')}</Texto>
+      <View style={estilos.racha}>
+        <Icono nombre="fuego" color={tema.color.primary} />
+        <Texto estilo="cifraPequena">{plural(semanas, 'semana', 'semanas')}</Texto>
+      </View>
       <View style={estilos.casillas} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {Array.from({ length: objetivo }, (_, i) => (
           <View key={i} style={[estilos.casilla, i < hechos && estilos.casillaHecha]} />
@@ -230,6 +238,7 @@ function crearEstilos(tema: Theme) {
     otras: { gap: tema.space.s2 },
     dia: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
     textos: { flex: 1, gap: tema.space.s05 },
+    racha: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     casillas: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s15 },
     casilla: { width: LADO_CASILLA, height: LADO_CASILLA, borderRadius: tema.radius.xs, borderWidth: tema.border.control, borderColor: tema.color.outline },
     casillaHecha: { backgroundColor: tema.color.primary, borderColor: tema.color.primary },

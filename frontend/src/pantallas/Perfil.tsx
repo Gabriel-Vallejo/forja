@@ -25,6 +25,7 @@ import { type Theme, useTheme } from '../theme';
 const EMBLEMA = 64;
 const ICONO_BORRAR = 18;
 const ICONO_FILA = 20;
+const ICONO_AVATAR = 34;
 
 const RUTA_AJUSTES = '/ajustes-plan';
 const RUTA_DATOS = '/perfil-datos';
@@ -131,7 +132,13 @@ export function Perfil() {
       <TituloPantalla titulo="Perfil" kanji="我" derecha={<BotonIcono icono="ajustes" etiqueta="Ajustes" onPress={() => router.push('/ajustes-app')} />} />
       <View style={estilos.tarjeta}>
         <View style={estilos.fila}>
-          {g ? <Emblema tipo={g.tipo} grado={g.grado} tam={EMBLEMA} /> : null}
+          {g ? (
+            <Emblema tipo={g.tipo} grado={g.grado} tam={EMBLEMA} />
+          ) : (
+            <View style={estilos.avatar}>
+              <Icono nombre="perfil" tam={ICONO_AVATAR} color={tema.color.onSurfaceVariant} />
+            </View>
+          )}
           <View style={estilos.textos}>
             <Texto estilo="pantalla" encabezado>Tu perfil</Texto>
             <Texto estilo="texto" peso="700" color={g ? tema.rango[g.tipo].texto : tema.color.onSurfaceVariant}>
@@ -195,6 +202,7 @@ function crearEstilos(tema: Theme) {
       borderColor: tema.rango.acero.borde,
     },
     fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s35 },
+    avatar: { width: EMBLEMA, height: EMBLEMA, borderRadius: EMBLEMA / 2, borderWidth: tema.border.foco, borderColor: tema.color.primary, backgroundColor: tema.color.surfaceHigh, alignItems: 'center', justifyContent: 'center' },
     textos: { gap: tema.space.s075 },
     estadisticas: { flexDirection: 'row' },
     estadistica: { flex: 1, alignItems: 'center', gap: tema.space.s05 },

@@ -656,7 +656,7 @@ function crearEstilos(tema: Theme) {
     final: { gap: tema.space.s2 },
     pasos: { flexDirection: 'row', gap: tema.space.s1 },
     paso: { flex: 1, minHeight: tema.hit.icono, justifyContent: 'center' },
-    barra: { height: tema.space.s1, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant },
+    barra: { height: tema.space.s15, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant },
     barraHecha: { backgroundColor: tema.color.success },
     barraActual: { backgroundColor: tema.color.primary },
     navegacion: { flexDirection: 'row', gap: tema.space.s2 },

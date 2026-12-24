@@ -26,7 +26,7 @@ import { nombreRango, nombreRangoMayusculas, tipoEmblema } from '../rango/rango'
 import type { Rangos } from '../rango/rangos';
 import { type Theme, useTheme } from '../theme';
 
-const ANCHO_CUERPO = 262;
+const ANCHO_CUERPO = 200;
 const EMBLEMA_GLOBAL = 72;
 const EMBLEMA_PANEL = 64;
 const EMBLEMA_FILA = 36;

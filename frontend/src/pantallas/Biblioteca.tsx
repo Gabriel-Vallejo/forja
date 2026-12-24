@@ -8,6 +8,7 @@ import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { CampoTexto } from '../componentes/CampoTexto';
 import { ConConsulta } from '../componentes/ConConsulta';
+import { CuerpoDoble } from '../componentes/CuerpoDoble';
 import { EstadoVacio } from '../componentes/EstadoVacio';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Icono } from '../componentes/Icono';
@@ -17,6 +18,7 @@ import { FichaOpcion } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
 import { NOMBRE_MATERIAL, NOMBRE_MUSCULO, nombreMaterial, nombreMusculo, sinTildes } from '../plan/nombresCatalogo';
 import { Sustitutos } from '../plan/Sustitutos';
+import { musculosDeVolumen } from '../plan/volumenCuerpo';
 import { useSesion } from '../sesion/sesion';
 import { type Theme, useTheme } from '../theme';
 
@@ -24,6 +26,7 @@ export const SIN_RESULTADOS = 'Ningún ejercicio coincide. Quita algún filtro.'
 export const SIN_SERVIDOR = 'El servidor todavía no tiene la biblioteca: llegará cuando se actualice.';
 const POR_TANDA = 30;
 const ICONO_ABRIR = 18;
+const ANCHO_MINIATURA = 24;
 const UN_DIA_MS = 24 * 60 * 60 * 1000;
 const NO_ENCONTRADO = 404;
 
@@ -43,7 +46,7 @@ function Fila({ e }: { e: EjercicioBiblioteca }) {
         style={estilos.cabecera}
       >
         <View style={estilos.icono}>
-          <Icono nombre="entreno" color={tema.color.primary} />
+          <CuerpoDoble musculos={musculosDeVolumen(e.musculosPrimarios.map((musculo) => ({ musculo, ponderadas: 1 })))} ancho={ANCHO_MINIATURA} hueco={0} />
         </View>
         <View style={estilos.textos}>
           <Texto estilo="body" peso="700">{e.nombre}</Texto>
@@ -143,7 +146,7 @@ function crearEstilos(tema: Theme) {
     fichas: { gap: tema.space.s2, paddingHorizontal: tema.space.s4 },
     tarjeta: { ...estiloTarjeta(tema), gap: tema.space.s2, paddingHorizontal: tema.space.s3, paddingVertical: tema.space.s2 },
     cabecera: { flexDirection: 'row', minHeight: tema.hit.min, alignItems: 'center', gap: tema.space.s3 },
-    icono: { width: tema.hit.icono, height: tema.hit.icono, borderRadius: tema.radius.mini, backgroundColor: tema.color.surfaceHigh, alignItems: 'center', justifyContent: 'center' },
+    icono: { width: tema.hit.cta, height: tema.hit.cta, borderRadius: tema.radius.mini, backgroundColor: tema.color.surfaceHigh, alignItems: 'center', justifyContent: 'center' },
     textos: { flex: 1, gap: tema.space.s05 },
   });
 }

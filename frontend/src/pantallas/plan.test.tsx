@@ -27,7 +27,8 @@ describe('Hoy', () => {
     await renderizar(<Hoy />, conPlan());
 
     expect(await screen.findByText('Día 1 de 2')).toBeOnTheScreen();
-    expect(screen.getByText('3 ejercicios · 12 series')).toBeOnTheScreen();
+    expect(screen.getByText('3 ejercicios')).toBeOnTheScreen();
+    expect(screen.getByText('12 series')).toBeOnTheScreen();
     expect(screen.getByText('TORSO')).toBeOnTheScreen();
     expect(screen.getByLabelText('Después · Día 2: PIERNA')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Empezar sesión' }));
@@ -50,7 +51,7 @@ describe('Hoy', () => {
 
     await screen.findByText('Día 1 de 2');
     expect(screen.getAllByTestId('cuerpo-doble', { includeHiddenElements: true })).toHaveLength(2);
-    expect(screen.getAllByText(/\d+ ejercicios? · \d+ series/)).toHaveLength(2);
+    expect(screen.getAllByText(/\d+ ejercicios?/)).toHaveLength(2);
   });
 
   test('la racha de la cabecera es la real y ya no lleva aviso de ejemplo', async () => {
@@ -167,7 +168,7 @@ describe('Detalle de ejercicio', () => {
 
     expect(await screen.findByRole('header', { name: 'REMO EN MÁQUINA' })).toBeOnTheScreen();
     expect(screen.getByText('Día 1 · ejercicio 02')).toBeOnTheScreen();
-    expect(screen.getByText('4 × 6-10 · RIR 2 · 60 kg')).toBeOnTheScreen();
+    expect(screen.getByLabelText('4 × 6-10 · RIR 2 · 60 kg')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Empezar' }));
 
     expect(mockRouter.push).toHaveBeenCalledWith('/sesion');

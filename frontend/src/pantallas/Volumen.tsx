@@ -11,6 +11,7 @@ import { aTexto } from '../componentes/Contador';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
 import { Seleccion } from '../componentes/Seleccion';
+import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
 import { fechaCorta } from '../plan/plan';
 import { musculosDeVolumen } from '../plan/volumenCuerpo';
@@ -21,6 +22,30 @@ export const SIN_SERVIDOR = 'El servidor todavía no cuenta el volumen: llegará
 const ANCHO_FIGURA = 110;
 export const LEYENDA_FIGURA = 'En rojo fuerte, lo que más series llevó esa semana (la mitad del máximo o más); en claro, el resto.';
 export const SIN_SERIES = 'No hay series registradas esa semana.';
+
+const SEMANAS_EN_GRAFICO = 8;
+const ALTO_GRAFICO = 96;
+
+/** Series ponderadas de cada semana, para ver la tendencia de un vistazo. */
+function PorSemana({ semanas, elegida }: { semanas: readonly SemanaDeVolumen[]; elegida: string | undefined }) {
+  const estilos = crearEstilos(useTheme());
+  const barras = semanas.slice(-SEMANAS_EN_GRAFICO).map((s) => ({ lunes: s.lunes, total: s.musculos.reduce((t, m) => t + m.ponderadas, 0) }));
+  const tope = Math.max(1, ...barras.map((b) => b.total));
+  return (
+    <View style={estilos.fila}>
+      <Texto estilo="etiquetaEstrecha" tono="secundario">Series por semana</Texto>
+      <View style={estilos.grafico}>
+        {barras.map((b) => (
+          <View key={b.lunes} accessible accessibilityLabel={`Semana del ${fechaCorta(b.lunes)}: ${aTexto(b.total)} series ponderadas`} style={estilos.columna}>
+            <Texto estilo="micro" tono="secundario">{aTexto(b.total)}</Texto>
+            <View style={[estilos.pilar, { height: (b.total / tope) * ALTO_GRAFICO }, b.lunes !== elegida && estilos.apagado]} />
+            <Texto estilo="micro" tono="secundario">{fechaCorta(b.lunes)}</Texto>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
 
 function Semanas({ semanas }: { semanas: readonly SemanaDeVolumen[] }) {
   const tema = useTheme();
@@ -38,6 +63,7 @@ function Semanas({ semanas }: { semanas: readonly SemanaDeVolumen[] }) {
         valor={semana?.lunes}
         alCambiar={(v) => v && setElegida(v)}
       />
+      {ordenadas.length > 1 ? <PorSemana semanas={ordenadas} elegida={semana?.lunes} /> : null}
       {musculos.length === 0 ? <Texto>{SIN_SERIES}</Texto> : null}
       {musculos.length > 0 ? (
         <View style={estilos.figura}>
@@ -89,7 +115,11 @@ export function Volumen() {
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     figura: { alignItems: 'center', gap: tema.space.s2 },
-    fila: { gap: tema.space.s1, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
+    fila: { ...estiloTarjeta(tema), gap: tema.space.s1, padding: tema.space.s35 },
+    grafico: { flexDirection: 'row', alignItems: 'flex-end', gap: tema.space.s2 },
+    columna: { flex: 1, alignItems: 'center', gap: tema.space.s1 },
+    pilar: { alignSelf: 'stretch', borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
+    apagado: { opacity: tema.opacity.deshabilitado },
     cabecera: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     carril: { height: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surfaceVariant },
     barra: { height: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.primary },
