@@ -1592,6 +1592,8 @@ export interface components {
             semanasReciente: number;
         };
         RespuestaRestriccion: {
+            /** Format: date-time */
+            creadaEn: string;
             estado: string;
             lado: string;
             origen: string;

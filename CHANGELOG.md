@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- El servidor da la fecha en la que registraste cada limitación.
 - Plantillas de entrenamiento (cuerpo completo, torso y pierna, empuje-tracción-pierna y fuerza e hipertrofia), adaptadas al material, los días, los minutos y las limitaciones (`GET /planes/plantillas`). Son heurísticas de entrenadores. Solo con peso corporal no sale ninguna: el catálogo revisado no tiene sentadilla ni zancada sin material.
 - En Progreso, «Historial» enseña tus sesiones enviadas con sus series.
 - En Progreso, «Marcas» enseña la mejor serie de cada ejercicio y su 1RM estimado.

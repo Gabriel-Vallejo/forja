@@ -34,7 +34,8 @@ class RestriccionesApiTest extends SoporteLimitaciones {
 				.andExpect(jsonPath("$[0].lado").value("ambos"))
 				.andExpect(jsonPath("$[0].patron").value("sentadilla"))
 				.andExpect(jsonPath("$[0].tipo").value("sin_carga_axial"))
-				.andExpect(jsonPath("$[0].estado").value("actual")).andExpect(jsonPath("$[0].origen").value("usuario"));
+				.andExpect(jsonPath("$[0].estado").value("actual")).andExpect(jsonPath("$[0].origen").value("usuario"))
+				.andExpect(jsonPath("$[0].creadaEn").isNotEmpty());
 
 		actualizar(RUTA_RESTRICCIONES + "/" + uuid, cliente, restriccion("cadera", "bisagra", "evitar"))
 				.andExpect(status().isOk()).andExpect(jsonPath("$.uuid").value(uuid))

@@ -19,11 +19,11 @@ public class RestriccionRepositorio {
 	public static final String COLUMNA_DATOS = "datos";
 
 	/** Fila tal cual está en la base: el uuid y los datos cifrados. */
-	public record FilaCifrada(UUID uuid, byte[] datos) {
+	public record FilaCifrada(UUID uuid, byte[] datos, Instant creadoEn) {
 	}
 
 	private static final RowMapper<FilaCifrada> FILA = (rs, n) -> new FilaCifrada(Conversiones.uuid(rs, "uuid"),
-			rs.getBytes("datos"));
+			rs.getBytes("datos"), Conversiones.instante(rs, "creado_en"));
 
 	private final JdbcClient jdbc;
 
@@ -39,13 +39,13 @@ public class RestriccionRepositorio {
 	}
 
 	public List<FilaCifrada> deUsuario(long usuarioId) {
-		return jdbc.sql("SELECT uuid, datos FROM restriccion WHERE usuario_id = :usuario ORDER BY id")
+		return jdbc.sql("SELECT uuid, datos, creado_en FROM restriccion WHERE usuario_id = :usuario ORDER BY id")
 				.param("usuario", usuarioId).query(FILA).list();
 	}
 
 	/** La restricción solo si es de ese usuario: una ajena no existe a efectos de quien pregunta. */
 	public Optional<FilaCifrada> deUsuario(long usuarioId, UUID uuid) {
-		return jdbc.sql("SELECT uuid, datos FROM restriccion WHERE usuario_id = :usuario AND uuid = :uuid")
+		return jdbc.sql("SELECT uuid, datos, creado_en FROM restriccion WHERE usuario_id = :usuario AND uuid = :uuid")
 				.param("usuario", usuarioId).param("uuid", Conversiones.aBytes(uuid)).query(FILA).optional();
 	}
 

@@ -2145,6 +2145,10 @@
       },
       "RespuestaRestriccion" : {
         "properties" : {
+          "creadaEn" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
           "estado" : {
             "type" : "string"
           },
@@ -2174,7 +2178,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "estado", "lado", "origen", "parametro", "patron", "region", "textoOriginal", "tipo", "uuid" ],
+        "required" : [ "creadaEn", "estado", "lado", "origen", "parametro", "patron", "region", "textoOriginal", "tipo", "uuid" ],
         "type" : "object"
       },
       "RespuestaTextoLibre" : {
