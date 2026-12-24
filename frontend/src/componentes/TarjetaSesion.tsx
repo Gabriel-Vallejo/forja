@@ -50,11 +50,13 @@ interface PropsTarjetaSesion {
 export function TarjetaSesion({ etiqueta, titulo, datos, musculos = [], cuerpo = [], guia, alEmpezar, etiquetaEmpezar = 'Empezar sesión', nota, nombreAccesible, ancho }: PropsTarjetaSesion) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
-  const conFigura = useWindowDimensions().fontScale <= LETRA_SIN_FIGURA;
+  const { fontScale } = useWindowDimensions();
+  const conFigura = fontScale <= LETRA_SIN_FIGURA;
   const dentro = ancho - 2 * (tema.space.s35 + tema.border.fino);
   const anchoFigura = conFigura ? Math.round(Math.min(FIGURA_MAXIMA, Math.max(FIGURA_MINIMA, dentro * PARTE_FIGURA))) : 0;
   const hueco = conFigura ? dentro - anchoFigura - tema.space.s2 : dentro;
-  const tam = tamTitulo(titulo, hueco, tema.type.hero.size);
+  // El sistema agranda la letra después: el título se calcula sobre el hueco ya descontado, o «FULL BODY» se partía.
+  const tam = tamTitulo(titulo, hueco / Math.max(1, fontScale), tema.type.hero.size);
   return (
     <Tarjeta accessibilityLabel={nombreAccesible} estiloExtra={estilos.tarjeta}>
       <View style={estilos.arriba}>

@@ -185,9 +185,10 @@ export function MiPlan() {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
-    cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
+    // «Cambiar» baja de línea antes que estrechar el título hasta partirlo.
+    cabecera: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
     vuelta: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
-    titulos: { flex: 1 },
+    titulos: { flexGrow: 1 },
     resumen: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tema.space.s2 },
     resumenDatos: { flex: 1 },
     calidad: {
