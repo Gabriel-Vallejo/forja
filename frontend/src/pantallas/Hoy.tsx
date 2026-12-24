@@ -8,6 +8,7 @@ import { Boton } from '../componentes/Boton';
 import { Cabecera } from '../componentes/Cabecera';
 import { CuerpoDoble } from '../componentes/CuerpoDoble';
 import { Icono } from '../componentes/Icono';
+import { PaisajeTinta } from '../componentes/PaisajeTinta';
 import { Pantalla } from '../componentes/Pantalla';
 import { estiloTarjeta, Tarjeta } from '../componentes/Tarjeta';
 import { TarjetaSesion } from '../componentes/TarjetaSesion';
@@ -23,6 +24,8 @@ import { type Theme, useTheme } from '../theme';
 import { ConPlanParaEntrenar } from './ConPlanParaEntrenar';
 
 const ICONO_ACCESO = 24;
+const ALTO_PAISAJE = 88;
+const ICONO_CHECK = 14;
 const ANCHO_CUERPO_DIA = 32;
 const DIAS_CORTOS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const DIAS_LARGOS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
@@ -158,6 +161,8 @@ function ProximoObjetivo({ plan }: { plan: PlanActual }) {
 function Racha({ semanas, hechos, objetivo, dias }: { semanas: number; hechos: number; objetivo: number; dias: readonly boolean[] }) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
+  // 0 = lunes, como la lista de días.
+  const hoy = (new Date().getDay() + 6) % 7;
   return (
     <Tarjeta>
       <Texto estilo="etiquetaEstrecha" tono="secundario">Racha semanal</Texto>
@@ -172,8 +177,10 @@ function Racha({ semanas, hechos, objetivo, dias }: { semanas: number; hechos: n
       >
         {DIAS_CORTOS.map((letra, i) => (
           <View key={letra} style={estilos.diaSemana}>
-            <View style={[estilos.casilla, dias[i] && estilos.casillaHecha]} />
             <Texto estilo="micro" tono="secundario">{letra}</Texto>
+            <View style={[estilos.casilla, i === hoy && estilos.casillaHoy, dias[i] && estilos.casillaHecha]}>
+              {dias[i] ? <Icono nombre="check" tam={ICONO_CHECK} color={tema.color.onPrimary} /> : null}
+            </View>
           </View>
         ))}
       </View>
@@ -196,7 +203,10 @@ export function Hoy() {
   return (
     <Pantalla bordes={['top']} hueco="s4">
       <Cabecera racha={resumen.data?.semanasDeRacha} alPulsarRacha={() => router.push('/racha')} />
-      <View>
+      <View style={estilos.cabecera}>
+        <View style={estilos.paisaje}>
+          <PaisajeTinta alto={ALTO_PAISAJE} />
+        </View>
         <TituloPantalla
           titulo="Hoy"
           kanji="今"
@@ -247,13 +257,17 @@ function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     porEnviar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
     enlace: { minHeight: tema.hit.icono, justifyContent: 'center' },
+    // El paisaje queda detrás del título y la fecha, pegado abajo; el enlace va encima del cielo.
+    cabecera: { minHeight: ALTO_PAISAJE, justifyContent: 'flex-end' },
+    paisaje: { position: 'absolute', left: 0, right: 0, bottom: 0, pointerEvents: 'none' },
     otras: { gap: tema.space.s2 },
     dia: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
     textos: { flex: 1, gap: tema.space.s05 },
     racha: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     casillas: { flexDirection: 'row', gap: tema.space.s15 },
     diaSemana: { flex: 1, alignItems: 'center', gap: tema.space.s05 },
-    casilla: { alignSelf: 'stretch', height: tema.space.s5, borderRadius: tema.radius.xs, borderWidth: tema.border.control, borderColor: tema.color.outline },
+    casilla: { width: tema.space.s6, height: tema.space.s6, borderRadius: tema.space.s6 / 2, borderWidth: tema.border.control, borderColor: tema.color.outline, alignItems: 'center', justifyContent: 'center' },
+    casillaHoy: { borderColor: tema.color.primary },
     casillaHecha: { backgroundColor: tema.color.primary, borderColor: tema.color.primary },
     rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
     acceso: { ...estiloTarjeta(tema), flexGrow: 1, flexBasis: '45%', minHeight: tema.hit.confirm, padding: tema.space.s35, gap: tema.space.s15 },

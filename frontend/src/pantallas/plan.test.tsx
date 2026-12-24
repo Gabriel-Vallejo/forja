@@ -50,7 +50,8 @@ describe('Hoy', () => {
     await renderizar(<Hoy />, conPlan());
 
     await screen.findByText('Día 1 de 2');
-    expect(screen.getAllByTestId('cuerpo-doble', { includeHiddenElements: true })).toHaveLength(2);
+    // La sesión de hoy lleva una figura grande; los días siguientes, frente y espalda.
+    expect(screen.getAllByTestId('cuerpo-doble', { includeHiddenElements: true })).toHaveLength(1);
     expect(screen.getAllByText(/\d+ ejercicios?/)).toHaveLength(2);
   });
 

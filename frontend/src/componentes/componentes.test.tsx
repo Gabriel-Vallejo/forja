@@ -5,6 +5,7 @@ import { Marco } from '../pruebas/renderizar';
 
 import { Cuerpo, destinoGiro } from './Cuerpo';
 import { CuerpoDoble } from './CuerpoDoble';
+import { caraDelDia } from './FiguraSesion';
 import { Emblema, etiquetaEmblema, type Grado, TIPOS_RANGO } from './Emblema';
 import { TabBar } from './TabBar';
 
@@ -135,5 +136,13 @@ describe('TabBar', () => {
     await fireEvent.press(screen.getByRole('tab', { name: 'Perfil' }));
 
     expect(alElegir).toHaveBeenCalledWith('perfil');
+  });
+});
+
+describe('FiguraSesion', () => {
+  test('enseña la cara con más músculos primarios del día', () => {
+    expect(caraDelDia([{ grupo: 'pecho', rol: 'primario' }])).toBe('frente');
+    expect(caraDelDia([{ grupo: 'dorsal', rol: 'primario' }, { grupo: 'gluteos', rol: 'primario' }, { grupo: 'pecho', rol: 'secundario' }])).toBe('espalda');
+    expect(caraDelDia([])).toBe('frente');
   });
 });
