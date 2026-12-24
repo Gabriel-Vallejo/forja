@@ -6,6 +6,7 @@ import { mensajeDeError } from '../api/errores';
 import type { PaginaSesiones } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
+import { EstadoVacio } from '../componentes/EstadoVacio';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
@@ -91,7 +92,7 @@ export function Historial() {
           <Boton variante="secundario" etiqueta="Reintentar" onPress={() => consulta.refetch()} />
         </>
       ) : null}
-      {sesiones?.length === 0 ? <Texto tono="secundario">{SIN_HISTORIAL}</Texto> : null}
+      {sesiones?.length === 0 ? <EstadoVacio mensaje={SIN_HISTORIAL} /> : null}
       {sesiones?.map((s) => <Tarjeta key={s.uuid} sesion={s} nombre={nombre} />)}
       {consulta.hasNextPage ? (
         <Boton variante="secundario" etiqueta="Ver más sesiones" cargando={consulta.isFetchingNextPage} etiquetaCargando="Cargando…" onPress={() => void consulta.fetchNextPage()} />

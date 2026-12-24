@@ -6,6 +6,7 @@ import type { PlanActual } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { AvisoBloqueo } from '../componentes/AvisoBloqueo';
 import { Boton } from '../componentes/Boton';
+import { EstadoVacio } from '../componentes/EstadoVacio';
 import { Texto } from '../componentes/Texto';
 import { useBloqueoSalud } from '../limitaciones/consultas';
 import { frasePerfil, usePerfilEntreno } from '../plan/ajustes';
@@ -22,7 +23,7 @@ function SinPlan() {
 
   return (
     <>
-      <Texto>Todavía no tienes plan.</Texto>
+      <EstadoVacio mensaje="Todavía no tienes plan." />
       {ajustes.isPending ? <Texto tono="secundario">Cargando tus ajustes…</Texto> : null}
       {ajustes.isError ? (
         <>

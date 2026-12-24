@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { DolorRepetido, PlanActual } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
@@ -123,11 +123,15 @@ function Plan({ plan }: { plan: PlanActual }) {
 
 export function MiPlan() {
   const router = useRouter();
+  const estilos = crearEstilos(useTheme());
   return (
     <Pantalla bordes={['top']} hueco="s35">
       <View>
         <Texto estilo="etiqueta" tono="secundario">Tu plan actual</Texto>
-        <Texto estilo="title" encabezado>Mi plan</Texto>
+        <View style={estilos.titulo}>
+          <Texto estilo="title" encabezado>Mi plan</Texto>
+          <Text style={estilos.kanji} accessibilityElementsHidden importantForAccessibility="no">鍛</Text>
+        </View>
       </View>
       <Boton variante="secundario" etiqueta="Crear rutina" onPress={() => router.push('/crear-rutina')} />
       <Boton variante="secundario" etiqueta="Biblioteca de ejercicios" onPress={() => router.push('/biblioteca')} />
@@ -147,6 +151,8 @@ export function MiPlan() {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
+    titulo: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
+    kanji: { fontFamily: tema.font.kanji, color: tema.color.primary, fontSize: tema.kanji.m },
     resumen: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     calidad: {
       flexDirection: 'row',

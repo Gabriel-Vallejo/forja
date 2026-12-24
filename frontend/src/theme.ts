@@ -82,6 +82,9 @@ const base = {
   regla: { marcaMenor: '#6a6a72' },
 } as const;
 
+/** Colores propios de la ilustración de Truchi: son de la marca y no cambian con el tema. */
+export const MARCA_TRUCHI = { tinta: '#0c0c0e', papel: '#ece8e4', gris: '#8a8580', carmesi: '#e5383b', aleta: '#a32a2c' } as const;
+
 export const dark = {
   ...base,
   mode: 'dark',
