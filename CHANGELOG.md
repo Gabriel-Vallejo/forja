@@ -1,7 +1,8 @@
 # Changelog
 
 ## [Sin publicar]
-- App: emblemas, figura anatómica, cinco ilustraciones de ejercicio, portada, retrato e iconos nuevos a partir del paquete de recursos de Forja (licencia de las imágenes pendiente). En web, los músculos resaltados ya se pintan encima de la figura.
+- App: ilustración nueva de remo con barra, pies en la figura anatómica, emblemas sin muescas y colores de rango como sus emblemas (el mapa muscular no cambia). Retiradas las cinco fotos recortadas: esos ejercicios enseñan la figura.
+- App: emblemas, figura anatómica, cinco ilustraciones de ejercicio, portada, retrato e iconos nuevos a partir del paquete de recursos de Forja (imágenes bajo CC BY 4.0, ver `ASSETS_LICENSE.md`). En web, los músculos resaltados ya se pintan encima de la figura.
 - App: Rangos, Mi plan, ficha y Progreso se adaptan a pantallas estrechas y a la letra grande; avisos de guardado separados.
 - App: corregido lo visto en el emulador de Android: RIR tapado en la sesión, plantillas sin figuras, textos partidos o cortados en Hoy, Mi plan, ficha, Progreso y Rangos.
 - Títulos en Montserrat. Figuras de músculos en Plantillas, vista previa, Volumen, Biblioteca y tipos de rutina. En Hoy la figura va entera, sin pisar el texto. Emblemas y fotos no se amplían más del doble. La bienvenida estrena un dibujo propio.
