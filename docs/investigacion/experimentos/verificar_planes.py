@@ -2,7 +2,7 @@
 
 Uso: python3 verificar_planes.py catalogo-generador.tsv volcado.tsv [otro.tsv] [> resumen.csv]
 El volcado lo escribe codigo/VolcadoPlanes.java.txt. Los planes son sintéticos. Las infracciones de topes salen por stderr
-y hacen que el programa termine con error. No comprueba las limitaciones: eso se miró aparte.
+y hacen que el programa termine con error, igual que los ejercicios contrarios a la limitación del caso.
 """
 import csv
 import sys
@@ -15,6 +15,9 @@ META = {"pecho": 10, "dorsales": 10, "espalda_media": 10, "cuadriceps": 10, "isq
         "biceps": 10, "triceps": 10, "gemelos": 10, "deltoides_lateral": 6, "deltoides_posterior": 6}
 BASICOS = {"sentadilla", "bisagra", "empuje_horizontal", "empuje_vertical", "traccion_horizontal", "traccion_vertical"}
 CASA = {"mancuerna", "peso_corporal"}
+PIERNA = {"sentadilla", "bisagra", "zancada", "aislamiento_pierna"}
+TORSO = {"empuje_horizontal", "empuje_vertical", "traccion_horizontal", "traccion_vertical", "aislamiento_brazo"}
+RELAJADA = "no hay ejercicios compatibles para llenar"
 
 
 def catalogo(ruta):
@@ -39,6 +42,32 @@ def volcado(ruta):
     return casos
 
 
+def incumple(e, caso):
+    """El ejercicio va contra la limitación del caso: por zona o patrón, o por la marca «por encima de la cabeza»."""
+    partes = caso.split("|")
+    if partes[0] not in ("lim", "art"):
+        return False
+    que, tipo = partes[3].split("/")
+    clase, codigo = que.split(":")
+    codigo = codigo.lower()
+    toca = codigo in e["zonas"] if clase == "R" else e["patron"] == codigo
+    encima = codigo == "hombro" and e["cabeza"]
+    return (tipo == "EVITAR" and (toca or encima)) or (tipo == "SIN_CARGA_AXIAL" and toca and e["axial"]) or (
+        tipo == "SIN_POR_ENCIMA_CABEZA" and e["cabeza"] and (toca or encima))
+
+
+def fuera_de_reparto(cat, plan, dias):
+    """Ejercicios de pierna en día de torso (impar) o al revés, y cuántos cuentan. Con días impares, el último es libre."""
+    fuera = cuentan = 0
+    for d, ejercicios in plan["dias"].items():
+        if dias < 4 or (dias % 2 and d == dias):
+            continue
+        patrones = [cat[i]["patron"] for i, _ in ejercicios]
+        cuentan += sum(p in PIERNA | TORSO for p in patrones)
+        fuera += sum(p in (PIERNA if d % 2 else TORSO) for p in patrones)
+    return fuera, cuentan
+
+
 def medir(cat, caso, plan):
     _, material, forma = caso.split("|")[:3]
     dias, minutos = map(int, forma.split("x"))
@@ -51,6 +80,9 @@ def medir(cat, caso, plan):
         aproximados = set()
         for i, s in ejercicios:
             e = cat[i]
+            if incumple(e, caso):
+                duros.append(f"d{d} contra la limitación {i}")
+                m["contra_limitacion"] += 1
             pesado = e["compuesto"] and e["axial"]
             segundos += s * (40 * e["lados"] + 90) + 120
             real += s * (40 * e["lados"] + (180 if pesado else 120 if e["compuesto"] else 90)) + 120
@@ -105,6 +137,10 @@ def medir(cat, caso, plan):
     m["bisagra_a_diario"] = all(any(cat[i]["patron"] == "bisagra" and cat[i]["axial"] for i, _ in e) for e in plan["dias"].values())
     m["con_flexiones"] = any("push" in i.lower() and "up" in i.lower() for e in plan["dias"].values() for i, _ in e)
     m["ejercicio_3_dias"] = sum(v > 2 for v in veces.values())
+    bisagra = sorted(d for d, e in plan["dias"].items() if any(cat[i]["patron"] == "bisagra" and cat[i]["axial"] for i, _ in e))
+    m["bisagra_3_dias"] = len(bisagra) > 2
+    m["core_mas_de_4"] = m["core"] > 4
+    m["fuera_de_reparto"], m["en_reparto"] = fuera_de_reparto(cat, plan, dias)
     m["bajo"] = sum(total[x] < n for x, n in META.items())
     m["faltan"] = sum(max(0, n - total[x]) for x, n in META.items())
     m["frecuencia"] = sum(max(0, 2 - frecuencia[x]) for x in META)
@@ -113,12 +149,13 @@ def medir(cat, caso, plan):
     m["optimo"] = plan["estado"] == "OPTIMAL"
     m["con_core"] = m["core"] > 0
     m["pasa_10"] = m["real_max"] > 10
-    m["relajado"] = plan["notas"] != "[]"
+    m["relajado"] = RELAJADA in plan["notas"]
     return m, duros
 
 
 CAMPOS = ["optimo", "relajado", "series", "bajo", "faltan", "frecuencia", "basicos", "core", "con_core", "familias", "sin_directas", "pasa_10",
-          "muerto_3_dias", "muerto_seguido", "bisagra_a_diario", "con_flexiones", "ejercicio_3_dias"]
+          "muerto_3_dias", "muerto_seguido", "bisagra_a_diario", "con_flexiones", "ejercicio_3_dias",
+          "bisagra_3_dias", "core_mas_de_4", "fuera_de_reparto", "en_reparto", "contra_limitacion"]
 
 
 def main():
