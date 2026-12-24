@@ -28,7 +28,7 @@ test('no crea la sesión hasta guardar la primera serie, sin día de plan', asyn
   await fireEvent.changeText(screen.getByLabelText('Peso, Press de banca, serie 1'), '60');
   await fireEvent.press(screen.getByRole('button', { name: 'Guardar serie, Press de banca, serie 1' }));
 
-  expect(await screen.findByText('60 kg × 10 · RIR 2')).toBeOnTheScreen();
+  expect(await screen.findByLabelText(/hecha: 60 kg × 10 · RIR 2$/)).toBeOnTheScreen();
   const [sesion] = await almacen.listarSesiones();
   expect(sesion).toMatchObject({ diaPlan: null, planVersion: null, estado: 'en_curso' });
 
@@ -89,7 +89,7 @@ test('descartar el entreno borra las series: no se guarda ni se envía nada', as
   await fireEvent.press(screen.getByRole('button', { name: /Serie 1 de Press de banca/ }));
   await fireEvent.changeText(screen.getByLabelText('Peso, Press de banca, serie 1'), '60');
   await fireEvent.press(screen.getByRole('button', { name: 'Guardar serie, Press de banca, serie 1' }));
-  await screen.findByText('60 kg × 10 · RIR 2');
+  await screen.findByLabelText(/hecha: 60 kg × 10 · RIR 2$/);
 
   await fireEvent.press(screen.getByRole('button', { name: 'Descartar entreno' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Sí, descartar' }));

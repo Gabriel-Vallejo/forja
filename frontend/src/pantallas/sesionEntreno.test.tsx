@@ -60,7 +60,7 @@ describe('Sesión en curso', () => {
     await fireEvent.press(screen.getByRole('button', { name: `Bajar repeticiones, ${PRESS}` }));
     await guardar();
 
-    expect(await screen.findByText('82,5 kg × 9 · RIR 2')).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/hecha: 82,5 kg × 9 · RIR 2$/)).toBeOnTheScreen();
     const [sesion] = await almacen.listarSesiones();
     expect(await almacen.listarSeries(sesion!.uuid)).toEqual([
       expect.objectContaining({ ejercicio: 'press_banca', orden: 1, pesoKg: 82.5, repeticiones: 9, rir: 2, calentamiento: false, dolor: null }),
@@ -148,7 +148,7 @@ describe('Sesión en curso', () => {
 
     await fireEvent.changeText(screen.getByLabelText(`Peso, ${PRESS}`), '77,5');
     await guardar();
-    expect(await screen.findByText('77,5 kg × 10 · RIR 2')).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/hecha: 77,5 kg × 10 · RIR 2$/)).toBeOnTheScreen();
   });
 
   test('una serie de calentamiento con dolor: se guarda marcada y no cuenta como serie de trabajo', async () => {
@@ -191,7 +191,7 @@ describe('Sesión en curso', () => {
 
     await renderizar(<SesionEntreno />, conPlan(), almacen);
 
-    expect(await screen.findByText('100 kg × 8 · RIR 2')).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/hecha: 100 kg × 8 · RIR 2$/)).toBeOnTheScreen();
     expect(screen.getByText('Ejercicio 1 de 1 · PIERNA')).toBeOnTheScreen();
     expect(await almacen.listarSesiones()).toHaveLength(1);
   });
@@ -218,8 +218,8 @@ describe('Sesión en curso', () => {
     await fireEvent.changeText(screen.getByLabelText('Repeticiones, Press de banca, serie 1 (corrección)'), '7');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar corrección, Press de banca, serie 1 (corrección)' }));
 
-    expect(await screen.findByText('80 kg × 7 · RIR 2')).toBeOnTheScreen();
-    expect(screen.queryByText('80 kg × 10 · RIR 2')).toBeNull();
+    expect(await screen.findByLabelText(/hecha: 80 kg × 7 · RIR 2$/)).toBeOnTheScreen();
+    expect(screen.queryByLabelText(/hecha: 80 kg × 10 · RIR 2$/)).toBeNull();
     const [sesion] = await almacen.listarSesiones();
     const [original, correccion] = await almacen.listarSeries(sesion!.uuid);
     expect(correccion).toMatchObject({ corrigeA: original!.uuid, repeticiones: 7, orden: 1 });
@@ -231,12 +231,12 @@ describe('Sesión en curso', () => {
     await fireEvent.press(await screen.findByRole('button', { name: /^Serie 1 hecha:/ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Anular serie 1 de Press de banca' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
-    expect(screen.getByText('80 kg × 10 · RIR 2')).toBeOnTheScreen();
+    expect(screen.getByLabelText(/hecha: 80 kg × 10 · RIR 2$/)).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Anular serie 1 de Press de banca' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Sí, anular' }));
 
-    await waitFor(() => expect(screen.queryByText('80 kg × 10 · RIR 2')).toBeNull());
+    await waitFor(() => expect(screen.queryByLabelText(/hecha: 80 kg × 10 · RIR 2$/)).toBeNull());
     const [sesion] = await almacen.listarSesiones();
     expect(await almacen.listarSeries(sesion!.uuid)).toEqual([expect.anything(), expect.objectContaining({ anulada: true })]);
   });
@@ -249,7 +249,7 @@ describe('Sesión en curso', () => {
       await guardar();
       await fireEvent.press(await screen.findByRole('button', { name: 'Deshacer serie 1 de Press de banca' }));
 
-      await waitFor(() => expect(screen.queryByText('80 kg × 10 · RIR 2')).toBeNull());
+      await waitFor(() => expect(screen.queryByLabelText(/hecha: 80 kg × 10 · RIR 2$/)).toBeNull());
       expect(vibrar).toHaveBeenCalledTimes(1);
       expect(screen.queryByText('Descanso')).toBeNull();
       const [sesion] = await almacen.listarSesiones();
@@ -272,7 +272,7 @@ describe('Sesión en curso', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'RPE 8,5' }));
     await guardar();
 
-    expect(await screen.findByText('80 kg × 10 · RIR 2 · RPE 8,5')).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/hecha: 80 kg × 10 · RIR 2 · RPE 8,5$/)).toBeOnTheScreen();
     const [sesion] = await almacen.listarSesiones();
     expect(await almacen.listarSeries(sesion!.uuid)).toEqual([expect.objectContaining({ rpe: 8.5 })]);
   });
@@ -288,7 +288,7 @@ describe('Sesión en curso', () => {
     await guardar();
 
     expect(await screen.findByText('Para y consulta')).toBeOnTheScreen();
-    expect(screen.getByText('80 kg × 10 · RIR 2 · dolor 8')).toBeOnTheScreen();
+    expect(screen.getByLabelText(/hecha: 80 kg × 10 · RIR 2 · dolor 8$/)).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Guardar serie, Press de banca, serie 2' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Entendido' }));
 

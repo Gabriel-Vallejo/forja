@@ -162,6 +162,7 @@ export function BloqueEjercicio(props: PropsBloque) {
         {libre ? null : <Texto estilo="data" tono="secundario">{`Objetivo ${prescripcion(e, carga)}`}</Texto>}
         {libre && anterior ? <Texto estilo="nota" tono="secundario">{anterior.texto}</Texto> : null}
       </View>
+      {libre && hechas.length === 0 && pendientes === 0 ? null : <CabeceraDeSeries />}
       {hechas.map((s) => {
         const titulo = s.calentamiento ? 'Calentamiento' : `Serie ${++numero}`;
         if (esActivo && activo?.corrige?.uuid === s.uuid) {
@@ -191,9 +192,13 @@ export function BloqueEjercicio(props: PropsBloque) {
                 onPress={() => setAbierta(conAcciones ? null : s.uuid)}
                 style={estilos.hechaDatos}
               >
-                <Icono nombre="check" tam={ICONO_HECHA} color={tema.color.success} />
-                <Texto estilo="texto" estiloExtra={estilos.rotuloHecha}>{titulo}</Texto>
-                <Texto estilo="dataMedio">{resumenSerie(s)}</Texto>
+                <Casilla marcada />
+                <Celdas
+                  serie={s.calentamiento ? 'Cal.' : String(numero)}
+                  peso={s.pesoKg === 0 ? 'tu peso' : formatoPeso(s.pesoKg)}
+                  reps={String(s.repeticiones)}
+                  rir={s.rir === null ? '–' : String(s.rir)}
+                />
               </Pressable>
               {recien === s.uuid ? (
                 <Boton variante="texto" etiqueta="Deshacer" etiquetaAccesible={`Deshacer ${contexto}`} onPress={() => {
@@ -207,6 +212,7 @@ export function BloqueEjercicio(props: PropsBloque) {
                 />
               ) : null}
             </View>
+            {extrasDe(s) ? <Texto estilo="dataMini" tono="secundario">{extrasDe(s)}</Texto> : null}
             {conAcciones ? (
               <View style={estilos.acciones}>
                 <Boton variante="texto" etiqueta="Corregir" etiquetaAccesible={`Corregir ${contexto}`} onPress={() => alActivar({ ejercicio: e.idExterno, corrige: s })} />
@@ -249,7 +255,16 @@ export function BloqueEjercicio(props: PropsBloque) {
             <FilaSerie sinObjetivo={libre} anterior={anterior?.series[trabajo] ?? anterior?.series.at(-1)} key={`nueva-${hechas.length}`} objetivo={e} titulo={titulo} inicial={iniciales} etiquetaGuardar="Guardar serie" alGuardar={(v) => alGuardar(e, v)} />
           );
         }
-        if (!libre) return null;
+        if (!libre) {
+          const reps = e.repeticionesMin === e.repeticionesMax ? String(e.repeticionesMax) : `${e.repeticionesMin}-${e.repeticionesMax}`;
+          const peso = pesoCorporal(e) ? 'tu peso' : (carga ?? e.cargaKg) === undefined ? '–' : formatoPeso((carga ?? e.cargaKg) as number);
+          return (
+            <View key={titulo} accessible accessibilityLabel={`${titulo} pendiente`} style={[estilos.pendiente, estilos.filaHecha]}>
+              <Casilla />
+              <Celdas serie={String(trabajo + i + 1)} peso={peso} reps={reps} rir={String(e.rirObjetivo)} tenue />
+            </View>
+          );
+        }
         return (
           <Pressable
             key={titulo}
@@ -268,6 +283,49 @@ export function BloqueEjercicio(props: PropsBloque) {
       {pendientes === 0 && !esActivo ? (
         <Boton variante="texto" etiqueta="Añadir serie extra" etiquetaAccesible={`Añadir serie extra de ${e.nombre}`} onPress={() => alActivar({ ejercicio: e.idExterno })} />
       ) : null}
+    </View>
+  );
+}
+
+/** RPE y dolor, que no tienen columna. */
+function extrasDe(s: SerieLocal): string {
+  const rpe = s.rpe === null ? '' : `RPE ${aTexto(s.rpe)}`;
+  const dolor = s.dolor === null || s.dolor === undefined ? '' : `dolor ${s.dolor}`;
+  return [rpe, dolor].filter(Boolean).join(' · ');
+}
+
+/** La casilla de la tabla de series: roja y marcada si ya está hecha. */
+function Casilla({ marcada = false }: { marcada?: boolean }) {
+  const tema = useTheme();
+  const estilos = crearEstilos(tema);
+  return (
+    <View style={[estilos.casilla, marcada && estilos.casillaMarcada]}>
+      {marcada ? <Icono nombre="check" tam={ICONO_HECHA} color={tema.color.onCta} /> : null}
+    </View>
+  );
+}
+
+function Celdas({ serie, peso, reps, rir, tenue = false, cabecera = false }: { serie: string; peso: string; reps: string; rir: string; tenue?: boolean; cabecera?: boolean }) {
+  const estilos = crearEstilos(useTheme());
+  const estilo = cabecera ? 'mini' : 'dataMedio';
+  const tono = tenue || cabecera ? 'secundario' : 'principal';
+  return (
+    <>
+      <Texto estilo={estilo} tono={tono} estiloExtra={estilos.colSerie}>{serie}</Texto>
+      <Texto estilo={estilo} tono={tono} estiloExtra={estilos.colPeso}>{peso}</Texto>
+      <Texto estilo={estilo} tono={tono} estiloExtra={estilos.colReps}>{reps}</Texto>
+      <Texto estilo={estilo} tono={tono} estiloExtra={estilos.colRir}>{rir}</Texto>
+    </>
+  );
+}
+
+/** Los rótulos de la tabla: cada fila ya dice lo suyo al lector de pantalla. */
+function CabeceraDeSeries() {
+  const estilos = crearEstilos(useTheme());
+  return (
+    <View style={estilos.cabeceraTabla} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={estilos.huecoCasilla} />
+      <Celdas serie="Serie" peso="Peso" reps="Reps" rir="RIR" cabecera />
     </View>
   );
 }
@@ -701,10 +759,17 @@ function crearEstilos(tema: Theme) {
     hecha: { gap: tema.space.s1, paddingHorizontal: tema.space.s3, borderRadius: tema.radius.sm, backgroundColor: tema.color.surface },
     filaHecha: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     hechaDatos: { flex: 1, minHeight: tema.hit.min, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', gap: tema.space.s2 },
-    rotuloHecha: { flex: 1 },
+    cabeceraTabla: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2, paddingHorizontal: tema.space.s3 },
+    huecoCasilla: { width: tema.space.s5 },
+    casilla: { width: tema.space.s5, height: tema.space.s5, borderRadius: tema.radius.xs, borderWidth: tema.border.control, borderColor: tema.color.onSurfaceVariant, alignItems: 'center', justifyContent: 'center' },
+    casillaMarcada: { backgroundColor: tema.color.primary, borderColor: tema.color.primary },
+    colSerie: { flex: 2 },
+    colPeso: { flex: 4 },
+    colReps: { flex: 2 },
+    colRir: { flex: 1 },
     marca: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s1 },
     acciones: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
-    pendiente: { minHeight: tema.hit.min, justifyContent: 'center', gap: tema.space.s05, paddingHorizontal: tema.space.s25, borderRadius: tema.radius.sm },
+    pendiente: { minHeight: tema.hit.min, justifyContent: 'flex-start', gap: tema.space.s2, paddingHorizontal: tema.space.s3, borderRadius: tema.radius.sm },
     pulsada: { backgroundColor: tema.color.surfaceHigh },
     final: { gap: tema.space.s2 },
     pasos: { flexDirection: 'row', gap: tema.space.s1 },
