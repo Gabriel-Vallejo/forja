@@ -69,6 +69,8 @@ const base = {
     forjado: { base: '#ff5a36', oscuro: '#a3241a', luz: '#ffd2c4', texto: '#ffd2c4', fondo: '#221315', borde: '#e5383b' },
     sin: { base: '#2a2a30', oscuro: '#2a2a30', luz: '#bdb8b3', texto: '#bdb8b3', fondo: '#18181b', borde: '#2e2e34' },
   },
+  // Lo que hay dentro del escudo y el brillo: igual en claro y en oscuro, como el metal.
+  emblema: { fondo: '#141417', filo: '#08080a' },
   // Destacados del rango global (tarjeta de Progreso y Perfil, resultado del rango).
   destaque: {
     titulo: '#ff6b6b',

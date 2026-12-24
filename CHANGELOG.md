@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- Emblemas de rango nuevos (yunque, mancuerna, cascos, espada, tridente, cristal, estrella y Forjado) y pantalla de rangos con una tarjeta por rango.
 - «Hoy» y «Mi plan» estrenan el diseño nuevo: semana de lunes a domingo, tarjeta del día con la figura, racha y próximo objetivo al pie, y cada ejercicio en su tarjeta.
 - En la sesión, los pesos largos («102,5») ya no salen cortados: la cifra tiene sitio fijo y, si es muy larga, baja de tamaño. Con la letra del móvil al máximo ya no se parten palabras en «Perfil» ni en la barra de abajo.
 - Las pantallas principales, los rangos, Perfil y la racha siguen ahora las referencias de diseño. La pestaña central se llama «Forja».
