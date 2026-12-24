@@ -11,6 +11,8 @@ const base = {
   // Un archivo por peso: con fuentes propias, Android no sintetiza los pesos a partir de `fontWeight`.
   font: {
     sans: { '400': 'Inter_400Regular', '500': 'Inter_500Medium', '700': 'Inter_700Bold', '800': 'Inter_800ExtraBold' },
+    // Solo títulos, encabezados y destacados; el texto, las cifras y los datos siguen en sans y mono.
+    titulo: { '700': 'Montserrat_700Bold', '800': 'Montserrat_800ExtraBold' },
     mono: { '400': 'JetBrainsMono_400Regular', '700': 'JetBrainsMono_700Bold' },
     kanji: 'NotoSerifJP_900Black',
   },
@@ -24,23 +26,23 @@ const base = {
   border: { fino: 1, control: 1.5, foco: 2, marca: 3 },
   opacity: { deshabilitado: 0.4, pulsado: 0.8 },
   type: {
-    display: { family: 'sans', size: 40, line: 44, weight: '800' },
-    title: { family: 'sans', size: 30, line: 34.5, weight: '800' },
-    heading: { family: 'sans', size: 20, line: 26, weight: '700' },
+    display: { family: 'titulo', size: 40, line: 44, weight: '800' },
+    title: { family: 'titulo', size: 30, line: 34.5, weight: '800' },
+    heading: { family: 'titulo', size: 20, line: 26, weight: '700' },
     body: { family: 'sans', size: 15, line: 22.5, weight: '400' },
     label: { family: 'sans', size: 12, line: 16.8, weight: '500', letterSpacing: 7, upper: true },
     data: { family: 'mono', size: 13, line: 19.5, weight: '400', tabular: true },
     // [propuesta] Estilos del boceto aprobado (2026-11-17) que Crimson Ink no tiene.
-    rango: { family: 'sans', size: 54, line: 54, weight: '800', letterSpacing: -1 },
-    hero: { family: 'sans', size: 52, line: 49.4, weight: '800', letterSpacing: -1 },
-    rangoMedio: { family: 'sans', size: 34, line: 34, weight: '800' },
-    titular: { family: 'sans', size: 32, line: 32, weight: '800' },
-    ejercicio: { family: 'sans', size: 26, line: 27.3, weight: '800', letterSpacing: -0.3 },
-    pantalla: { family: 'sans', size: 24, line: 28.8, weight: '800' },
-    subtitulo: { family: 'sans', size: 22, line: 26.4, weight: '800' },
-    destacado: { family: 'sans', size: 18, line: 23.4, weight: '700' },
-    marca: { family: 'sans', size: 18, line: 22, weight: '800', letterSpacing: 4 },
-    seccion: { family: 'sans', size: 17, line: 22, weight: '700' },
+    rango: { family: 'titulo', size: 54, line: 54, weight: '800', letterSpacing: -1 },
+    hero: { family: 'titulo', size: 52, line: 49.4, weight: '800', letterSpacing: -1 },
+    rangoMedio: { family: 'titulo', size: 34, line: 34, weight: '800' },
+    titular: { family: 'titulo', size: 32, line: 32, weight: '800' },
+    ejercicio: { family: 'titulo', size: 26, line: 27.3, weight: '800', letterSpacing: -0.3 },
+    pantalla: { family: 'titulo', size: 24, line: 28.8, weight: '800' },
+    subtitulo: { family: 'titulo', size: 22, line: 26.4, weight: '800' },
+    destacado: { family: 'titulo', size: 18, line: 23.4, weight: '700' },
+    marca: { family: 'titulo', size: 18, line: 22, weight: '800', letterSpacing: 4 },
+    seccion: { family: 'titulo', size: 17, line: 22, weight: '700' },
     texto: { family: 'sans', size: 14, line: 21, weight: '400' },
     nota: { family: 'sans', size: 13, line: 19.5, weight: '400' },
     mini: { family: 'sans', size: 12, line: 16.8, weight: '400' },
@@ -199,7 +201,7 @@ export function useTheme(): Theme {
 }
 
 export type EstiloTexto = keyof Theme['type'];
-export type Familia = 'sans' | 'mono';
+export type Familia = 'sans' | 'titulo' | 'mono';
 type PesoDe<F extends Familia> = keyof Theme['font'][F];
 
 /** La familia de un peso concreto (`fontFamily` ya lleva el peso: no se usa `fontWeight`). */

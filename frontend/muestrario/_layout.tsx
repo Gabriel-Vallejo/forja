@@ -1,6 +1,7 @@
 // Vista de pruebas de las pantallas apagadas. Solo existe con FORJA_MUESTRARIO=1 (app.config.js): no va en el APK.
 import { Inter_400Regular, Inter_500Medium, Inter_700Bold, Inter_800ExtraBold } from '@expo-google-fonts/inter';
 import { JetBrainsMono_400Regular, JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono';
+import { Montserrat_700Bold, Montserrat_800ExtraBold } from '@expo-google-fonts/montserrat';
 import { NotoSerifJP_900Black } from '@expo-google-fonts/noto-serif-jp';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
@@ -24,6 +25,8 @@ const FUENTES = {
   Inter_800ExtraBold,
   JetBrainsMono_400Regular,
   JetBrainsMono_700Bold,
+  Montserrat_700Bold,
+  Montserrat_800ExtraBold,
   NotoSerifJP_900Black,
 };
 

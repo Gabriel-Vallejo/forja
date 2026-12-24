@@ -24,7 +24,7 @@ La obligación de copyleft o de conservar avisos nace casi siempre al **distribu
 |---|---|---|---|
 | MIT, ISC, BSD, 0BSD, BlueOak, Unlicense, CC0, Python-2.0 | Casi todo | Conservar el aviso en lo distribuido | Bajo |
 | Apache-2.0 | Algunas | Conservar aviso, licencia y NOTICE | Bajo |
-| OFL-1.1 (más MIT del envoltorio) | Inter 0.4.2, JetBrains Mono 0.4.1, Noto Serif JP 0.4.4 | Incluir la licencia; no vender la fuente suelta | Bajo |
+| OFL-1.1 (más MIT del envoltorio) | Inter 0.4.2, JetBrains Mono 0.4.1, Montserrat 0.4.2, Noto Serif JP 0.4.4 | Incluir la licencia; no vender la fuente suelta | Bajo |
 | MPL-2.0 | `lightningcss` 1.33.0 | Solo herramienta de build; no va en la app | Bajo |
 | CC-BY-4.0 | `caniuse-lite` | Solo build | Bajo |
 | BSD-3-Clause o GPL-2.0 | `node-forge` | Se elige BSD-3-Clause; solo build | Bajo |
