@@ -1,6 +1,7 @@
 // Qué cubre cada consentimiento y qué se borra al retirarlo (RF-45, RF-46). Lo de «se borra» sale del backend de
 // hoy: `limitaciones` (restricciones, bloqueo por bandera y dolor de las series) y `medidas_salud` (tests de movilidad y medidas del perfil).
 // Si otro tipo empieza a guardar datos, su texto de aquí y su listener del backend cambian a la vez.
+import { ESCANER_DISPONIBLE } from '../escaner/disponible';
 import { TIPOS_CONSENTIMIENTO, type TipoConsentimiento } from '../api/esquemas';
 
 export interface InfoConsentimiento {
@@ -50,7 +51,7 @@ const INFO: Record<TipoConsentimiento, Omit<InfoConsentimiento, 'tipo'>> = {
   suplementos: {
     nombre: 'Suplementos',
     cubre: 'Leer la foto de la etiqueta de un suplemento para avisarte del riesgo por ingredientes declarados. No se guarda.',
-    rutaParaDar: '/escaner',
+    rutaParaDar: ESCANER_DISPONIBLE ? '/escaner' : undefined,
     alRetirar: SIN_DATOS,
     etiquetaRetirar: 'Sí, retirar',
   },

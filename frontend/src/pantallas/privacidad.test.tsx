@@ -49,7 +49,7 @@ describe('Privacidad: consentimientos', () => {
     }
     expect(tarjeta('Limitaciones').getByText('Dado el 17 de noviembre de 2026')).toBeOnTheScreen();
     expect(tarjeta('Limitaciones').getByText(/limitaciones funcionales/i)).toBeOnTheScreen();
-    expect(tarjeta('Suplementos').getByText('No lo has dado')).toBeOnTheScreen();
+    expect(tarjeta('Suplementos').getByText('Sin usar todavía')).toBeOnTheScreen();
   });
 
   test('los que aún no tienen función se enseñan «sin usar todavía», sin botón de darlos', async () => {

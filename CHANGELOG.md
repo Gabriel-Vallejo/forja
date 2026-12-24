@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- El escáner de suplementos y la foto de proporciones dejan de ofrecerse mientras la visión está apagada; las proporciones se siguen midiendo con cinta.
 - «Mi plan» vuelve a abrirse cuando tus limitaciones retiran algún ejercicio del plan: antes daba «no tiene el formato esperado».
 - En la zona de rangos el toque responde sin redibujar todas las figuras, salen todos los grupos musculares y la pantalla baja hasta el panel del que tocas.
 - En «Perfil», las cifras de arriba quedan centradas y la fila del escáner no se parte.
