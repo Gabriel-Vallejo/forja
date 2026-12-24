@@ -40,6 +40,7 @@ import es.forja.entreno.plan.modelo.ReglasDia;
 import es.forja.entreno.plan.modelo.ResultadoProgresion;
 import es.forja.entreno.plan.modelo.SesionEjercicio;
 import es.forja.entreno.plan.modelo.TrazaGuardada;
+import es.forja.entreno.rutina.modelo.TipoRutina;
 import es.forja.entreno.plan.modelo.VersionPlan;
 import es.forja.entreno.plan.modelo.VersionPlan.EjercicioVersion;
 import es.forja.entreno.plan.repositorio.PlanRepositorio;
@@ -185,6 +186,12 @@ public class ServicioPlan {
 		return uuid;
 	}
 
+	/** El del bloque si la persona eligió el tipo de rutina; si no, sale de lo que trabaja el día. */
+	private static String nombreDelDia(TrazaGuardada traza, int dia, List<ObjetivoEjercicio> ejercicios) {
+		return traza.tipo() == TipoRutina.AUTO ? ReglasDia.nombre(ejercicios)
+				: traza.tipo().reparto(dia).get(dia - 1).nombre();
+	}
+
 	public PlanActual actual(UUID usuario) {
 		bloqueo.exigirSinBloqueo(usuario, ServicioBloqueo.MENSAJE_ENTRENAR);
 		long usuarioId = idDe(usuario);
@@ -214,7 +221,7 @@ public class ServicioPlan {
 		Set<Integer> recortados = todas.stream().filter(f -> revision.retirado(f.idExterno())).map(f -> f.fila().dia())
 				.collect(Collectors.toSet());
 		List<DiaEntreno> dias = porDia.entrySet().stream()
-				.map(e -> new DiaEntreno(e.getKey(), ReglasDia.nombre(e.getValue()), e.getValue(),
+				.map(e -> new DiaEntreno(e.getKey(), nombreDelDia(traza, e.getKey(), e.getValue()), e.getValue(),
 						traza.segundosPorDia() == null || recortados.contains(e.getKey()) ? null
 								: traza.segundosPorDia().get(e.getKey())))
 				.toList();

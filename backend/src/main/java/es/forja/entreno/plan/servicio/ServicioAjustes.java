@@ -147,7 +147,8 @@ public class ServicioAjustes {
 				ajustes.diasPorSemana());
 		validar(nuevas);
 		SolicitudRutina solicitud = new SolicitudRutina(ajustes.diasPorSemana(), ajustes.minutosPorSesion(),
-				ajustes.material(), List.of(), List.of(), null);
+				ajustes.material(), List.of(), List.of(), null,
+				json.readValue(planes.traza(cabecera.id()), TrazaGuardada.class).tipo());
 		PlanRutina plan = rutina.generar(usuario, solicitud, paraElGenerador(nuevas, filas, partida(ajuste, filas)));
 		if (Ajuste.MAS.equals(ajuste.tipo()) || Ajuste.MENOS.equals(ajuste.tipo())) {
 			exigirSeries(ajuste, nuevas.series().get(ajuste.idExterno()), plan, cabecera, filas);

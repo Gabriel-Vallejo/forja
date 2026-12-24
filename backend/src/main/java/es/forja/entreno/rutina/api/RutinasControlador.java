@@ -1,12 +1,19 @@
 package es.forja.entreno.rutina.api;
 
+import java.util.List;
+
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.forja.comun.seguridad.UsuarioAutenticado;
+import es.forja.entreno.perfil.modelo.PerfilEntreno;
+import es.forja.entreno.perfil.servicio.ServicioPerfilEntreno;
+import es.forja.entreno.rutina.modelo.OpcionTipo;
 import es.forja.entreno.plan.modelo.PlanGenerado;
 import es.forja.entreno.plan.servicio.ServicioAjustes;
 import es.forja.entreno.plan.servicio.ServicioPlan;
@@ -26,10 +33,23 @@ public class RutinasControlador {
 	private final ServicioPlan planes;
 	private final ServicioAjustes ajustes;
 
-	public RutinasControlador(ServicioRutina rutinas, ServicioPlan planes, ServicioAjustes ajustes) {
+	private final ServicioPerfilEntreno perfil;
+
+	public RutinasControlador(ServicioRutina rutinas, ServicioPlan planes, ServicioAjustes ajustes,
+			ServicioPerfilEntreno perfil) {
+		this.perfil = perfil;
 		this.rutinas = rutinas;
 		this.planes = planes;
 		this.ajustes = ajustes;
+	}
+
+	/** Sin material, el de tus ajustes. */
+	@GetMapping("/tipos")
+	public List<OpcionTipo> tipos(@AuthenticationPrincipal UsuarioAutenticado actual,
+			@RequestParam(required = false) Integer dias, @RequestParam(required = false) List<String> material) {
+		PerfilEntreno guardados = perfil.obtener(actual.usuario());
+		return rutinas.tipos(actual.usuario(), dias == null ? guardados.diasPorSemana() : dias,
+				material == null ? guardados.material() : material, ajustes.paraGenerar(actual.usuario()));
 	}
 
 	@PostMapping("/generar")

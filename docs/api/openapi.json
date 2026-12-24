@@ -1406,6 +1406,34 @@
         "required" : [ "codigo", "nombre" ],
         "type" : "object"
       },
+      "OpcionTipo" : {
+        "properties" : {
+          "cabe" : {
+            "type" : "boolean"
+          },
+          "codigo" : {
+            "enum" : [ "AUTO", "TORSO_PIERNA", "ANTERIOR_POSTERIOR", "EMPUJE_TIRON_PIERNA", "FULL_BODY" ],
+            "type" : "string"
+          },
+          "descripcion" : {
+            "type" : "string"
+          },
+          "motivo" : {
+            "type" : [ "string", "null" ]
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "reparto" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "cabe", "codigo", "descripcion", "motivo", "nombre", "reparto" ],
+        "type" : "object"
+      },
       "PaginaSesiones" : {
         "properties" : {
           "pagina" : {
@@ -1545,6 +1573,10 @@
           "resumen" : {
             "type" : "string"
           },
+          "tipo" : {
+            "enum" : [ "AUTO", "TORSO_PIERNA", "ANTERIOR_POSTERIOR", "EMPUJE_TIRON_PIERNA", "FULL_BODY" ],
+            "type" : "string"
+          },
           "uuid" : {
             "format" : "uuid",
             "type" : "string"
@@ -1637,6 +1669,10 @@
           "resumen" : {
             "type" : "string"
           },
+          "tipo" : {
+            "enum" : [ "AUTO", "TORSO_PIERNA", "ANTERIOR_POSTERIOR", "EMPUJE_TIRON_PIERNA", "FULL_BODY" ],
+            "type" : "string"
+          },
           "volumen" : {
             "items" : {
               "$ref" : "#/components/schemas/VolumenMusculo"
@@ -1644,7 +1680,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "alternativas", "contribuciones", "descartes", "dias", "estado", "holguras", "notas", "objetivo", "resumen", "volumen" ],
+        "required" : [ "alternativas", "contribuciones", "descartes", "dias", "estado", "holguras", "notas", "objetivo", "resumen", "tipo", "volumen" ],
         "type" : "object"
       },
       "Plantilla" : {
@@ -2786,6 +2822,10 @@
             "maxItems" : 3,
             "minItems" : 0,
             "type" : "array"
+          },
+          "tipo" : {
+            "enum" : [ "AUTO", "TORSO_PIERNA", "ANTERIOR_POSTERIOR", "EMPUJE_TIRON_PIERNA", "FULL_BODY" ],
+            "type" : "string"
           }
         },
         "required" : [ "diasPorSemana", "material", "minutosPorSesion" ],
@@ -2907,6 +2947,10 @@
             },
             "type" : "object"
           },
+          "tipo" : {
+            "enum" : [ "AUTO", "TORSO_PIERNA", "ANTERIOR_POSTERIOR", "EMPUJE_TIRON_PIERNA", "FULL_BODY" ],
+            "type" : "string"
+          },
           "volumen" : {
             "items" : {
               "$ref" : "#/components/schemas/VolumenMusculo"
@@ -2914,7 +2958,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "contribuciones", "descartes", "objetivo", "segundosPorDia", "volumen" ],
+        "required" : [ "contribuciones", "descartes", "objetivo", "segundosPorDia", "tipo", "volumen" ],
         "type" : "object"
       },
       "VersionPlan" : {
@@ -4572,6 +4616,46 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/PlanGenerado"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "rutinas-controlador" ]
+      }
+    },
+    "/api/v1/rutinas/tipos" : {
+      "get" : {
+        "operationId" : "tipos",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "dias",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "material",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/OpcionTipo"
+                  },
+                  "type" : "array"
                 }
               }
             },
