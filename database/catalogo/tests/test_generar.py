@@ -269,3 +269,22 @@ def test_un_nombre_de_un_id_que_no_toca_es_un_error(
     for id_ in ("No_Existe", "Barbell_Squat"):
         with pytest.raises(ValueError, match="nombres_es"):
             generar.catalogo(registros, curado[0], {id_: "Otro nombre"})
+
+
+def test_todo_ejercicio_planificable_explica_como_se_hace_sin_lenguaje_sanitario(
+    curado: tuple[dict[str, dict[str, Any]], list[str]],
+) -> None:
+    textos = generar.cargar_instrucciones()
+
+    planificables = set(curado[0]) | {e.id_externo for e in generar.cargar_propios()}
+    assert set(textos) == planificables
+    assert all(len(pasos) >= 3 and all(p.strip() for p in pasos) for pasos in textos.values())
+    prohibido = re.compile(
+        r"rehabilit|alivi|corrig|correg|previen|preven|lesi|desequilibri|atrofi|segur|dolor"
+    )
+    assert [p for pasos in textos.values() for p in pasos if prohibido.search(_sin_tildes(p))] == []
+
+
+def test_instrucciones_de_un_id_que_no_existe_es_un_error() -> None:
+    with pytest.raises(ValueError, match="instrucciones_es"):
+        generar.con_instrucciones(_ejercicios(), {"No_Existe": ["Un paso."]})

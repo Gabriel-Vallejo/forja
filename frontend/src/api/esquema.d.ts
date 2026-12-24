@@ -1127,6 +1127,7 @@ export interface components {
             familia: string | null;
             fuente: string;
             idExterno: string;
+            instrucciones: string[];
             lateralidad: string;
             licencia: string;
             material: string[];
