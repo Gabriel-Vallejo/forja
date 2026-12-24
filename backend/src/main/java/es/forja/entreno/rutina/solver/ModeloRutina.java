@@ -473,6 +473,7 @@ final class ModeloRutina {
 	}
 
 	private void basicosPesados() {
+		config.sesion().diasMaximosPorFamilia().forEach(this::espaciar);
 		for (int e = 0; e < ejercicios.size(); e++) {
 			if (!ejercicios.get(e).basicoPesado()) {
 				continue;
@@ -481,6 +482,25 @@ final class ModeloRutina {
 				cp.addLessOrEqual(LinearExpr.sum(new BoolVar[] { esta[e][d], esta[e][d + 1] }), 1);
 			}
 		}
+	}
+
+	/** Una familia entera de básicos: un ejercicio por sesión, nunca en días seguidos y con un tope semanal. */
+	private void espaciar(String familia, int diasMaximos) {
+		List<Integer> miembros = IntStream.range(0, ejercicios.size())
+				.filter(e -> familia.equals(ejercicios.get(e).candidato().familiaSustitucion())).boxed().toList();
+		BoolVar[] hay = new BoolVar[dias];
+		for (int d = 0; d < dias; d++) {
+			hay[d] = cp.newBoolVar("familia_" + familia + "_" + d);
+			LinearExprBuilder delDia = LinearExpr.newBuilder();
+			for (int e : miembros) {
+				delDia.add(esta[e][d]);
+			}
+			cp.addLessOrEqual(delDia, hay[d]);
+		}
+		for (int d = 0; d + 1 < dias; d++) {
+			cp.addLessOrEqual(LinearExpr.sum(new BoolVar[] { hay[d], hay[d + 1] }), 1);
+		}
+		cp.addLessOrEqual(LinearExpr.sum(hay), diasMaximos);
 	}
 
 	/** Series dobles de la semana para un músculo. */

@@ -115,3 +115,22 @@ Cada ejercicio de más de una familia de sustitución en el mismo día resta 60 
 | Planes con core | 18 de 30 | 19 de 30 |
 
 En los 22 planes con limitación las repeticiones pasan de 9 a 0 sin perder mínimos.
+
+## Peso muerto por familia y flexiones con carga disponible (2026-12-24)
+
+La regla de básicos pesados en días seguidos miraba cada ejercicio, así que alternaba barra, sumo y hexagonal casi a diario. Ahora la familia `peso_muerto` va como mucho dos días por semana, nunca seguidos ni dos en la misma sesión, y las flexiones restan 4 puntos por serie cuando hay barra, mancuernas o máquinas. Los dos valores son heurísticas propias.
+
+La matriz gana dos columnas: `dias_seguidos_familia_pesada` y `familias_pesadas_dias_series` (días y series por familia de básicos con carga axial).
+
+| Suma | 30 antes | 30 después | 22 con limitación, antes | 22 con limitación, después |
+|---|---|---|---|---|
+| Planes con peso muerto 3 días o más | 1 | 0 | 1 | 0 |
+| Días seguidos con la misma familia pesada | 15 | 14 | 7 | 5 |
+| Series que faltan para los mínimos | 174 | 172 | 101 | 100 |
+| Frecuencias incumplidas | 31 | 30 | 15 | 15 |
+| Básicos que faltan | 17 | 17 | 24 | 24 |
+| Series / de core | 2233 / 54 | 2243 / 76 | 1888 / 69 | 1881 / 87 |
+| Familias repetidas en un día | 0 | 1 | 0 | 0 |
+| Planes óptimos | 5 | 4 | 2 | 2 |
+
+Sumando los dos ficheros, los planes con flexiones pasan de 24 días a ninguno. Los días seguidos que quedan son de otras familias (sentadilla sobre todo), que solo se limitan por ejercicio.
