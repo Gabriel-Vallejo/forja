@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -35,6 +36,7 @@ public class GeneradorRutina {
 
 	static final String SIN_PLAN = "plan_no_disponible";
 	static final String TIPO_NO_CABE = "tipo_no_cabe";
+	private static final String SIN_HUECO = "Ese tipo de rutina no cabe con tus días, tu material y tus limitaciones.";
 	private static final int AMPLIACION_DEL_ULTIMO_INTENTO = 5;
 
 	/** Tope de re-resoluciones del «por qué este y no aquel» en una misma petición: cada una cuesta CPU. */
@@ -52,9 +54,46 @@ public class GeneradorRutina {
 		return FiltroPrevio.aplicar(catalogo.ejercicios(), entrada).candidatos();
 	}
 
+	/** Por qué el tipo pedido no se puede hacer; vacío si cabe. */
+	public Optional<String> porQueNoCabe(CatalogoRutina catalogo, EntradaRutina entrada) {
+		return porQueNoCabe(entrada.tipo(), entrada, candidatos(catalogo, entrada));
+	}
+
+	/** Lo que se ve sin resolver y, con un tipo elegido, si hay algún plan que lo cumpla todos los días. */
+	private Optional<String> porQueNoCabe(TipoRutina tipo, EntradaRutina entrada, List<EjercicioRutina> candidatos) {
+		Optional<String> motivo = tipo.porQueNoCabe(entrada.dias(), candidatos);
+		if (motivo.isPresent() || tipo == TipoRutina.AUTO) {
+			return motivo;
+		}
+		ModeloRutina modelo = new ModeloRutina(config, entrada.conTipo(tipo).sinSeriesFijadas().sinPartida(),
+				candidatos, false);
+		return Resolutor.factible(modelo, config.solver()) ? motivo
+				: Optional.of("Con %d días, %s no cabe con tu material, tus limitaciones y los topes por sesión."
+						.formatted(entrada.dias(), tipo.nombre()));
+	}
+
+	/**
+	 * Cuando la petición no dice el tipo: se conserva {@code anterior}, el del plan vigente, si todavía cabe; si no,
+	 * decide Forja y el plan lo dice.
+	 */
+	public PlanRutina generar(CatalogoRutina catalogo, EntradaRutina entrada, TipoRutina anterior) {
+		if (anterior == TipoRutina.AUTO) {
+			return generar(catalogo, entrada);
+		}
+		Optional<String> motivo = porQueNoCabe(catalogo, entrada.conTipo(anterior));
+		if (motivo.isEmpty()) {
+			return generar(catalogo, entrada.conTipo(anterior));
+		}
+		PlanRutina plan = generar(catalogo, entrada);
+		List<String> notas = new ArrayList<>(plan.notas());
+		notas.add(Textos.tipoAnteriorNoCabe(anterior, motivo.get()));
+		return plan.conNotas(notas);
+	}
+
 	public PlanRutina generar(CatalogoRutina catalogo, EntradaRutina solicitada) {
 		EntradaRutina entrada = solicitada;
 		FiltroPrevio.Resultado filtro = FiltroPrevio.aplicar(catalogo.ejercicios(), entrada);
+		// Lo barato primero: que el plan exista lo dice luego la propia búsqueda.
 		exigirQueQuepa(entrada, filtro.candidatos());
 		List<String> notas = new ArrayList<>();
 		if (sinTironPorRestriccion(catalogo, entrada, filtro.candidatos())) {
@@ -81,7 +120,7 @@ public class GeneradorRutina {
 		if (resultado.solucion().isEmpty()) {
 			// Con pocos candidatos los mínimos por sesión pueden no caber; sin ellos, el modelo siempre tiene
 			// solución (todo a cero) y la holgura cuenta lo que falta.
-			notas.add(Textos.minimoRebajado(config.sesion().ejerciciosMinimos(),
+			notas.add(Textos.minimoRebajado(entrada.tipo(), config.sesion().ejerciciosMinimos(),
 					config.sesion().porcentajeMinimoDelTiempo()));
 			minimos = false;
 			modelo = new ModeloRutina(config, entrada, filtro.candidatos(), minimos, patrones);
@@ -91,6 +130,10 @@ public class GeneradorRutina {
 			// Sin los mínimos el modelo tiene solución: si no ha salido es por el límite. Una oportunidad más, holgada.
 			resultado = Resolutor.resolver(modelo, config.solver(),
 					config.solver().tiempoDeterminista() * AMPLIACION_DEL_ULTIMO_INTENTO);
+		}
+		if (resultado.inviable() && entrada.tipo() != TipoRutina.AUTO) {
+			throw noCabe(entrada, filtro.candidatos(),
+					porQueNoCabe(entrada.tipo(), entrada, filtro.candidatos()).orElse(SIN_HUECO));
 		}
 		Solucion fase1 = resultado.solucion().orElseThrow(() -> ErrorNegocio.noDisponible(
 				"No hemos podido armar tu plan a tiempo. Inténtalo de nuevo o cambia algún ajuste.", SIN_PLAN));
@@ -110,7 +153,7 @@ public class GeneradorRutina {
 		Solucion repartida = repartir(entrada, nuevo, modelo, completa);
 		Solucion solucion = desempatar(filtro.candidatos(), nuevo, modelo, repartida);
 		for (var musculo : sinEnfocar.entrySet()) {
-			notas.add(Textos.enfoque(catalogo.nombresMusculo().getOrDefault(musculo.getKey(), musculo.getKey()),
+			notas.add(Textos.enfoque(entrada.tipo(), catalogo.nombresMusculo().getOrDefault(musculo.getKey(), musculo.getKey()),
 					modelo.doblesDe(musculo.getKey(), solucion.series()) / 2.0, musculo.getValue() / 2.0));
 		}
 		Traza traza = new Traza(config, entrada, modelo, solucion, catalogo.nombresMusculo());
@@ -121,10 +164,6 @@ public class GeneradorRutina {
 				: Textos.RESUMEN_FACTIBLE;
 		List<PlanRutina.DiaPlan> dias = traza
 				.dias(conMotivosDeMovilidad(filtro.anotaciones(), filtro.candidatos(), entrada));
-		if (entrada.tipo() != TipoRutina.AUTO && dias.stream().anyMatch(d -> d.ejercicios().isEmpty())) {
-			throw noCabe(entrada, filtro.candidatos(),
-					"Con esos días y esos minutos %s deja algún día vacío.".formatted(entrada.tipo().nombre()));
-		}
 		avisarDeLaDuracion(dias, filtro.candidatos(), entrada, notas);
 		return new PlanRutina(solucion.estado(), resumen, solucion.objetivo(), dias,
 				traza.volumen(), holguras, traza.contribuciones(),
@@ -209,16 +248,16 @@ public class GeneradorRutina {
 				.map(s -> s.conEstado(fase1.estado())).orElse(fase1);
 	}
 
-	private static void exigirQueQuepa(EntradaRutina entrada, List<EjercicioRutina> candidatos) {
+	private void exigirQueQuepa(EntradaRutina entrada, List<EjercicioRutina> candidatos) {
 		entrada.tipo().porQueNoCabe(entrada.dias(), candidatos).ifPresent(motivo -> {
 			throw noCabe(entrada, candidatos, motivo);
 		});
 	}
 
 	/** 422 con el porqué y los tipos que sí caben. */
-	private static ErrorNegocio noCabe(EntradaRutina entrada, List<EjercicioRutina> candidatos, String motivo) {
+	private ErrorNegocio noCabe(EntradaRutina entrada, List<EjercicioRutina> candidatos, String motivo) {
 		String caben = Arrays.stream(TipoRutina.values())
-				.filter(t -> t != entrada.tipo() && t.porQueNoCabe(entrada.dias(), candidatos).isEmpty())
+				.filter(t -> t != entrada.tipo() && porQueNoCabe(t, entrada, candidatos).isEmpty())
 				.map(TipoRutina::nombre).collect(Collectors.joining(", "));
 		return ErrorNegocio.conCodigo(HttpStatus.UNPROCESSABLE_CONTENT, motivo + " Sí caben: " + caben + ".",
 				TIPO_NO_CABE);

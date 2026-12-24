@@ -39,7 +39,7 @@ final class TrazaBasicos {
 			FiltroPrevio.Resultado filtro) {
 		String nombre = Patron.desdeCodigo(codigo).nombre();
 		if (filtro.candidatos().stream().anyMatch(e -> esBasico(e, codigo))) {
-			return Textos.basicoNoCabe(nombre, entrada.dias(), entrada.minutos());
+			return Textos.basicoNoCabe(entrada.tipo(), nombre, entrada.dias(), entrada.minutos());
 		}
 		Set<String> variantes = catalogo.stream()
 				.filter(e -> e.candidato().curado() && e.aptoFuerza() && esBasico(e, codigo))

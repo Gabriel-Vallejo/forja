@@ -49,13 +49,12 @@ public record SolicitudRutina(
 
 	public SolicitudRutina {
 		prioritarios = musculosAlDia(prioritarios);
-		tipo = tipo == null ? TipoRutina.AUTO : tipo;
 	}
 
-	/** Sin elegir tipo: que elija Forja. */
+	/** Sin decir tipo: se conserva el del plan vigente. */
 	public SolicitudRutina(Integer diasPorSemana, Integer minutosPorSesion, List<String> material,
 			List<String> exclusiones, List<String> prioritarios, Integer frecuenciaMinima) {
-		this(diasPorSemana, minutosPorSesion, material, exclusiones, prioritarios, frecuenciaMinima, TipoRutina.AUTO);
+		this(diasPorSemana, minutosPorSesion, material, exclusiones, prioritarios, frecuenciaMinima, null);
 	}
 
 	// shortcut: el APK 0.1.7 manda «hombros», que V14 partió en tres; quitar cuando ya nadie use esa versión.

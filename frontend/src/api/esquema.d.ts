@@ -1412,6 +1412,8 @@ export interface components {
             estado: string;
             notas: components["schemas"]["NotasPlan"] | null;
             retirados: string[];
+            /** @enum {string} */
+            tipo: "AUTO" | "TORSO_PIERNA" | "ANTERIOR_POSTERIOR" | "EMPUJE_TIRON_PIERNA" | "FULL_BODY";
             /** Format: uuid */
             uuid: string;
         };
@@ -3316,6 +3318,7 @@ export interface operations {
         parameters: {
             query?: {
                 dias?: number;
+                minutos?: number;
                 material?: string[];
             };
             header?: never;

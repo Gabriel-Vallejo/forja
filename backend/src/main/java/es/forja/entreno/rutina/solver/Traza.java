@@ -117,13 +117,13 @@ final class Traza {
 			int minimo = config.volumen().rango(m).minimo();
 			double series = seriesEfectivas(m);
 			if (series < minimo) {
-				holguras.add(new Holgura(m, Textos.VOLUMEN, minimo - series, Textos.holguraVolumen(entrada.dias(),
+				holguras.add(new Holgura(m, Textos.VOLUMEN, minimo - series, Textos.holguraVolumen(entrada.tipo(), entrada.dias(),
 						entrada.minutos(), minimo, nombre(m), series)));
 			}
 			int entrenado = diasEntrenado(m);
 			if (entrenado < entrada.frecuenciaMinima()) {
 				holguras.add(new Holgura(m, Textos.FRECUENCIA, entrada.frecuenciaMinima() - entrenado,
-						Textos.holguraFrecuencia(entrada.dias(), entrada.minutos(), entrada.frecuenciaMinima(),
+						Textos.holguraFrecuencia(entrada.tipo(), entrada.dias(), entrada.minutos(), entrada.frecuenciaMinima(),
 								nombre(m), entrenado)));
 			}
 		}

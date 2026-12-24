@@ -75,19 +75,22 @@ public class ServicioRutina {
 		validarCodigos(solicitud, cargado);
 		List<Restriccion> suyas = restricciones.paraLaRutina(usuario);
 		return generador.generar(cargado, solicitud.aEntrada(suyas, movilidad.paraLaRutina(usuario),
-				preferencias).conProporciones(proporciones.paraLaRutina(usuario)));
+				preferencias).conProporciones(proporciones.paraLaRutina(usuario)),
+				solicitud.tipo() == null ? preferencias.tipoAnterior() : TipoRutina.AUTO);
 	}
 
 	/** Los tipos de rutina y si cada uno cabe con esos días, ese material y tus limitaciones. No gasta intento. */
-	public List<OpcionTipo> tipos(UUID usuario, int dias, List<String> material, Preferencias preferencias) {
+	public List<OpcionTipo> tipos(UUID usuario, int dias, int minutos, List<String> material,
+			Preferencias preferencias) {
 		bloqueo.exigirSinBloqueo(usuario);
-		SolicitudRutina solicitud = new SolicitudRutina(dias, EntradaRutina.MINUTOS_MAXIMOS, material, List.of(),
+		SolicitudRutina solicitud = new SolicitudRutina(dias, minutos, material, List.of(),
 				List.of(), null);
 		CatalogoRutina cargado = catalogo();
 		validarCodigos(solicitud, cargado);
-		List<EjercicioRutina> candidatos = generador.candidatos(cargado, solicitud.aEntrada(
-				restricciones.paraLaRutina(usuario), movilidad.paraLaRutina(usuario), preferencias));
-		return Arrays.stream(TipoRutina.values()).map(t -> OpcionTipo.de(t, dias, candidatos)).toList();
+		EntradaRutina entrada = solicitud.aEntrada(restricciones.paraLaRutina(usuario),
+				movilidad.paraLaRutina(usuario), preferencias);
+		return Arrays.stream(TipoRutina.values()).map(t -> OpcionTipo.de(t, dias,
+				generador.porQueNoCabe(cargado, entrada.conTipo(t)).orElse(null))).toList();
 	}
 
 	/** Los curados del catálogo, con lo que mira el filtro y lo que necesita el modelo. */

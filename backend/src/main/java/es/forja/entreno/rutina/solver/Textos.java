@@ -3,6 +3,8 @@ package es.forja.entreno.rutina.solver;
 import java.util.Locale;
 import java.util.Set;
 
+import es.forja.entreno.rutina.modelo.TipoRutina;
+
 /**
  * Textos de la traza, en español y de tú. Finalidad de fitness (ADR 0007): nada de vocabulario sanitario.
  */
@@ -46,21 +48,36 @@ final class Textos {
 	static final String PREFIJO_ENFOQUE = "Enfoque en ";
 
 	static String enfoque(String musculo, double series, double sinEnfocar) {
+		return enfoque(TipoRutina.AUTO, musculo, series, sinEnfocar);
+	}
+
+	static String enfoque(TipoRutina tipo, String musculo, double series, double sinEnfocar) {
 		String inicio = PREFIJO_ENFOQUE + minusculaInicial(musculo) + ": " + numero(series) + " series por semana";
 		if (series <= sinEnfocar) {
-			return inicio + ". Con tus días, tu tiempo y tu material no hemos encontrado cómo añadir más.";
+			return inicio + ". " + con(tipo) + "tus días, tu tiempo y tu material no hemos encontrado cómo añadir más.";
 		}
 		// Sin cifra «sin enfocar»: la de la primera búsqueda no coincide a menudo con el plan real sin enfoque.
 		return inicio + ".";
 	}
 
-	static String holguraVolumen(int dias, int minutos, int minimo, String musculo, double series) {
-		return "Con %d días y %d min no llegas a %d series de %s; te quedan %s.".formatted(dias, minutos, minimo,
+	/** «Con » o, con un tipo elegido, «Con «Torso y pierna», »: el aviso dice que el reparto lo pidió la persona. */
+	private static String con(TipoRutina tipo) {
+		return tipo == TipoRutina.AUTO ? "Con " : "Con «" + tipo.nombre() + "», ";
+	}
+
+	static String tipoAnteriorNoCabe(TipoRutina anterior, String motivo) {
+		return "Tu plan anterior era de «%s» y ahora no cabe, así que este lo ha repartido Forja. %s"
+				.formatted(anterior.nombre(), motivo);
+	}
+
+	static String holguraVolumen(TipoRutina tipo, int dias, int minutos, int minimo, String musculo, double series) {
+		return con(tipo) + "%d días y %d min no llegas a %d series de %s; te quedan %s.".formatted(dias, minutos, minimo,
 				musculo.toLowerCase(ES), numero(series));
 	}
 
-	static String holguraFrecuencia(int dias, int minutos, int minima, String musculo, int entrenado) {
-		return ("Con %d días y %d min no llegas a entrenar %s %d días por semana; lo entrenas %d. Repartirlo así es "
+	static String holguraFrecuencia(TipoRutina tipo, int dias, int minutos, int minima, String musculo,
+			int entrenado) {
+		return con(tipo) + ("%d días y %d min no llegas a entrenar %s %d días por semana; lo entrenas %d. Repartirlo así es "
 				+ "una heurística práctica, no un requisito de la evidencia.").formatted(dias, minutos,
 						musculo.toLowerCase(ES), minima, entrenado);
 	}
@@ -68,13 +85,14 @@ final class Textos {
 	static final String SERIES_NO_CABEN = "Las series que fijaste en algún ejercicio no caben con el resto del plan: "
 			+ "este plan va sin ellas. Puedes quitarlas en Ajustes del plan.";
 
-	static String minimoRebajado(int ejercicios, int porcentaje) {
-		return ("Con tu material y tus limitaciones no hay ejercicios compatibles para llenar todas las sesiones "
+	static String minimoRebajado(TipoRutina tipo, int ejercicios, int porcentaje) {
+		return con(tipo) + ("tu material y tus limitaciones no hay ejercicios compatibles para llenar todas las sesiones "
 				+ "(%d ejercicios y el %d %% del tiempo): alguna lleva menos.").formatted(ejercicios, porcentaje);
 	}
 
-	static String basicoNoCabe(String patron, int dias, int minutos) {
-		return "Sin %s: con %d días y %d min no cabe un compuesto de este patrón.".formatted(patron, dias, minutos);
+	static String basicoNoCabe(TipoRutina tipo, String patron, int dias, int minutos) {
+		return "Sin %s: %s%d días y %d min no cabe un compuesto de este patrón.".formatted(patron,
+				con(tipo).replace("Con ", "con "), dias, minutos);
 	}
 
 	/** @param tipos tipos de descarte de las variantes compuestas del patrón */

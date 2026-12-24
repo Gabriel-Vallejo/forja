@@ -66,6 +66,30 @@ class GeneradorTipoTest {
 				.isInstanceOf(ErrorNegocio.class).hasMessageContaining("tirón");
 	}
 
+	@Test
+	void elTipoHeredadoSeConservaMientrasQuepaYSiNoDecideForjaYLoDice() {
+		var entrada = new EntradaRutina(4, 45, Set.of("maquina"), Set.of(), List.of(), 1, List.of());
+		var catalogoDePrueba = new CatalogoRutina(catalogo(), Map.of());
+
+		assertThat(GENERADOR.generar(catalogoDePrueba, entrada, TipoRutina.TORSO_PIERNA).tipo())
+				.isEqualTo(TipoRutina.TORSO_PIERNA);
+		var dosDias = new EntradaRutina(2, 45, Set.of("maquina"), Set.of(), List.of(), 1, List.of());
+		PlanRutina plan = GENERADOR.generar(catalogoDePrueba, dosDias, TipoRutina.EMPUJE_TIRON_PIERNA);
+		assertThat(plan.tipo()).isEqualTo(TipoRutina.AUTO);
+		assertThat(plan.notas()).anyMatch(n -> n.contains("Empuje, tirón y pierna") && n.contains("al menos 3 días"));
+	}
+
+	@Test
+	void losAvisosNombranElTipoElegido() {
+		assertThat(Textos.holguraVolumen(TipoRutina.TORSO_PIERNA, 4, 60, 10, "Pecho", 8))
+				.startsWith("Con «Torso y pierna», 4 días y 60 min no llegas");
+		assertThat(Textos.holguraVolumen(TipoRutina.AUTO, 4, 60, 10, "Pecho", 8)).startsWith("Con 4 días y 60 min");
+		assertThat(Textos.minimoRebajado(TipoRutina.FULL_BODY, 4, 70)).startsWith("Con «Full body», tu material");
+		assertThat(Textos.enfoque(TipoRutina.TORSO_PIERNA, "Bíceps", 14, 14)).contains("Con «Torso y pierna», tus días");
+		assertThat(Textos.basicoNoCabe(TipoRutina.TORSO_PIERNA, "bisagra", 4, 60))
+				.contains("con «Torso y pierna», 4 días");
+	}
+
 	private static PlanRutina generar(TipoRutina tipo, int dias, List<EjercicioRutina> ejercicios) {
 		return GENERADOR.generar(new CatalogoRutina(ejercicios, Map.of()),
 				new EntradaRutina(dias, 45, Set.of("maquina"), Set.of(), List.of(), 1, List.of()).conTipo(tipo));

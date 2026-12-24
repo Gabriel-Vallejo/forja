@@ -46,13 +46,26 @@ final class Resolutor {
 	private Resolutor() {
 	}
 
-	/** @param tiempoDeterminista el del plan o el de las alternativas, los dos de la configuración */
-	static Resultado resolver(ModeloRutina modelo, ConfiguracionRutina.Solver parametros, double tiempoDeterminista) {
+	/** Si hay algún plan que cumpla las reglas duras: para en el primero, no busca el mejor. */
+	static boolean factible(ModeloRutina modelo, ConfiguracionRutina.Solver parametros) {
+		CpSolver solver = solver(parametros, parametros.tiempoDeterminista());
+		solver.getParameters().setStopAfterFirstSolution(true);
+		CpSolverStatus estado = solver.solve(modelo.cp);
+		return estado == CpSolverStatus.OPTIMAL || estado == CpSolverStatus.FEASIBLE;
+	}
+
+	private static CpSolver solver(ConfiguracionRutina.Solver parametros, double tiempoDeterminista) {
 		CpSolver solver = new CpSolver();
 		solver.getParameters().setMaxDeterministicTime(tiempoDeterminista)
 				.setNumWorkers(parametros.workers()).setRandomSeed(parametros.semilla()).setRandomizeSearch(false)
 				.setInterleaveSearch(parametros.workers() > 1).setLinearizationLevel(LINEALIZACION_COMPLETA)
 				.setAddLpConstraintsLazily(false).setCutLevel(0).setCpModelProbingLevel(0);
+		return solver;
+	}
+
+	/** @param tiempoDeterminista el del plan o el de las alternativas, los dos de la configuración */
+	static Resultado resolver(ModeloRutina modelo, ConfiguracionRutina.Solver parametros, double tiempoDeterminista) {
+		CpSolver solver = solver(parametros, tiempoDeterminista);
 		CpSolverStatus estado = solver.solve(modelo.cp);
 		if (estado != CpSolverStatus.OPTIMAL && estado != CpSolverStatus.FEASIBLE) {
 			return new Resultado(Optional.empty(), estado == CpSolverStatus.INFEASIBLE);

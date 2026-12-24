@@ -1,6 +1,7 @@
 package es.forja.entreno.rutina.solver;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
 import java.util.Map;
@@ -29,6 +30,8 @@ import es.forja.restricciones.modelo.Origen;
 import es.forja.restricciones.modelo.Patron;
 import es.forja.entreno.rutina.modelo.TipoRutina;
 import es.forja.restricciones.modelo.Restriccion;
+import es.forja.restricciones.modelo.Region;
+import es.forja.comun.api.ErrorNegocio;
 import es.forja.restricciones.modelo.TipoRestriccion;
 
 /**
@@ -147,6 +150,32 @@ class GeneradorCatalogoRealTest {
 			assertThat(d.ejercicios()).hasSizeGreaterThanOrEqualTo(3);
 			assertThat(d.ejercicios()).allSatisfy(e -> assertThat(tipo.admite(porId.get(e.idExterno()), d.dia() - 1))
 					.as("día %d, %s", d.dia(), e.idExterno()).isTrue());
+		});
+	}
+
+	/** Casos de investigación: en casa y con el hombro limitado, full body dejaba días sin torso. */
+	@ParameterizedTest(name = "{0}, {1} días, {2}")
+	@CsvSource({ "FULL_BODY, 3, EVITAR", "FULL_BODY, 4, EVITAR", "FULL_BODY, 6, EVITAR", "FULL_BODY, 6, LIMITAR_RANGO",
+			"ANTERIOR_POSTERIOR, 6, EVITAR", "ANTERIOR_POSTERIOR, 6, LIMITAR_RANGO", "TORSO_PIERNA, 6, EVITAR",
+			"EMPUJE_TIRON_PIERNA, 6, EVITAR" })
+	void loQueDiceQueCabeSeGeneraYCumpleCadaDia(TipoRutina tipo, int dias, TipoRestriccion limitacion) {
+		GeneradorRutina generador = new GeneradorRutina(ConfiguracionDePrueba.estandar());
+		EntradaRutina entrada = entrada(dias, 60, MATERIAL_DE_CASA, List.of(new Restriccion(Region.HOMBRO, Lado.AMBOS,
+				null, limitacion, null, Estado.ACTUAL, Origen.USUARIO, null))).conTipo(tipo);
+		Map<String, EjercicioRutina> porId = porId();
+
+		if (generador.porQueNoCabe(servicio.catalogo(), entrada).isPresent()) {
+			assertThatThrownBy(() -> generar(entrada)).isInstanceOf(ErrorNegocio.class);
+			return;
+		}
+		PlanRutina plan = generar(entrada);
+
+		assertThat(plan.dias()).allSatisfy(d -> {
+			var bloques = tipo == TipoRutina.FULL_BODY
+					? List.of(TipoRutina.Bloque.TORSO, TipoRutina.Bloque.PIERNA)
+					: List.of(tipo.reparto(d.dia()).get(d.dia() - 1));
+			bloques.forEach(b -> assertThat(d.ejercicios()).as("día %d, %s", d.dia(), b)
+					.anyMatch(e -> b.propio(porId.get(e.idExterno()))));
 		});
 	}
 
