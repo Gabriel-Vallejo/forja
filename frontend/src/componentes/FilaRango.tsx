@@ -1,9 +1,9 @@
-import { useId } from 'react';
+import { memo, useId } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 
 import { type Theme, useTheme } from '../theme';
-import { FRENTE, LIENZO } from './cuerpoTrazados';
+import { ESPALDA, FRENTE, type Grupo, LIENZO } from './cuerpoTrazados';
 import { type ColoresCuerpo, FiguraCuerpo } from './FiguraCuerpo';
 import { Icono } from './Icono';
 import { Texto } from './Texto';
@@ -28,10 +28,13 @@ interface PropsFilaRango {
   musculos: ColoresCuerpo;
   /** Cuánto sube el torso para encuadrar la zona. */
   desplazamiento: number;
-  alPulsar: () => void;
+  cara?: 'frente' | 'espalda';
+  /** Músculo que abre la fila. */
+  clave: Grupo;
+  alElegir: (clave: Grupo) => void;
 }
 
-export function FilaRango({ nombre, rango, colores, musculos, desplazamiento, alPulsar }: PropsFilaRango) {
+export const FilaRango = memo(function FilaRango({ nombre, rango, colores, musculos, desplazamiento, cara = 'frente', clave, alElegir }: PropsFilaRango) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const recorte = `hex${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
@@ -41,7 +44,7 @@ export function FilaRango({ nombre, rango, colores, musculos, desplazamiento, al
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${nombre}: ${rango}`}
-      onPress={alPulsar}
+      onPress={() => alElegir(clave)}
       style={({ pressed }) => [
         estilos.fila,
         { backgroundColor: colores.fondo, borderColor: colores.borde },
@@ -58,7 +61,7 @@ export function FilaRango({ nombre, rango, colores, musculos, desplazamiento, al
           <G clipPath={`url(#${recorte})`}>
             <Rect x={0} y={0} width={ANCHO_HEX} height={ALTO_HEX} fill={tema.color.surfaceHigh} />
             <G transform={torso}>
-              <FiguraCuerpo cara={FRENTE} lado="zona" colores={musculos} />
+              <FiguraCuerpo cara={cara === 'frente' ? FRENTE : ESPALDA} lado="zona" colores={musculos} />
             </G>
           </G>
           <Path d={BORDE_HEX} fill="none" stroke={colores.base} strokeWidth={tema.border.marca} strokeLinejoin="round" />
@@ -71,7 +74,7 @@ export function FilaRango({ nombre, rango, colores, musculos, desplazamiento, al
       <Icono nombre="chevron" tam={CHEVRON} color={tema.color.onSurfaceVariant} />
     </Pressable>
   );
-}
+});
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
