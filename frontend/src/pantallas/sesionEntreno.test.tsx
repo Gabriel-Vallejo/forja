@@ -11,7 +11,7 @@ import { apiFalsa, objetivo, planDePrueba, USUARIO_ID } from '../pruebas/dobles'
 import { renderizar } from '../pruebas/renderizar';
 import { SIN_REGISTRO_LOCAL } from './ConOutbox';
 import { ESPERA_RED_MS, SIN_PLAN_SIN_RED } from './ConPlanParaEntrenar';
-import { DESHACER_MS, SesionEntreno } from './SesionEntreno';
+import { DESHACER_MS, SesionEntreno , tiempoDeSesion } from './SesionEntreno';
 
 const mockRouter = { replace: jest.fn(), push: jest.fn(), back: jest.fn(), navigate: jest.fn(), dismissTo: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
@@ -43,8 +43,8 @@ describe('Sesión en curso', () => {
   test('sin sesión en curso empieza una del día de hoy con el plan y enseña el objetivo de cada ejercicio', async () => {
     const almacen = await abrir();
 
-    expect(screen.getByText('Día 1 · TORSO')).toBeOnTheScreen();
-    expect(screen.getByText('4 × 6-10 · RIR 2 · 80 kg')).toBeOnTheScreen();
+    expect(screen.getByText('Ejercicio 1 de 3 · TORSO')).toBeOnTheScreen();
+    expect(screen.getByText('Objetivo 4 × 6-10 · RIR 2 · 80 kg')).toBeOnTheScreen();
     const [sesion, ...otras] = await almacen.listarSesiones();
     expect(otras).toEqual([]);
     expect(sesion).toMatchObject({ estado: 'en_curso', diaPlan: 1, planVersion: PLAN.uuid, usuario: USUARIO_ID });
@@ -85,16 +85,16 @@ describe('Sesión en curso', () => {
 
   test('enseña un ejercicio cada vez y deja moverse entre ellos', async () => {
     await abrir();
-    expect(screen.getByText('Ejercicio 1 de 3')).toBeOnTheScreen();
+    expect(screen.getByText('Ejercicio 1 de 3 · TORSO')).toBeOnTheScreen();
     expect(screen.queryByText('Remo en máquina')).toBeNull();
     expect(screen.getByRole('button', { name: 'Anterior' })).toBeDisabled();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Siguiente ejercicio' }));
 
-    expect(screen.getByText('Ejercicio 2 de 3')).toBeOnTheScreen();
+    expect(screen.getByText('Ejercicio 2 de 3 · TORSO')).toBeOnTheScreen();
     expect(screen.getByText('Remo en máquina')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('tab', { name: 'Ejercicio 3: Fondos en paralelas, 0 de 4 series' }));
-    expect(screen.getByText('4 × 6-10 · RIR 2 · tu peso')).toBeOnTheScreen();
+    expect(screen.getByText('Objetivo 4 × 6-10 · RIR 2 · tu peso')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Siguiente ejercicio' })).toBeDisabled();
   });
 
@@ -108,10 +108,10 @@ describe('Sesión en curso', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Guardar serie, Press de banca, serie 4' }));
 
     expect(await screen.findByRole('button', { name: 'Deshacer serie 4 de Press de banca' })).toBeOnTheScreen();
-    expect(screen.getByText('Ejercicio 1 de 3')).toBeOnTheScreen();
+    expect(screen.getByText('Ejercicio 1 de 3 · TORSO')).toBeOnTheScreen();
     await screen.unmount();
     await renderizar(<SesionEntreno />, conPlan(), almacen);
-    expect(await screen.findByText('Ejercicio 2 de 3')).toBeOnTheScreen();
+    expect(await screen.findByText('Ejercicio 2 de 3 · TORSO')).toBeOnTheScreen();
   });
 
   test('el descanso sigue contando si sales de la sesión y vuelves', async () => {
@@ -159,7 +159,7 @@ describe('Sesión en curso', () => {
     await fireEvent.press(screen.getByRole('radio', { name: '3' }));
     await guardar();
 
-    expect(await screen.findByText('Calentamiento hecha')).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/^Calentamiento hecha:/)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: `Guardar serie, ${PRESS}` })).toBeOnTheScreen();
     const [sesion] = await almacen.listarSesiones();
     expect(await almacen.listarSeries(sesion!.uuid)).toEqual([expect.objectContaining({ calentamiento: true, dolor: 3 })]);
@@ -172,7 +172,7 @@ describe('Sesión en curso', () => {
     const bajar = jest.spyOn(ScrollView.prototype, 'scrollToEnd');
     await abrir();
     await guardar();
-    await screen.findByText('Serie 1 hecha');
+    await screen.findByLabelText(/^Serie 1 hecha:/);
     const desplazable = screen.getByTestId('pantalla-desplazable');
 
     fireEvent(desplazable, 'contentSizeChange', 400, 2000);
@@ -192,7 +192,7 @@ describe('Sesión en curso', () => {
     await renderizar(<SesionEntreno />, conPlan(), almacen);
 
     expect(await screen.findByText('100 kg × 8 · RIR 2')).toBeOnTheScreen();
-    expect(screen.getByText('Día 2 · PIERNA')).toBeOnTheScreen();
+    expect(screen.getByText('Ejercicio 1 de 1 · PIERNA')).toBeOnTheScreen();
     expect(await almacen.listarSesiones()).toHaveLength(1);
   });
 
@@ -205,7 +205,7 @@ describe('Sesión en curso', () => {
 
     await abrir(almacen, conPlan({ guardarSesion: jest.fn().mockRejectedValue(new ErrorApi(0, 'sin red')) }));
 
-    expect(await screen.findByText('4 × 6-10 · RIR 2 · 82,5 kg')).toBeOnTheScreen();
+    expect(await screen.findByText('Objetivo 4 × 6-10 · RIR 2 · 82,5 kg')).toBeOnTheScreen();
     expect(screen.getByLabelText(`Peso, ${PRESS}`).props.value).toBe('82,5');
   });
 
@@ -254,7 +254,7 @@ describe('Sesión en curso', () => {
       expect(await almacen.listarSeries(sesion!.uuid)).toEqual([expect.anything(), expect.objectContaining({ anulada: true })]);
 
       await guardar();
-      await screen.findByText('Serie 1 hecha');
+      await screen.findByLabelText(/^Serie 1 hecha:/);
       await act(async () => jest.advanceTimersByTime(DESHACER_MS));
       expect(screen.queryByRole('button', { name: 'Deshacer serie 1 de Press de banca' })).toBeNull();
     } finally {
@@ -311,7 +311,7 @@ describe('Sesión en curso', () => {
     const api = conPlan();
     const almacen = await abrir(crearAlmacenMemoria(), api);
     await guardar();
-    await screen.findByText('Serie 1 hecha');
+    await screen.findByLabelText(/^Serie 1 hecha:/);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Terminar sesión' }));
     expect(screen.getByText('¿Terminar la sesión? Llevas 1 serie.')).toBeOnTheScreen();
@@ -329,7 +329,7 @@ describe('Sesión en curso', () => {
   test('sin conexión, el resumen dice que queda guardada en el móvil', async () => {
     await abrir(crearAlmacenMemoria(), conPlan({ guardarSesion: jest.fn().mockRejectedValue(new ErrorApi(0, 'sin red')) }));
     await guardar();
-    await screen.findByText('Serie 1 hecha');
+    await screen.findByLabelText(/^Serie 1 hecha:/);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Terminar sesión' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Sí, terminar' }));
@@ -359,7 +359,7 @@ describe('Sesión en curso', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Añadir serie extra de Press de banca' }));
     await guardar('Press de banca, serie extra');
 
-    expect(await screen.findByText('Serie 5 hecha')).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/^Serie 5 hecha:/)).toBeOnTheScreen();
     expect((await outbox.seriesValidas(uuid)).at(-1)).toMatchObject({ orden: 5 });
   });
 });
@@ -381,7 +381,7 @@ describe('Sesión sin conexión con el plan guardado', () => {
 
     expect(screen.getByText(/^Sin conexión: usas el plan guardado el \d+ \w+\.$/)).toBeOnTheScreen();
     await guardar();
-    expect(await screen.findByText('Serie 1 hecha')).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/^Serie 1 hecha:/)).toBeOnTheScreen();
     const [sesion] = await almacen.listarSesiones();
     expect(sesion).toMatchObject({ planVersion: PLAN.uuid, diaPlan: 1 });
   });
@@ -470,7 +470,13 @@ describe('La red cambia con la sesión abierta', () => {
     await waitFor(() => expect(api.planActual).toHaveBeenCalledTimes(2));
     await act(async () => new Promise((r) => setTimeout(r, 50)));
 
-    expect(screen.getByText('Ejercicio 2 de 3')).toBeOnTheScreen();
+    expect(screen.getByText('Ejercicio 2 de 3 · TORSO')).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Peso, /).props.value).toBe('41');
   });
+});
+
+test('el reloj de la sesión cuenta en minutos y pasa a horas', () => {
+  expect(tiempoDeSesion(5_000)).toBe('0:05');
+  expect(tiempoDeSesion(1_421_000)).toBe('23:41');
+  expect(tiempoDeSesion(3_725_000)).toBe('1:02:05');
 });

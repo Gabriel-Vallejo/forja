@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { ObjetivoEjercicio } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
@@ -22,7 +22,6 @@ const MAX_REPETICIONES = 100;
 const RIR_TOPE = 4;
 const NIVELES_RIR = [0, 1, 2, 3, RIR_TOPE];
 const MAX_DOLOR = 10;
-const ANCHO_COMPACTO = 360;
 const NIVELES_DOLOR = Array.from({ length: MAX_DOLOR + 1 }, (_, i) => i);
 /** RPE de 6 a 10 en medios puntos: por debajo de 6 no es una serie de trabajo. */
 const NIVELES_RPE = Array.from({ length: 9 }, (_, i) => 6 + i / 2);
@@ -59,8 +58,6 @@ interface PropsFilaSerie {
 export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuardar, alCancelar, sinObjetivo = false }: PropsFilaSerie) {
   const estilos = crearEstilos(useTheme());
   const unidad = useUnidad();
-  const { width, fontScale } = useWindowDimensions();
-  const compacto = width / Math.max(1, fontScale) >= ANCHO_COMPACTO;
   const [textoInicial] = useState(inicial.pesoKg === undefined ? '' : aTexto(aUnidad(inicial.pesoKg)));
   const [peso, setPeso] = useState(textoInicial);
   const [repeticiones, setRepeticiones] = useState(aTexto(inicial.repeticiones));
@@ -105,9 +102,8 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
 
   return (
     <View style={estilos.fila} accessibilityLabel={`${objetivo.nombre}, ${titulo}`}>
-      <Texto estilo="etiquetaEstrecha">{titulo}</Texto>
-      {/* A partir de 360 px, peso y repeticiones en una fila; con menos o con letra grande, uno bajo otro. */}
-      <View style={compacto ? estilos.dos : estilos.apilados}>
+      <Texto estilo="seccion" estiloExtra={estilos.titulo}>{titulo}</Texto>
+      <View style={estilos.contadores}>
         <Contador
           etiqueta={corporal ? 'Lastre' : 'Peso'}
           unidad={unidad}
@@ -120,7 +116,7 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
           decimales
           sugerencia="elige"
           pista={inicial.pesoKg === undefined ? 'primera vez: elige la carga' : undefined}
-          compacto={compacto}
+          grande
         />
         <Contador
           etiqueta="Repeticiones"
@@ -131,12 +127,12 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
           paso={1}
           min={0}
           max={MAX_REPETICIONES}
-          compacto={compacto}
+          grande
         />
       </View>
       <View accessibilityRole="radiogroup" accessibilityLabel={`RIR, ${contexto}`} style={estilos.dolor}>
-        <Texto estilo="mini" tono="secundario">
-          {sinObjetivo ? 'RIR: repeticiones que te quedaban' : `RIR: repeticiones que te quedaban · objetivo ${objetivo.rirObjetivo}`}
+        <Texto estilo="etiquetaEstrecha" tono="secundario">
+          {sinObjetivo ? 'RIR · te sobraban' : `RIR · te sobraban · objetivo ${objetivo.rirObjetivo}`}
         </Texto>
         <View style={estilos.rir}>
           {NIVELES_RIR.map((n) => (
@@ -224,12 +220,11 @@ function crearEstilos(tema: Theme) {
       padding: tema.space.s25,
       borderRadius: tema.radius.md,
       borderWidth: tema.border.control,
-      borderColor: tema.color.onSurfaceVariant,
-      backgroundColor: tema.color.surfaceHigh,
+      borderColor: tema.color.primary,
+      backgroundColor: tema.color.surface,
     },
-    // En móviles de menos de ~400 dp de ancho, repeticiones y RIR no caben juntos: RIR baja a la línea de abajo.
-    dos: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s3 },
-    apilados: { gap: tema.space.s2 },
+    titulo: { textTransform: 'uppercase' },
+    contadores: { gap: tema.space.s2 },
     opciones: opcionesFila(tema),
     // Las cinco fichas de RIR en una sola fila.
     rir: { flexDirection: 'row', gap: tema.space.s1 },

@@ -26,10 +26,12 @@ interface PropsContador {
   sugerencia?: string;
   /** El valor arriba y −/+ debajo: dos campos caben en una fila a partir de 360 px. */
   compacto?: boolean;
+  /** El de la sesión: −/+ redondos a los lados y la cifra en grande, sin rótulo encima. */
+  grande?: boolean;
 }
 
 /** Campo numérico con −/+ de 48 dp (docs/design-system.md §5.3): se usa con una mano y también se puede teclear. */
-export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max, unidad, pista, decimales = false, sugerencia, compacto = false }: PropsContador) {
+export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max, unidad, pista, decimales = false, sugerencia, compacto = false, grande = false }: PropsContador) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const actual = aNumero(valor);
@@ -46,7 +48,7 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
         accessibilityState={{ disabled: tope }}
         disabled={tope}
         onPress={() => mover(signo)}
-        style={({ pressed }) => [estilos.paso, compacto && estilos.pasoCompacto, pressed && estilos.pulsado, tope && estilos.tope]}
+        style={({ pressed }) => [estilos.paso, compacto && estilos.pasoCompacto, grande && estilos.pasoGrande, pressed && estilos.pulsado, tope && estilos.tope]}
       >
         <Icono nombre={signo === 1 ? 'mas' : 'menos'} />
       </Pressable>
@@ -63,9 +65,25 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
       placeholder={sugerencia}
       placeholderTextColor={tema.color.onSurfaceVariant}
       selectionColor={tema.color.primary}
-      style={[estilos.campo, compacto && estilos.campoCompacto]}
+      style={[estilos.campo, compacto && estilos.campoCompacto, grande && estilos.campoGrande]}
     />
   );
+
+  if (grande) {
+    return (
+      <View style={estilos.contenedorGrande}>
+        <View style={estilos.fila}>
+          {boton(-1)}
+          <View style={estilos.cifra}>
+            {campo}
+            <Texto estilo="dataMini" tono="secundario">{unidad ?? 'reps'}</Texto>
+          </View>
+          {boton(1)}
+        </View>
+        {pista ? <Texto estilo="mini" tono="secundario" centrado>{pista}</Texto> : null}
+      </View>
+    );
+  }
 
   return (
     <View style={[estilos.contenedor, compacto && estilos.contenedorCompacto]}>
@@ -100,6 +118,10 @@ function crearEstilos(tema: Theme) {
     pasoCompacto: { width: undefined, flex: 1 },
     campoCompacto: { flex: 0, alignSelf: 'stretch' },
     cabecera: { gap: tema.space.s05 },
+    contenedorGrande: { gap: tema.space.s1 },
+    cifra: { flex: 1, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: tema.space.s1 },
+    pasoGrande: { width: tema.hit.cta, minHeight: tema.hit.cta, borderRadius: tema.hit.cta / 2, borderWidth: 0, backgroundColor: tema.color.surfaceHighest },
+    campoGrande: { ...texto(tema, 'cifra'), flex: 0, width: '60%', minHeight: tema.hit.cta, backgroundColor: 'transparent', textAlign: 'right' },
     fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s1 },
     paso: {
       width: tema.hit.min,
