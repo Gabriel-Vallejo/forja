@@ -9,10 +9,6 @@ name: Vista previa de un ajuste
 - extendedWaitUntil:
     visible: Mi plan
     timeout: 20000
-# En pantallas pequeñas la tarjeta queda bajo «Crear rutina» y «Biblioteca de ejercicios»: se baja hasta ella.
-- scrollUntilVisible:
-    element: "01"
-    direction: DOWN
 - tapOn: "01"
 - extendedWaitUntil:
     visible: Por qué este ejercicio
