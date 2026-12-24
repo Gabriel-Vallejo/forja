@@ -29,7 +29,8 @@ public final class ConfiguracionDePrueba {
 						List.of("pecho", "dorsales", "espalda_media", "deltoides_lateral", "deltoides_posterior",
 								"cuadriceps", "isquiotibiales", "gluteos", "biceps", "triceps", "gemelos"),
 						Map.of("deltoides_lateral", new ConfiguracionRutina.Rango(6, 10, 20), "deltoides_posterior",
-								new ConfiguracionRutina.Rango(6, 10, 20))),
+								new ConfiguracionRutina.Rango(6, 10, 20)),
+						Map.of("abdominales", 4), Map.of("deltoides_anterior", 14)),
 				new ConfiguracionRutina.Basicos(PATRONES_PRINCIPALES),
 				new ConfiguracionRutina.Tiempos(40, 90, 120),
 				new ConfiguracionRutina.Sesion(2, 5, 3, 8, 2, 50, 6, 6, 25, 11, 2, 10, 4),
@@ -51,6 +52,6 @@ public final class ConfiguracionDePrueba {
 
 	private static Pesos pesos(int posicionEstirada) {
 		return new Pesos(15, posicionEstirada, 34, 2, 10, 3, 4, 100, 300, 500, 5, MOVILIDAD, REPETIR_PLAN, CAMBIO_PLAN,
-				CAMBIOS_LIBRES_ENFOCAR, PALANCAS_TOLERANCIA);
+				CAMBIOS_LIBRES_ENFOCAR, PALANCAS_TOLERANCIA, 50, 3);
 	}
 }

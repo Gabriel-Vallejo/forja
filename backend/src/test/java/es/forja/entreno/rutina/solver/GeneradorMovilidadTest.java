@@ -82,8 +82,9 @@ class GeneradorMovilidadTest {
 		PlanRutina base = generar(4, 60, Map.of());
 		PlanRutina plan = generar(4, 60, Map.of(TestMovilidad.CADERA, Tramo.LIMITADO));
 
-		assertThat(ids(base)).doesNotContainAnyElementsOf(PESO_MUERTO_CERRADO);
 		assertThat(ids(plan)).containsAnyElementsOf(PESO_MUERTO_CERRADO).doesNotContain("Sumo_Deadlift");
+		// El plan sin tests puede llevar ya alguno: lo que hace la limitación es darles más series.
+		assertThat(series(plan, PESO_MUERTO_CERRADO)).isGreaterThan(series(base, PESO_MUERTO_CERRADO));
 		assertThat(elegidos(plan)).filteredOn(e -> PESO_MUERTO_CERRADO.contains(e.idExterno())).allSatisfy(
 				e -> assertThat(e.anotaciones()).anySatisfy(a -> assertThat(a).contains("movilidad de cadera")));
 	}

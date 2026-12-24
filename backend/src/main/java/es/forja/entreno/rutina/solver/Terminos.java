@@ -24,6 +24,7 @@ final class Terminos {
 	static final String MOVILIDAD = "movilidad";
 	static final String PALANCAS = "palancas";
 	static final String REPETIR_PLAN = "repetir_plan";
+	static final String SIN_META = "sin_meta";
 
 	private Terminos() {
 	}
@@ -43,7 +44,13 @@ final class Terminos {
 		terminos.put(COMPUESTO, basicoPrincipal(c, e) ? p.serieCompuesto() : 0L);
 		terminos.put(MOVILIDAD, (long) p.movilidad() * movilidad.getOrDefault(e.idExterno(), 0));
 		terminos.put(REPETIR_PLAN, entrada.evitar().contains(e.idExterno()) ? -(long) p.repetirPlan() : 0L);
+		terminos.put(SIN_META, !basicoPrincipal(c, e) && !conPrimarioConMeta(c, e) ? -(long) p.serieSinMeta() : 0L);
 		return terminos;
+	}
+
+	private static boolean conPrimarioConMeta(ConfiguracionRutina c, EjercicioRutina e) {
+		return c.volumen().musculosConMinimo().stream()
+				.anyMatch(m -> e.pesoDoble(m) == EjercicioRutina.PESO_PRIMARIO);
 	}
 
 	/** Compuesto de un patrón principal: el que se premia. Un compuesto de core o un acarreo no cuenta. */
