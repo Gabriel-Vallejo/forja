@@ -535,6 +535,11 @@ Prefijo `/api/v1`. Es la tabla de CONTEXT §1.7 con los cambios de los ADR 0003,
 | `POST /precios` | OCR síncrono + 202 + trabajo (normalización) | 0003 punto 3 |
 | `POST /suplementos/escaneo` | 200 síncrono con la ficha de riesgo; no guarda nada | 0010 §5.4 |
 | `GET /alertas` | alertas | CONTEXT |
+| `GET /catalogo/ejercicios` · `GET /catalogo/ejercicios/{id}/sustitutos` | biblioteca y sustitutos compatibles | 0012 |
+| `POST /planes/vista-previa` | el plan generado, sin guardarlo | 0012 |
+| `GET /planes/plantillas` · `POST /planes/manual` | plantillas ejecutables y plan armado a mano | 0012 |
+| `GET /progreso/volumen` | series hechas por músculo y semana, 8 semanas | CONTEXT |
+| `GET` · `PUT /perfil/ajustes-app` | unidades, tema, descanso, días y avisos | 0012 |
 | `GET /trabajos/{id}` | estado y resultado, solo del dueño | 0003 enm. 2 |
 | `POST /auth/registro`, `/verificar`, `/login`, `/refresco`, `/recuperar`, `/restablecer`, `/cerrar-sesion` | métodos **[propuesta]** | 0009 |
 | `GET /dispositivos` · `DELETE /dispositivos/{id}` | lista y revoca | 0009 |
