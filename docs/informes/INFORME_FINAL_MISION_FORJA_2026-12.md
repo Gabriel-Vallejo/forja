@@ -67,7 +67,7 @@ Lo que empeora y por qué:
 - **La cobertura** no mejora en total: los músculos bajo mínimo se quedan casi igual porque el volumen pedido no cabe en el tiempo.
 - **Enfocar en producción** (1 CPU) sigue en unos 7,4 s de media (dato del hilo del generador); la mejora medida de 6,1 a 4,5 s fue en una máquina de 4 núcleos.
 
-El rango 435b8a3 da los mismos planes que la medición de `12ff5ba` (dato del hilo del generador). La matriz final de 496 planes no encontró infracciones (PR 74).
+El commit desplegado, `435b8a3`, da los mismos planes que la medición de `12ff5ba` (dato del hilo del generador). La matriz final de 496 planes no encontró infracciones (PR 74).
 
 ## E. Frontend
 

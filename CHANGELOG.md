@@ -10,7 +10,6 @@ Versión de prueba 0.1.14 (APK privado) y backend `435b8a3`; sin release públic
 - «Enfocar» nunca quita series al músculo elegido y dice si no ha podido añadir ninguna.
 - «Más variedad» cambia los accesorios y conserva los básicos.
 - El plan avisa cuando su duración estimada pasa de tus minutos.
-
 - «Descartar entreno» en el entreno libre borra las series; antes cerraba la sesión y la enviaba al historial.
 - La app tiene un diseño nuevo en todas sus pantallas.
 - Hoy marca los días entrenados de lunes a domingo y los días del plan ya hechos; en «Marcas» hay una línea de tu 1RM estimado.
