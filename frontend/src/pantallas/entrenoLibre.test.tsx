@@ -64,3 +64,19 @@ test('la exprés de 30 minutos propone ejercicios con tus días y tu material', 
   expect(vistaPreviaPlan).toHaveBeenCalledWith(expect.objectContaining({ minutosPorSesion: 30, diasPorSemana: 3 }));
   expect(screen.getByRole('button', { name: /Serie 1 de Press de banca/ })).toBeOnTheScreen();
 });
+
+test('al buscar se apartan los bloques para que los resultados queden arriba, y lo tecleado no se pierde', async () => {
+  await renderizar(<EntrenoLibre />, api(), crearAlmacenMemoria());
+  const buscador = await screen.findByLabelText('Añadir ejercicio');
+  await fireEvent.changeText(buscador, 'banca');
+  await fireEvent.press(screen.getByRole('button', { name: 'Añadir Press de banca' }));
+  await fireEvent.press(screen.getByRole('button', { name: /Serie 1 de Press de banca/ }));
+  await fireEvent.changeText(screen.getByLabelText('Peso, Press de banca, serie 1'), '60');
+
+  await fireEvent.changeText(screen.getByLabelText('Añadir ejercicio'), 'pre');
+  expect(screen.queryByLabelText('Peso, Press de banca, serie 1')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Proponme una exprés de 30 min' })).toBeNull();
+
+  await fireEvent.changeText(screen.getByLabelText('Añadir ejercicio'), '');
+  expect(screen.getByLabelText('Peso, Press de banca, serie 1').props.value).toBe('60');
+});
