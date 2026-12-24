@@ -65,7 +65,7 @@ function Plan({ plan }: { plan: PlanActual }) {
         </View>
         {hoy ? (
           <View style={estilos.hoy}>
-            <Texto estilo="micro" color={tema.color.onCta}>Hoy</Texto>
+            <Texto estilo="micro" color={tema.color.onPrimary}>Hoy</Texto>
           </View>
         ) : null}
         <Icono nombre="chevron" tam={ICONO_DIA} color={sel ? tema.color.primary : tema.color.onSurfaceVariant} />
@@ -160,7 +160,7 @@ function crearEstilos(tema: Theme) {
     dia: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, minHeight: tema.hit.cta, paddingHorizontal: tema.space.s35, paddingVertical: tema.space.s2 },
     diaTextos: { flex: 1 },
     diaElegido: { backgroundColor: tema.color.primaryContainer, borderColor: tema.color.primary },
-    hoy: { paddingHorizontal: tema.space.s2, paddingVertical: tema.space.s05, borderRadius: tema.radius.hoja, backgroundColor: tema.color.cta },
+    hoy: { paddingHorizontal: tema.space.s2, paddingVertical: tema.space.s05, borderRadius: tema.radius.hoja, backgroundColor: tema.color.primary },
     cabeceraLista: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
     lista: { ...estiloTarjeta(tema), overflow: 'hidden' },
   });

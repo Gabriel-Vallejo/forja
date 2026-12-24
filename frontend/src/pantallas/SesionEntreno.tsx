@@ -482,7 +482,7 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
               </Pressable>
             ))}
           </View>
-          <Texto estilo="etiquetaEstrecha" tono="secundario">{`Ejercicio ${posicion + 1} de ${ejercicios.length}`}</Texto>
+          <Texto estilo="mini" tono="secundario">{`Ejercicio ${posicion + 1} de ${ejercicios.length}`}</Texto>
           <BloqueEjercicio
             key={actual.idExterno}
             anterior={ultimaVez(actual.idExterno)}
@@ -618,7 +618,7 @@ export function SesionEntreno() {
       </>
     ) : undefined;
   return (
-    <Pantalla hueco="s4" seguirFinal={confirmando} pie={pie}>
+    <Pantalla hueco="s2" seguirFinal={confirmando} pie={pie}>
       <View style={estilos.cabecera}>
         <BotonIcono icono="cerrar" etiqueta="Salir de la sesión" onPress={() => router.back()} />
         <Texto estilo="seccion" encabezado centrado estiloExtra={estilos.titulo}>Sesión de hoy</Texto>
@@ -646,7 +646,7 @@ function crearEstilos(tema: Theme) {
     titulo: { flex: 1 },
     hueco: { width: tema.hit.icono },
     nombre: { gap: tema.space.s15 },
-    bloque: { gap: tema.space.s2, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
+    bloque: { gap: tema.space.s2, padding: tema.space.s2, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
     hecha: { gap: tema.space.s1, padding: tema.space.s25, borderRadius: tema.radius.sm, backgroundColor: tema.color.surfaceHigh },
     hechaDatos: { gap: tema.space.s05 },
     marca: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s1 },

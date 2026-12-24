@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import type { ObjetivoEjercicio } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
@@ -22,6 +22,7 @@ const MAX_REPETICIONES = 100;
 const RIR_TOPE = 4;
 const NIVELES_RIR = [0, 1, 2, 3, RIR_TOPE];
 const MAX_DOLOR = 10;
+const ANCHO_COMPACTO = 360;
 const NIVELES_DOLOR = Array.from({ length: MAX_DOLOR + 1 }, (_, i) => i);
 /** RPE de 6 a 10 en medios puntos: por debajo de 6 no es una serie de trabajo. */
 const NIVELES_RPE = Array.from({ length: 9 }, (_, i) => 6 + i / 2);
@@ -58,6 +59,8 @@ interface PropsFilaSerie {
 export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuardar, alCancelar, sinObjetivo = false }: PropsFilaSerie) {
   const estilos = crearEstilos(useTheme());
   const unidad = useUnidad();
+  const { width, fontScale } = useWindowDimensions();
+  const compacto = width / Math.max(1, fontScale) >= ANCHO_COMPACTO;
   const [textoInicial] = useState(inicial.pesoKg === undefined ? '' : aTexto(aUnidad(inicial.pesoKg)));
   const [peso, setPeso] = useState(textoInicial);
   const [repeticiones, setRepeticiones] = useState(aTexto(inicial.repeticiones));
@@ -103,20 +106,22 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
   return (
     <View style={estilos.fila} accessibilityLabel={`${objetivo.nombre}, ${titulo}`}>
       <Texto estilo="etiquetaEstrecha">{titulo}</Texto>
-      <Contador
-        etiqueta={corporal ? 'Lastre' : 'Peso'}
-        unidad={unidad}
-        contexto={contexto}
-        valor={peso}
-        alCambiar={setPeso}
-        paso={unidad === 'lb' ? PASO_LIBRAS : objetivo.incrementoKg || PASO_PESO_KG}
-        min={0}
-        max={aUnidad(MAX_PESO_KG)}
-        decimales
-        sugerencia="elige"
-        pista={inicial.pesoKg === undefined ? 'primera vez: elige la carga' : undefined}
-      />
-      <View style={estilos.dos}>
+      {/* A partir de 360 px, peso y repeticiones en una fila; con menos o con letra grande, uno bajo otro. */}
+      <View style={compacto ? estilos.dos : estilos.apilados}>
+        <Contador
+          etiqueta={corporal ? 'Lastre' : 'Peso'}
+          unidad={unidad}
+          contexto={contexto}
+          valor={peso}
+          alCambiar={setPeso}
+          paso={unidad === 'lb' ? PASO_LIBRAS : objetivo.incrementoKg || PASO_PESO_KG}
+          min={0}
+          max={aUnidad(MAX_PESO_KG)}
+          decimales
+          sugerencia="elige"
+          pista={inicial.pesoKg === undefined ? 'primera vez: elige la carga' : undefined}
+          compacto={compacto}
+        />
         <Contador
           etiqueta="Repeticiones"
           contexto={contexto}
@@ -126,14 +131,14 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
           paso={1}
           min={0}
           max={MAX_REPETICIONES}
+          compacto={compacto}
         />
       </View>
       <View accessibilityRole="radiogroup" accessibilityLabel={`RIR, ${contexto}`} style={estilos.dolor}>
-        <Texto estilo="etiquetaEstrecha" tono="secundario">RIR</Texto>
         <Texto estilo="mini" tono="secundario">
-          {sinObjetivo ? 'Repeticiones que te quedaban' : `Repeticiones que te quedaban · objetivo ${objetivo.rirObjetivo}`}
+          {sinObjetivo ? 'RIR: repeticiones que te quedaban' : `RIR: repeticiones que te quedaban · objetivo ${objetivo.rirObjetivo}`}
         </Texto>
-        <View style={estilos.opciones}>
+        <View style={estilos.rir}>
           {NIVELES_RIR.map((n) => (
             <FichaOpcion
               key={n}
@@ -147,9 +152,10 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
           ))}
         </View>
       </View>
-      <View style={estilos.opciones}>
-        <FichaOpcion etiqueta="Calentamiento" rol="checkbox" marcada={calentamiento} alPulsar={() => setCalentamiento((c) => !c)} />
+      <View style={estilos.secundarias}>
+        <FichaOpcion discreta etiqueta="Calentamiento" rol="checkbox" marcada={calentamiento} alPulsar={() => setCalentamiento((c) => !c)} />
         <FichaOpcion
+          discreta
           etiqueta="¿Te ha dolido?"
           rol="checkbox"
           marcada={conDolor}
@@ -159,7 +165,9 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
           }}
         />
         <FichaOpcion
-          etiqueta="Anotar RPE"
+          discreta
+          etiqueta="RPE"
+          etiquetaAccesible="Anotar RPE"
           rol="checkbox"
           marcada={conRpe}
           alPulsar={() => {
@@ -212,8 +220,8 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     fila: {
-      gap: tema.space.s3,
-      padding: tema.space.s35,
+      gap: tema.space.s2,
+      padding: tema.space.s25,
       borderRadius: tema.radius.md,
       borderWidth: tema.border.control,
       borderColor: tema.color.onSurfaceVariant,
@@ -221,7 +229,11 @@ function crearEstilos(tema: Theme) {
     },
     // En móviles de menos de ~400 dp de ancho, repeticiones y RIR no caben juntos: RIR baja a la línea de abajo.
     dos: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s3 },
+    apilados: { gap: tema.space.s2 },
     opciones: opcionesFila(tema),
+    // Las cinco fichas de RIR en una sola fila.
+    rir: { flexDirection: 'row', gap: tema.space.s1 },
+    secundarias: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s1 },
     dolor: { gap: tema.space.s2 },
   });
 }

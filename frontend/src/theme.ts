@@ -102,10 +102,6 @@ export const dark = {
     onPrimary: '#0c0c0e',
     primaryContainer: '#4a1416',
     secondary: '#ff8a8c',
-    // [propuesta] relleno de la acción principal de las referencias: texto blanco con AA
-    cta: '#d32f32',
-    ctaPulsado: '#b3272a',
-    onCta: '#ffffff',
     outline: '#4a4a52',
     error: '#ff6b6b',
     warning: '#e8b04b',
@@ -153,9 +149,6 @@ export const light = {
     onPrimary: '#ffffff',
     primaryContainer: '#ffdad8',
     secondary: '#a32a2c',
-    cta: '#c1121f',
-    ctaPulsado: '#a32a2c',
-    onCta: '#ffffff',
     outline: '#8a8580',
     // [propuesta] Crimson Ink no define estados claros; estas variantes cumplen AA en las superficies.
     error: '#b42318',
