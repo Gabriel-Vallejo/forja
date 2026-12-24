@@ -1,0 +1,42 @@
+# Entreno libre: apunta un calentamiento y descarta, así no se envía nada.
+appId: io.github.gabrielvallejo.forja
+name: Entreno libre
+---
+- runFlow: comun/abrir.yaml
+- runFlow: comun/entrar.yaml
+- scrollUntilVisible:
+    element: Entreno libre\..*
+    direction: DOWN
+- tapOn: Entreno libre\..*
+- tapOn: Añadir ejercicio
+- inputText: press
+- hideKeyboard
+- tapOn:
+    text: Press.*
+    index: 0
+- scrollUntilVisible:
+    element: Calentamiento
+    direction: DOWN
+- tapOn: (Peso|Lastre), .*serie 1
+- eraseText: 10
+- inputText: "20"
+- pressKey: Enter
+- tapOn: Calentamiento
+- scrollUntilVisible:
+    element: Guardar serie.*
+    direction: DOWN
+- tapOn: Guardar serie.*
+- extendedWaitUntil:
+    visible: Descanso
+    timeout: 15000
+- scrollUntilVisible:
+    element: Descartar entreno
+    direction: DOWN
+- tapOn: Descartar entreno
+- scrollUntilVisible:
+    element: Sí, descartar
+    direction: DOWN
+- tapOn: Sí, descartar
+- extendedWaitUntil:
+    visible: Tu semana
+    timeout: 30000

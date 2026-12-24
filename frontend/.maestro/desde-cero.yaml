@@ -1,0 +1,22 @@
+# Desde cero: añade un ejercicio al día 1 y sale sin guardar.
+appId: io.github.gabrielvallejo.forja
+name: Rutina desde cero
+---
+- runFlow: comun/abrir.yaml
+- runFlow: comun/entrar.yaml
+- scrollUntilVisible:
+    element: Desde cero\..*
+    direction: DOWN
+- tapOn: Desde cero\..*
+- tapOn: Añadir ejercicio
+- inputText: press
+- hideKeyboard
+- tapOn:
+    text: Press.*
+    index: 0
+- scrollUntilVisible:
+    element: Guardar plan
+    direction: DOWN
+- assertVisible:
+    text: Guardar plan
+    enabled: true

@@ -1,0 +1,19 @@
+# Plantillas: abre la lista y despliega la primera sin aplicarla.
+appId: io.github.gabrielvallejo.forja
+name: Ver una plantilla
+---
+- runFlow: comun/abrir.yaml
+- runFlow: comun/entrar.yaml
+- scrollUntilVisible:
+    element: Plantillas\..*
+    direction: DOWN
+- tapOn: Plantillas\..*
+- extendedWaitUntil:
+    visible: Adaptadas a .*
+    timeout: 60000
+- tapOn:
+    text: .*(Full|Torso|Empuje).*
+    index: 0
+- scrollUntilVisible:
+    element: Usar esta plantilla
+    direction: DOWN

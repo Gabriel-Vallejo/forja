@@ -1,0 +1,18 @@
+# Crear rutina hasta la vista previa. No pulsa «Aplicar plan»: el plan de la cuenta de prueba se queda como está.
+appId: io.github.gabrielvallejo.forja
+name: Vista previa de una rutina
+---
+- runFlow: comun/abrir.yaml
+- runFlow: comun/entrar.yaml
+- tapOn: Entreno
+- tapOn: Crear rutina
+- scrollUntilVisible:
+    element: Ver vista previa
+    direction: DOWN
+- tapOn: Ver vista previa
+# El solver tarda unos segundos.
+- scrollUntilVisible:
+    element: Aplicar plan
+    direction: DOWN
+    timeout: 90000
+- assertVisible: Al aplicar, este plan sustituye al que tengas.
