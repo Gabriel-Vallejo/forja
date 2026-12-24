@@ -73,8 +73,3 @@ export function serieE1rm(sesiones: readonly Sesion[], ejercicio: string): Punto
     .sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
 
-/** Los días del plan `plan` que ya tienen sesión esta semana. Sin red no se marca ninguno. */
-export function useDiasHechos(plan: string): Set<number> {
-  const { data } = useUltimasSesiones();
-  return diasHechosEstaSemana(data ?? [], plan, new Date());
-}

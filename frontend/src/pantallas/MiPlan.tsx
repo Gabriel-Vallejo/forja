@@ -86,8 +86,8 @@ function Plan({ plan }: { plan: PlanActual }) {
     const hoy = d.dia === plan.diaDeHoy;
     const hecho = hechos.has(d.dia);
     // Sin días preferidos, los que vienen no llevan fecha: no se inventa.
-    const dia = hecho ? hechos.get(d.dia) : previstos.get(d.dia);
-    const cuando = hoy ? ' · hoy' : dia ? ` · ${dia}` : '';
+    const fecha = hecho ? hechos.get(d.dia) : previstos.get(d.dia);
+    const cuando = hoy ? ' · hoy' : fecha ? ` · ${fecha}` : '';
     return (
       <Pressable
         key={d.dia}
