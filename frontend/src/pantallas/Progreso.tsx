@@ -37,7 +37,6 @@ const LEYENDA = [...NIVELES_DE_ARRIBA_ABAJO].reverse();
 
 const VISTAS = ['Resumen', 'Músculos', 'Marcas'] as const;
 /** Alto de la barra más alta del volumen. */
-const ALTO_GRAFICA = 96;
 const OTRAS_VISTAS = [
   { etiqueta: 'Calculadora de rango', detalle: 'Estima tu rango con una serie', icono: 'diana', ruta: '/calculadora' },
   { etiqueta: 'Historial de sesiones', detalle: 'Lo que has registrado', icono: 'calendario', ruta: '/historial' },
@@ -105,17 +104,20 @@ function VolumenSemana() {
   return (
     <Tarjeta>
       <View style={estilos.entre}>
-        <Texto estilo="etiquetaEstrecha" tono="secundario">{`Volumen · semana del ${fechaCorta(semana.lunes)}`}</Texto>
+        <Texto estilo="etiquetaEstrecha" tono="secundario" estiloExtra={estilos.flex}>{`Volumen · semana del ${fechaCorta(semana.lunes)}`}</Texto>
         <Pressable accessibilityRole="link" accessibilityLabel="Ver todo el volumen" onPress={() => router.push('/volumen')} style={estilos.enlace}>
           <Texto estilo="nota" tono="secundario">Ver todo ›</Texto>
         </Pressable>
       </View>
+      {/* Barras tumbadas: en columnas, seis nombres de músculo no se podían leer. */}
       <View style={estilos.grafica}>
         {musculos.map((m) => (
           <View key={m.musculo} accessible accessibilityLabel={`${m.nombre}: ${aTexto(m.ponderadas)} series ponderadas`} style={estilos.columna}>
-            <Texto estilo="dataMini">{aTexto(m.ponderadas)}</Texto>
-            <View style={[estilos.barra, { height: (m.ponderadas / tope) * ALTO_GRAFICA }]} />
-            <Texto estilo="micro" tono="secundario" lineas={1} encoger>{m.nombre}</Texto>
+            <Texto estilo="mini" tono="secundario" estiloExtra={estilos.flex}>{m.nombre}</Texto>
+            <View style={estilos.flex}>
+              <View style={[estilos.barra, { width: `${(m.ponderadas / tope) * 100}%` }]} />
+            </View>
+            <Texto estilo="dataMini" estiloExtra={estilos.cuanto}>{aTexto(m.ponderadas)}</Texto>
           </View>
         ))}
       </View>
@@ -289,13 +291,14 @@ function crearEstilos(tema: Theme) {
     },
     asa: { alignSelf: 'center', width: tema.hit.icono, height: tema.space.s1, borderRadius: tema.radius.xs, backgroundColor: tema.color.outline },
     panelCabecera: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s35 },
-    entre: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    entre: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: tema.space.s2 },
     enlace: { minHeight: tema.hit.icono, justifyContent: 'center' },
     ejercicio: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, paddingVertical: tema.space.s25 },
     separado: { borderTopWidth: tema.border.fino, borderTopColor: tema.color.surfaceVariant },
     zonas: { gap: tema.space.s15 },
-    grafica: { flexDirection: 'row', alignItems: 'flex-end', gap: tema.space.s2 },
-    columna: { flex: 1, alignItems: 'center', gap: tema.space.s1 },
-    barra: { alignSelf: 'stretch', borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
+    grafica: { gap: tema.space.s2 },
+    columna: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
+    barra: { height: tema.space.s2, borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
+    cuanto: { minWidth: tema.space.s6, textAlign: 'right' },
   });
 }

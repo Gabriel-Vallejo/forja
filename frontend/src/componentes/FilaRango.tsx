@@ -33,7 +33,9 @@ export const FilaRango = memo(function FilaRango({ nombre, rango, emblema, avanc
       onPress={() => alElegir(clave)}
       style={({ pressed }) => [estilos.fila, pressed && estilos.pulsada]}
     >
-      <View style={estilos.emblema}>{emblema ? <Emblema tipo={emblema.tipo} grado={emblema.grado} tam={LADO_EMBLEMA} /> : null}</View>
+      <View style={[estilos.emblema, !emblema && estilos.sinEmblema]}>
+        {emblema ? <Emblema tipo={emblema.tipo} grado={emblema.grado} tam={LADO_EMBLEMA} /> : <Texto tono="secundario">–</Texto>}
+      </View>
       <View style={estilos.textos}>
         <View style={estilos.arriba}>
           <Texto peso="700">{nombre}</Texto>
@@ -60,6 +62,8 @@ function crearEstilos(tema: Theme) {
     },
     pulsada: { backgroundColor: tema.color.surfaceHigh },
     emblema: { width: LADO_EMBLEMA, height: LADO_EMBLEMA, alignItems: 'center', justifyContent: 'center' },
+    // Sin rango todavía: el hueco se ve como tal, no como un icono que no ha cargado.
+    sinEmblema: { borderRadius: LADO_EMBLEMA / 2, borderWidth: tema.border.control, borderStyle: 'dashed', borderColor: tema.color.outline },
     textos: { flex: 1, gap: tema.space.s15 },
     arriba: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: tema.space.s2 },
     carril: { height: tema.space.s15, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant, overflow: 'hidden' },

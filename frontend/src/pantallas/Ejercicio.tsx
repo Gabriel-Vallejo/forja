@@ -40,7 +40,6 @@ const ANCHO_DIBUJO = 200;
 const ANCHO_CUERPO = 220;
 const CHEVRON = 18;
 const EMBLEMA = 40;
-const ANCHO_MUSCULO = 88;
 
 const PESTANAS = ['Info', 'Por qué', 'Historial'] as const;
 export const SIN_INSTRUCCIONES = 'Forja todavía no tiene instrucciones para este ejercicio.';
@@ -357,7 +356,8 @@ function crearEstilos(tema: Theme) {
     numero: { width: tema.space.s6, height: tema.space.s6, borderRadius: tema.radius.xl, borderWidth: tema.border.control, borderColor: tema.color.primary, alignItems: 'center', justifyContent: 'center' },
     rango: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, paddingHorizontal: tema.space.s35, paddingVertical: tema.space.s25, borderWidth: tema.border.fino, borderRadius: tema.radius.md },
     musculo: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
-    nombreMusculo: { width: ANCHO_MUSCULO },
+    // Mitad nombre y mitad barra: con un ancho fijo, «Isquiotibiales» se partía.
+    nombreMusculo: { flex: 1 },
     pista: { flex: 1, height: tema.space.s2, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceHighest },
     barra: { width: '100%', height: '100%', borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
     barraMedia: { width: '50%', backgroundColor: tema.color.secondary },
