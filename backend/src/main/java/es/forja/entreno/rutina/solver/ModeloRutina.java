@@ -1,5 +1,6 @@
 package es.forja.entreno.rutina.solver;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -68,6 +69,8 @@ final class ModeloRutina {
 	private final Map<String, IntVar> hastaObjetivo = new TreeMap<>();
 	private final Map<String, IntVar> sobreObjetivo = new TreeMap<>();
 	private final Map<String, IntVar> complementario = new TreeMap<>();
+	/** Ejercicios de una familia de sustitución por encima del primero en cada día. */
+	private final List<IntVar> repetidosDeFamilia = new ArrayList<>();
 	private final LinearExprBuilder[] duracion;
 	private IntVar desequilibrio;
 	/** El objetivo de la fase 1, con el coste de cambiar: la fase 2 no puede perder más que la tolerancia. */
@@ -107,6 +110,7 @@ final class ModeloRutina {
 		equilibrio(exigirMinimosPorSesion);
 		basicosPesados();
 		volumen();
+		familias();
 		frecuencia();
 		basicos();
 		seriesFijadas();
@@ -523,6 +527,34 @@ final class ModeloRutina {
 		});
 	}
 
+	/**
+	 * Dos ejercicios de la misma familia el mismo día son redundantes: cada uno de más resta, sin prohibirlo, para que
+	 * siga habiendo plan cuando no hay con qué cambiarlo.
+	 */
+	private void familias() {
+		Map<String, List<Integer>> familias = new TreeMap<>();
+		for (int e = 0; e < ejercicios.size(); e++) {
+			String familia = ejercicios.get(e).candidato().familiaSustitucion();
+			if (familia != null) {
+				familias.computeIfAbsent(familia, f -> new ArrayList<>()).add(e);
+			}
+		}
+		familias.forEach((familia, miembros) -> {
+			if (miembros.size() < 2) {
+				return;
+			}
+			for (int d = 0; d < dias; d++) {
+				LinearExprBuilder cuantos = LinearExpr.newBuilder();
+				for (int e : miembros) {
+					cuantos.add(esta[e][d]);
+				}
+				IntVar demas = cp.newIntVar(0, miembros.size() - 1L, "familia_" + familia + "_" + d);
+				cp.addGreaterOrEqual(LinearExpr.newBuilder().add(demas).add(1), cuantos);
+				repetidosDeFamilia.add(demas);
+			}
+		});
+	}
+
 	private void frecuencia() {
 		int minima = entrada.frecuenciaMinima();
 		for (String m : config.volumen().musculosConMinimo()) {
@@ -563,6 +595,7 @@ final class ModeloRutina {
 		holguraVolumen.values().forEach(h -> objetivo.addTerm(h, -p.holguraVolumen()));
 		holguraFrecuencia.values().forEach(h -> objetivo.addTerm(h, -p.holguraFrecuencia()));
 		faltaBasico.values().forEach(f -> objetivo.addTerm(f, -p.holguraBasicos()));
+		repetidosDeFamilia.forEach(r -> objetivo.addTerm(r, -p.familiaRepetida()));
 		objetivo.addTerm(desequilibrio, -p.desequilibrioSesiones());
 		objetivo.addTerm(cambiosDeMas, -p.cambioPlan());
 		return objetivo;

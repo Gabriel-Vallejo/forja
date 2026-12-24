@@ -100,3 +100,18 @@ También se probaron, y se descartaron por dar menos objetivo: linealización 0 
 | Familias repetidas en un día | 25 | 23 |
 
 La segunda búsqueda añade un solve de 1 segundo determinista cuando hay ejercicios de core. Las cifras 4, 14, 3 y 50 son heurísticas propias, no ciencia.
+
+## Paso 4: familias repetidas en un día (2026-12-24)
+
+Cada ejercicio de más de una familia de sustitución en el mismo día resta 60 puntos (heurística propia). No se prohíbe: si no hay otro, el plan sale igual. Probado también con 30: quedaba una repetición y las series que faltaban no mejoraban.
+
+| Suma de las 30 | Paso 2 | Paso 4 |
+|---|---|---|
+| Familias repetidas en un día | 23 | 0 |
+| Músculos bajo mínimo (series que faltan) | 50 (171.5) | 55 (174) |
+| Frecuencias incumplidas | 31 | 31 |
+| Básicos que faltan | 17 | 17 |
+| Series / de core | 2.240 / 56 | 2233 / 54 |
+| Planes con core | 18 de 30 | 19 de 30 |
+
+En los 22 planes con limitación las repeticiones pasan de 9 a 0 sin perder mínimos.
