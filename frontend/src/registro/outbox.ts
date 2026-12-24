@@ -55,6 +55,11 @@ export interface Outbox {
   cerrarSesion(sesion: string, objetivos?: readonly ObjetivoEjercicio[]): Promise<void>;
   /** Una sesión en curso y sin series (la que se abandona vacía) o una rechazada que no se quiere corregir. */
   descartarSesion(sesion: string): Promise<void>;
+  /**
+   * Borra un entreno libre en curso con sus series. Nunca se ha enviado (solo se envían las sesiones cerradas), así
+   * que el servidor no llega a saber de él.
+   */
+  descartarEntrenoLibre(sesion: string): Promise<void>;
   /** Una rechazada vuelve a `pendiente` desde cero y se lanza el envío. */
   reintentarSesion(sesion: string): Promise<void>;
   sesionEnCurso(): Promise<SesionLocal | null>;
@@ -234,6 +239,14 @@ export function crearOutbox({ almacen, usuarioActual, reloj = Date.now, nuevoId 
       const vacia = sesion.estado === 'en_curso' && (await almacen.listarSeries(uuid)).length === 0;
       if (!vacia && sesion.estado !== 'rechazada') {
         throw new ErrorRegistro('Solo se descarta una sesión en curso y sin series, o una rechazada.');
+      }
+      await almacen.borrarSesion(uuid);
+    },
+
+    async descartarEntrenoLibre(uuid) {
+      const sesion = await sesionPropia(uuid);
+      if (sesion.estado !== 'en_curso' || sesion.diaPlan !== null) {
+        throw new ErrorRegistro('Solo se descarta así un entreno libre en curso.');
       }
       await almacen.borrarSesion(uuid);
     },

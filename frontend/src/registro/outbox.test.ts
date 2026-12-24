@@ -132,6 +132,30 @@ describe('outbox del registro', () => {
     expect(await almacen.listarSeries(uuid)).toEqual([]);
   });
 
+  test('un entreno libre en curso se descarta con sus series y no queda nada que enviar', async () => {
+    const { uuid } = await outbox.empezarSesion();
+    await outbox.registrarSerie(uuid, serie());
+
+    await outbox.descartarEntrenoLibre(uuid);
+
+    expect(await almacen.leerSesion(uuid)).toBeNull();
+    expect(await almacen.listarSeries(uuid)).toEqual([]);
+    expect(alCerrar).not.toHaveBeenCalled();
+  });
+
+  test('descartarEntrenoLibre no toca una sesión del plan ni una ya cerrada', async () => {
+    const delPlan = await outbox.empezarSesion({ diaPlan: 1, planVersion: 'p1' });
+    await outbox.registrarSerie(delPlan.uuid, serie());
+    await expect(outbox.descartarEntrenoLibre(delPlan.uuid)).rejects.toThrow(ErrorRegistro);
+    await outbox.cerrarSesion(delPlan.uuid);
+
+    const libre = await outbox.empezarSesion();
+    await outbox.registrarSerie(libre.uuid, serie());
+    await outbox.cerrarSesion(libre.uuid);
+    await expect(outbox.descartarEntrenoLibre(libre.uuid)).rejects.toThrow(ErrorRegistro);
+    expect(await almacen.leerSesion(libre.uuid)).not.toBeNull();
+  });
+
   test('reintentar una rechazada la deja pendiente desde cero y lanza el envío; otra cosa no se reintenta', async () => {
     const { uuid } = await outbox.empezarSesion();
     await outbox.registrarSerie(uuid, serie());

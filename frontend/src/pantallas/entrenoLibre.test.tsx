@@ -80,3 +80,20 @@ test('al buscar se apartan los bloques para que los resultados queden arriba, y 
   await fireEvent.changeText(screen.getByLabelText('Añadir ejercicio'), '');
   expect(screen.getByLabelText('Peso, Press de banca, serie 1').props.value).toBe('60');
 });
+
+test('descartar el entreno borra las series: no se guarda ni se envía nada', async () => {
+  const almacen = crearAlmacenMemoria();
+  await renderizar(<EntrenoLibre />, api(), almacen);
+  await fireEvent.changeText(await screen.findByLabelText('Añadir ejercicio'), 'banca');
+  await fireEvent.press(screen.getByRole('button', { name: 'Añadir Press de banca' }));
+  await fireEvent.press(screen.getByRole('button', { name: /Serie 1 de Press de banca/ }));
+  await fireEvent.changeText(screen.getByLabelText('Peso, Press de banca, serie 1'), '60');
+  await fireEvent.press(screen.getByRole('button', { name: 'Guardar serie, Press de banca, serie 1' }));
+  await screen.findByText('60 kg × 10 · RIR 2');
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Descartar entreno' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Sí, descartar' }));
+
+  await waitFor(async () => expect(await almacen.listarSesiones()).toEqual([]));
+  expect(mockRouter.dismissTo).toHaveBeenCalledWith('/hoy');
+});
