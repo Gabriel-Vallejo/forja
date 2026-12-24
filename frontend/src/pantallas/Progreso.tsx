@@ -291,7 +291,8 @@ function crearEstilos(tema: Theme) {
     },
     asa: { alignSelf: 'center', width: tema.hit.icono, height: tema.space.s1, borderRadius: tema.radius.xs, backgroundColor: tema.color.outline },
     panelCabecera: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s35 },
-    entre: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: tema.space.s2 },
+    // «Escala ›» y «Ver todo ›» bajan de línea si no caben.
+    entre: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: tema.space.s2 },
     enlace: { minHeight: tema.hit.icono, justifyContent: 'center' },
     ejercicio: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, paddingVertical: tema.space.s25 },
     separado: { borderTopWidth: tema.border.fino, borderTopColor: tema.color.surfaceVariant },

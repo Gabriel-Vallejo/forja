@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import type { PlanActual, Razon } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
@@ -17,6 +17,7 @@ import { Icono } from '../componentes/Icono';
 import { InsigniaNivel } from '../componentes/InsigniaNivel';
 import { Pantalla } from '../componentes/Pantalla';
 import { Segmentado } from '../componentes/Segmentado';
+import { useLetraGrande } from '../componentes/letraGrande';
 import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
 import { DibujoEjercicio } from '../plan/DibujoEjercicio';
@@ -42,6 +43,8 @@ const CHEVRON = 18;
 const EMBLEMA = 40;
 
 const PESTANAS = ['Info', 'Por qué', 'Historial'] as const;
+/** Ancho útil (ya descontada la letra del sistema) para dos botones grandes en fila. */
+const ANCHO_MINIMO_DOS_BOTONES = 300;
 export const SIN_INSTRUCCIONES = 'Forja todavía no tiene instrucciones para este ejercicio.';
 export const AVISO_INSTRUCCIONES = 'Redactado por Forja, sin revisar por un entrenador.';
 
@@ -115,6 +118,7 @@ function RangoDelEjercicio({ nombre }: { nombre: string }) {
 /** Lo que suma cada serie a cada músculo: entera al principal, media a los que ayudan. */
 function CuentaPorSerie({ musculos }: { musculos: PlanActual['dias'][number]['ejercicios'][number]['musculos'] }) {
   const estilos = crearEstilos(useTheme());
+  const grande = useLetraGrande();
   if (musculos.length === 0) return null;
   return (
     <View style={estilos.tarjeta}>
@@ -123,8 +127,8 @@ function CuentaPorSerie({ musculos }: { musculos: PlanActual['dias'][number]['ej
       {musculos.map((m) => {
         const primario = m.rol === 'primario';
         return (
-          <View key={m.grupo} style={estilos.musculo} accessible accessibilityLabel={`${NOMBRE_GRUPO[m.grupo]}: ${primario ? '1 serie' : 'media serie'}`}>
-            <Texto estilo="texto" estiloExtra={estilos.nombreMusculo}>{NOMBRE_GRUPO[m.grupo]}</Texto>
+          <View key={m.grupo} style={[estilos.musculo, grande && estilos.musculoGrande]} accessible accessibilityLabel={`${NOMBRE_GRUPO[m.grupo]}: ${primario ? '1 serie' : 'media serie'}`}>
+            <Texto estilo="texto" estiloExtra={grande ? estilos.nombreEntero : estilos.nombreMusculo}>{NOMBRE_GRUPO[m.grupo]}</Texto>
             <View style={estilos.pista}>
               <View style={[estilos.barra, primario ? null : estilos.barraMedia]} />
             </View>
@@ -308,6 +312,9 @@ export function Ejercicio({ dia, idExterno }: PropsEjercicio) {
   const ejercicios = usePlanActual().data?.dias.find((d) => d.dia === dia)?.ejercicios ?? [];
   const indice = ejercicios.findIndex((e) => e.idExterno === idExterno);
   const esta = indice >= 0;
+  const { width, fontScale } = useWindowDimensions();
+  // Lado a lado solo si «Reemplazar» y «Empezar» caben enteros.
+  const apilar = width / fontScale < ANCHO_MINIMO_DOS_BOTONES;
   return (
     <Pantalla
       hueco="s3"
@@ -315,8 +322,8 @@ export function Ejercicio({ dia, idExterno }: PropsEjercicio) {
       barra={<BarraDeVuelta activo="entreno" />}
       pie={
         esta ? (
-          <View style={estilos.acciones}>
-            <View style={estilos.accion}>
+          <View style={[estilos.acciones, apilar && estilos.apiladas]}>
+            <View style={apilar ? null : estilos.accion}>
               <Boton
                 variante="secundario"
                 grande
@@ -324,7 +331,7 @@ export function Ejercicio({ dia, idExterno }: PropsEjercicio) {
                 onPress={() => router.push({ pathname: '/vista-previa', params: { tipo: 'reemplazar', id: idExterno } })}
               />
             </View>
-            <View style={estilos.accion}>
+            <View style={apilar ? null : estilos.accion}>
               <Boton grande etiqueta="Empezar" onPress={() => router.push('/sesion')} />
             </View>
           </View>
@@ -358,11 +365,15 @@ function crearEstilos(tema: Theme) {
     musculo: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
     // Mitad nombre y mitad barra: con un ancho fijo, «Isquiotibiales» se partía.
     nombreMusculo: { flex: 1 },
+    // Con la letra grande el nombre va en su línea y la barra debajo: en media fila, «Cuádriceps» se partía.
+    musculoGrande: { flexWrap: 'wrap' },
+    nombreEntero: { width: '100%' },
     pista: { flex: 1, height: tema.space.s2, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceHighest },
     barra: { width: '100%', height: '100%', borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
     barraMedia: { width: '50%', backgroundColor: tema.color.secondary },
     dibujo: { alignItems: 'center' },
     acciones: { flexDirection: 'row', gap: tema.space.s3 },
+    apiladas: { flexDirection: 'column' },
     accion: { flex: 1 },
     tarjeta: {
       gap: tema.space.s25,
