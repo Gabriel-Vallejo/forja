@@ -87,7 +87,7 @@ export const esquemaPlanActual = z.object({
   /** Cuántos planes lleva la cuenta; los servidores anteriores no lo mandan. */
   version: z.number().int().optional(),
   /** Tipo de rutina con el que se armó; los servidores anteriores no lo mandan. */
-  tipo: z.string().nullish(),
+  tipo: z.enum(['AUTO', 'TORSO_PIERNA', 'ANTERIOR_POSTERIOR', 'EMPUJE_TIRON_PIERNA', 'FULL_BODY']).optional(),
   diaDeHoy: z.number().int().positive(),
   dias: z.array(
     z.object({

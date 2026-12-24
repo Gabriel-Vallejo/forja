@@ -23,10 +23,10 @@ test('en libras, la serie sin tocar guarda los mismos kg y la escrita se convier
   await renderizar(<SesionEntreno />, apiFalsa({ planActual: jest.fn().mockResolvedValue(planDePrueba()), ajustesApp: jest.fn().mockResolvedValue({ diasPreferidos: [], tema: 'sistema', unidad: 'lb' }) }), almacen);
   expect((await screen.findByLabelText('Peso, Press de banca, serie 1')).props.value).toBe('176,4');
   await fireEvent.press(screen.getByRole('button', { name: 'Guardar serie, Press de banca, serie 1' }));
-  await screen.findByText('176,4 lb × 10 · RIR 2');
+  await screen.findByLabelText(/hecha: 176,4 lb × 10 · RIR 2$/);
   await fireEvent.changeText(screen.getByLabelText('Peso, Press de banca, serie 2'), '185');
   await fireEvent.press(screen.getByRole('button', { name: 'Guardar serie, Press de banca, serie 2' }));
-  await screen.findByText('185 lb × 10 · RIR 2');
+  await screen.findByLabelText(/hecha: 185 lb × 10 · RIR 2$/);
   const [sesion] = await almacen.listarSesiones();
   expect((await almacen.listarSeries(sesion!.uuid)).map((s) => s.pesoKg)).toEqual([80, 83.91]);
 });
