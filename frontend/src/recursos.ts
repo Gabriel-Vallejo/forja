@@ -14,72 +14,72 @@ const emblema = (fuente: ImageSourcePropType, px: number): Recurso => ({ fuente,
 /** Por rango: el grande del catálogo y los de grado I a III. */
 export const EMBLEMAS = {
   hierro: {
-    grande: emblema(require('../assets/aportados/emblemas/hierro.png'), 162),
+    grande: emblema(require('../assets/aportados/emblemas/hierro.png'), 173),
     grados: [
-      emblema(require('../assets/aportados/emblemas/hierro-1.png'), 77),
-      emblema(require('../assets/aportados/emblemas/hierro-2.png'), 79),
-      emblema(require('../assets/aportados/emblemas/hierro-3.png'), 90),
+      emblema(require('../assets/aportados/emblemas/hierro-1.png'), 74),
+      emblema(require('../assets/aportados/emblemas/hierro-2.png'), 81),
+      emblema(require('../assets/aportados/emblemas/hierro-3.png'), 94),
     ],
   },
   bronce: {
-    grande: emblema(require('../assets/aportados/emblemas/bronce.png'), 156),
+    grande: emblema(require('../assets/aportados/emblemas/bronce.png'), 162),
     grados: [
-      emblema(require('../assets/aportados/emblemas/bronce-1.png'), 74),
-      emblema(require('../assets/aportados/emblemas/bronce-2.png'), 86),
-      emblema(require('../assets/aportados/emblemas/bronce-3.png'), 90),
+      emblema(require('../assets/aportados/emblemas/bronce-1.png'), 71),
+      emblema(require('../assets/aportados/emblemas/bronce-2.png'), 85),
+      emblema(require('../assets/aportados/emblemas/bronce-3.png'), 91),
     ],
   },
   plata: {
-    grande: emblema(require('../assets/aportados/emblemas/plata.png'), 162),
+    grande: emblema(require('../assets/aportados/emblemas/plata.png'), 168),
     grados: [
-      emblema(require('../assets/aportados/emblemas/plata-1.png'), 79),
-      emblema(require('../assets/aportados/emblemas/plata-2.png'), 86),
-      emblema(require('../assets/aportados/emblemas/plata-3.png'), 90),
+      emblema(require('../assets/aportados/emblemas/plata-1.png'), 78),
+      emblema(require('../assets/aportados/emblemas/plata-2.png'), 85),
+      emblema(require('../assets/aportados/emblemas/plata-3.png'), 98),
     ],
   },
   oro: {
-    grande: emblema(require('../assets/aportados/emblemas/oro.png'), 158),
+    grande: emblema(require('../assets/aportados/emblemas/oro.png'), 172),
     grados: [
-      emblema(require('../assets/aportados/emblemas/oro-1.png'), 78),
-      emblema(require('../assets/aportados/emblemas/oro-2.png'), 86),
-      emblema(require('../assets/aportados/emblemas/oro-3.png'), 92),
+      emblema(require('../assets/aportados/emblemas/oro-1.png'), 77),
+      emblema(require('../assets/aportados/emblemas/oro-2.png'), 84),
+      emblema(require('../assets/aportados/emblemas/oro-3.png'), 106),
     ],
   },
   acero: {
-    grande: emblema(require('../assets/aportados/emblemas/acero.png'), 147),
+    grande: emblema(require('../assets/aportados/emblemas/acero.png'), 159),
     grados: [
-      emblema(require('../assets/aportados/emblemas/acero-1.png'), 80),
-      emblema(require('../assets/aportados/emblemas/acero-2.png'), 86),
-      emblema(require('../assets/aportados/emblemas/acero-3.png'), 92),
+      emblema(require('../assets/aportados/emblemas/acero-1.png'), 79),
+      emblema(require('../assets/aportados/emblemas/acero-2.png'), 85),
+      emblema(require('../assets/aportados/emblemas/acero-3.png'), 107),
     ],
   },
   titanio: {
-    grande: emblema(require('../assets/aportados/emblemas/titanio.png'), 151),
+    grande: emblema(require('../assets/aportados/emblemas/titanio.png'), 164),
     grados: [
-      emblema(require('../assets/aportados/emblemas/titanio-1.png'), 81),
-      emblema(require('../assets/aportados/emblemas/titanio-2.png'), 84),
-      emblema(require('../assets/aportados/emblemas/titanio-3.png'), 92),
+      emblema(require('../assets/aportados/emblemas/titanio-1.png'), 79),
+      emblema(require('../assets/aportados/emblemas/titanio-2.png'), 90),
+      emblema(require('../assets/aportados/emblemas/titanio-3.png'), 101),
     ],
   },
   obsidiana: {
-    grande: emblema(require('../assets/aportados/emblemas/obsidiana.png'), 155),
+    grande: emblema(require('../assets/aportados/emblemas/obsidiana.png'), 173),
     grados: [
       emblema(require('../assets/aportados/emblemas/obsidiana-1.png'), 75),
-      emblema(require('../assets/aportados/emblemas/obsidiana-2.png'), 86),
-      emblema(require('../assets/aportados/emblemas/obsidiana-3.png'), 97),
+      emblema(require('../assets/aportados/emblemas/obsidiana-2.png'), 83),
+      emblema(require('../assets/aportados/emblemas/obsidiana-3.png'), 99),
     ],
   },
   diamante: {
-    grande: emblema(require('../assets/aportados/emblemas/diamante.png'), 149),
+    grande: emblema(require('../assets/aportados/emblemas/diamante.png'), 160),
     grados: [
       emblema(require('../assets/aportados/emblemas/diamante-1.png'), 73),
       emblema(require('../assets/aportados/emblemas/diamante-2.png'), 81),
-      emblema(require('../assets/aportados/emblemas/diamante-3.png'), 96),
+      emblema(require('../assets/aportados/emblemas/diamante-3.png'), 100),
     ],
   },
 } as const;
 
-export const EMBLEMA_FORJADO = emblema(require('../assets/aportados/emblemas/forjado.png'), 188);
+export const EMBLEMA_FORJADO = emblema(require('../assets/aportados/emblemas/forjado.png'), 212);
 
 const fondos = require('../assets/aportados/ejercicios/Dips.jpg') as ImageSourcePropType;
 
