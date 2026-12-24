@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { ResumenProgreso } from '../api/esquemas';
 import { enFila } from '../componentes/filaQueEnvuelve';
+import { useCifrasEnFilas } from '../componentes/letraGrande';
 import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { BotonIcono } from '../componentes/BotonIcono';
 import { ConConsulta } from '../componentes/ConConsulta';
@@ -33,7 +34,7 @@ export function Racha() {
   const consulta = useResumenProgreso();
   return (
     <Pantalla bordes={['top', 'left', 'right']} barra={<BarraDeVuelta activo="progreso" />} hueco="s4">
-      <Text style={estilos.kanji} accessibilityElementsHidden importantForAccessibility="no">炎</Text>
+      <Text style={estilos.kanji} allowFontScaling={false} accessibilityElementsHidden importantForAccessibility="no">炎</Text>
       <BotonIcono icono="atras" etiqueta="Volver" onPress={() => router.back()} />
       <ConConsulta consulta={consulta} cargando="Contando tus semanas…">
         {(resumen) => <Contenido resumen={resumen} />}
@@ -44,6 +45,7 @@ export function Racha() {
 
 function Contenido({ resumen }: { resumen: ResumenProgreso }) {
   const estilos = crearEstilos(useTheme());
+  const enFilas = useCifrasEnFilas();
   const columnas = resumen.ultimasSemanas.map((s) => s.dias);
   const objetivo = resumen.objetivoSemanal;
   const enMapa = columnas.flat().filter(Boolean).length;
@@ -74,11 +76,11 @@ function Contenido({ resumen }: { resumen: ResumenProgreso }) {
           ))}
         </View>
       </View>
-      <View style={estilos.estadisticas}>
+      <View testID="cifras" style={[estilos.estadisticas, enFilas && estilos.apiladas]}>
         {estadisticas.map((e) => (
-          <View key={e.texto} style={estilos.estadistica}>
+          <View key={e.texto} style={[estilos.estadistica, enFilas && estilos.enFila]}>
             <Texto estilo="cifraMedia">{e.valor}</Texto>
-            <Texto estilo="nota" tono="secundario">{e.texto}</Texto>
+            <Texto estilo="nota" tono="secundario" estiloExtra={enFilas ? estilos.rotulo : undefined}>{e.texto}</Texto>
           </View>
         ))}
       </View>
@@ -151,6 +153,9 @@ function crearEstilos(tema: Theme) {
     descanso: { backgroundColor: tema.color.surfaceVariant },
     estadisticas: { flexDirection: 'row', gap: tema.space.s25 },
     estadistica: { flex: 1, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface, gap: tema.space.s05 },
+    apiladas: { flexDirection: 'column' },
+    enFila: { flex: 0, flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
+    rotulo: { flex: 1 },
     mapa: { padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface, gap: tema.space.s25 },
     entre: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
     rejilla: { flexDirection: 'row', gap: tema.space.s15 },

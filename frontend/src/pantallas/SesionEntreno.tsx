@@ -697,7 +697,7 @@ export function PanelDescanso({ descanso, restanteMs }: { descanso: Descanso; re
       <AnilloDescanso fraccion={restanteMs / maximo} />
       <View accessible accessibilityRole="timer" accessibilityLabel={`Descanso: quedan ${Math.floor(total / 60)} min ${total % 60} s`} style={estilos.reloj}>
         <Texto estilo="mini" tono="secundario" lineas={1} encoger>Descanso</Texto>
-        <Texto estilo="cifraMedia">{formatoDescanso(restanteMs)}</Texto>
+        <Texto estilo="cifraMedia" lineas={1} encoger>{formatoDescanso(restanteMs)}</Texto>
       </View>
       <Boton variante="secundario" etiqueta="+30 s" onPress={descanso.sumar} />
       <Boton variante="texto" etiqueta="Saltar" onPress={descanso.saltar} />
@@ -801,8 +801,9 @@ function crearEstilos(tema: Theme) {
     barraActual: { backgroundColor: tema.color.primary },
     navegacion: { flexDirection: 'row', gap: tema.space.s2 },
     boton: { flex: 1 },
-    descanso: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2, marginTop: tema.space.s2, borderWidth: tema.border.fino, borderColor: tema.color.outline, paddingHorizontal: tema.space.s25, paddingVertical: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surface },
-    reloj: { flex: 1 },
+    descanso: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tema.space.s2, marginTop: tema.space.s2, borderWidth: tema.border.fino, borderColor: tema.color.outline, paddingHorizontal: tema.space.s25, paddingVertical: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surface },
+    // El reloj no se estrecha: si no caben los botones a su lado, bajan ellos.
+    reloj: { flexGrow: 1, flexShrink: 0 },
     // §5.5: borde completo de 2 px en `error`, nunca solo color (va con icono y la palabra «Aviso»).
     alerta: { gap: tema.space.s2, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.foco, borderColor: tema.color.error, backgroundColor: tema.color.surfaceHigh },
   });

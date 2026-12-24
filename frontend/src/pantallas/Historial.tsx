@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { mensajeDeError } from '../api/errores';
 import type { PaginaSesiones } from '../api/esquemas';
+import { useCifrasEnFilas } from '../componentes/letraGrande';
 import { Aviso } from '../componentes/Aviso';
 import { useNombres } from '../progreso/nombres';
 import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
@@ -98,6 +99,7 @@ function Tarjeta({ sesion, nombre, titulo, grupo }: { sesion: Sesion; nombre: (i
 function Actividad() {
   const estilos = crearEstilos(useTheme());
   const r = useResumenProgreso().data;
+  const enFilas = useCifrasEnFilas();
   if (!r || r.sesiones === 0) return null;
   const carga = formatoCarga(r.kgMovidos);
   const hecho = cumplimiento(r);
@@ -111,9 +113,9 @@ function Actividad() {
       <Texto estilo="etiquetaEstrecha" tono="secundario">Tu actividad</Texto>
       <View style={estilos.actividad}>
         <Texto estilo="etiquetaEstrecha">Desde que empezaste</Texto>
-        <View style={estilos.cifras}>
+        <View style={[estilos.cifras, enFilas && estilos.apiladas]}>
           {cifras.map((c) => (
-            <View key={c.texto} accessible accessibilityLabel={`${c.valor} ${c.texto}`} style={estilos.textos}>
+            <View key={c.texto} accessible accessibilityLabel={`${c.valor} ${c.texto}`} style={enFilas ? estilos.cifraEnFila : estilos.textos}>
               <Texto estilo="cifraPequena">{c.valor}</Texto>
               <Texto estilo="mini" tono="secundario">{c.texto}</Texto>
             </View>
@@ -211,6 +213,8 @@ function crearEstilos(tema: Theme) {
     grupo: { gap: tema.space.s2 },
     actividad: { gap: tema.space.s25, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surfaceHigh },
     cifras: { flexDirection: 'row', gap: tema.space.s3 },
+    apiladas: { flexDirection: 'column', gap: tema.space.s2 },
+    cifraEnFila: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: tema.space.s2 },
     ejercicio: { gap: tema.space.s05 },
   });
 }
