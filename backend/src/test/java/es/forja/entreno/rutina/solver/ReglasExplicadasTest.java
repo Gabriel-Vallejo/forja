@@ -252,4 +252,18 @@ class ReglasExplicadasTest {
 		assertThat(codigos(ReglasExplicadas.porQue(CONFIG, contexto(press, terminos(0, 0, 0, 0, 30), 3, 1, 3,
 				List.of(), Map.of())))).first().isEqualTo(ReglasExplicadas.PRIORITARIO);
 	}
+
+	@Test
+	void elBasicoQueSeQuedaConMasVariedadLoExplicaYElAccesorioNo() {
+		EjercicioRutina press = ejercicio("Press", Patron.EMPUJE_HORIZONTAL, true, false, Map.of("pecho", 2));
+
+		List<Razon> seQueda = ReglasExplicadas.porQue(CONFIG,
+				contexto(press, Map.of(Terminos.REPETIR_PLAN, 12L), 4, 1, 4, List.of(), Map.of()));
+		List<Razon> restado = ReglasExplicadas.porQue(CONFIG,
+				contexto(press, Map.of(Terminos.REPETIR_PLAN, -12L), 4, 1, 4, List.of(), Map.of()));
+
+		assertThat(codigos(seQueda)).first().isEqualTo(ReglasExplicadas.REPETIR_PLAN);
+		assertThat(seQueda.get(0).texto()).contains("plan anterior").contains("cargas");
+		assertThat(codigos(restado)).doesNotContain(ReglasExplicadas.REPETIR_PLAN);
+	}
 }

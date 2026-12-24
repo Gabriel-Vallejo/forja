@@ -38,6 +38,7 @@ public final class ReglasExplicadas {
 	public static final String FRECUENCIA = "frecuencia";
 	public static final String TOPE_PATRON = "tope_patron";
 	public static final String MATERIAL = "material";
+	public static final String REPETIR_PLAN = "repetir_plan";
 
 	/** A-D: nivel de evidencia de la fuente; H: heurística de entrenadores; P: propuesta propia. */
 	public enum Nivel {
@@ -123,9 +124,14 @@ public final class ReglasExplicadas {
 	private static final Regla REGLA_MATERIAL = new Regla(MATERIAL, "Encaja con tu material: %s.",
 			"Filtro previo de Forja (ADR 0002)", Nivel.P);
 
+	private static final Regla REGLA_REPETIR_PLAN = new Regla(REPETIR_PLAN,
+			"Se queda del plan anterior para que puedas comparar las cargas; lo que cambia son los accesorios.",
+			"Propuesta de Forja (ADR 0002)", Nivel.P);
+
 	/** Todas las reglas que puede citar la app. */
 	public static final List<Regla> REGLAS = List.of(REGLA_LIMITACION, REGLA_PRIORITARIO, REGLA_VOLUMEN,
-			REGLA_MOVILIDAD, REGLA_PALANCAS, REGLA_COMPUESTO, REGLA_ESTIRADA, REGLA_FRECUENCIA, REGLA_TOPE, REGLA_MATERIAL);
+			REGLA_MOVILIDAD, REGLA_PALANCAS, REGLA_COMPUESTO, REGLA_ESTIRADA, REGLA_FRECUENCIA, REGLA_TOPE, REGLA_MATERIAL,
+			REGLA_REPETIR_PLAN);
 
 	private static final FuenteEstirada PEDROSA = new FuenteEstirada(REGLA_ESTIRADA.fuente(), REGLA_ESTIRADA.nivel(),
 			"la ventaja de entrenar estirado aparece cuando la carga pesa con el músculo largo (evidencia indirecta)");
@@ -202,6 +208,11 @@ public final class ReglasExplicadas {
 		// Las palancas no pesan en el objetivo (solo desempatan): su razón lleva el peso mínimo.
 		ReglasPalancas.favorecen(e.idExterno(), c.proporciones()).forEach(f -> razones.add(new Pesada(1,
 				REGLA_PALANCAS.razon(f.tramo().codigo(), nombreProporcion(f.proporcion())))));
+		// Solo en positivo: a los accesorios el plan anterior les resta, y eso no es una razón para elegirlos.
+		long repetido = c.termino(Terminos.REPETIR_PLAN);
+		if (repetido > 0) {
+			razones.add(new Pesada(repetido, REGLA_REPETIR_PLAN.razon()));
+		}
 		long compuesto = c.termino(Terminos.COMPUESTO);
 		if (compuesto > 0) {
 			razones.add(new Pesada(compuesto, REGLA_COMPUESTO.razon(e.patron().nombre())));
