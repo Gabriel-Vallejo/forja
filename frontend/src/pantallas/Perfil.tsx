@@ -15,7 +15,7 @@ import { useRangos } from '../rango/consultas';
 import { formatoCarga, useResumenProgreso } from '../progreso/resumen';
 import { useResumenLimitaciones } from '../limitaciones/consultas';
 import { useResumenMovilidad } from '../movilidad/consultas';
-import { usePerfilDatos, useResumenMedidas } from '../perfil/consultas';
+import { useResumenMedidas } from '../perfil/consultas';
 import { useResumenPrivacidad } from '../privacidad/consultas';
 import { resumenDiasYMinutos, resumenMaterial, usePerfilEntreno } from '../plan/ajustes';
 import { nombreRangoMayusculas } from '../rango/rango';
@@ -32,9 +32,6 @@ const RUTA_DATOS = '/perfil-datos';
 const NOMBRE_TEMA: Record<string, string> = { oscuro: 'Oscuro', claro: 'Claro', sistema: 'Como el móvil' };
 
 const textoSinAjustes = (fallo: boolean) => (fallo ? 'No disponible' : '…');
-
-/** El objetivo ya no se pregunta; si lo guardaste en una versión anterior, se enseña. */
-const NOMBRE_OBJETIVO: Record<string, string> = { fuerza: 'Fuerza', hipertrofia: 'Hipertrofia', fuerza_hipertrofia: 'Fuerza e hipertrofia' };
 
 interface Opcion {
   etiqueta: string;
@@ -99,11 +96,8 @@ export function Perfil() {
   const privacidad = useResumenPrivacidad();
   const resumen = useResumenProgreso();
   const medidas = useResumenMedidas();
-  const guardado = usePerfilDatos().data?.objetivo;
-  const objetivo = guardado ? NOMBRE_OBJETIVO[guardado] : undefined;
   const descanso = formatoDescanso(ajustesApp.data?.descansoSegundos ? ajustesApp.data.descansoSegundos * 1000 : DESCANSO_MS);
   const entreno: readonly Opcion[] = [
-    ...(objetivo ? [{ etiqueta: 'Objetivo', valor: objetivo, ruta: RUTA_DATOS }] : []),
     {
       etiqueta: 'Días y minutos',
       valor: ajustes.data ? resumenDiasYMinutos(ajustes.data) : textoSinAjustes(ajustes.isError),
@@ -143,7 +137,6 @@ export function Perfil() {
             <Texto estilo="texto" peso="700" color={g ? tema.rango[g.tipo].texto : tema.color.onSurfaceVariant}>
               {g ? nombreRangoMayusculas(g.tipo, g.grado) : 'Sin rango todavía'}
             </Texto>
-            {objetivo ? <Texto estilo="mini" tono="secundario">{objetivo}</Texto> : null}
           </View>
         </View>
         <View style={estilos.estadisticas}>
