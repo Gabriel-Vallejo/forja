@@ -25,6 +25,24 @@ final class Textos {
 	static final String SIN_TIRON = "Con lo que has indicado no queda ningún ejercicio de espalda, así que el plan "
 			+ "no lleva tirones. El curl de bíceps va como mucho dos días y no la sustituye.";
 
+	static final String PREFIJO_DURACION = "Con descansos largos";
+	private static final int MARGEN_DE_DURACION_EN_MINUTOS = 5;
+
+	static boolean noCabe(int minutosReales, int minutos) {
+		return minutosReales > minutos + MARGEN_DE_DURACION_EN_MINUTOS;
+	}
+
+	static String duracionReal(int minimo, int maximo, int minutos) {
+		String rango = minimo == maximo ? minimo + " min" : "entre " + minimo + " y " + maximo + " min";
+		return PREFIJO_DURACION + " (3 min en los básicos pesados, 2 en otros compuestos) y series de aproximación, "
+				+ "tus sesiones duran " + rango + ", no " + minutos + ".";
+	}
+
+	/** Si la nota dice que se ha rebajado una regla del plan; las demás solo informan. */
+	static boolean esRelajacion(String nota) {
+		return !nota.equals(SIN_TIRON) && !nota.startsWith(PREFIJO_DURACION);
+	}
+
 	static String holguraVolumen(int dias, int minutos, int minimo, String musculo, double series) {
 		return "Con %d días y %d min no llegas a %d series de %s; te quedan %s.".formatted(dias, minutos, minimo,
 				musculo.toLowerCase(ES), numero(series));

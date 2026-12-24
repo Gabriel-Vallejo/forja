@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +17,7 @@ import es.forja.consentimiento.modelo.ConsentimientoRevocado;
 import es.forja.consentimiento.modelo.TipoConsentimiento;
 import es.forja.consentimiento.servicio.ServicioConsentimientos;
 import es.forja.restricciones.modelo.Restriccion;
+import es.forja.restricciones.modelo.RestriccionesCambiadas;
 import es.forja.restricciones.modelo.RestriccionCodificada;
 import es.forja.restricciones.repositorio.RestriccionRepositorio;
 import es.forja.restricciones.repositorio.RestriccionRepositorio.FilaCifrada;
@@ -37,9 +39,11 @@ public class ServicioRestricciones {
 	private final Cifrador cifrador;
 	private final JsonMapper json;
 	private final Clock reloj;
+	private final ApplicationEventPublisher eventos;
 
 	public ServicioRestricciones(RestriccionRepositorio restricciones, ServicioConsentimientos consentimientos,
-			Cifrador cifrador, JsonMapper json, Clock reloj) {
+			Cifrador cifrador, JsonMapper json, Clock reloj, ApplicationEventPublisher eventos) {
+		this.eventos = eventos;
 		this.restricciones = restricciones;
 		this.consentimientos = consentimientos;
 		this.cifrador = cifrador;
@@ -85,14 +89,17 @@ public class ServicioRestricciones {
 		if (restricciones.actualizar(usuarioId, uuid, cifrar(uuid, restriccion), reloj.instant()) == 0) {
 			throw noEncontrada();
 		}
+		eventos.publishEvent(new RestriccionesCambiadas(usuarioId));
 		return descifrar(restricciones.deUsuario(usuarioId, uuid).orElseThrow(ServicioRestricciones::noEncontrada));
 	}
 
 	@Transactional
 	public void borrar(UUID usuario, UUID uuid) {
-		if (restricciones.borrar(exigir(usuario), uuid) == 0) {
+		long usuarioId = exigir(usuario);
+		if (restricciones.borrar(usuarioId, uuid) == 0) {
 			throw noEncontrada();
 		}
+		eventos.publishEvent(new RestriccionesCambiadas(usuarioId));
 	}
 
 	/** Revocar el consentimiento de limitaciones borra todas las restricciones, en la misma transacción. */

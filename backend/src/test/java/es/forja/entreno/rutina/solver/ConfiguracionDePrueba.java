@@ -32,7 +32,7 @@ public final class ConfiguracionDePrueba {
 								new ConfiguracionRutina.Rango(6, 10, 20)),
 						Map.of("abdominales", 4), Map.of("deltoides_anterior", 14)),
 				new ConfiguracionRutina.Basicos(PATRONES_PRINCIPALES),
-				new ConfiguracionRutina.Tiempos(40, 90, 120),
+				new ConfiguracionRutina.Tiempos(40, 90, 120, 180, 120, 90, 180),
 				new ConfiguracionRutina.Sesion(2, 5, 3, 8, 2, 50, 6, 6, 25, 11, 2, 10, 4,
 						Map.of("peso_muerto", 2), List.of("Pushups"), 2, 2),
 				new ConfiguracionRutina.Solver(1.0, 0.2, 1, 42));
@@ -53,6 +53,6 @@ public final class ConfiguracionDePrueba {
 
 	private static Pesos pesos(int posicionEstirada) {
 		return new Pesos(15, posicionEstirada, 34, 2, 10, 3, 4, 100, 300, 500, 5, MOVILIDAD, REPETIR_PLAN, CAMBIO_PLAN,
-				CAMBIOS_LIBRES_ENFOCAR, PALANCAS_TOLERANCIA, 50, 3, 60, 4);
+				CAMBIOS_LIBRES_ENFOCAR, PALANCAS_TOLERANCIA, 50, 3, 60, 4, 60);
 	}
 }

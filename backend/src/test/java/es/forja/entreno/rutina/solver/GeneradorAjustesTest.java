@@ -36,7 +36,7 @@ import es.forja.restricciones.modelo.TipoRestriccion;
 @PruebaConMysql
 class GeneradorAjustesTest {
 
-	private static final String PRESS_INCLINADO = "Barbell_Incline_Bench_Press_-_Medium_Grip";
+	private static final String PRESS_INCLINADO = "Incline_Dumbbell_Press";
 	private static final long MILISEGUNDOS_MAXIMOS = 15_000;
 	private static final ConfiguracionRutina CONFIG = ConfiguracionDePrueba.estandar();
 	private static final GeneradorRutina GENERADOR = new GeneradorRutina(CONFIG);
@@ -156,7 +156,7 @@ class GeneradorAjustesTest {
 
 	@Test
 	void noRecomendarCambiaEseEjercicioPorOtroYPocoMas() {
-		// Su hueco (mismo patrón y día) queda libre: en el caso real lo ocupa el press inclinado con mancuernas.
+		// Su hueco (mismo patrón y día) queda libre y como mucho lo ocupa otro ejercicio.
 		String quitado = PRESS_INCLINADO;
 
 		PlanRutina sin = ajustar(Map.of(), Set.of(quitado), List.of());
@@ -203,7 +203,7 @@ class GeneradorAjustesTest {
 
 		assertThat(plan.estado()).isIn(PlanRutina.OPTIMO, PlanRutina.FACTIBLE);
 		assertThat(plan.dias()).hasSize(3).allSatisfy(d -> assertThat(d.ejercicios()).isNotEmpty());
-		assertThat(plan.notas()).isEmpty();
+		assertThat(plan.notas()).noneMatch(Textos::esRelajacion);
 	}
 
 	@Test

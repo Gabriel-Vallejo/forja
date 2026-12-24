@@ -62,6 +62,21 @@ public class PlanRepositorio {
 		return fichas;
 	}
 
+	public void guardarNotas(long planId, byte[] notas) {
+		jdbc.sql("UPDATE plan_version SET notas = :notas WHERE id = :plan").param("notas", notas)
+				.param("plan", planId).update();
+	}
+
+	public Optional<byte[]> notas(long planId) {
+		return jdbc.sql("SELECT notas FROM plan_version WHERE id = :plan").param("plan", planId)
+				.query((rs, n) -> Optional.ofNullable(rs.getBytes("notas"))).single();
+	}
+
+	public void borrarNotas(long usuarioId) {
+		jdbc.sql("UPDATE plan_version SET notas = NULL WHERE usuario_id = :usuario").param("usuario", usuarioId)
+				.update();
+	}
+
 	public long insertarVersion(UUID uuid, long usuarioId, Instant ahora, String estado, String trazaJson) {
 		KeyHolder claves = new GeneratedKeyHolder();
 		jdbc.sql("""

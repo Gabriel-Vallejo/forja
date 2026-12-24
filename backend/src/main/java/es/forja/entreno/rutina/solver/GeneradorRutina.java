@@ -76,18 +76,34 @@ public class GeneradorRutina {
 		Solucion fase1 = resultado.solucion().orElseThrow(() -> ErrorNegocio.noDisponible(
 				"No hemos podido armar tu plan a tiempo. Inténtalo de nuevo o cambia algún ajuste.", SIN_PLAN));
 		Solucion completa = complementar(entrada, filtro.candidatos(), minimos, patrones, modelo, fase1);
-		Solucion solucion = desempatar(entrada, filtro.candidatos(), minimos, patrones, modelo, completa);
+		Solucion repartida = repartir(entrada, filtro.candidatos(), minimos, patrones, modelo, completa);
+		Solucion solucion = desempatar(entrada, filtro.candidatos(), minimos, patrones, modelo, repartida);
 		Traza traza = new Traza(config, entrada, modelo, solucion, catalogo.nombresMusculo());
 		List<Holgura> holguras = new ArrayList<>(traza.holguras());
 		holguras.addAll(TrazaBasicos.holguras(config.basicos().patrones(), entrada, catalogo.ejercicios(), filtro,
 				traza.elegidos().stream().map(filtro.candidatos()::get).toList()));
 		String resumen = PlanRutina.OPTIMO.equals(solucion.estado()) ? Textos.RESUMEN_OPTIMO
 				: Textos.RESUMEN_FACTIBLE;
-		return new PlanRutina(solucion.estado(), resumen, solucion.objetivo(),
-				traza.dias(conMotivosDeMovilidad(filtro.anotaciones(), filtro.candidatos(), entrada)),
+		List<PlanRutina.DiaPlan> dias = traza
+				.dias(conMotivosDeMovilidad(filtro.anotaciones(), filtro.candidatos(), entrada));
+		avisarDeLaDuracion(dias, filtro.candidatos(), entrada, notas);
+		return new PlanRutina(solucion.estado(), resumen, solucion.objetivo(), dias,
 				traza.volumen(), holguras, traza.contribuciones(),
 				alternativas(entrada, filtro.candidatos(), minimos, traza, solucion, fase1.objetivo()), filtro.descartes(),
 				notas);
+	}
+
+	/** Con descansos largos, si alguna sesión se pasa del tiempo pedido, el plan lo dice. */
+	private void avisarDeLaDuracion(List<PlanRutina.DiaPlan> dias, List<EjercicioRutina> candidatos,
+			EntradaRutina entrada, List<String> notas) {
+		Map<String, EjercicioRutina> porId = new TreeMap<>();
+		candidatos.forEach(e -> porId.put(e.idExterno(), e));
+		var minutos = dias.stream().mapToInt(d -> d.ejercicios().stream()
+				.mapToInt(e -> DuracionRealista.segundos(porId.get(e.idExterno()), e.series(), config.tiempos())).sum()
+				/ 60).summaryStatistics();
+		if (Textos.noCabe(minutos.getMax(), entrada.minutos())) {
+			notas.add(Textos.duracionReal(minutos.getMin(), minutos.getMax(), entrada.minutos()));
+		}
 	}
 
 	/**
@@ -113,6 +129,23 @@ public class GeneradorRutina {
 		return candidatos.stream().noneMatch(e -> Patron.TRACCIONES.contains(e.patron())) && catalogo.ejercicios()
 				.stream().anyMatch(e -> Patron.TRACCIONES.contains(e.patron())
 						&& entrada.material().contains(e.candidato().implemento()));
+	}
+
+	/**
+	 * Separa torso y pierna en días distintos (RUT-01) sin perder mínimos, frecuencias, básicos ni series. Sin ajustes
+	 * de por medio: un plan que ya se está ajustando solo se mueve lo que el ajuste obliga.
+	 */
+	private Solucion repartir(EntradaRutina entrada, List<EjercicioRutina> candidatos, boolean minimos,
+			Map<String, Patron> patrones, ModeloRutina base, Solucion previa) {
+		int fuera = base.fueraDeReparto(previa.series());
+		if (fuera == 0 || !entrada.partida().series().isEmpty()) {
+			return previa;
+		}
+		ModeloRutina modelo = new ModeloRutina(config, entrada, candidatos, minimos, patrones);
+		modelo.repartir(previa);
+		return Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista()).solucion()
+				.filter(s -> modelo.fueraDeReparto(s.series()) < fuera).map(s -> s.conEstado(previa.estado()))
+				.orElse(previa);
 	}
 
 	/**
