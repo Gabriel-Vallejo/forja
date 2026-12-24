@@ -46,8 +46,12 @@ final class Textos {
 	static final String PREFIJO_ENFOQUE = "Enfoque en ";
 
 	static String enfoque(String musculo, double series, double sinEnfocar) {
-		return PREFIJO_ENFOQUE + minusculaInicial(musculo) + ": " + numero(series)
-				+ " series por semana (sin enfocar, " + numero(sinEnfocar) + ").";
+		String inicio = PREFIJO_ENFOQUE + minusculaInicial(musculo) + ": " + numero(series) + " series por semana";
+		if (series <= sinEnfocar) {
+			return inicio + ". Con tus días, tu tiempo y tu material no hemos encontrado cómo añadir más.";
+		}
+		// Sin cifra «sin enfocar»: la de la primera búsqueda no coincide a menudo con el plan real sin enfoque.
+		return inicio + ".";
 	}
 
 	static String holguraVolumen(int dias, int minutos, int minimo, String musculo, double series) {
