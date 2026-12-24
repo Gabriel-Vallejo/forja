@@ -123,7 +123,7 @@ export function Perfil() {
       <Cabecera derecha={<BotonIcono icono="ajustes" etiqueta="Ajustes" onPress={() => router.push('/ajustes-app')} />} />
       <View style={estilos.tarjeta}>
         <View style={estilos.fila}>
-          <Emblema tipo={g ? g.tipo : 'hierro'} grado={g ? g.grado : 1} tam={EMBLEMA} />
+          {g ? <Emblema tipo={g.tipo} grado={g.grado} tam={EMBLEMA} /> : null}
           <View style={estilos.textos}>
             <Texto estilo="pantalla" encabezado>Tu perfil</Texto>
             <Texto estilo="texto" peso="700" color={g ? tema.rango[g.tipo].texto : tema.color.onSurfaceVariant}>

@@ -16,7 +16,10 @@ import { e1rmEpley, kgConComa } from '../rango/e1rm';
 import { type Theme, useTheme } from '../theme';
 
 export const PESO = { min: 20, max: 200, paso: 0.5, separacion: 8 } as const;
-export const REPETICIONES = { min: 1, max: 30, paso: 1, separacion: 16 } as const;
+/** La estimación pierde precisión con muchas repeticiones (docs/investigacion/estandares-fuerza.md). */
+export const REPETICIONES = { min: 1, max: 12, paso: 1, separacion: 16 } as const;
+const REPETICIONES_DUDOSAS = 11;
+export const AVISO_MUCHAS_REPETICIONES = 'Con 11 o 12 repeticiones la estimación afina menos: una serie más pesada da mejor dato.';
 const CADA_MAYOR = 5;
 const MINI = { lado: 52, cuerpo: 70, izquierda: -9 };
 const GRANDE = { lado: 88, cuerpo: 112, izquierda: -12 };
@@ -75,6 +78,7 @@ export function Calculadora() {
           <Texto estilo="cifra">{reps}<Texto estilo="body" peso="700"> reps</Texto></Texto>
           <Regla etiqueta="Repeticiones" valor={reps} {...REPETICIONES} marca={marcaReps} textoValor={`${reps} repeticiones`} alCambiar={setReps} />
           <Texto estilo="data" tono="secundario">{`e1RM ≈ ${e1rmEpley(peso, reps)} kg · Epley`}</Texto>
+          {reps >= REPETICIONES_DUDOSAS ? <Texto estilo="nota" tono="secundario">{AVISO_MUCHAS_REPETICIONES}</Texto> : null}
           <Boton variante="texto" etiqueta="Cómo se calcula" onPress={() => router.push('/metodo')} />
           <View style={estilos.pie}>
             <Boton
