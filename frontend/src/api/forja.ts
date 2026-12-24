@@ -37,6 +37,11 @@ import {
   esquemaBiblioteca,
   esquemaVistaPreviaPlan,
   type VistaPreviaPlan,
+  esquemaPlanGuardado,
+  esquemaPlantillas,
+  type PlanAMano,
+  type PlanGuardado,
+  type Plantilla,
   esquemaSustitutos,
   type EjercicioBiblioteca,
   type Sustituto,
@@ -140,6 +145,9 @@ export interface ApiForja {
   generarPlan(ajustes?: AjustesEntreno): Promise<PlanGenerado>;
   /** El plan que saldría con estos ajustes; no guarda nada. */
   vistaPreviaPlan(ajustes: AjustesEntreno): Promise<VistaPreviaPlan>;
+  plantillas(ajustes: AjustesEntreno): Promise<Plantilla[]>;
+  /** Sustituye el plan por uno armado a mano; devuelve avisos de volumen, material y duración. */
+  guardarPlanManual(plan: PlanAMano): Promise<PlanGuardado>;
   /** Días, minutos y material del plan; sin guardar, los de por defecto con `porDefecto: true`. */
   perfilEntreno(): Promise<PerfilEntreno>;
   guardarPerfilEntreno(ajustes: AjustesEntreno): Promise<PerfilEntreno>;
@@ -332,6 +340,16 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
         cuerpo: { diasPorSemana, minutosPorSesion, material, exclusiones: [], prioritarios: [] },
         esquema: esquemaVistaPreviaPlan,
       }),
+    plantillas({ diasPorSemana, minutosPorSesion, material }) {
+      const consulta = new URLSearchParams([
+        ['dias', String(diasPorSemana)],
+        ['minutos', String(minutosPorSesion)],
+        ...material.map((m) => ['material', m]),
+      ]);
+      return cliente.pedir({ ruta: `/api/v1/planes/plantillas?${consulta}`, esquema: esquemaPlantillas });
+    },
+    guardarPlanManual: (plan) =>
+      cliente.pedir({ metodo: 'POST', ruta: '/api/v1/planes/manual', cuerpo: plan, esquema: esquemaPlanGuardado }),
     perfilEntreno: leerPerfilEntreno,
     guardarPerfilEntreno: (ajustes) =>
       cliente.pedir({ metodo: 'PUT', ruta: '/api/v1/perfil/entreno', cuerpo: ajustes, esquema: esquemaPerfilEntreno }),

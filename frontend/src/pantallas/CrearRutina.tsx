@@ -10,6 +10,7 @@ import { AvisoBloqueo } from '../componentes/AvisoBloqueo';
 import { Boton } from '../componentes/Boton';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
+import { FilaEnlace } from '../componentes/FilaEnlace';
 import { Pantalla } from '../componentes/Pantalla';
 import { Seleccion } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
@@ -125,6 +126,7 @@ function Formulario({ perfil, materiales }: { perfil: PerfilEntreno; materiales:
 export function CrearRutina() {
   const perfil = usePerfilEntreno();
   const materiales = useMateriales();
+  const router = useRouter();
   return (
     <Pantalla hueco="s4">
       <EncabezadoAtras titulo="Crear rutina" />
@@ -135,6 +137,9 @@ export function CrearRutina() {
           </ConConsulta>
         )}
       </ConConsulta>
+      <Texto estilo="seccion" encabezado>O hazlo a tu manera</Texto>
+      <FilaEnlace etiqueta="Plantillas" detalle="Repartos ya montados con tu material" alPulsar={() => router.push('/plantillas')} />
+      <FilaEnlace etiqueta="Desde cero" detalle="Tú eliges días, ejercicios y series" alPulsar={() => router.push('/plan-manual')} />
     </Pantalla>
   );
 }

@@ -134,7 +134,7 @@ export function MiPlan() {
           <>
             <Texto estilo="mini" tono="secundario">{`Generado el ${fechaCorta(plan.creadoEn)}`}</Texto>
             <Plan plan={plan} />
-            <AjustarPlan />
+            {plan.estado === 'manual' ? null : <AjustarPlan />}
             <RegenerarPlan etiqueta="Regenerar mi plan" />
           </>
         )}

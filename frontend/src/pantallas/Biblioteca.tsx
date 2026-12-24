@@ -12,7 +12,7 @@ import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
 import { FichaOpcion, opcionesFila } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
-import { NOMBRE_MATERIAL, NOMBRE_MUSCULO, nombreMaterial, nombreMusculo } from '../plan/nombresCatalogo';
+import { NOMBRE_MATERIAL, NOMBRE_MUSCULO, nombreMaterial, nombreMusculo, sinTildes } from '../plan/nombresCatalogo';
 import { useSesion } from '../sesion/sesion';
 import { type Theme, useTheme } from '../theme';
 
@@ -22,7 +22,6 @@ const POR_TANDA = 30;
 const UN_DIA_MS = 24 * 60 * 60 * 1000;
 const NO_ENCONTRADO = 404;
 
-const sinTildes = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 const lista = (codigos: readonly string[], nombre: (c: string) => string) => codigos.map(nombre).join(', ');
 
 function Sustitutos({ idExterno }: { idExterno: string }) {

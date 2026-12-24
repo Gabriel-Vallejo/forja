@@ -125,6 +125,47 @@ export const esquemaVistaPreviaPlan = z.object({
 });
 export type VistaPreviaPlan = z.infer<typeof esquemaVistaPreviaPlan>;
 
+/** Lo que admite `POST /planes/manual`. */
+export interface EjercicioManual {
+  idExterno: string;
+  series: number;
+  repeticionesMin: number;
+  repeticionesMax: number;
+  rirObjetivo: number;
+}
+export interface PlanAMano {
+  dias: { dia: number; ejercicios: EjercicioManual[] }[];
+}
+export const esquemaPlanGuardado = z.object({ uuid: z.string(), avisos: z.array(z.string()) });
+export type PlanGuardado = z.infer<typeof esquemaPlanGuardado>;
+
+/** Plantillas ya adaptadas a tu material y tus limitaciones. */
+export const esquemaPlantillas = z.array(
+  z.object({
+    codigo: z.string(),
+    nombre: z.string(),
+    descripcion: z.string(),
+    dias: z.array(
+      z.object({
+        dia: z.number().int(),
+        nombre: z.string(),
+        segundos: z.number().int(),
+        ejercicios: z.array(
+          z.object({
+            idExterno: z.string(),
+            nombre: z.string(),
+            series: z.number().int(),
+            repeticionesMin: z.number().int(),
+            repeticionesMax: z.number().int(),
+            rirObjetivo: z.number().int(),
+          }),
+        ),
+      }),
+    ),
+  }),
+);
+export type Plantilla = z.infer<typeof esquemaPlantillas>[number];
+
 // El backend manda `null` (o nada) en lo que no aplica; en la app es `undefined`.
 const opcional = <T extends z.ZodType>(esquema: T) =>
   esquema
