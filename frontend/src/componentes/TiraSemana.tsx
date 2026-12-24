@@ -22,7 +22,7 @@ export function TiraSemana({ dias }: { dias: readonly DiaDeLaTira[] }) {
           accessibilityLabel={`${d.abreviatura}: ${d.hoy && d.estado === 'hecho' ? 'hoy, entrenado' : DICHO[d.estado]}`}
           style={[estilos.dia, d.hoy && estilos.hoy]}
         >
-          <Texto estilo="mini" letraMaxima={MAXIMO_LETRA}>{d.abreviatura}</Texto>
+          <Texto estilo="mini" letraMaxima={MAXIMO_LETRA} lineas={1} encoger>{d.abreviatura}</Texto>
           <View style={estilos.marca}>
             {d.estado === 'hecho' ? (
               <Icono nombre="check" tam={ICONO_HECHO} color={tema.color.success} />

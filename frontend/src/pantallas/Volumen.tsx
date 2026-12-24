@@ -134,7 +134,7 @@ function crearEstilos(tema: Theme) {
     columna: { flex: 1, alignItems: 'center', gap: tema.space.s1 },
     pilar: { alignSelf: 'stretch', borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
     apagado: { opacity: tema.opacity.deshabilitado },
-    cabecera: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    cabecera: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' },
     carril: { height: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surfaceVariant },
     barra: { height: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.primary },
   });

@@ -229,7 +229,7 @@ function crearEstilos(tema: Theme) {
     lista: { gap: tema.space.s2 },
     tarjeta: { gap: tema.space.s1, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surfaceHigh },
     actual: { borderLeftWidth: tema.border.foco, borderLeftColor: tema.color.primary },
-    entre: { flexDirection: 'row', justifyContent: 'space-between' },
+    entre: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
     borrar: { gap: tema.space.s1, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.fino, borderColor: tema.color.primary, backgroundColor: tema.color.primaryContainer },
   });
 }

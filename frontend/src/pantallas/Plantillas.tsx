@@ -185,7 +185,7 @@ function crearEstilos(tema: Theme) {
     bloque: { ...estiloTarjeta(tema), gap: tema.space.s2, padding: tema.space.s35, marginTop: tema.space.s2 },
     ejercicio: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
     lista: { gap: tema.space.s2 },
-    titulo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: tema.space.s2 },
+    titulo: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: tema.space.s2 },
     sitios: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
     plantilla: { ...estiloTarjeta(tema), paddingHorizontal: tema.space.s3, paddingVertical: tema.space.s15 },
     figuras: { paddingBottom: tema.space.s2 },

@@ -178,7 +178,7 @@ function crearEstilos(tema: Theme) {
   const glow = tema.shadow.glowPrimary;
   return StyleSheet.create({
     rayos: { ...StyleSheet.absoluteFill, top: RAYOS_ARRIBA },
-    cabecera: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    cabecera: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' },
     pastilla: {
       paddingHorizontal: tema.space.s3,
       paddingVertical: tema.space.s15,
@@ -201,6 +201,6 @@ function crearEstilos(tema: Theme) {
       shadowRadius: glow.radius,
       shadowOffset: { width: 0, height: 0 },
     },
-    entre: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    entre: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' },
   });
 }

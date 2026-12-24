@@ -207,7 +207,7 @@ function crearEstilos(tema: Theme) {
     fichas: { gap: tema.space.s2, paddingHorizontal: tema.space.s4 },
     buscador: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2, minHeight: tema.hit.min, paddingHorizontal: tema.space.s35, borderRadius: tema.radius.sm, borderWidth: tema.border.control, borderColor: tema.color.outline, backgroundColor: tema.color.surfaceVariant },
     entrada: { flex: 1, ...texto(tema, 'texto'), color: tema.color.onBackground, minHeight: tema.hit.min },
-    cuenta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    cuenta: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' },
     filtrar: { minHeight: tema.hit.icono, justifyContent: 'center', paddingLeft: tema.space.s3 },
     tarjeta: { ...estiloTarjeta(tema), gap: tema.space.s2, padding: tema.space.s2 },
     abierta: { borderLeftWidth: tema.border.foco, borderLeftColor: tema.color.primary },

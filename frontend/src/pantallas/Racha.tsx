@@ -151,7 +151,7 @@ function crearEstilos(tema: Theme) {
     estadisticas: { flexDirection: 'row', gap: tema.space.s25 },
     estadistica: { flex: 1, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface, gap: tema.space.s05 },
     mapa: { padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface, gap: tema.space.s25 },
-    entre: { flexDirection: 'row', justifyContent: 'space-between' },
+    entre: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
     rejilla: { flexDirection: 'row', gap: tema.space.s15 },
     columnaDias: { width: ANCHO_DIAS, gap: tema.space.s1 },
     celdaDia: { flex: 1, justifyContent: 'center' },

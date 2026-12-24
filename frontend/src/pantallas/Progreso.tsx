@@ -104,7 +104,7 @@ function VolumenSemana() {
   return (
     <Tarjeta>
       <View style={estilos.entre}>
-        <Texto estilo="etiquetaEstrecha" tono="secundario" estiloExtra={estilos.flex}>{`Volumen · semana del ${fechaCorta(semana.lunes)}`}</Texto>
+        <Texto estilo="etiquetaEstrecha" tono="secundario" estiloExtra={estilos.rotuloVolumen}>{`Volumen · semana del ${fechaCorta(semana.lunes)}`}</Texto>
         <Pressable accessibilityRole="link" accessibilityLabel="Ver todo el volumen" onPress={() => router.push('/volumen')} style={estilos.enlace}>
           <Texto estilo="nota" tono="secundario">Ver todo ›</Texto>
         </Pressable>
@@ -297,6 +297,8 @@ function crearEstilos(tema: Theme) {
     ejercicio: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, paddingVertical: tema.space.s25 },
     separado: { borderTopWidth: tema.border.fino, borderTopColor: tema.color.surfaceVariant },
     zonas: { gap: tema.space.s15 },
+    // Ocupa su línea entera antes que partir «VOLUMEN»; «Ver todo» baja.
+    rotuloVolumen: { flexGrow: 1, flexShrink: 1 },
     grafica: { gap: tema.space.s2 },
     columna: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     barra: { height: tema.space.s2, borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
