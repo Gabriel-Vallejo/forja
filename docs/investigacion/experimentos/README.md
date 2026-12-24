@@ -15,11 +15,12 @@ Comprobaciones hechas el 2026-12-22 sobre el código de `main` (f19e892). Todo e
 | `banderas-frases-nuevas.json` | 50 frases con señal de alarma y 25 sin ella, escritas sin leer el léxico | `POST` a las reglas de `vision-service` |
 | `suplementos-nombres-nuevos.json` | Nombres comerciales y sinónimos que puede traer una etiqueta | Emparejador de `vision-service` |
 | `generador-diciembre.csv` | 17 variantes del solver sobre la matriz de 30 configuraciones, código `d646bab` | `codigo/ExperimentoGenerador.java.txt` y `codigo/parametros-generador-diciembre.diff`, con `catalogo-generador.tsv` |
+| `planes-diciembre.csv` | 228 planes por grupo en `d646bab`, `33e5702` y `61fd943`, recalculados fuera del solver | `codigo/VolcadoPlanes.java.txt` y `python3 verificar_planes.py catalogo-generador.tsv <volcados>` |
 | `sensibilidad_rango.py` | Cuánto cambia el rango por el error del 1RM estimado | `python3 sensibilidad_rango.py` |
 
 **Para los de Java:** copia el `.java.txt` como `.java` en `backend/src/test/java/` dentro del paquete que declara, aplica `codigo/parametros-de-experimento.diff` y lanza `./mvnw test -Dtest=<clase>`. Leen `/tmp/catalogo.tsv`: copia ahí `catalogo.tsv`, exportado de `database/catalogo/curado.yaml` (el orden de las columnas está en `leer()`). Van como `.txt` para que el CI no los ejecute: tardan varios minutos.
 
-`ExperimentoGenerador` es un programa con `main`, no un test: cópialo como `ExpMain.java` en el paquete que declara, compila con `./mvnw test-compile` y lánzalo con el classpath de test. Cada variante se elige con las propiedades `exp.*` que lee el `.diff`.
+`ExperimentoGenerador` es un programa con `main`, no un test: cópialo como `ExpMain.java` en el paquete que declara, compila con `./mvnw test-compile` y lánzalo con el classpath de test. Cada variante se elige con las propiedades `exp.*` que lee el `.diff`. `VolcadoPlanes` va igual, como `DumpMain.java`, sin `.diff` y con el archivo de salida como argumento. En `d646bab`, `EjercicioCandidato` tenía un parámetro menos (los músculos primarios): quítalo para compilar.
 
 **Límite:** el solver tiene tiempo máximo. Casi todos los planes salen `FEASIBLE`, no `OPTIMAL`, así que no son los mejores posibles. El límite y la semilla son deterministas: repetir con el mismo catálogo dio las mismas medias. Un cambio pequeño en el catálogo puede mover filas sueltas; mira las medias.
 

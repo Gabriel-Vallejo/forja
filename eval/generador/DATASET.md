@@ -134,17 +134,37 @@ La matriz gana dos columnas: `dias_seguidos_familia_pesada` y `familias_pesadas_
 | Planes óptimos | 5 | 4 | 2 | 2 |
 
 Sumando los dos ficheros, los planes con flexiones pasan de 24 días a ninguno. Los días seguidos que quedan son de otras familias (sentadilla sobre todo), que solo se limitan por ejercicio.
+
+## Bisagra con carga en conjunto y curl sin espalda (2026-12-24)
+
+Con la rodilla evitada salía bisagra todos los días, alternando peso muerto y rumano. Ahora las bisagras con carga axial de cualquier familia van como mucho dos días, no seguidos y una por sesión. Cuando las limitaciones no dejan ningún tirón, el curl de bíceps va como mucho dos días y el plan lo dice. Los dos topes son heurísticas propias. La matriz suma los casos `gimnasio;RODILLA;EVITAR` y `gimnasio;HOMBRO;EVITAR` (24 planes con limitación).
+
+Medido sobre 228 planes (herramienta de investigación, `61fd943` frente a este cambio), en los 141 de gimnasio:
+
+| | Antes | Después |
+|---|---|---|
+| Planes con bisagra cargada 3 días o más | 8 | 0 |
+| Planes con dos bisagras cargadas en una sesión | 7 | 0 |
+| Planes sin tirón con curl 3 días o más | 2 | 0 |
+| Series que faltan para los mínimos | 269 | 267 |
+| Familias repetidas en un día | 1 | 0 |
+| Planes óptimos | 5 | 5 |
+| Planes con flexiones | 1 | 2 |
+
+En la matriz de 30 (sin limitaciones) empeora un poco: series que faltan de 172 a 175, frecuencias incumplidas de 30 a 31 y familias repetidas de 1 a 2; los óptimos suben de 4 a 5.
 ## Paso 5: torso y pierna en días distintos (2026-12-24)
 
-Con cuatro días o más, los días impares son de torso y los pares de pierna (con cinco, el último queda libre). Es una fase aparte, después de la de complementarios: resta 60 puntos (heurística propia, no hay evidencia de que un reparto sea superior a otro) por cada ejercicio fuera de su día y tiene prohibido perder mínimos, frecuencias, básicos o series, o repetir familia. Con dos o tres días las sesiones siguen siendo de cuerpo completo.
+Con cuatro días o más, los días impares son de torso y los pares de pierna (con un número impar, el último queda libre). Es una fase aparte, después de la de complementarios: resta 60 puntos (heurística propia, no hay evidencia de que un reparto sea superior a otro) por cada ejercicio fuera de su día y tiene prohibido perder mínimos, frecuencias, básicos o series, subir el volumen de un músculo con meta o repetir familia. Al ajustar un plan ya repartido el reparto sigue contando, salvo para lo que se pide enfocar. Con dos o tres días las sesiones siguen siendo de cuerpo completo.
 
-| Suma de las 30 | Paso 4 | Paso 5 |
+| Suma de las 30 | Antes | Con reparto |
 |---|---|---|
-| Ejercicios de torso o pierna fuera de su día (4 días o más) | 209 de 401 | 131 de 384 |
-| Músculos bajo mínimo (series que faltan) | 55 (174) | 53 (170) |
-| Frecuencias incumplidas | 31 | 31 |
+| Ejercicios de torso o pierna fuera de su día (4 días o más) | 206 de 390 | 146 de 385 |
+| Músculos bajo mínimo (series que faltan) | 52 (175) | 52 (175) |
+| Frecuencias incumplidas | 31 | 30 |
 | Básicos que faltan | 17 | 17 |
-| Series / de core | 2233 / 54 | 2254 / 82 |
-| Familias repetidas en un día | 0 | 0 |
+| Series / de core | 2237 / 71 | 2246 / 104 |
+| Familias repetidas en un día | 2 | 1 |
+| Días seguidos con la misma familia pesada | 10 | 7 |
+| Planes óptimos | 5 | 5 |
 
-Ninguna configuración empeora en mínimos, frecuencias ni básicos. Tres planes de casa alargan su sesión más larga, dentro del tiempo pedido. El reparto no es completo: donde separar costaría un mínimo, el ejercicio se queda donde estaba.
+El reparto no es completo: donde separar costaría un mínimo, el ejercicio se queda donde estaba.

@@ -34,7 +34,7 @@ public final class ConfiguracionDePrueba {
 				new ConfiguracionRutina.Basicos(PATRONES_PRINCIPALES),
 				new ConfiguracionRutina.Tiempos(40, 90, 120),
 				new ConfiguracionRutina.Sesion(2, 5, 3, 8, 2, 50, 6, 6, 25, 11, 2, 10, 4,
-						Map.of("peso_muerto", 2), List.of("Pushups")),
+						Map.of("peso_muerto", 2), List.of("Pushups"), 2, 2),
 				new ConfiguracionRutina.Solver(1.0, 0.2, 1, 42));
 	}
 

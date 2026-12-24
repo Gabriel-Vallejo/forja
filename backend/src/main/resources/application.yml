@@ -102,6 +102,8 @@ forja:
       frecuencia-maxima: 4                # días por semana con trabajo directo de un músculo (nivel H)
       dias-maximos-por-familia:    # la familia entera, con cualquier variante: ni días seguidos ni dos por sesión (heurística)
         "[peso_muerto]": 2
+      dias-maximos-bisagra-pesada: 2    # peso muerto y rumano juntos (heurística)
+      dias-maximos-curl-sin-tiron: 2    # si las limitaciones no dejan ningún tirón, el curl no hace de espalda (heurística)
       sin-carga-progresiva: [Pushups]   # empujes que no admiten subir carga (heurística)
     solver:
       tiempo-determinista: 1.0              # segundos «deterministas» de CP-SAT, no de reloj (ADR 0002, enmienda)

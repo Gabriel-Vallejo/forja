@@ -43,6 +43,9 @@ public class GeneradorRutina {
 		EntradaRutina entrada = solicitada;
 		FiltroPrevio.Resultado filtro = FiltroPrevio.aplicar(catalogo.ejercicios(), entrada);
 		List<String> notas = new ArrayList<>();
+		if (sinTironPorRestriccion(catalogo, entrada, filtro.candidatos())) {
+			notas.add(Textos.SIN_TIRON);
+		}
 		boolean minimos = true;
 		Map<String, Patron> patrones = new TreeMap<>();
 		catalogo.ejercicios().forEach(e -> patrones.put(e.idExterno(), e.patron()));
@@ -103,6 +106,14 @@ public class GeneradorRutina {
 		return Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista()).solucion()
 				.filter(s -> modelo.complementarios(s.series()) > base.complementarios(fase1.series()))
 				.map(s -> s.conEstado(fase1.estado())).orElse(fase1);
+	}
+
+	/** Había tracciones con tu material y las restricciones no dejan ninguna. */
+	private static boolean sinTironPorRestriccion(CatalogoRutina catalogo, EntradaRutina entrada,
+			List<EjercicioRutina> candidatos) {
+		return candidatos.stream().noneMatch(e -> Patron.TRACCIONES.contains(e.patron())) && catalogo.ejercicios()
+				.stream().anyMatch(e -> Patron.TRACCIONES.contains(e.patron())
+						&& entrada.material().contains(e.candidato().implemento()));
 	}
 
 	/**

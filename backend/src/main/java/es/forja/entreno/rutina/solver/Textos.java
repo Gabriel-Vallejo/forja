@@ -22,6 +22,9 @@ final class Textos {
 	}
 
 	/** «con 3 días y 45 min no llegas a 10 series de espalda; te quedan 8» (ADR 0002 §3). */
+	static final String SIN_TIRON = "Con lo que has indicado no queda ningún ejercicio de espalda, así que el plan "
+			+ "no lleva tirones. El curl de bíceps va como mucho dos días y no la sustituye.";
+
 	static String holguraVolumen(int dias, int minutos, int minimo, String musculo, double series) {
 		return "Con %d días y %d min no llegas a %d series de %s; te quedan %s.".formatted(dias, minutos, minimo,
 				musculo.toLowerCase(ES), numero(series));

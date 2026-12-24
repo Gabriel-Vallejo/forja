@@ -85,7 +85,8 @@ class MatrizGeneradorTest {
 			"gimnasio;COLUMNA_LUMBAR;SIN_CARGA_AXIAL", "gimnasio;EMPUJE_HORIZONTAL;LIMITAR_RANGO",
 			"gimnasio;HOMBRO;LIMITAR_RANGO", "gimnasio;HOMBRO;SIN_POR_ENCIMA_CABEZA",
 			"gimnasio;MUNECA;LIMITAR_RANGO", "gimnasio;RODILLA;LIMITAR_RANGO", "gimnasio;TOBILLO;LIMITAR_CARGA",
-			"gimnasio;TOBILLO;LIMITAR_RANGO", "gimnasio;TOBILLO;SIN_CARGA_AXIAL");
+			"gimnasio;TOBILLO;LIMITAR_RANGO", "gimnasio;TOBILLO;SIN_CARGA_AXIAL", "gimnasio;RODILLA;EVITAR",
+			"gimnasio;HOMBRO;EVITAR");
 
 	@Autowired
 	private ServicioRutina servicio;
@@ -164,6 +165,12 @@ class MatrizGeneradorTest {
 					comprobar.assertThat(plan.dias()).as(caso).hasSize(dias)
 							.allSatisfy(d -> org.assertj.core.api.Assertions.assertThat(d.ejercicios()).isNotEmpty());
 					comprobar.assertThat(muertos.stream().mapToLong(Long::longValue).sum()).as(caso)
+							.isLessThanOrEqualTo(2);
+					List<Long> bisagras = plan.dias().stream().map(d -> d.ejercicios().stream()
+							.map(e -> porId.get(e.idExterno()))
+							.filter(e -> e.patron() == Patron.BISAGRA && e.basicoPesado()).count()).toList();
+					comprobar.assertThat(bisagras).as(caso + ", bisagra con carga").allMatch(n -> n <= 1);
+					comprobar.assertThat(bisagras.stream().filter(n -> n > 0).count()).as(caso + ", bisagra con carga")
 							.isLessThanOrEqualTo(2);
 					for (int d = 0; d + 1 < muertos.size(); d++) {
 						comprobar.assertThat(muertos.get(d) + muertos.get(d + 1)).as(caso).isLessThanOrEqualTo(1);
