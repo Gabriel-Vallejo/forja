@@ -9,12 +9,18 @@ import { type Theme, useTheme } from '../theme';
 // En la sesión, «Guardar serie» va fijo abajo, al alcance del pulgar. La fila que se edita publica aquí su botón;
 // sin proveedor (entreno libre, con varias filas a la vez) el botón se queda dentro de la fila.
 
-/** Por debajo de este alto (ya descontada la letra grande) no cabe fijar más que «Completar serie». */
-const ALTO_MINIMO_CON_NAVEGACION = 700;
+/** Lo que ocupa la sesión sin las filas de series (cabecera, nombre en dos líneas, controles, RIR y pie completo). */
+const ALTO_SIN_FILAS = 690;
+/** Una fila de la tabla con su separación. */
+const ALTO_FILA = 52;
 
-export function usePantallaBaja(): boolean {
+/**
+ * Si con la tabla entera no caben los controles (ya descontada la letra grande): entonces van bajo la fila activa, el
+ * resto de series después, y abajo solo se fija «Completar serie».
+ */
+export function useNoCabeLaTabla(series: number): boolean {
   const { height, fontScale } = useWindowDimensions();
-  return height / Math.max(1, fontScale) < ALTO_MINIMO_CON_NAVEGACION;
+  return height / Math.max(1, fontScale) < ALTO_SIN_FILAS + series * ALTO_FILA;
 }
 
 export interface BotonSerie {

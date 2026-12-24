@@ -40,7 +40,7 @@ const pantalla = (height: number, fontScale = 1) => Dimensions.set({ window: { .
 
 beforeEach(() => {
   jest.clearAllMocks();
-  pantalla(850);
+  pantalla(914);
 });
 afterAll(() => Dimensions.set({ window: ventana }));
 

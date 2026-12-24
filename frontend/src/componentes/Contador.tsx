@@ -16,14 +16,18 @@ export const aTexto = (n: number) => String(Math.round(n * 100) / 100).replace('
  */
 export function estiloDeCifra(caracteres: number, anchoVentana: number) {
   if (anchoVentana >= VENTANA_ESTRECHA) return caracteres <= 4 ? 'cifraMedia' : 'cifraPequena';
-  return caracteres <= 4 ? 'cifraPequena' : 'dataMedio';
+  return caracteres <= 5 ? 'cifraPequena' : 'dataMedio';
 }
 
 export const VENTANA_ESTRECHA = 360;
 /** Hueco de la cifra entre −/+: con menos, «102,5» no cabe y el otro campo baja de línea. */
 const ANCHO_CIFRA = 72;
-/** En 320 dp: con este, los dos campos siguen lado a lado (2 × (44 + 54 + 44) + 4 = 288). */
-const ANCHO_CIFRA_ESTRECHA = 54;
+/**
+ * En 320 dp el peso («122,5») necesita más hueco que las repeticiones («100»): así salen con la misma letra y los dos
+ * campos siguen lado a lado ((44 + 66 + 44) + (44 + 40 + 44) + 4 = 286 de 288).
+ */
+const ANCHO_PESO_ESTRECHO = 66;
+const ANCHO_REPS_ESTRECHO = 40;
 /** La cifra ya es muy grande: con la letra del sistema al máximo no crece hasta salirse. */
 const MAXIMO_LETRA_CIFRA = 1.1;
 
@@ -55,7 +59,10 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
   const actual = aNumero(valor);
   const { width: anchoVentana } = useWindowDimensions();
   const rotulo = unidad ?? 'reps';
-  const anchoCifra = anchoVentana < VENTANA_ESTRECHA ? ANCHO_CIFRA_ESTRECHA : ANCHO_CIFRA;
+  const estrecha = anchoVentana < VENTANA_ESTRECHA;
+  const anchoCifra = !estrecha ? ANCHO_CIFRA : decimales ? ANCHO_PESO_ESTRECHO : ANCHO_REPS_ESTRECHO;
+  // En estrecho la cifra va justa en su hueco: no crece con la letra del sistema.
+  const letraMaxima = estrecha ? 1 : MAXIMO_LETRA_CIFRA;
   const entrada = useRef<ComponentRef<typeof TextInput>>(null);
   const [editando, setEditando] = useState(false);
   // Esconder el teclado con «atrás» no quita el foco en Android, y el campo seguiría quedándose el arrastre.
@@ -95,7 +102,7 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
       onChangeText={alCambiar}
       keyboardType={decimales ? 'decimal-pad' : 'number-pad'}
       selectTextOnFocus
-      maxFontSizeMultiplier={grande ? MAXIMO_LETRA_CIFRA : undefined}
+      maxFontSizeMultiplier={grande ? letraMaxima : undefined}
       placeholder={sugerencia}
       placeholderTextColor={tema.color.onSurfaceVariant}
       selectionColor={tema.color.primary}
@@ -121,9 +128,10 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
           */}
           <View style={estilos.cifra}>
             {editando ? (
+              // Al escribir, el rótulo va encima: Android solo sube el campo sobre el teclado y lo de debajo se cortaba.
               <>
-                {campo}
                 {rotuloDeUnidad}
+                {campo}
               </>
             ) : (
               // Toda la zona central abre el campo, también «kg» o «reps».
@@ -139,7 +147,7 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
                   testID={`cifra-${etiqueta.toLowerCase()}`}
                   estilo={estiloDeCifra((valor || sugerencia || '').length, anchoVentana)}
                   tono={valor ? 'principal' : 'secundario'}
-                  letraMaxima={MAXIMO_LETRA_CIFRA}
+                  letraMaxima={letraMaxima}
                   centrado
                 >
                   {valor || sugerencia || ''}

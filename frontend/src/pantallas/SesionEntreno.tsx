@@ -24,7 +24,7 @@ import { type Theme, useTheme } from '../theme';
 import { ConOutbox } from './ConOutbox';
 import { ConPlanParaEntrenar } from './ConPlanParaEntrenar';
 import { DOLOR_ALTO, FilaSerie, type ValoresIniciales, type ValoresSerie } from './FilaSerie';
-import { BotonGuardarSerie, type BotonSerie, PieDeSerie, usePantallaBaja } from './PieDeSerie';
+import { BotonGuardarSerie, type BotonSerie, PieDeSerie, useNoCabeLaTabla } from './PieDeSerie';
 import { CabeceraDeSeries, Casilla, Celdas } from './TablaSeries';
 
 const CLAVE_DESCANSO = ['sesion', 'descanso'] as const;
@@ -337,11 +337,11 @@ function BotonesDeNavegacion({ posicion, total, irA }: Navegacion) {
   );
 }
 
-/** «Anterior» y «Siguiente»: fijos al pie si la pantalla es alta (la sesión los publica); si no, en el contenido. */
-function NavegacionDeEjercicio(props: Navegacion) {
+/** «Anterior» y «Siguiente»: fijos al pie si caben con la tabla (la sesión los publica); si no, en el contenido. */
+function NavegacionDeEjercicio({ series, ...props }: Navegacion & { series: number }) {
   const { posicion, total, irA } = props;
   const publicar = useContext(PieDeNavegacion);
-  const baja = usePantallaBaja();
+  const baja = useNoCabeLaTabla(series);
   const ultimo = useRef(irA);
   useEffect(() => {
     ultimo.current = irA;
@@ -606,7 +606,7 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
             recien={recien}
             alDeshacer={deshacer}
           />
-          <NavegacionDeEjercicio posicion={posicion} total={ejercicios.length} irA={irA} />
+          <NavegacionDeEjercicio series={Math.max(actual.series, deEjercicio(actual.idExterno).length)} posicion={posicion} total={ejercicios.length} irA={irA} />
         </>
       ) : null}
       <View style={estilos.final}>

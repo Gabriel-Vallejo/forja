@@ -10,7 +10,7 @@ import { Texto } from '../componentes/Texto';
 import { pesoCorporal } from '../plan/plan';
 import { aUnidad, deUnidad, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
-import { BotonGuardarSerie, usePantallaBaja, usePieDeSerie } from './PieDeSerie';
+import { BotonGuardarSerie, useNoCabeLaTabla, usePieDeSerie } from './PieDeSerie';
 import { FilaActiva } from './TablaSeries';
 
 /** Paso del peso si el plan no trae `incrementoKg` (peso corporal): el disco más pequeño habitual. */
@@ -108,8 +108,8 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
   const textoBoton = guardando ? 'Guardando…' : etiquetaGuardar;
   const boton = { etiqueta: textoBoton, accesible: `${textoBoton}, ${contexto}`, guardando, error, guardar: () => void guardar() };
   const enLaFila = usePieDeSerie(boton);
-  // En pantallas bajas los controles van justo bajo su fila, y el resto de series después: así se ven sin desplazarse.
-  const baja = usePantallaBaja();
+  // Si no caben, los controles van justo bajo su fila y el resto de series después: así se ven sin desplazarse.
+  const baja = useNoCabeLaTabla(tabla.antes.length + tabla.despues.length + 1);
   const estrecha = useWindowDimensions().width < VENTANA_ESTRECHA;
   const resto = [...tabla.antes, ...tabla.despues];
 
