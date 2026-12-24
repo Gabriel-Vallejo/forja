@@ -110,6 +110,21 @@ export const esquemaPlanGenerado = z.object({
 }) satisfies z.ZodType<Lectura<Esquemas['PlanGenerado']>>;
 export type PlanGenerado = z.infer<typeof esquemaPlanGenerado>;
 
+/** El plan que saldría con unos ajustes, sin guardarlo (`PlanRutina`): solo lo que se enseña antes de aplicar. */
+export const esquemaVistaPreviaPlan = z.object({
+  dias: z.array(
+    z.object({
+      dia: z.number().int(),
+      segundos: z.number().int(),
+      ejercicios: z.array(z.object({ idExterno: z.string(), nombre: z.string(), series: z.number().int() })),
+    }),
+  ),
+  notas: z.array(z.string()),
+  holguras: z.array(z.object({ mensaje: z.string() })),
+  descartes: z.array(z.object({ idExterno: z.string(), nombre: z.string(), tipo: z.string(), motivo: z.string() })),
+});
+export type VistaPreviaPlan = z.infer<typeof esquemaVistaPreviaPlan>;
+
 // El backend manda `null` (o nada) en lo que no aplica; en la app es `undefined`.
 const opcional = <T extends z.ZodType>(esquema: T) =>
   esquema

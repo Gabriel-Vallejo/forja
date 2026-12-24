@@ -127,6 +127,7 @@ export function MiPlan() {
         <Texto estilo="etiqueta" tono="secundario">Tu plan actual</Texto>
         <Texto estilo="title" encabezado>Mi plan</Texto>
       </View>
+      <Boton variante="secundario" etiqueta="Crear rutina" onPress={() => router.push('/crear-rutina')} />
       <Boton variante="secundario" etiqueta="Biblioteca de ejercicios" onPress={() => router.push('/biblioteca')} />
       <ConPlan>
         {(plan) => (

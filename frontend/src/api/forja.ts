@@ -35,6 +35,8 @@ import {
   type Proporcion,
   esquemaMarcas,
   esquemaBiblioteca,
+  esquemaVistaPreviaPlan,
+  type VistaPreviaPlan,
   esquemaSustitutos,
   type EjercicioBiblioteca,
   type Sustituto,
@@ -136,6 +138,8 @@ export interface ApiForja {
   sesiones(pagina: number): Promise<PaginaSesiones>;
   /** Sin ajustes, usa los guardados del perfil (o los de por defecto del backend). */
   generarPlan(ajustes?: AjustesEntreno): Promise<PlanGenerado>;
+  /** El plan que saldría con estos ajustes; no guarda nada. */
+  vistaPreviaPlan(ajustes: AjustesEntreno): Promise<VistaPreviaPlan>;
   /** Días, minutos y material del plan; sin guardar, los de por defecto con `porDefecto: true`. */
   perfilEntreno(): Promise<PerfilEntreno>;
   guardarPerfilEntreno(ajustes: AjustesEntreno): Promise<PerfilEntreno>;
@@ -321,6 +325,13 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
         esquema: esquemaPlanGenerado,
       });
     },
+    vistaPreviaPlan: ({ diasPorSemana, minutosPorSesion, material }) =>
+      cliente.pedir({
+        metodo: 'POST',
+        ruta: '/api/v1/planes/vista-previa',
+        cuerpo: { diasPorSemana, minutosPorSesion, material, exclusiones: [], prioritarios: [] },
+        esquema: esquemaVistaPreviaPlan,
+      }),
     perfilEntreno: leerPerfilEntreno,
     guardarPerfilEntreno: (ajustes) =>
       cliente.pedir({ metodo: 'PUT', ruta: '/api/v1/perfil/entreno', cuerpo: ajustes, esquema: esquemaPerfilEntreno }),

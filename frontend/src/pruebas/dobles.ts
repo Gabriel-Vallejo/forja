@@ -79,6 +79,7 @@ export function apiFalsa(cambios: Partial<ApiForja> = {}): jest.Mocked<ApiForja>
     planActual: jest.fn().mockResolvedValue(null),
     porQue: jest.fn().mockResolvedValue([]),
     generarPlan: jest.fn().mockResolvedValue(undefined),
+    vistaPreviaPlan: jest.fn().mockResolvedValue({ dias: [], notas: [], holguras: [], descartes: [] }),
     perfilEntreno: jest.fn().mockResolvedValue(perfilDePrueba()),
     guardarPerfilEntreno: jest.fn().mockImplementation(async (a) => ({ ...a, porDefecto: false })),
     materiales: jest.fn().mockResolvedValue(materialesDePrueba()),

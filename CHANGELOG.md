@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- «Crear rutina» enseña cómo quedaría tu plan antes de aplicarlo.
 - Biblioteca de ejercicios en Entreno: búsqueda, filtros por músculo y material, ficha y sustitutos.
 - En Progreso, «Historial» enseña tus sesiones enviadas con sus series.
 - En Progreso, «Marcas» enseña la mejor serie de cada ejercicio y su 1RM estimado.
