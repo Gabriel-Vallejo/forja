@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Sin publicar]
+- Las pantallas principales, los rangos, Perfil y la racha siguen ahora las referencias de diseño. La pestaña central se llama «Forja».
+- «Mi plan» dice en qué semana y versión del plan vas; los días que vienen llevan fecha si tienes días preferidos guardados.
 - «Mi plan» vuelve a abrirse cuando tus limitaciones retiran algún ejercicio del plan: antes daba «no tiene el formato esperado».
 - En la zona de rangos el toque responde sin redibujar todas las figuras, salen todos los grupos musculares y la pantalla baja hasta el panel del que tocas.
 - En «Perfil», las cifras de arriba quedan centradas y la fila del escáner no se parte.
