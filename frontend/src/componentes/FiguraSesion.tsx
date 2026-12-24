@@ -81,7 +81,7 @@ export function FiguraSesion({ musculos, ancho, guia }: PropsFiguraSesion) {
               key={grupo}
               testID={`capa-${grupo}`}
               d={d}
-              fill={tema.rango.acero.base}
+              fill={tema.mapaMuscular.acero}
               fillOpacity={OPACIDAD_COLOR}
               opacity={roles.includes('primario') ? 1 : OPACIDAD_SECUNDARIO}
             />

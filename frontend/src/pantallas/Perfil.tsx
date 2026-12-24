@@ -194,7 +194,7 @@ function crearEstilos(tema: Theme) {
       borderRadius: tema.radius.md,
       backgroundColor: tema.destaque.fondo,
       borderWidth: tema.border.fino,
-      borderColor: tema.rango.acero.borde,
+      borderColor: tema.destaque.borde,
     },
     fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s35 },
     avatar: { width: EMBLEMA, height: EMBLEMA, borderRadius: EMBLEMA / 2, borderWidth: tema.border.foco, borderColor: tema.color.primary, backgroundColor: tema.color.surfaceHigh },
@@ -203,7 +203,7 @@ function crearEstilos(tema: Theme) {
     estadistica: { flex: 1, alignItems: 'center', gap: tema.space.s05, paddingHorizontal: tema.space.s1 },
     // Con dos líneas («semanas de racha»), cada una centrada en su columna.
     centrado: { textAlign: 'center' },
-    central: { borderLeftWidth: tema.border.fino, borderRightWidth: tema.border.fino, borderColor: tema.rango.acero.borde },
+    central: { borderLeftWidth: tema.border.fino, borderRightWidth: tema.border.fino, borderColor: tema.destaque.borde },
     grupo: { ...estiloTarjeta(tema) },
     opcion: {
       flexDirection: 'row',

@@ -167,7 +167,7 @@ export function Progreso() {
   const [vista, setVista] = useState<'Resumen' | 'Músculos'>('Resumen');
   const elegirVista = (v: (typeof VISTAS)[number]) => (v === 'Marcas' ? router.push('/marcas') : setVista(v));
   const { global, musculos, faltaPerfil, cargando } = useRangos();
-  const colores = useMemo(() => Object.fromEntries(GRUPOS.map((g) => [g, tema.rango[musculos[g].tipo].base])) as ColoresCuerpo, [tema, musculos]);
+  const colores = useMemo(() => Object.fromEntries(GRUPOS.map((g) => [g, tema.mapaMuscular[musculos[g].tipo]])) as ColoresCuerpo, [tema, musculos]);
   const zonas = useMemo(
     () =>
       ZONAS.map((z) => {
@@ -243,7 +243,7 @@ export function Progreso() {
             <View accessibilityRole="list" accessibilityLabel="Escala de colores" style={estilos.leyenda}>
               {LEYENDA.map((n) => (
                 <View key={n} style={estilos.muestraFila}>
-                  <View style={[estilos.muestra, { backgroundColor: tema.rango[n].base }]} />
+                  <View style={[estilos.muestra, { backgroundColor: tema.mapaMuscular[n] }]} />
                   <Texto estilo="mini" tono="secundario">{NOMBRE_RANGO[n]}</Texto>
                 </View>
               ))}
