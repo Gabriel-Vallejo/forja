@@ -7,6 +7,13 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      flujo:
+        description: Flujo o carpeta de Maestro
+        default: frontend/.maestro/
+      repeticiones:
+        description: Veces seguidas; para en el primer fallo
+        default: '1'
 
 permissions:
   contents: read
@@ -126,6 +133,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           MAESTRO_CLI_NO_ANALYTICS: '1'
+          FLUJO: ${{ inputs.flujo || 'frontend/.maestro/' }}
+          REPETICIONES: ${{ inputs.repeticiones || '1' }}
         with:
           api-level: 34
           arch: x86_64
@@ -134,7 +143,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |
             adb install "$RUNNER_TEMP/forja.apk"
-            maestro test -e METRO=no -e CORREO="$CORREO" -e CONTRASENA="$CONTRASENA" --format junit --output maestro.xml frontend/.maestro/ || { adb shell uiautomator dump /sdcard/u.xml; adb shell cat /sdcard/u.xml | grep -oE '(content-desc|text)="[^"]+"' | paste -sd' '; adb logcat -d | grep -E "ReactNativeJS" | tail -30; false; }
+            # Cada línea de «script» va en su propio shell: el bucle tiene que caber en una. La captura solo puede enseñar la
+            # cuenta sintética de este trabajo (correo @forja.test; la contraseña va oculta en su campo).
+            for i in $(seq 1 "$REPETICIONES"); do echo "Vuelta $i"; maestro test -e METRO=no -e CORREO="$CORREO" -e CONTRASENA="$CONTRASENA" --format junit --output maestro.xml "$FLUJO" || { echo CAPTURA-BASE64; adb exec-out screencap -p | base64 -w0; echo; adb shell uiautomator dump /sdcard/u.xml; adb shell cat /sdcard/u.xml | grep -oE '(content-desc|text)="[^"]+"' | paste -sd' '; adb logcat -d | grep -E "ReactNativeJS" | tail -30; exit 1; }; done
 
       - name: Guardar registros si falla
         if: failure()
