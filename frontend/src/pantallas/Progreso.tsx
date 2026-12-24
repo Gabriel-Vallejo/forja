@@ -18,6 +18,7 @@ import { Texto } from '../componentes/Texto';
 import { Tinta } from '../componentes/Tinta';
 import { aTexto } from '../componentes/Contador';
 import { fechaCorta } from '../plan/plan';
+import { FuerzaEstimada } from '../progreso/FuerzaEstimada';
 import { useSesion } from '../sesion/sesion';
 import { NIVELES_DE_ARRIBA_ABAJO, ZONAS } from '../datos/ejemplo';
 import { useResumenProgreso } from '../progreso/resumen';
@@ -215,6 +216,7 @@ export function Progreso() {
             {global ? <Emblema tipo={global.tipo} grado={global.grado} tam={EMBLEMA_GLOBAL} /> : null}
           </Pressable>
           {sinMarcas ? <SinRango /> : null}
+          <FuerzaEstimada />
           <VolumenSemana />
           <View style={estilos.entre}>
             <Texto estilo="seccion" encabezado>Tu rango por músculo</Texto>

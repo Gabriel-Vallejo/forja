@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { mensajeDeError } from '../api/errores';
 import type { PaginaSesiones } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
+import { useNombres } from '../progreso/nombres';
 import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { Boton } from '../componentes/Boton';
 import { Cabecera } from '../componentes/Cabecera';
@@ -91,13 +92,6 @@ function Tarjeta({ sesion, nombre, titulo, grupo }: { sesion: Sesion; nombre: (i
         : null}
     </View>
   );
-}
-
-/** Nombre de cada ejercicio por el plan actual; si no, su código sin guiones bajos. */
-function useNombres() {
-  const plan = usePlanActual();
-  const conocidos = new Map(plan.data?.dias.flatMap((d) => d.ejercicios).map((e) => [e.idExterno, e.nombre]));
-  return (id: string) => conocidos.get(id) ?? id.replace(/_/g, ' ');
 }
 
 /** Las cifras de arriba, de todo lo que has registrado (las del resumen del progreso). */
