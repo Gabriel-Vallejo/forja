@@ -2,11 +2,12 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BotonIcono } from '../componentes/BotonIcono';
-import { Cabecera } from '../componentes/Cabecera';
 import { Emblema } from '../componentes/Emblema';
-import { Icono } from '../componentes/Icono';
+import { Icono, type NombreIcono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
+import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
+import { TituloPantalla } from '../componentes/TituloPantalla';
 import { useAjustesApp } from '../plan/ajustesApp';
 import { formatoDescanso, DESCANSO_MS } from '../registro/descanso';
 import { DIETA_DISPONIBLE } from '../dieta/disponible';
@@ -23,6 +24,7 @@ import { type Theme, useTheme } from '../theme';
 
 const EMBLEMA = 64;
 const ICONO_BORRAR = 18;
+const ICONO_FILA = 20;
 
 const RUTA_AJUSTES = '/ajustes-plan';
 const RUTA_DATOS = '/perfil-datos';
@@ -32,6 +34,7 @@ const NOMBRE_TEMA: Record<string, string> = { oscuro: 'Oscuro', claro: 'Claro', 
 const textoSinAjustes = (fallo: boolean) => (fallo ? 'No disponible' : '…');
 
 interface Opcion {
+  icono: NombreIcono;
   etiqueta: string;
   valor: string;
   dato?: boolean;
@@ -44,7 +47,7 @@ function Grupo({ titulo, opciones, peligro }: { titulo: string; opciones: readon
   const router = useRouter();
   const tema = useTheme();
   const estilos = crearEstilos(tema);
-  const ir = (o: Opcion) => (o.ruta ? router.push(o.ruta) : router.push({ pathname: '/proximamente', params: { titulo: o.etiqueta } }));
+  const ir = (o: Omit<Opcion, 'icono'>) => (o.ruta ? router.push(o.ruta) : router.push({ pathname: '/proximamente', params: { titulo: o.etiqueta } }));
   return (
     <>
       <Texto estilo="etiquetaEstrecha" tono="secundario" encabezado>{titulo}</Texto>
@@ -57,6 +60,7 @@ function Grupo({ titulo, opciones, peligro }: { titulo: string; opciones: readon
             onPress={() => ir(o)}
             style={({ pressed }) => [estilos.opcion, i > 0 && estilos.separada, pressed && estilos.pulsada]}
           >
+            <Icono nombre={o.icono} tam={ICONO_FILA} color={tema.color.onSurfaceVariant} />
             <Texto estilo="body" estiloExtra={estilos.encoge}>{o.etiqueta}</Texto>
             <Texto estilo={o.dato ? 'dataMedio' : 'texto'} color={o.pendiente ? tema.color.warning : tema.color.onSurfaceVariant} estiloExtra={estilos.valor}>
               {`${o.valor} ›`.trim()}
@@ -95,21 +99,23 @@ export function Perfil() {
   const resumen = useResumenProgreso();
   const medidas = useResumenMedidas();
   const entreno: readonly Opcion[] = [
-    { etiqueta: 'Medidas', ...medidas, ruta: RUTA_DATOS },
+    { icono: 'regla', etiqueta: 'Medidas', ...medidas, ruta: RUTA_DATOS },
     {
+      icono: 'calendario',
       etiqueta: 'Días y minutos',
       valor: ajustes.data ? resumenDiasYMinutos(ajustes.data) : textoSinAjustes(ajustes.isError),
       dato: true,
       ruta: RUTA_AJUSTES,
     },
     {
+      icono: 'entreno',
       etiqueta: 'Material y gimnasio',
       valor: ajustes.data ? resumenMaterial(ajustes.data) : textoSinAjustes(ajustes.isError),
       ruta: RUTA_AJUSTES,
     },
-    { etiqueta: 'Limitaciones', ...limitaciones, ruta: '/limitaciones' },
-    { etiqueta: 'Tests de movilidad', ...movilidad, ruta: '/movilidad' },
-    { etiqueta: 'Proporciones', valor: 'Foto o cinta', ruta: '/proporciones' },
+    { icono: 'escudo', etiqueta: 'Limitaciones', ...limitaciones, ruta: '/limitaciones' },
+    { icono: 'correr', etiqueta: 'Tests de movilidad', ...movilidad, ruta: '/movilidad' },
+    { icono: 'camara', etiqueta: 'Proporciones', valor: 'Foto o cinta', ruta: '/proporciones' },
   ];
   const r = resumen.data;
   const carga = formatoCarga(r?.kgMovidos ?? 0);
@@ -122,7 +128,7 @@ export function Perfil() {
 
   return (
     <Pantalla bordes={['top']} hueco="s2">
-      <Cabecera derecha={<BotonIcono icono="ajustes" etiqueta="Ajustes" onPress={() => router.push('/ajustes-app')} />} />
+      <TituloPantalla titulo="Perfil" kanji="我" derecha={<BotonIcono icono="ajustes" etiqueta="Ajustes" onPress={() => router.push('/ajustes-app')} />} />
       <View style={estilos.tarjeta}>
         <View style={estilos.fila}>
           {g ? <Emblema tipo={g.tipo} grado={g.grado} tam={EMBLEMA} /> : null}
@@ -146,29 +152,30 @@ export function Perfil() {
       <Grupo
         titulo={DIETA_DISPONIBLE ? 'Dieta y suplementos' : 'Suplementos'}
         opciones={[
-          ...(DIETA_DISPONIBLE ? [{ etiqueta: 'Cesta de proteína', valor: 'La más barata', ruta: '/dieta' } as const] : []),
-          { etiqueta: 'Escáner de suplementos', valor: 'Ingredientes', ruta: '/escaner' },
+          ...(DIETA_DISPONIBLE ? [{ icono: 'casa', etiqueta: 'Cesta de proteína', valor: 'La más barata', ruta: '/dieta' } as const] : []),
+          { icono: 'camara', etiqueta: 'Escáner de suplementos', valor: 'Ingredientes', ruta: '/escaner' },
         ]}
       />
       <Grupo
         titulo="Personaliza"
         opciones={[
           {
+            icono: 'reloj',
             etiqueta: 'Descanso entre series',
             valor: formatoDescanso(ajustesApp.data?.descansoSegundos ? ajustesApp.data.descansoSegundos * 1000 : DESCANSO_MS),
             dato: true,
             ruta: '/ajustes-app',
           },
-          { etiqueta: 'Tema', valor: NOMBRE_TEMA[ajustesApp.data?.tema ?? 'oscuro'] ?? 'Oscuro', ruta: '/ajustes-app' },
-          { etiqueta: 'Unidad de peso', valor: ajustesApp.data?.unidad ?? 'kg', dato: true, ruta: '/ajustes-app' },
+          { icono: 'luna', etiqueta: 'Tema', valor: NOMBRE_TEMA[ajustesApp.data?.tema ?? 'oscuro'] ?? 'Oscuro', ruta: '/ajustes-app' },
+          { icono: 'entreno', etiqueta: 'Unidad de peso', valor: ajustesApp.data?.unidad ?? 'kg', dato: true, ruta: '/ajustes-app' },
         ]}
       />
       <Grupo
         titulo="Privacidad"
         opciones={[
-          { etiqueta: 'Consentimientos y dispositivos', valor: privacidad, ruta: '/privacidad' },
-          { etiqueta: 'Descargar mis datos', valor: 'JSON', ruta: '/privacidad?seccion=datos' },
-          { etiqueta: 'Datos y licencias', valor: 'Fuentes', ruta: '/licencias' },
+          { icono: 'escudo', etiqueta: 'Consentimientos y dispositivos', valor: privacidad, ruta: '/privacidad' },
+          { icono: 'descargar', etiqueta: 'Descargar mis datos', valor: 'JSON', ruta: '/privacidad?seccion=datos' },
+          { icono: 'documento', etiqueta: 'Datos y licencias', valor: 'Fuentes', ruta: '/licencias' },
         ]}
         peligro={{ etiqueta: 'Borrar mi cuenta', ruta: '/borrar-cuenta' }}
       />
@@ -192,20 +199,19 @@ function crearEstilos(tema: Theme) {
     estadisticas: { flexDirection: 'row' },
     estadistica: { flex: 1, alignItems: 'center', gap: tema.space.s05 },
     central: { borderLeftWidth: tema.border.fino, borderRightWidth: tema.border.fino, borderColor: tema.rango.acero.borde },
-    grupo: { borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
+    grupo: { ...estiloTarjeta(tema) },
     opcion: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: tema.space.s2,
+      gap: tema.space.s3,
       minHeight: tema.hit.min,
       paddingHorizontal: tema.space.s35,
     },
     // Con valores largos («1 de 5 · 4 dispositivos») los dos textos se reparten la fila en vez de salirse.
     encoge: { flexShrink: 1 },
-    valor: { flexShrink: 1, textAlign: 'right' },
+    valor: { flexShrink: 1, flexGrow: 1, textAlign: 'right' },
     separada: { borderTopWidth: tema.border.fino, borderTopColor: tema.color.surfaceVariant },
     pulsada: { backgroundColor: tema.color.surfaceHigh },
-    peligro: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
+    peligro: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
   });
 }

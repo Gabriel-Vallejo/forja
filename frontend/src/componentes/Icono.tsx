@@ -6,6 +6,16 @@ import { useTheme } from '../theme';
 type Pieza = { d: string } | { circulo: readonly [number, number, number] } | { rect: readonly [number, number] };
 
 const ICONOS = {
+  calendario: [{ d: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z' }, { d: 'M4 10h16M8 3v4M16 3v4' }],
+  casa: [{ d: 'M4 10l8-6 8 6v10H4z' }, { d: 'M9 20v-6h6v6' }],
+  escudo: [{ d: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' }],
+  regla: [{ d: 'M3 15L15 3l6 6L9 21z' }, { d: 'M8 10l2 2M11 7l2 2' }],
+  correr: [{ circulo: [15, 4, 2] }, { d: 'M6 9l5-2 3 3 3 1M11 13l3 3-1 5M10 11l-2 5H4' }],
+  reloj: [{ circulo: [12, 12, 9] }, { d: 'M12 7v5l3 2' }],
+  luna: [{ d: 'M20 14a8 8 0 1 1-10-10 7 7 0 0 0 10 10z' }],
+  descargar: [{ d: 'M12 4v11M7 11l5 5 5-5M5 20h14' }],
+  documento: [{ d: 'M6 3h8l4 4v14H6z' }, { d: 'M9 12h6M9 16h6' }],
+  camara: [{ d: 'M4 8h4l2-3h4l2 3h4v12H4z' }, { circulo: [12, 13, 3] }],
   atras: [{ d: 'M15 5l-7 7 7 7' }],
   flecha: [{ d: 'M5 12h14M13 6l6 6-6 6' }],
   chevron: [{ d: 'M9 6l6 6-6 6' }],
