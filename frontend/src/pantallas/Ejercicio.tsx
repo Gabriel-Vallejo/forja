@@ -12,6 +12,7 @@ import { CuerpoDoble } from '../componentes/CuerpoDoble';
 import { InsigniaNivel } from '../componentes/InsigniaNivel';
 import { Pantalla } from '../componentes/Pantalla';
 import { Segmentado } from '../componentes/Segmentado';
+import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
 import { cabeJuntoAlCuerpo } from '../plan/anchoFicha';
 import { etiquetaMusculo } from '../plan/musculos';
@@ -207,8 +208,7 @@ function crearEstilos(tema: Theme) {
       flexDirection: 'row',
       gap: tema.space.s3,
       padding: tema.space.s4,
-      borderRadius: tema.radius.md,
-      backgroundColor: tema.color.surface,
+      ...estiloTarjeta(tema),
       overflow: 'hidden',
     },
     fichaApilada: { flexDirection: 'column', alignItems: 'center' },
@@ -218,8 +218,7 @@ function crearEstilos(tema: Theme) {
       gap: tema.space.s25,
       paddingVertical: tema.space.s35,
       paddingHorizontal: tema.space.s4,
-      borderRadius: tema.radius.md,
-      backgroundColor: tema.color.surface,
+      ...estiloTarjeta(tema),
     },
     cabecera: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     razon: { gap: tema.space.s1 },
