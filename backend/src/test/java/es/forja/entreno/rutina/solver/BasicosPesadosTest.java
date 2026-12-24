@@ -15,9 +15,17 @@ import es.forja.entreno.rutina.modelo.PlanRutina;
 import es.forja.restricciones.filtro.Agarre;
 import es.forja.restricciones.filtro.EjercicioCandidato;
 import es.forja.restricciones.filtro.RangoMovimiento;
+import es.forja.restricciones.modelo.Estado;
+import es.forja.restricciones.modelo.Lado;
+import es.forja.restricciones.modelo.Origen;
 import es.forja.restricciones.modelo.Patron;
+import es.forja.restricciones.modelo.Restriccion;
+import es.forja.restricciones.modelo.TipoRestriccion;
 
-/** El peso muerto se limita por familia, no por variante, y con carga disponible no se eligen flexiones. */
+/**
+ * Peso muerto y bisagra con carga se limitan en conjunto, sin tirones el curl no sustituye a la espalda a diario y
+ * con carga disponible no se eligen flexiones.
+ */
 class BasicosPesadosTest {
 
 	private static final GeneradorRutina GENERADOR = new GeneradorRutina(ConfiguracionDePrueba.estandar());
@@ -51,6 +59,40 @@ class BasicosPesadosTest {
 				.contains("x_banca").doesNotContain("Pushups");
 	}
 
+	@Test
+	void laBisagraConCargaSeLimitaEnConjuntoAunqueSeanFamiliasDistintas() {
+		PlanRutina plan = generar(List.of(pesoMuerto("sumo"),
+				ejercicio("muerto_rumano", Patron.BISAGRA, "peso_muerto_rumano", "isquiotibiales", "maquina", true),
+				ejercicio("curl_femoral", Patron.AISLAMIENTO_PIERNA, "curl_femoral", "isquiotibiales", "maquina",
+						false),
+				ejercicio("press", Patron.EMPUJE_HORIZONTAL, "press_horizontal", "pecho", "maquina", false)), 4);
+
+		List<Long> porDia = plan.dias().stream()
+				.map(d -> d.ejercicios().stream().filter(e -> e.idExterno().startsWith("muerto_")).count()).toList();
+		assertThat(porDia).allMatch(n -> n <= 1);
+		assertThat(porDia.stream().filter(n -> n > 0).count()).isLessThanOrEqualTo(2);
+	}
+
+	@Test
+	void sinNingunTironElCurlNoVaCasiADiarioYElPlanLoDice() {
+		List<EjercicioRutina> ejercicios = List.of(
+				ejercicio("curl_a", Patron.AISLAMIENTO_BRAZO, "curl_biceps", "biceps", "maquina", false),
+				ejercicio("curl_b", Patron.AISLAMIENTO_BRAZO, "curl_biceps", "biceps", "maquina", false),
+				ejercicio("press", Patron.EMPUJE_HORIZONTAL, "press_horizontal", "pecho", "maquina", false),
+				ejercicio("extension", Patron.AISLAMIENTO_PIERNA, "extension", "cuadriceps", "maquina", false),
+				ejercicio("remo", Patron.TRACCION_HORIZONTAL, "remo", "espalda_media", "maquina", false));
+		Restriccion sinRemo = new Restriccion(null, Lado.values()[0], Patron.TRACCION_HORIZONTAL,
+				TipoRestriccion.EVITAR, null, Estado.ACTUAL, Origen.USUARIO, null);
+
+		PlanRutina plan = GENERADOR.generar(new CatalogoRutina(ejercicios, Map.of()), new EntradaRutina(4, 60,
+				Set.of("maquina"), Set.of(), List.of(), 1, List.of(sinRemo)));
+
+		assertThat(plan.dias().stream()
+				.filter(d -> d.ejercicios().stream().anyMatch(e -> e.idExterno().startsWith("curl_"))).count())
+				.isLessThanOrEqualTo(2);
+		assertThat(plan.notas()).contains(Textos.SIN_TIRON);
+	}
+
 	private static EjercicioRutina pesoMuerto(String variante) {
 		return ejercicio("muerto_" + variante, Patron.BISAGRA, "peso_muerto", "gluteos", "maquina", true);
 	}
@@ -60,7 +102,7 @@ class BasicosPesadosTest {
 		return new EjercicioRutina(
 				new EjercicioCandidato(id, id, patron, Set.of(), cargaAxial, false, Agarre.NINGUNO, false, familia,
 						RangoMovimiento.COMPLETO, implemento, true, Set.of(musculo)),
-				true, false, false, "Máquina", Map.of(musculo, EjercicioRutina.PESO_PRIMARIO));
+				true, cargaAxial, false, "Máquina", Map.of(musculo, EjercicioRutina.PESO_PRIMARIO));
 	}
 
 	private static PlanRutina generar(List<EjercicioRutina> ejercicios, int dias) {

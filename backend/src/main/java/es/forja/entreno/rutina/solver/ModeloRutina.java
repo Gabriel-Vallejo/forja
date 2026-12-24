@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.TreeSet;
 import java.util.stream.IntStream;
 
@@ -473,7 +474,14 @@ final class ModeloRutina {
 	}
 
 	private void basicosPesados() {
-		config.sesion().diasMaximosPorFamilia().forEach(this::espaciar);
+		config.sesion().diasMaximosPorFamilia().forEach((familia, maximo) -> espaciar(familia,
+				e -> familia.equals(e.candidato().familiaSustitucion()), maximo));
+		espaciar("bisagra_pesada", e -> e.patron() == Patron.BISAGRA && e.basicoPesado(),
+				config.sesion().diasMaximosBisagraPesada());
+		if (ejercicios.stream().noneMatch(e -> Patron.TRACCIONES.contains(e.patron()))) {
+			espaciar("curl", e -> "curl_biceps".equals(e.candidato().familiaSustitucion()),
+					config.sesion().diasMaximosCurlSinTiron());
+		}
 		for (int e = 0; e < ejercicios.size(); e++) {
 			if (!ejercicios.get(e).basicoPesado()) {
 				continue;
@@ -484,13 +492,13 @@ final class ModeloRutina {
 		}
 	}
 
-	/** Una familia entera de básicos: un ejercicio por sesión, nunca en días seguidos y con un tope semanal. */
-	private void espaciar(String familia, int diasMaximos) {
+	/** Un grupo entero de ejercicios: uno por sesión, nunca en días seguidos y con un tope semanal. */
+	private void espaciar(String grupo, Predicate<EjercicioRutina> delGrupo, int diasMaximos) {
 		List<Integer> miembros = IntStream.range(0, ejercicios.size())
-				.filter(e -> familia.equals(ejercicios.get(e).candidato().familiaSustitucion())).boxed().toList();
+				.filter(e -> delGrupo.test(ejercicios.get(e))).boxed().toList();
 		BoolVar[] hay = new BoolVar[dias];
 		for (int d = 0; d < dias; d++) {
-			hay[d] = cp.newBoolVar("familia_" + familia + "_" + d);
+			hay[d] = cp.newBoolVar("grupo_" + grupo + "_" + d);
 			LinearExprBuilder delDia = LinearExpr.newBuilder();
 			for (int e : miembros) {
 				delDia.add(esta[e][d]);

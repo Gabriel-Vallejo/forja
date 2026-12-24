@@ -114,12 +114,16 @@ public record ConfiguracionRutina(Pesos pesos, Volumen volumen, Basicos basicos,
 	 * @param diasMaximosPorFamilia familias de básicos que van como mucho esos días por semana, nunca en días seguidos
 	 *            ni dos en la misma sesión, se cambie o no de variante
 	 * @param sinCargaProgresiva ejercicios que no se pueden cargar: restan cuando hay material con el que hacerlo
+	 * @param diasMaximosBisagraPesada días con alguna bisagra con carga axial, de la familia que sea; como los de
+	 *            {@code diasMaximosPorFamilia}, no seguidos y una por sesión
+	 * @param diasMaximosCurlSinTiron días con curl de bíceps cuando no queda ningún ejercicio de tracción
 	 */
 	public record Sesion(int seriesMinimasPorEjercicio, int seriesMaximasPorEjercicio, int ejerciciosMinimos,
 			int ejerciciosMaximos, int maximoPorPatron, int porcentajeMinimoDelTiempo, int seriesMaximasPorPatronYDia,
 			int seriesMaximasPorMusculoYDia, int seriesMaximasPorSesion, int seriesFraccionalesMaximasPorMusculoYDia,
 			int basicosPesadosMaximos, int seriesPesadasMaximas, int frecuenciaMaxima,
-			Map<String, Integer> diasMaximosPorFamilia, List<String> sinCargaProgresiva) {
+			Map<String, Integer> diasMaximosPorFamilia, List<String> sinCargaProgresiva, int diasMaximosBisagraPesada,
+			int diasMaximosCurlSinTiron) {
 	}
 
 	/**

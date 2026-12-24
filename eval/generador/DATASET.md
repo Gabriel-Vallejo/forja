@@ -134,3 +134,21 @@ La matriz gana dos columnas: `dias_seguidos_familia_pesada` y `familias_pesadas_
 | Planes óptimos | 5 | 4 | 2 | 2 |
 
 Sumando los dos ficheros, los planes con flexiones pasan de 24 días a ninguno. Los días seguidos que quedan son de otras familias (sentadilla sobre todo), que solo se limitan por ejercicio.
+
+## Bisagra con carga en conjunto y curl sin espalda (2026-12-24)
+
+Con la rodilla evitada salía bisagra todos los días, alternando peso muerto y rumano. Ahora las bisagras con carga axial de cualquier familia van como mucho dos días, no seguidos y una por sesión. Cuando las limitaciones no dejan ningún tirón, el curl de bíceps va como mucho dos días y el plan lo dice. Los dos topes son heurísticas propias. La matriz suma los casos `gimnasio;RODILLA;EVITAR` y `gimnasio;HOMBRO;EVITAR` (24 planes con limitación).
+
+Medido sobre 228 planes (herramienta de investigación, `61fd943` frente a este cambio), en los 141 de gimnasio:
+
+| | Antes | Después |
+|---|---|---|
+| Planes con bisagra cargada 3 días o más | 8 | 0 |
+| Planes con dos bisagras cargadas en una sesión | 7 | 0 |
+| Planes sin tirón con curl 3 días o más | 2 | 0 |
+| Series que faltan para los mínimos | 269 | 267 |
+| Familias repetidas en un día | 1 | 0 |
+| Planes óptimos | 5 | 5 |
+| Planes con flexiones | 1 | 2 |
+
+En la matriz de 30 (sin limitaciones) empeora un poco: series que faltan de 172 a 175, frecuencias incumplidas de 30 a 31 y familias repetidas de 1 a 2; los óptimos suben de 4 a 5.
