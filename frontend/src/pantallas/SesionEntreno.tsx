@@ -184,7 +184,7 @@ export function BloqueEjercicio(props: PropsBloque) {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`${titulo} hecha: ${resumenSerie(s)}`}
-                accessibilityHint="Enseña las opciones de corregir o anular"
+                accessibilityHint="Enseña las opciones de deshacer, corregir o anular"
                 accessibilityState={{ expanded: conAcciones }}
                 onPress={() => setAbierta(conAcciones ? null : s.uuid)}
                 style={estilos.hechaDatos}
@@ -199,19 +199,20 @@ export function BloqueEjercicio(props: PropsBloque) {
               </Pressable>
             </View>
             {extrasDe(s) ? <Texto estilo="dataMini" tono="secundario">{extrasDe(s)}</Texto> : null}
-            {recien === s.uuid ? (
-              <Boton variante="texto" etiqueta="Deshacer" etiquetaAccesible={`Deshacer ${contexto}`} onPress={() => {
-                  alDeshacer(s.uuid);
-                  // Si falla, se abre la confirmación de anular con el error para reintentar.
-                  alAnular(s).catch((err: unknown) => {
-                    setErrorAnular(err instanceof Error ? err.message : undefined);
-                    alPedirAnular(s.uuid);
-                  });
-                }}
-              />
-            ) : null}
             {conAcciones ? (
               <View style={estilos.acciones}>
+                {/* Los primeros segundos, además de anular, se deshace sin confirmar. En la fila la agrandaba. */}
+                {recien === s.uuid ? (
+                  <Boton variante="texto" etiqueta="Deshacer" etiquetaAccesible={`Deshacer ${contexto}`} onPress={() => {
+                      alDeshacer(s.uuid);
+                      // Si falla, se abre la confirmación de anular con el error para reintentar.
+                      alAnular(s).catch((err: unknown) => {
+                        setErrorAnular(err instanceof Error ? err.message : undefined);
+                        alPedirAnular(s.uuid);
+                      });
+                    }}
+                  />
+                ) : null}
                 <Boton variante="texto" etiqueta="Corregir" etiquetaAccesible={`Corregir ${contexto}`} onPress={() => alActivar({ ejercicio: e.idExterno, corrige: s })} />
                 <Boton
                   variante="texto"
@@ -765,7 +766,7 @@ function crearEstilos(tema: Theme) {
     barraActual: { backgroundColor: tema.color.primary },
     navegacion: { flexDirection: 'row', gap: tema.space.s2 },
     boton: { flex: 1 },
-    descanso: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2, paddingHorizontal: tema.space.s25, paddingVertical: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surface },
+    descanso: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2, marginTop: tema.space.s2, borderWidth: tema.border.fino, borderColor: tema.color.outline, paddingHorizontal: tema.space.s25, paddingVertical: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surface },
     reloj: { flex: 1 },
     // §5.5: borde completo de 2 px en `error`, nunca solo color (va con icono y la palabra «Aviso»).
     alerta: { gap: tema.space.s2, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.foco, borderColor: tema.color.error, backgroundColor: tema.color.surfaceHigh },

@@ -30,6 +30,9 @@ async function abrir(almacen: AlmacenRegistro = crearAlmacenMemoria(), api = con
 
 const guardar = (contexto = PRESS) => fireEvent.press(screen.getByRole('button', { name: `Guardar serie, ${contexto}` }));
 
+/** Toca una serie hecha: ahí salen «Deshacer», «Corregir» y «Anular». */
+const abrirFila = async (serie: string) => fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${serie} hecha`) }));
+
 beforeEach(() => jest.clearAllMocks());
 
 describe('Sesión en curso', () => {
@@ -128,6 +131,7 @@ describe('Sesión en curso', () => {
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Guardar serie, Press de banca, serie 4' }));
 
+    await abrirFila('Serie 4');
     expect(await screen.findByRole('button', { name: 'Deshacer serie 4 de Press de banca' })).toBeOnTheScreen();
     expect(screen.getByText('Ejercicio 1 de 3 · TORSO')).toBeOnTheScreen();
     await screen.unmount();
@@ -269,6 +273,7 @@ describe('Sesión en curso', () => {
     jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'], advanceTimers: true });
     try {
       await guardar();
+      await abrirFila('Serie 1');
       await fireEvent.press(await screen.findByRole('button', { name: 'Deshacer serie 1 de Press de banca' }));
 
       await waitFor(() => expect(screen.queryByLabelText(/hecha: 80 kg × 10 · RIR 2$/)).toBeNull());
@@ -280,6 +285,8 @@ describe('Sesión en curso', () => {
       await guardar();
       await screen.findByLabelText(/^Serie 1 hecha:/);
       await act(async () => jest.advanceTimersByTime(DESHACER_MS));
+      await abrirFila('Serie 1');
+      expect(screen.getByRole('button', { name: 'Anular serie 1 de Press de banca' })).toBeOnTheScreen();
       expect(screen.queryByRole('button', { name: 'Deshacer serie 1 de Press de banca' })).toBeNull();
     } finally {
       jest.useRealTimers();
@@ -326,6 +333,7 @@ describe('Sesión en curso', () => {
     await guardar();
     expect(await screen.findByText('Para y consulta')).toBeOnTheScreen();
 
+    await abrirFila('Serie 1');
     await fireEvent.press(screen.getByRole('button', { name: 'Deshacer serie 1 de Press de banca' }));
 
     await waitFor(() => expect(screen.queryByText('Para y consulta')).toBeNull());
