@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- App: la ficha enseña la ilustración de los cinco ejercicios que la tienen, el arranque es oscuro y la bienvenida no corta el texto en pantallas pequeñas. La figura anatómica queda sin borde dentado.
 - App: ilustración nueva de remo con barra, pies en la figura anatómica, emblemas sin muescas y colores de rango como sus emblemas (el mapa muscular no cambia). Retiradas las cinco fotos recortadas: esos ejercicios enseñan la figura.
 - App: emblemas, figura anatómica, cinco ilustraciones de ejercicio, portada, retrato e iconos nuevos a partir del paquete de recursos de Forja (imágenes bajo CC BY 4.0, ver `ASSETS_LICENSE.md`). En web, los músculos resaltados ya se pintan encima de la figura.
 - La app: el deltoides lateral sale con su nombre (antes, «deltoides_lateral») y la zona «Hombro» de la Biblioteca lo incluye.

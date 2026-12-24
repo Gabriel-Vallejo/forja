@@ -8,8 +8,8 @@ import { Texto } from '../componentes/Texto';
 import { PORTADA } from '../recursos';
 import { type Theme, useTheme } from '../theme';
 
-/** Parte del alto que ocupa el dibujo: con el texto y los dos botones cabe sin desplazar. */
-const PARTE_DIBUJO = 0.6;
+/** El dibujo se queda con el alto que dejen el texto y los botones, sin bajar de esta parte de la pantalla. */
+const PARTE_MINIMA = 0.2;
 
 /** La primera pantalla sin sesión: la ilustración del yunque con la marca y por dónde se entra. */
 export function Bienvenida() {
@@ -24,14 +24,14 @@ export function Bienvenida() {
     </>
   );
   return (
-    <Pantalla hueco="s2" pie={pie}>
-      <View style={estilos.dibujo}>
+    <Pantalla hueco="s2" pie={pie} llena>
+      <View style={[estilos.dibujo, { minHeight: Math.round(height * PARTE_MINIMA) }]}>
         <Image
           source={PORTADA}
           accessibilityRole="image"
           accessibilityLabel="Forja"
           resizeMode="cover"
-          style={{ width: '100%', height: Math.round(height * PARTE_DIBUJO) }}
+          style={estilos.imagen}
         />
         <View style={estilos.marca} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Cabecera />
@@ -48,7 +48,8 @@ export function Bienvenida() {
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     // A sangre: se come el margen de la pantalla por arriba y por los lados.
-    dibujo: { alignSelf: 'stretch', marginTop: -tema.space.s4, marginHorizontal: -tema.space.s4 },
+    dibujo: { flexGrow: 1, alignSelf: 'stretch', marginTop: -tema.space.s4, marginHorizontal: -tema.space.s4 },
+    imagen: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
     // Sombra para que la marca se lea sobre el cielo de la ilustración.
     marca: { position: 'absolute', left: 0, bottom: 0, paddingVertical: tema.space.s2, paddingHorizontal: tema.space.s4, borderTopRightRadius: tema.radius.md, backgroundColor: tema.color.background, opacity: 0.86 },
     saludo: { gap: tema.space.s2 },

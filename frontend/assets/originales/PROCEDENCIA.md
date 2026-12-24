@@ -11,7 +11,7 @@ La ilustración de remo con barra es posterior al paquete: la aportó Gabriel el
 | Carpeta o archivo | Qué es | Cambios respecto a lo entregado |
 |---|---|---|
 | `emblemas/` | 25 emblemas de rango, 512 × 512 | Alfa limpiada (bordes, huecos y muescas de plata I, acero I, titanio II y diamante I) y WebP. Los 8 «grandes» no se copian: repetían el grado III |
-| `anatomia/frente.webp`, `espalda.webp` | La figura gris, 1056 × 2112 | Calzón rellenado (el recorte lo había agujereado), contorno dentado redibujado y pies añadidos. Las zonas musculares son trazados de Forja (`src/componentes/cuerpoTrazados.ts`), no las capas entregadas, que no seguían el dibujo |
+| `anatomia/frente.webp`, `espalda.webp` | La figura gris, 1056 × 2112 | Calzón rellenado (el recorte lo había agujereado), fleco negro del recorte retirado, contorno dentado redibujado y pies añadidos. Las zonas musculares son trazados de Forja (`src/componentes/cuerpoTrazados.ts`), no las capas entregadas, que no seguían el dibujo |
 | `ejercicios/` | 5 ilustraciones (no son fotos), con el identificador del catálogo | Sin el marco dibujado, 720 × 720; el remo, recortado en cuadrado |
 | `marca/yunque.webp` | Ilustración de la portada | Sin el filete del borde |
 | `marca/retrato.webp` | Retrato ilustrado de fantasía | Recortado a la cara, 512 × 512 |
