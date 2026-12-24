@@ -4,7 +4,6 @@
 - Al volver o caerse la red con la sesión abierta, la pantalla ya no se reinicia ni empieza una sesión vacía tras «Sesión terminada».
 - El servidor da la fecha en la que registraste cada limitación.
 - «Crear rutina» enseña cómo quedaría tu plan antes de aplicarlo.
-- Recordatorios de entreno los días que elijas y aviso al acabar el descanso, programados en el móvil.
 - Nuevo tema claro, y la opción de seguir el del móvil; el oscuro sigue siendo el de partida.
 - Puedes ver y apuntar los pesos en libras; se guardan siempre en kilos. La calculadora y los rangos siguen en kilos.
 - Tu rango Forja ya no se presenta como percentil: el «top» queda solo por levantamiento, frente a quienes compiten.

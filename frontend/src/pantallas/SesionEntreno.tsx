@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Vibration, View } from 'react-native';
 
 import type { ObjetivoEjercicio, PlanActual } from '../api/esquemas';
-import { cancelarDescanso, programarDescanso } from '../avisos/avisos';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { Confirmacion } from '../componentes/Confirmacion';
@@ -561,19 +560,6 @@ export function useDescansoDeSesion(): Descanso {
   }));
   const segundos = useAjustesApp().data?.descansoSegundos;
   const descanso = useDescanso(Date.now, memoria, segundos ? segundos * 1000 : DESCANSO_MS);
-  const avisar = useAjustesApp().data?.avisoDescanso === true;
-  const { finEn } = descanso;
-  const programado = useRef<number | null>(null);
-  useEffect(() => {
-    if (finEn !== null && avisar) {
-      programado.current = finEn;
-      void programarDescanso(finEn).catch(() => undefined);
-    } else if (programado.current !== null) {
-      // Solo si se salta o se deshace antes de tiempo: al llegar la hora, el aviso tiene que salir.
-      if (programado.current > Date.now()) void cancelarDescanso().catch(() => undefined);
-      programado.current = null;
-    }
-  }, [finEn, avisar]);
   return descanso;
 }
 
