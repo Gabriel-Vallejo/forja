@@ -43,7 +43,9 @@ forja:
       variedad: 34                # por cada día de más que se repite un ejercicio (más de 2). Con 10 el hip thrust salía 3 días en 6×60; con 24 o 26, al contar los dos lados de las series unilaterales, repetía 3 días el gemelo o el face pull; con 28 y la sentadilla búlgara en el catálogo, repetía 3 días el jalón ancho en 4×60 [propuesta]
       fatiga: 2                   # por serie de básico pesado (compuesto con carga axial)
       serie-hasta-objetivo: 10    # premio por serie doble de un músculo hasta su objetivo
-      serie-sobre-objetivo: 3     # penalización suave por serie doble por encima (o de un músculo sin meta)
+      serie-sobre-objetivo: 3     # penalización suave por serie doble por encima del objetivo o del tope suave
+      serie-complementaria: 50    # premio por serie doble complementaria, solo en la segunda búsqueda, que no puede perder mínimos, frecuencias ni básicos [propuesta]
+      serie-sin-meta: 3           # coste por serie sin ningún primario con meta (salvo básicos): el core y los accesorios no rellenan [propuesta]
       serie-compuesto: 4          # premio por serie de compuesto; mayor que la fatiga
       holgura-volumen: 100        # por serie doble que falta para el mínimo
       holgura-frecuencia: 300     # por día que falta para la frecuencia mínima
@@ -59,7 +61,14 @@ forja:
       minimo: 10
       objetivo: 14
       maximo: 20
-      # El deltoides anterior no tiene meta: ya lo cubren los presses de pecho y de hombro.
+      # Sin meta: abdominales (complementario), deltoides anterior (tope suave) y antebrazos, lumbares, trapecio y
+      # aductores (sin objetivo: ni premio ni penalización; el máximo sigue valiendo).
+      complementarios:
+        # Series semanales que se premian, sin mínimo: el core entra cuando cabe [propuesta], nivel H.
+        abdominales: 4
+      tope-suave:
+        # Ya lo cubren los presses de pecho y de hombro [propuesta], nivel H.
+        "[deltoides_anterior]": 14
       musculos-con-minimo: [pecho, dorsales, espalda_media, deltoides_lateral, deltoides_posterior, cuadriceps, isquiotibiales, gluteos, biceps, triceps, gemelos]
       por-musculo:
         # Rangos más bajos porque ya cobran medias series de presses y remos [propuesta], nivel H.

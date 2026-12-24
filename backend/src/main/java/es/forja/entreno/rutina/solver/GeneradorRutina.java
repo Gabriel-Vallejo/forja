@@ -72,7 +72,8 @@ public class GeneradorRutina {
 		}
 		Solucion fase1 = resultado.solucion().orElseThrow(() -> ErrorNegocio.noDisponible(
 				"No hemos podido armar tu plan a tiempo. Inténtalo de nuevo o cambia algún ajuste.", SIN_PLAN));
-		Solucion solucion = desempatar(entrada, filtro.candidatos(), minimos, patrones, modelo, fase1);
+		Solucion completa = complementar(entrada, filtro.candidatos(), minimos, patrones, modelo, fase1);
+		Solucion solucion = desempatar(entrada, filtro.candidatos(), minimos, patrones, modelo, completa);
 		Traza traza = new Traza(config, entrada, modelo, solucion, catalogo.nombresMusculo());
 		List<Holgura> holguras = new ArrayList<>(traza.holguras());
 		holguras.addAll(TrazaBasicos.holguras(config.basicos().patrones(), entrada, catalogo.ejercicios(), filtro,
@@ -84,6 +85,23 @@ public class GeneradorRutina {
 				traza.volumen(), holguras, traza.contribuciones(),
 				alternativas(entrada, filtro.candidatos(), minimos, traza, solucion, fase1.objetivo()), filtro.descartes(),
 				notas);
+	}
+
+	/**
+	 * Segunda búsqueda para los músculos complementarios (core): solo se queda si añade series suyas y no empeora
+	 * ningún mínimo, frecuencia ni básico. No se hace en un ajuste, que parte del plan actual y solo cambia lo pedido.
+	 */
+	private Solucion complementar(EntradaRutina entrada, List<EjercicioRutina> candidatos, boolean minimos,
+			Map<String, Patron> patrones, ModeloRutina base, Solucion fase1) {
+		long posibles = base.complementarios(unos(candidatos.size(), base.dias));
+		if (posibles == 0 || !entrada.partida().series().isEmpty()) {
+			return fase1;
+		}
+		ModeloRutina modelo = new ModeloRutina(config, entrada, candidatos, minimos, patrones);
+		modelo.complementar(fase1);
+		return Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista()).solucion()
+				.filter(s -> modelo.complementarios(s.series()) > base.complementarios(fase1.series()))
+				.map(s -> s.conEstado(fase1.estado())).orElse(fase1);
 	}
 
 	/**

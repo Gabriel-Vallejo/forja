@@ -82,3 +82,21 @@ También se probaron, y se descartaron por dar menos objetivo: linealización 0 
 - Dos ejecuciones seguidas dan los mismos planes.
 - Las series de core pasan de 4 a 0 porque el solver cumple ahora mejor la penalización de los músculos sin meta; lo corrige el paso 2.
 
+
+## Paso 2: músculos sin meta y core (2026-12-24)
+
+- Con meta: mínimo, objetivo y frecuencia, como antes. Complementario (abdominales): se premian hasta 4 series, sin mínimo. Deltoides anterior: tope suave de 14. Antebrazos, lumbares, trapecio y aductores: ni premio ni penalización; el máximo sigue valiendo.
+- El core entra en una segunda búsqueda que solo puede recortar el resto y no puede dejar ningún músculo más lejos de su mínimo, ni perder frecuencias o básicos respecto a la primera.
+- Para que no rellenen la sesión, cada serie de un ejercicio que no es básico principal ni trabaja como primario un músculo con meta cuesta 3 puntos.
+
+| Suma de las 30 | Paso 3 | Paso 2 |
+|---|---|---|
+| Músculos bajo mínimo (series que faltan) | 50 (169) | 50 (171.5) |
+| Frecuencias incumplidas | 31 | 31 |
+| Básicos que faltan | 17 | 17 |
+| Series | 2.200 | 2240 |
+| Series de core | 0 | 56 |
+| Planes con core | 0 de 30 | 18 de 30 |
+| Familias repetidas en un día | 25 | 23 |
+
+La segunda búsqueda añade un solve de 1 segundo determinista cuando hay ejercicios de core. Las cifras 4, 14, 3 y 50 son heurísticas propias, no ciencia.

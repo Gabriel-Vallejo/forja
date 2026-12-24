@@ -2,6 +2,7 @@ package es.forja.entreno.rutina.modelo;
 
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 
 /**
  * Parámetros del generador. Salen de {@code forja.rutina.*} en {@code application.yml}: los pesos, los rangos y los
@@ -14,7 +15,7 @@ public record ConfiguracionRutina(Pesos pesos, Volumen volumen, Basicos basicos,
 	 * Pesos de cada término del objetivo.
 	 *
 	 * @param serieHastaObjetivo premio por serie doble de un músculo hasta su volumen objetivo
-	 * @param serieSobreObjetivo penalización suave por serie doble por encima del objetivo (o de un músculo sin meta)
+	 * @param serieSobreObjetivo penalización suave por serie doble por encima del objetivo o del tope suave
 	 * @param serieCompuesto premio por serie de un compuesto; mayor que {@code fatiga}
 	 * @param holguraBasicos por cada patrón principal que falta en la semana
 	 * @param desequilibrioSesiones por minuto de diferencia entre la sesión más larga y la más corta
@@ -24,11 +25,16 @@ public record ConfiguracionRutina(Pesos pesos, Volumen volumen, Basicos basicos,
 	 * @param cambiosLibresEnfocar series o presencias por día que «enfocar» puede cambiar sin pagar {@code cambioPlan}
 	 * @param palancasTolerancia puntos del objetivo que puede perder la fase 2 del desempate por proporciones (ADR
 	 *            0010 §2); las palancas no tienen peso en el objetivo
+	 * @param serieComplementaria premio por serie doble de un músculo complementario hasta las que se premian, solo
+	 *            en la segunda búsqueda (no entra en el objetivo principal)
+	 * @param serieSinMeta coste por serie de un ejercicio que no es básico principal ni tiene un primario con meta,
+	 *            para que no rellene la sesión
 	 */
 	public record Pesos(int coberturaPrioritarios, int posicionEstirada, int variedad, int fatiga,
 			int serieHastaObjetivo, int serieSobreObjetivo, int serieCompuesto, int holguraVolumen,
 			int holguraFrecuencia, int holguraBasicos, int desequilibrioSesiones, int movilidad, int repetirPlan,
-			int cambioPlan, int cambiosLibresEnfocar, int palancasTolerancia) {
+			int cambioPlan, int cambiosLibresEnfocar, int palancasTolerancia, int serieComplementaria,
+			int serieSinMeta) {
 	}
 
 	/** Series semanales efectivas por músculo; los secundarios cuentan 0,5. */
@@ -36,27 +42,43 @@ public record ConfiguracionRutina(Pesos pesos, Volumen volumen, Basicos basicos,
 	}
 
 	/**
+	 * Tres clases de músculo: con meta (mínimo, objetivo y frecuencia), complementario (se premia hasta unas pocas
+	 * series, sin mínimo) y sin objetivo (ni premio ni penalización). Todos respetan el máximo.
+	 *
 	 * @param minimo {@code objetivo} y {@code maximo}: el rango por defecto (heurística de entrenadores, RP,
 	 *            nivel H)
-	 * @param musculosConMinimo músculos con meta de volumen y de frecuencia; los demás solo tienen máximo, y su
-	 *            objetivo es 0
+	 * @param musculosConMinimo músculos con meta de volumen y de frecuencia
 	 * @param porMusculo rangos que cambian el de por defecto para un músculo
+	 * @param complementarios músculo → series semanales que se premian
+	 * @param topeSuave músculo sin meta → series semanales a partir de las que se penaliza
 	 */
 	public record Volumen(int minimo, int objetivo, int maximo, List<String> musculosConMinimo,
-			Map<String, Rango> porMusculo) {
+			Map<String, Rango> porMusculo, Map<String, Integer> complementarios, Map<String, Integer> topeSuave) {
 
 		public Volumen {
 			musculosConMinimo = List.copyOf(musculosConMinimo);
 			porMusculo = porMusculo == null ? Map.of() : Map.copyOf(porMusculo);
+			complementarios = complementarios == null ? Map.of() : Map.copyOf(complementarios);
+			topeSuave = topeSuave == null ? Map.of() : Map.copyOf(topeSuave);
 		}
 
 		public Rango rango(String musculo) {
 			return porMusculo.getOrDefault(musculo, new Rango(minimo, objetivo, maximo));
 		}
 
-		/** Series objetivo del músculo: las de su rango si tiene meta, 0 si no. */
-		public int objetivoDe(String musculo) {
-			return musculosConMinimo.contains(musculo) ? rango(musculo).objetivo() : 0;
+		/** Series semanales que se premian: el objetivo si tiene meta, las del complementario o ninguna. */
+		public int premiadas(String musculo) {
+			return musculosConMinimo.contains(musculo) ? rango(musculo).objetivo()
+					: complementarios.getOrDefault(musculo, 0);
+		}
+
+		/** Series semanales a partir de las que se penaliza, si las hay. */
+		public OptionalInt penalizadasDesde(String musculo) {
+			if (musculosConMinimo.contains(musculo)) {
+				return OptionalInt.of(rango(musculo).objetivo());
+			}
+			Integer tope = topeSuave.get(musculo);
+			return tope == null ? OptionalInt.empty() : OptionalInt.of(tope);
 		}
 	}
 

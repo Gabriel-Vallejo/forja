@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.stream.IntStream;
 
 import es.forja.entreno.rutina.modelo.ConfiguracionRutina;
@@ -145,9 +146,13 @@ final class Traza {
 		double parte = 0;
 		for (Map.Entry<String, Integer> m : ej.musculos().entrySet()) {
 			double dobles = DOBLE * seriesEfectivas(m.getKey());
-			long objetivo = (long) DOBLE * config.volumen().objetivoDe(m.getKey());
-			double valor = config.pesos().serieHastaObjetivo() * Math.min(dobles, objetivo)
-					- config.pesos().serieSobreObjetivo() * Math.max(0, dobles - objetivo);
+			ConfiguracionRutina.Volumen v = config.volumen();
+			int premio = v.musculosConMinimo().contains(m.getKey()) ? config.pesos().serieHastaObjetivo()
+					: config.pesos().serieComplementaria();
+			OptionalInt desde = v.penalizadasDesde(m.getKey());
+			double sobra = desde.isPresent() ? Math.max(0, dobles - DOBLE * desde.getAsInt()) : 0;
+			double valor = premio * Math.min(dobles, DOBLE * v.premiadas(m.getKey()))
+					- config.pesos().serieSobreObjetivo() * sobra;
 			parte += valor * m.getValue() * series / dobles;
 		}
 		return Math.round(parte);

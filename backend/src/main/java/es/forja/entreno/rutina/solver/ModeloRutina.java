@@ -33,8 +33,8 @@ import es.forja.restricciones.modelo.Patron;
  * del tiempo). Los topes del ADR 0010 §1 están en el constructor: valen también en las dos relajaciones.</li>
  * <li>Con holgura: mínimo de series y frecuencia mínima de los músculos con meta, y cada patrón principal al
  * menos una vez con un compuesto.</li>
- * <li>Volumen objetivo por músculo, lineal a trozos: premio por serie hasta el objetivo y penalización suave por
- * encima. Diferencia entre la sesión más larga y la más corta, penalizada por minuto.</li>
+ * <li>Volumen por músculo, lineal a trozos: premio por serie hasta el objetivo (menor en los complementarios) y
+ * penalización suave por encima del objetivo o del tope suave. Diferencia entre la sesión más larga y la más corta, penalizada por minuto.</li>
  * </ul>
  */
 final class ModeloRutina {
@@ -67,6 +67,7 @@ final class ModeloRutina {
 	final Map<String, BoolVar> faltaBasico = new TreeMap<>();
 	private final Map<String, IntVar> hastaObjetivo = new TreeMap<>();
 	private final Map<String, IntVar> sobreObjetivo = new TreeMap<>();
+	private final Map<String, IntVar> complementario = new TreeMap<>();
 	private final LinearExprBuilder[] duracion;
 	private IntVar desequilibrio;
 	/** El objetivo de la fase 1, con el coste de cambiar: la fase 2 no puede perder más que la tolerancia. */
@@ -136,10 +137,7 @@ final class ModeloRutina {
 			}
 			cp.addEquality(seriesDelDia(d), delDia);
 		}
-		holguraVolumen.forEach((m, v) -> cp.addLessOrEqual(v, base.holguraVolumen().get(m)));
-		holguraFrecuencia.forEach((m, v) -> cp.addLessOrEqual(v, base.holguraFrecuencia().get(m)));
-		faltaBasico.forEach((c, v) -> cp.addLessOrEqual(v,
-				tieneCompuesto(base.series(), c) ? 0 : base.faltaBasico().get(c)));
+		mantenerHolguras(base);
 		sugerir(base.series());
 		LinearExprBuilder puntos = LinearExpr.newBuilder();
 		for (int e = 0; e < ejercicios.size(); e++) {
@@ -149,6 +147,55 @@ final class ModeloRutina {
 			}
 		}
 		cp.maximize(puntos);
+	}
+
+	/**
+	 * Convierte este modelo (recién construido con la misma entrada) en la fase de complementarios: ninguna holgura
+	 * peor que la del plan base, así que no se pierde ningún mínimo, frecuencia ni básico, y además del objetivo
+	 * principal se premia cada serie de un músculo complementario hasta las suyas.
+	 */
+	void complementar(Resolutor.Solucion base) {
+		mantenerHolguras(base);
+		soloRecortar(base.series());
+		sugerir(base.series());
+		LinearExprBuilder objetivo = LinearExpr.newBuilder().add(objetivoPrincipal);
+		complementario.values().forEach(h -> objetivo.addTerm(h, config.pesos().serieComplementaria()));
+		cp.maximize(objetivo);
+	}
+
+	/** Series dobles de complementarios que se premian en un plan: lo que busca ampliar esa fase. */
+	long complementarios(int[][] plan) {
+		long total = 0;
+		for (String m : complementario.keySet()) {
+			long dobles = 0;
+			for (int e = 0; e < ejercicios.size(); e++) {
+				dobles += (long) ejercicios.get(e).pesoDoble(m) * IntStream.of(plan[e]).sum();
+			}
+			total += Math.min(dobles, (long) DOBLE * config.volumen().premiadas(m));
+		}
+		return total;
+	}
+
+	/**
+	 * El resto de ejercicios solo puede quedarse como en el plan base o recortar series para hacer sitio: así la
+	 * búsqueda es pequeña y no reordena un plan que ya valía.
+	 */
+	private void soloRecortar(int[][] base) {
+		for (int e = 0; e < ejercicios.size(); e++) {
+			EjercicioRutina ejercicio = ejercicios.get(e);
+			if (complementario.keySet().stream().noneMatch(m -> ejercicio.pesoDoble(m) == EjercicioRutina.PESO_PRIMARIO)) {
+				for (int d = 0; d < dias; d++) {
+					cp.addLessOrEqual(series[e][d], base[e][d]);
+				}
+			}
+		}
+	}
+
+	private void mantenerHolguras(Resolutor.Solucion base) {
+		holguraVolumen.forEach((m, v) -> cp.addLessOrEqual(v, base.holguraVolumen().get(m)));
+		holguraFrecuencia.forEach((m, v) -> cp.addLessOrEqual(v, base.holguraFrecuencia().get(m)));
+		faltaBasico.forEach((c, v) -> cp.addLessOrEqual(v,
+				tieneCompuesto(base.series(), c) ? 0 : base.faltaBasico().get(c)));
 	}
 
 	/** Si el plan tiene algún compuesto del patrón principal con ese código. */
@@ -460,15 +507,20 @@ final class ModeloRutina {
 		}
 	}
 
-	/** {@code hasta} = min(series, objetivo) y {@code sobre} = max(0, series − objetivo), en series dobles. */
+	/** {@code hasta} = min(series, premiadas) y {@code sobre} = max(0, series − penalizadasDesde), en dobles. */
 	private void objetivoDeVolumen(String musculo, Rango rango) {
-		long objetivo = (long) DOBLE * config.volumen().objetivoDe(musculo);
-		IntVar hasta = cp.newIntVar(0, objetivo, "hasta_" + musculo);
-		IntVar sobre = cp.newIntVar(0, (long) DOBLE * rango.maximo(), "sobre_" + musculo);
-		cp.addLessOrEqual(hasta, seriesDobles(musculo));
-		cp.addGreaterOrEqual(LinearExpr.newBuilder().add(sobre).add(objetivo), seriesDobles(musculo));
-		hastaObjetivo.put(musculo, hasta);
-		sobreObjetivo.put(musculo, sobre);
+		ConfiguracionRutina.Volumen v = config.volumen();
+		long premiadas = (long) DOBLE * v.premiadas(musculo);
+		if (premiadas > 0) {
+			IntVar hasta = cp.newIntVar(0, premiadas, "hasta_" + musculo);
+			cp.addLessOrEqual(hasta, seriesDobles(musculo));
+			(v.musculosConMinimo().contains(musculo) ? hastaObjetivo : complementario).put(musculo, hasta);
+		}
+		v.penalizadasDesde(musculo).ifPresent(desde -> {
+			IntVar sobre = cp.newIntVar(0, (long) DOBLE * rango.maximo(), "sobre_" + musculo);
+			cp.addGreaterOrEqual(LinearExpr.newBuilder().add(sobre).add((long) DOBLE * desde), seriesDobles(musculo));
+			sobreObjetivo.put(musculo, sobre);
+		});
 	}
 
 	private void frecuencia() {

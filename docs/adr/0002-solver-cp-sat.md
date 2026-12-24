@@ -73,3 +73,9 @@ La dieta usa el mismo paquete (OR-Tools): GLOP para la programación lineal, o C
 - **Es blanda:** lo que ya no es candidato o cae en un día que ya no existe se ignora, así que nunca hace inviable el modelo. El hueco de un ejercicio que ya no está (mismo patrón y día) queda libre: «no recomendar» lo cambia por otro.
 - **«Enfocar»** tiene `cambios-libres-enfocar` (6) sin coste; sin ellos no se movía nada. **«Más variedad»** no usa partida (pide lo contrario); con la variedad ya guardada, en el resto de ajustes la partida pesa más que `repetir-plan` y este solo desempata. **«Regenerar»** tampoco la usa.
 - El objetivo que se guarda y el «por qué este y no aquel» no incluyen el coste de cambiar.
+
+## Enmienda (2026-12-24): parámetros de búsqueda y músculos sin meta
+
+- El solve del plan va sin cortes ni sondeo y con las restricciones lineales cargadas de una vez; el límite, los workers y la semilla no cambian. Medidas en [`eval/generador/DATASET.md`](../../eval/generador/DATASET.md).
+- Un músculo sin meta ya no se penaliza como si su objetivo fuera cero. Abdominales es complementario y se busca en una segunda resolución que no puede empeorar mínimos, frecuencias ni básicos.
+
