@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Ellipse, G, Path } from 'react-native-svg';
 
 import { useTheme } from '../theme';
@@ -20,8 +21,13 @@ interface PropsFiguraCuerpo {
   lado: string;
 }
 
-/** Una cara del cuerpo como grupo SVG en el lienzo de 300 × 600: se puede meter en cualquier `<Svg>`. */
-export function FiguraCuerpo({ cara, colores = {}, seleccion = '', alTocar, lado }: PropsFiguraCuerpo) {
+const SIN_COLORES: ColoresCuerpo = {};
+
+/**
+ * Una cara del cuerpo como grupo SVG en el lienzo de 300 × 600: se puede meter en cualquier `<Svg>`. Memorizada: son
+ * decenas de trazados y en el móvil redibujarlos todos a cada toque se nota.
+ */
+export const FiguraCuerpo = memo(function FiguraCuerpo({ cara, colores = SIN_COLORES, seleccion = '', alTocar, lado }: PropsFiguraCuerpo) {
   const tema = useTheme();
   const { piel, trazo, trazoSeleccion, sinColor } = tema.cuerpo;
   const rodilla = cara.rodilla;
@@ -58,4 +64,4 @@ export function FiguraCuerpo({ cara, colores = {}, seleccion = '', alTocar, lado
       <Path d={CUELLO} stroke={trazo} strokeWidth={LINEA_CABEZA} strokeLinecap="round" />
     </G>
   );
-}
+});

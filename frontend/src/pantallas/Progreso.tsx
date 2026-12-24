@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { type ComponentRef, useCallback, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Boton } from '../componentes/Boton';
 import { Cabecera } from '../componentes/Cabecera';
@@ -129,13 +129,34 @@ export function Progreso() {
   const estilos = crearEstilos(tema);
   const [sel, setSel] = useState<Grupo>('pecho');
   const { global, musculos, faltaPerfil } = useRangos();
-  const colores = Object.fromEntries(GRUPOS.map((g) => [g, tema.rango[musculos[g].tipo].base])) as ColoresCuerpo;
+  const colores = useMemo(() => Object.fromEntries(GRUPOS.map((g) => [g, tema.rango[musculos[g].tipo].base])) as ColoresCuerpo, [tema, musculos]);
+  const zonas = useMemo(
+    () =>
+      ZONAS.map((z) => {
+        const mus = musculos[z.clave];
+        const paleta = tema.rango[mus.tipo];
+        // Sin rango, la paleta es gris como el resto del cuerpo: se aclara para que se vea qué zona es.
+        const resalte = mus.tipo === 'sin' ? tema.color.onSurfaceVariant : paleta.base;
+        const pintados = Object.fromEntries(
+          GRUPOS.map((g) => [g, z.partes.includes(g) ? resalte : tema.cuerpo.neutro]),
+        ) as ColoresCuerpo;
+        return { ...z, rango: nombreRangoMayusculas(mus.tipo, mus.grado), paleta, pintados };
+      }),
+    [tema, musculos],
+  );
+  // La lista queda por debajo del panel: al elegir una fila se sube hasta él, o parece que no responde.
+  const desplazable = useRef<ComponentRef<typeof ScrollView>>(null);
+  const alturaPanel = useRef(0);
+  const elegirZona = useCallback((grupo: Grupo) => {
+    setSel(grupo);
+    desplazable.current?.scrollTo({ y: alturaPanel.current, animated: true });
+  }, []);
   const sinRango = faltaPerfil
     ? 'Completa tu sexo y tu peso en el perfil para compararte'
     : 'Registra sentadilla, banca, peso muerto, dominadas o fondos, o usa la calculadora';
 
   return (
-    <Pantalla bordes={['top']} hueco="s35">
+    <Pantalla bordes={['top']} hueco="s35" refDesplazable={desplazable}>
       <Cabecera racha={resumen.data?.semanasDeRacha} alPulsarRacha={() => router.push('/racha')} />
       <TituloPantalla titulo="Progreso" kanji="力" />
       <Pestanas />
@@ -167,7 +188,9 @@ export function Progreso() {
           ))}
         </View>
       </View>
-      <Panel grupo={sel} musculos={musculos} />
+      <View onLayout={(e) => (alturaPanel.current = e.nativeEvent.layout.y)}>
+        <Panel grupo={sel} musculos={musculos} />
+      </View>
       <View style={estilos.entre}>
         <Texto estilo="seccion" encabezado>Por zona</Texto>
         <Pressable accessibilityRole="link" onPress={() => router.push('/escala')} style={estilos.enlace}>
@@ -175,24 +198,19 @@ export function Progreso() {
         </Pressable>
       </View>
       <View accessibilityRole="list" style={estilos.zonas}>
-        {ZONAS.map((z) => {
-          const mus = musculos[z.clave];
-          const paleta = tema.rango[mus.tipo];
-          const pintados = Object.fromEntries(
-            GRUPOS.map((g) => [g, z.partes.includes(g) ? paleta.base : tema.cuerpo.neutro]),
-          ) as ColoresCuerpo;
-          return (
-            <FilaRango
-              key={z.nombre}
-              nombre={z.nombre}
-              rango={nombreRangoMayusculas(mus.tipo, mus.grado)}
-              colores={paleta}
-              musculos={pintados}
-              desplazamiento={z.desplazamiento}
-              alPulsar={() => setSel(z.clave)}
-            />
-          );
-        })}
+        {zonas.map((z) => (
+          <FilaRango
+            key={z.nombre}
+            nombre={z.nombre}
+            rango={z.rango}
+            colores={z.paleta}
+            musculos={z.pintados}
+            desplazamiento={z.desplazamiento}
+            cara={z.cara}
+            clave={z.clave}
+            alElegir={elegirZona}
+          />
+        ))}
       </View>
     </Pantalla>
   );

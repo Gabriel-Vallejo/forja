@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { type AccessibilityActionEvent, Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -133,11 +133,16 @@ function CuerpoGirable({ colores, seleccion, alTocar, etiqueta, ancho, alto, est
     transform: [{ perspective: PERSPECTIVA }, { rotateY: `${rot.value + MEDIA_VUELTA}deg` }],
   }));
 
-  const tocar = alTocar
-    ? (grupo: Grupo) => {
-        if (!movido.current) alTocar(grupo);
-      }
-    : undefined;
+  // Estable entre toques: si no, las dos caras se redibujarían enteras cada vez.
+  const tocarSinArrastre = useCallback(
+    (grupo: Grupo) => {
+      if (!movido.current) alTocar?.(grupo);
+    },
+    [alTocar],
+  );
+  const tocar = alTocar ? tocarSinArrastre : undefined;
+  // La cara que no tiene el músculo elegido no cambia.
+  const elegidoEn = (c: typeof FRENTE) => (c.grupos.some(({ grupo }) => grupo === seleccion) ? seleccion : '');
 
   // Lista equivalente para lectores de pantalla: una acción por grupo de la cara visible.
   const grupos = (espalda ? ESPALDA : FRENTE).grupos;
@@ -162,12 +167,12 @@ function CuerpoGirable({ colores, seleccion, alTocar, etiqueta, ancho, alto, est
           {/* Las dos caras están apiladas y `backfaceVisibility` solo oculta la de atrás: sin esto la espalda, que queda encima, se lleva los toques del frente. */}
           <Animated.View style={[estilos.cara, estiloFrente, espalda ? estilos.sinToques : estilos.conToques]}>
             <Svg viewBox={VISTA} width={ancho} height={alto}>
-              <FiguraCuerpo cara={FRENTE} lado="frente" colores={colores} seleccion={seleccion} alTocar={tocar} />
+              <FiguraCuerpo cara={FRENTE} lado="frente" colores={colores} seleccion={elegidoEn(FRENTE)} alTocar={tocar} />
             </Svg>
           </Animated.View>
           <Animated.View style={[estilos.cara, estiloEspalda, espalda ? estilos.conToques : estilos.sinToques]}>
             <Svg viewBox={VISTA} width={ancho} height={alto}>
-              <FiguraCuerpo cara={ESPALDA} lado="espalda" colores={colores} seleccion={seleccion} alTocar={tocar} />
+              <FiguraCuerpo cara={ESPALDA} lado="espalda" colores={colores} seleccion={elegidoEn(ESPALDA)} alTocar={tocar} />
             </Svg>
           </Animated.View>
         </View>

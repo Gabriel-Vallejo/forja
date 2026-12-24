@@ -47,10 +47,20 @@ export interface RangoDeMusculo {
 }
 
 /** Filas de «Por zona»: qué grupo da el rango, qué se pinta en la miniatura y cuánto se sube el torso. */
-export const ZONAS: readonly { nombre: string; clave: Grupo; partes: readonly Grupo[]; desplazamiento: number }[] = [
+export const ZONAS: readonly {
+  nombre: string;
+  clave: Grupo;
+  partes: readonly Grupo[];
+  desplazamiento: number;
+  cara?: 'espalda';
+}[] = [
   { nombre: 'Pecho', clave: 'pecho', partes: ['pecho'], desplazamiento: -18 },
+  { nombre: 'Espalda', clave: 'dorsal', partes: ['dorsal', 'trapecio', 'lumbar'], desplazamiento: -24, cara: 'espalda' },
   { nombre: 'Hombros', clave: 'hombros', partes: ['hombros'], desplazamiento: -18 },
   { nombre: 'Brazos', clave: 'brazos', partes: ['brazos', 'antebrazos'], desplazamiento: -18 },
+  { nombre: 'Tríceps', clave: 'triceps', partes: ['triceps'], desplazamiento: -18, cara: 'espalda' },
   { nombre: 'Piernas', clave: 'cuadriceps', partes: ['cuadriceps', 'aductores'], desplazamiento: -70 },
+  { nombre: 'Glúteos', clave: 'gluteos', partes: ['gluteos'], desplazamiento: -55, cara: 'espalda' },
+  { nombre: 'Isquios y gemelos', clave: 'isquios', partes: ['isquios', 'gemelos'], desplazamiento: -90, cara: 'espalda' },
   { nombre: 'Core', clave: 'abdomen', partes: ['abdomen'], desplazamiento: -40 },
 ];

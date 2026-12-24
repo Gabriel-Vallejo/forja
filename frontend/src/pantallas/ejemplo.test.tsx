@@ -14,6 +14,17 @@ import { RangoDetalle } from './RangoDetalle';
 const mockRouter = { replace: jest.fn(), push: jest.fn(), back: jest.fn(), navigate: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
 
+// Cada miniatura de «Por zona» dibuja unos `Defs`: sirven para contar cuántas se redibujan.
+const mockDibujosDeZona = jest.fn();
+jest.mock('react-native-svg', () => {
+  const real = jest.requireActual('react-native-svg');
+  const Defs = (props: object) => {
+    mockDibujosDeZona();
+    return <real.Defs {...props} />;
+  };
+  return { __esModule: true, ...real, default: real.default, Defs };
+});
+
 beforeEach(() => jest.clearAllMocks());
 
 // Una cuenta con banca y aperturas, hombre de 85 kg: banca 102 kg de e1RM → top 47 %, Plata III.
@@ -264,5 +275,29 @@ describe('Próximamente', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Volver' }));
 
     expect(mockRouter.back).toHaveBeenCalled();
+  });
+});
+
+describe('Progreso: respuesta al tocar', () => {
+  // En el móvil, redibujar todas las figuras a cada toque dejaba la pantalla sin responder un buen rato.
+  test('elegir un músculo no redibuja las miniaturas de las zonas', async () => {
+    await renderizar(<Progreso />, conMarcas());
+    await screen.findByRole('button', { name: 'Tu rango Forja: Plata III. Ver la escala' });
+    mockDibujosDeZona.mockClear();
+
+    await fireEvent.press(screen.getAllByTestId('grupo-cuadriceps-frente')[0]!);
+
+    expect(screen.getByRole('header', { name: 'Cuádriceps' })).toBeOnTheScreen();
+    expect(mockDibujosDeZona).not.toHaveBeenCalled();
+  });
+
+  test('salen todos los grupos grandes, y la espalda y los glúteos abren su músculo', async () => {
+    await renderizar(<Progreso />);
+
+    for (const zona of ['Pecho', 'Espalda', 'Hombros', 'Brazos', 'Tríceps', 'Piernas', 'Glúteos', 'Isquios y gemelos', 'Core']) {
+      expect(await screen.findByRole('button', { name: `${zona}: SIN RANGO` })).toBeOnTheScreen();
+    }
+    await fireEvent.press(screen.getByRole('button', { name: 'Glúteos: SIN RANGO' }));
+    expect(screen.getByRole('header', { name: 'Glúteos' })).toBeOnTheScreen();
   });
 });

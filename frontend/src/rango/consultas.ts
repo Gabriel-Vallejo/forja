@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
 import { useConsentimientoMedidas } from '../movilidad/consultas';
 import { useMedidas, usePerfilDatos } from '../perfil/consultas';
@@ -27,6 +28,8 @@ export function useRangos(): Rangos & { cargando: boolean } {
   const datos = usePerfilDatos();
   const consentimiento = useConsentimientoMedidas();
   const medidas = useMedidas(consentimiento.data === true);
-  const rangos = calcularRangos(marcas.data ?? [], estandares.data ?? [], datos.data?.sexo, medidas.data?.pesoKg);
+  const sexo = datos.data?.sexo;
+  const pesoKg = medidas.data?.pesoKg;
+  const rangos = useMemo(() => calcularRangos(marcas.data ?? [], estandares.data ?? [], sexo, pesoKg), [marcas.data, estandares.data, sexo, pesoKg]);
   return { ...rangos, cargando: marcas.isPending || estandares.isPending };
 }
