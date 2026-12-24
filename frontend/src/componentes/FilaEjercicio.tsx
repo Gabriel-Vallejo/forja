@@ -6,9 +6,9 @@ import { FotoEjercicio } from './FotoEjercicio';
 import { Icono } from './Icono';
 import { estiloTarjeta } from './Tarjeta';
 import { Texto } from './Texto';
+import { useLetraGrande } from './letraGrande';
 
 const LADO_NUMERO = 28;
-const LINEAS_NOTA = 2;
 const CHEVRON = 18;
 
 interface PropsFilaEjercicio {
@@ -29,6 +29,18 @@ interface PropsFilaEjercicio {
 export function FilaEjercicio({ id, musculos, numero, nombre, prescripcion, nota, nivel, alPulsar }: PropsFilaEjercicio) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
+  const grande = useLetraGrande();
+  // El porqué va entero; con la letra grande, a lo ancho de la tarjeta, que junto a la foto se partían las palabras.
+  const porque = nota ? (
+    <View style={estilos.nota}>
+      <Texto estilo="mini" tono="secundario" estiloExtra={estilos.textoNota}>{nota}</Texto>
+      {nivel ? (
+        <View style={estilos.nivel}>
+          <Texto estilo="micro" tono="secundario">{nivel}</Texto>
+        </View>
+      ) : null}
+    </View>
+  ) : null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -37,26 +49,19 @@ export function FilaEjercicio({ id, musculos, numero, nombre, prescripcion, nota
       onPress={alPulsar}
       style={({ pressed }) => [estilos.fila, pressed && estilos.pulsada]}
     >
-      <View style={estilos.numero}>
-        <Texto estilo="dataMedio" peso="700" tono="secundario">{numero}</Texto>
+      <View style={estilos.arriba}>
+        <View style={estilos.numero}>
+          <Texto estilo="dataMedio" peso="700" tono="secundario">{numero}</Texto>
+        </View>
+        <FotoEjercicio id={id} musculos={musculos} />
+        <View style={estilos.textos}>
+          <Texto estilo="texto" peso="700">{nombre}</Texto>
+          <Texto estilo="dataMini" tono="secundario">{prescripcion}</Texto>
+          {grande ? null : porque}
+        </View>
+        <Icono nombre="chevron" tam={CHEVRON} color={tema.color.onSurfaceVariant} />
       </View>
-      <FotoEjercicio id={id} musculos={musculos} />
-      <View style={estilos.textos}>
-        <Texto estilo="texto" peso="700">{nombre}</Texto>
-        <Texto estilo="dataMini" tono="secundario" lineas={1} encoger>{prescripcion}</Texto>
-        {nota ? (
-          // La nota se recorta a dos líneas (entera en la ficha); la insignia va aparte para no perderse con ella.
-          <View style={estilos.nota}>
-            <Texto estilo="mini" tono="secundario" lineas={LINEAS_NOTA} estiloExtra={estilos.textoNota}>{nota}</Texto>
-            {nivel ? (
-              <View style={estilos.nivel}>
-                <Texto estilo="micro" tono="secundario">{nivel}</Texto>
-              </View>
-            ) : null}
-          </View>
-        ) : null}
-      </View>
-      <Icono nombre="chevron" tam={CHEVRON} color={tema.color.onSurfaceVariant} />
+      {grande ? porque : null}
     </Pressable>
   );
 }
@@ -64,12 +69,11 @@ export function FilaEjercicio({ id, musculos, numero, nombre, prescripcion, nota
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     fila: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: tema.space.s2,
+      gap: tema.space.s15,
       padding: tema.space.s15,
       ...estiloTarjeta(tema),
     },
+    arriba: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     pulsada: { backgroundColor: tema.color.surfaceHigh },
     numero: {
       // Mínimo y no fijo: con la letra al máximo «01» se partía en dos líneas.

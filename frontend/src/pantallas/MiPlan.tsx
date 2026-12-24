@@ -10,6 +10,7 @@ import { FilaEjercicio } from '../componentes/FilaEjercicio';
 import { FilaEnlace } from '../componentes/FilaEnlace';
 import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
+import { useLetraGrande } from '../componentes/letraGrande';
 import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
 import {
@@ -73,6 +74,7 @@ function Plan({ plan }: { plan: PlanActual }) {
   const preferidos = useAjustesApp().data?.diasPreferidos ?? [];
   const previstos = diasPrevistos(diasDesdeHoy(plan).map((d) => d.dia), new Set(hechos.keys()), preferidos, new Date());
   const dia = plan.dias.find((d) => d.dia === elegido) ?? plan.dias[0];
+  const letraGrande = useLetraGrande();
   const optimo = plan.estado === 'optimo';
 
   const perfil = usePerfilEntreno().data;
@@ -82,6 +84,8 @@ function Plan({ plan }: { plan: PlanActual }) {
       ? `${resumenDiasYMinutos(perfil)} · ${esMaterialCompleto(perfil.material) ? 'gimnasio completo' : `${perfil.material.length} tipos de material`}`
       : `${plan.dias.length} días por semana`;
 
+  // Con muchos días o la letra grande, cada pestaña toma lo que pide su nombre y la fila se desliza: así no parte palabras.
+  const deslizar = plan.dias.length > DIAS_A_LO_ANCHO || letraGrande;
   const pestanas = plan.dias.map((d) => {
     const sel = d.dia === dia?.dia;
     const hoy = d.dia === plan.diaDeHoy;
@@ -96,12 +100,12 @@ function Plan({ plan }: { plan: PlanActual }) {
         accessibilityLabel={`Día ${d.dia}, ${d.nombre}${hoy ? ', hoy' : ''}${hecho ? ', hecho esta semana' : ''}`}
         accessibilityState={{ selected: sel }}
         onPress={() => setElegido(d.dia)}
-        style={[estilos.dia, sel && estilos.diaElegido]}
+        style={[estilos.dia, deslizar && estilos.diaSuelto, sel && estilos.diaElegido]}
       >
         <Texto estilo="etiquetaDia" color={hoy ? tema.color.primary : tema.color.onSurfaceVariant}>
           {`Día ${d.dia}${cuando}`}
         </Texto>
-        <Texto estilo="destacado" tono={sel ? 'principal' : 'secundario'} lineas={2} encoger>{d.nombre}</Texto>
+        <Texto estilo="destacado" tono={sel ? 'principal' : 'secundario'}>{d.nombre}</Texto>
       </Pressable>
     );
   });
@@ -112,7 +116,7 @@ function Plan({ plan }: { plan: PlanActual }) {
         <Icono nombre="calendario" tam={ICONO_RESUMEN} color={tema.color.onSurfaceVariant} />
         <Texto estilo="dataMini" tono="secundario" estiloExtra={estilos.resumenDatos}>{resumen}</Texto>
       </View>
-      {plan.dias.length <= DIAS_A_LO_ANCHO ? (
+      {!deslizar ? (
         <View accessibilityRole="tablist" accessibilityLabel="Días" style={estilos.dias}>{pestanas}</View>
       ) : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" accessibilityLabel="Días" contentContainerStyle={estilos.dias}>
@@ -198,6 +202,7 @@ function crearEstilos(tema: Theme) {
     },
     dias: { flexDirection: 'row', flexGrow: 1, gap: tema.space.s2 },
     dia: { ...estiloTarjeta(tema), flexGrow: 1, flexBasis: 0, minWidth: ANCHO_DIA, justifyContent: 'space-between', gap: tema.space.s2, padding: tema.space.s25 },
+    diaSuelto: { flexBasis: 'auto' },
     diaElegido: { backgroundColor: tema.destaque.fondo, borderColor: tema.color.primary },
     cabeceraLista: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: tema.space.s2 },
     lista: { gap: tema.space.s2 },
