@@ -1,13 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
-import { StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { serieE1rm } from '../progreso/historial';
 import { LineaE1rm, textoE1rm } from '../progreso/LineaE1rm';
+import { useResumenProgreso } from '../progreso/resumen';
 import { useUltimasSesiones } from '../progreso/ultimasSesiones';
 import type { Marca } from '../rango/rangos';
+import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
+import { Cabecera } from '../componentes/Cabecera';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { EstadoVacio } from '../componentes/EstadoVacio';
-import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
 import { CLAVE_MARCAS } from '../rango/consultas';
@@ -22,56 +26,78 @@ const serie = (m: Marca) => `${m.pesoKg === 0 ? 'tu peso' : formatoPeso(m.pesoKg
 const estimado = (m: Marca, unidad: string) => (m.pesoKg === 0 ? null : `${Math.round(aUnidad(m.e1rmKg))} ${unidad}`);
 
 function Lista({ marcas }: { marcas: readonly Marca[] }) {
-  const estilos = crearEstilos(useTheme());
+  const tema = useTheme();
+  const estilos = crearEstilos(tema);
   const unidad = useUnidad();
   const sesiones = useUltimasSesiones().data ?? [];
+  const [elegida, setElegida] = useState<string>();
   if (marcas.length === 0) return <EstadoVacio mensaje={SIN_MARCAS} />;
   const ordenadas = [...marcas].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  const conPuntos = ordenadas.map((m) => ({ m, puntos: serieE1rm(sesiones, m.idExterno) }));
+  // La gráfica enseña la elegida o, sin elegir, la primera que tenga evolución.
+  const vista = conPuntos.find((x) => x.m.idExterno === elegida) ?? conPuntos.find((x) => x.puntos.length > 1);
   return (
     <>
+      {vista && vista.puntos.length > 1 ? (
+        <>
+          <Texto estilo="etiquetaEstrecha" tono="secundario">Tus mejores series</Texto>
+          <Texto estilo="nota" peso="700">Evolución por ejercicio</Texto>
+          <View style={estilos.grafica}>
+            <View style={estilos.cabecera}>
+              <View style={estilos.textos}>
+                <Texto estilo="body" peso="700">{vista.m.nombre}</Texto>
+                <Texto estilo="dataMini" tono="secundario">{`${serie(vista.m)} reps`}</Texto>
+              </View>
+              <View style={estilos.maximo}>
+                <Texto estilo="dataMedio">{estimado(vista.m, unidad) ?? '—'}</Texto>
+                <Texto estilo="mini" tono="secundario">1RM estimado</Texto>
+              </View>
+            </View>
+            <LineaE1rm puntos={vista.puntos} unidad={unidad} grande />
+            <Texto estilo="mini" tono="secundario">Evolución calculada con Epley a partir de tus series.</Texto>
+          </View>
+        </>
+      ) : null}
+      <Texto estilo="etiquetaEstrecha" tono="secundario">Marcas registradas</Texto>
       <View accessibilityRole="list" style={estilos.lista}>
-        {ordenadas.map((m, i) => {
+        {conPuntos.map(({ m, puntos }) => {
           const maximo = estimado(m, unidad);
-          const puntos = serieE1rm(sesiones, m.idExterno);
           const linea = textoE1rm(puntos, unidad);
           return (
-            <View
+            <Pressable
               key={m.idExterno}
-              accessible
+              accessibilityRole="button"
               accessibilityLabel={`${m.nombre}: ${serie(m)}${maximo ? `, máximo estimado ${maximo}` : ''}${linea ? `. ${linea}` : ''}`}
-              style={[estilos.fila, i > 0 && estilos.separada]}
+              onPress={() => setElegida(m.idExterno)}
+              style={estilos.fila}
             >
-              <View style={estilos.cabecera}>
-                <View style={estilos.textos}>
-                  <Texto estilo="body" peso="700">{m.nombre}</Texto>
-                  <Texto estilo="dataMedio" tono="secundario">{serie(m)}</Texto>
-                </View>
-                {maximo ? (
-                  <View style={estilos.maximo}>
-                    <Texto estilo="dataMedio">{maximo}</Texto>
-                    <Texto estilo="mini" tono="secundario">1RM estimado</Texto>
-                  </View>
-                ) : null}
+              <View style={estilos.textos}>
+                <Texto estilo="texto" peso="700">{m.nombre}</Texto>
+                <Texto estilo="dataMini" tono="secundario">{`${serie(m)} · mejor serie`}</Texto>
               </View>
-              <LineaE1rm puntos={puntos} unidad={unidad} />
-            </View>
+              {maximo ? <Texto estilo="dataMedio">{maximo}</Texto> : null}
+            </Pressable>
           );
         })}
       </View>
-      <Texto estilo="mini" tono="secundario">
-        El 1RM se estima con la fórmula de Epley a partir de tu mejor serie. No es un máximo medido y falla más cuantas más repeticiones tenga la serie.
-      </Texto>
+      <View style={estilos.nota}>
+        <Texto estilo="nota" peso="700">El 1RM se estima con Epley.</Texto>
+        <Texto estilo="mini" tono="secundario">No es un máximo medido; pierde precisión cuantas más repeticiones tenga la serie.</Texto>
+      </View>
     </>
   );
 }
 
 /** La mejor serie de cada ejercicio registrado (`GET /progreso/marcas`). */
 export function Marcas() {
+  const router = useRouter();
+  const resumen = useResumenProgreso();
   const { api } = useSesion();
   const consulta = useQuery({ queryKey: CLAVE_MARCAS, queryFn: () => api.marcas() });
   return (
-    <Pantalla hueco="s4">
-      <EncabezadoAtras titulo="Marcas" />
+    <Pantalla hueco="s25" bordes={['top', 'left', 'right']} barra={<BarraDeVuelta activo="progreso" />}>
+      <Cabecera racha={resumen.data?.semanasDeRacha} alPulsarRacha={() => router.push('/racha')} />
+      <Texto estilo="pantalla" encabezado>Marcas</Texto>
       <ConConsulta consulta={consulta} cargando="Cargando tus marcas…">
         {(marcas) => <Lista marcas={marcas} />}
       </ConConsulta>
@@ -81,11 +107,12 @@ export function Marcas() {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
-    lista: { borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
-    fila: { justifyContent: 'center', gap: tema.space.s2, minHeight: tema.hit.cta, padding: tema.space.s35 },
+    grafica: { gap: tema.space.s2, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.fino, borderColor: tema.color.surfaceVariant, backgroundColor: tema.color.surface },
+    lista: { gap: tema.space.s2 },
+    fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, minHeight: tema.hit.cta, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
     cabecera: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
-    separada: { borderTopWidth: tema.border.fino, borderTopColor: tema.color.surfaceVariant },
     textos: { flex: 1, gap: tema.space.s05 },
     maximo: { alignItems: 'flex-end' },
+    nota: { gap: tema.space.s1, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.fino, borderColor: tema.color.primary, backgroundColor: tema.color.primaryContainer },
   });
 }

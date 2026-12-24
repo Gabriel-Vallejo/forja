@@ -3,7 +3,10 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Boton } from '../componentes/Boton';
+import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { BotonIcono } from '../componentes/BotonIcono';
+import { Cabecera } from '../componentes/Cabecera';
+import { useResumenProgreso } from '../progreso/resumen';
 import { Cuerpo } from '../componentes/Cuerpo';
 import { FRENTE, type Grupo } from '../componentes/cuerpoTrazados';
 import type { ColoresCuerpo } from '../componentes/FiguraCuerpo';
@@ -48,6 +51,7 @@ function Miniatura({ grupo, arriba, medida }: { grupo: Grupo; arriba: number; me
 
 export function Calculadora() {
   const router = useRouter();
+  const resumen = useResumenProgreso();
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const [elegido, setElegido] = useState<number | null>(null);
@@ -56,7 +60,13 @@ export function Calculadora() {
   const actual = elegido === null ? undefined : EJERCICIOS_CON_ESTANDAR[elegido];
 
   return (
-    <Pantalla hueco="s2" fija={actual !== undefined}>
+    <Pantalla
+      hueco="s2"
+      fija={actual !== undefined}
+      bordes={actual ? undefined : ['top', 'left', 'right']}
+      barra={actual ? undefined : <BarraDeVuelta activo="progreso" />}
+    >
+      {actual ? null : <Cabecera racha={resumen.data?.semanasDeRacha} alPulsarRacha={() => router.push('/racha')} />}
       <View style={estilos.progreso}>
         <BotonIcono icono="atras" etiqueta="Atrás" onPress={() => (actual ? setElegido(null) : router.back())} />
         <View accessible accessibilityLabel={`Paso ${actual ? 2 : 1} de 2`} style={estilos.barras}>
@@ -90,7 +100,7 @@ export function Calculadora() {
         </View>
       ) : (
         <>
-          <Texto estilo="pantalla" encabezado>Elige un ejercicio y dinos tu mejor serie</Texto>
+          <Texto estilo="subtitulo" encabezado>Elige un ejercicio y dinos tu mejor serie</Texto>
           <Texto estilo="texto" tono="secundario">En 20 segundos tienes tu rango estimado frente a quienes compiten en powerlifting.</Texto>
           <View accessibilityRole="list">
             {EJERCICIOS_CON_ESTANDAR.map((e, i) => (
@@ -110,6 +120,11 @@ export function Calculadora() {
               </Pressable>
             ))}
           </View>
+          <View style={estilos.aviso}>
+            <Texto estilo="nota" peso="700">Solo aparecen ejercicios con estándar disponible.</Texto>
+            <Texto estilo="mini" tono="secundario">{'En esta versión: banca, sentadilla y peso muerto con barra.\nNo se muestran ejercicios sin una tabla de comparación.'}</Texto>
+          </View>
+          <Texto estilo="mini" tono="secundario">La comparación necesita sexo y peso corporal en tu perfil.</Texto>
         </>
       )}
     </Pantalla>
@@ -121,6 +136,7 @@ const ALTO_BARRA = 4;
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
+    aviso: { gap: tema.space.s1, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.fino, borderColor: tema.color.surfaceVariant, backgroundColor: tema.color.surface },
     progreso: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
     barras: { flex: 1, flexDirection: 'row', gap: tema.space.s15 },
     barra: { flex: 1, height: ALTO_BARRA, borderRadius: ALTO_BARRA / 2, backgroundColor: tema.color.surfaceVariant },

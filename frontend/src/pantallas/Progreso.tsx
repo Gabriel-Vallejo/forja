@@ -25,9 +25,9 @@ import { nombreRango, nombreRangoMayusculas, tipoEmblema } from '../rango/rango'
 import type { Rangos } from '../rango/rangos';
 import { type Theme, useTheme } from '../theme';
 
-const ANCHO_CUERPO = 200;
-const EMBLEMA_GLOBAL = 72;
-const EMBLEMA_PANEL = 64;
+const ANCHO_CUERPO = 140;
+const EMBLEMA_GLOBAL = 56;
+const EMBLEMA_PANEL = 52;
 const EMBLEMA_FILA = 36;
 const MUESTRA = 10;
 const LEYENDA = [...NIVELES_DE_ARRIBA_ABAJO].reverse();
@@ -151,7 +151,7 @@ export function Progreso() {
   return (
     <Pantalla bordes={['top']} hueco="s35" refDesplazable={desplazable}>
       <Cabecera racha={resumen.data?.semanasDeRacha} alPulsarRacha={() => router.push('/racha')} />
-      <Texto estilo="title" encabezado>Progreso</Texto>
+      <Texto estilo="pantalla" encabezado>Progreso</Texto>
       <Pestanas />
       <Pressable
         accessibilityRole="button"
@@ -162,7 +162,7 @@ export function Progreso() {
         <View style={estilos.globalTextos}>
           <Texto estilo="etiquetaEstrecha" tono="secundario">Rango Forja · ver escala ›</Texto>
           <Texto estilo="rangoMedio" color={tema.color.onBackground}>{global ? nombreRangoMayusculas(global.tipo, global.grado) : 'SIN RANGO'}</Texto>
-          <Texto estilo="nota" color={global ? tema.rango[global.tipo].texto : tema.color.onSurfaceVariant}>
+          <Texto estilo="mini" color={global ? tema.color.onSurfaceVariant : tema.color.onBackground}>
             {global ? 'Índice Forja: media de tus levantamientos · estimado' : sinRango}
           </Texto>
         </View>
@@ -206,8 +206,8 @@ function crearEstilos(tema: Theme) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingVertical: tema.space.s35,
-      paddingHorizontal: tema.space.s4,
+      paddingVertical: tema.space.s25,
+      paddingHorizontal: tema.space.s35,
       borderRadius: tema.radius.md,
       backgroundColor: tema.color.primaryContainer,
       borderWidth: tema.border.fino,

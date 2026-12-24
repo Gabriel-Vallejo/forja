@@ -10,9 +10,9 @@ import { useRangos } from '../rango/consultas';
 import { nombreRango, topDe } from '../rango/rango';
 import { type Theme, useTheme } from '../theme';
 
-const TAM_POR_GRADO: Record<Grado, number> = { 1: 36, 2: 42, 3: 48 };
-const HUECO_EMBLEMA = 52;
-const ALTO_FILA = 52;
+const TAM_POR_GRADO: Record<Grado, number> = { 1: 22, 2: 26, 3: 28 };
+const HUECO_EMBLEMA = 32;
+const ALTO_FILA = 30;
 const GRADOS_DE_ARRIBA_ABAJO: readonly Grado[] = [3, 2, 1];
 
 const ESCALONES: readonly { tipo: TipoRango; grado: Grado }[] = [
@@ -35,9 +35,13 @@ export function Escala() {
         </View>
       </View>
       <Texto estilo="pantalla" encabezado centrado>Escala de rangos</Texto>
-      <Texto estilo="nota" tono="secundario" centrado>
-        {'Como el metal en la forja: cuanto más arriba, más caliente.\nEl «top» vale para cada levantamiento, frente a quienes compiten. Tu rango Forja es la media de los tuyos, no un percentil. Metales y cortes son diseño de Forja.'}
+      <Texto estilo="mini" tono="secundario" centrado>
+        {'Como el metal en la forja: cuanto más arriba, más caliente.\nEl top compara cada levantamiento con quienes compiten.\nEl rango Forja global es la media de tus levantamientos.'}
       </Texto>
+      <View style={estilos.columnas}>
+        <Texto estilo="etiquetaEstrecha" tono="secundario">Nivel</Texto>
+        <Texto estilo="etiquetaEstrecha" tono="secundario">Percentil</Texto>
+      </View>
       <View accessibilityRole="list" style={estilos.lista}>
         {ESCALONES.map(({ tipo, grado }) => {
           const yo = global !== null && tipo === global.tipo && (tipo === 'forjado' || grado === global.grado);
@@ -53,14 +57,15 @@ export function Escala() {
               <View style={estilos.emblema}>
                 <Emblema tipo={tipo} grado={grado} tam={tipo === 'forjado' ? TAM_POR_GRADO[3] : TAM_POR_GRADO[grado]} />
               </View>
-              <Texto estilo="seccion" peso={yo ? '800' : '700'} color={yo ? tema.color.secondary : undefined} estiloExtra={estilos.flex}>
+              <Texto estilo="nota" peso={yo ? '800' : '700'} color={yo ? tema.color.secondary : undefined} estiloExtra={estilos.flex}>
                 {nombre}
               </Texto>
-              <Texto estilo="dataMedio" color={yo ? tema.color.secondary : tema.color.onSurfaceVariant}>{`Top ${top} %`}</Texto>
+              <Texto estilo="dataMini" color={yo ? tema.color.secondary : tema.color.onSurfaceVariant}>{`Top ${top} %`}</Texto>
             </View>
           );
         })}
       </View>
+      <Texto estilo="mini" tono="secundario">Los cortes son diseño de Forja; la comparación usa tablas públicas.</Texto>
     </Pantalla>
   );
 }
@@ -70,7 +75,8 @@ function crearEstilos(tema: Theme) {
     arriba: { alignItems: 'center', minHeight: tema.hit.icono, justifyContent: 'center' },
     asa: { width: tema.hit.icono, height: tema.space.s1, borderRadius: tema.radius.xs, backgroundColor: tema.color.outline },
     cerrar: { position: 'absolute', right: 0, top: 0 },
-    lista: { gap: tema.space.s05 },
+    columnas: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: tema.space.s35 },
+    lista: {},
     fila: {
       flexDirection: 'row',
       alignItems: 'center',
