@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Aviso } from '../componentes/Aviso';
 import { Icono } from '../componentes/Icono';
+import { useLetraGrande } from '../componentes/letraGrande';
 import { Texto } from '../componentes/Texto';
 import { type Theme, useTheme } from '../theme';
 
@@ -53,6 +54,8 @@ export function usePieDeSerie({ etiqueta, accesible, guardando, error, guardar }
 export function BotonGuardarSerie({ etiqueta, accesible, guardando, error, guardar }: BotonSerie) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
+  // Con la letra grande el icono no cabe junto al texto: se quita, y el texto puede ir en dos líneas.
+  const letraGrande = useLetraGrande();
   return (
     <>
       {error ? <Aviso tipo="error" mensaje={error} /> : null}
@@ -64,8 +67,12 @@ export function BotonGuardarSerie({ etiqueta, accesible, guardando, error, guard
         onPress={guardar}
         style={({ pressed }) => [estilos.guardar, pressed && estilos.pulsado]}
       >
-        <Icono nombre="check" color={tema.color.onCta} />
-        <Texto estilo="heading" color={tema.color.onCta}>{etiqueta === 'Guardar serie' ? 'Completar serie' : etiqueta}</Texto>
+        {letraGrande ? null : (
+          <View testID="icono-completar">
+            <Icono nombre="check" color={tema.color.onCta} />
+          </View>
+        )}
+        <Texto estilo="heading" color={tema.color.onCta} centrado estiloExtra={estilos.rotulo}>{etiqueta === 'Guardar serie' ? 'Completar serie' : etiqueta}</Texto>
       </Pressable>
     </>
   );
@@ -81,7 +88,9 @@ function crearEstilos(tema: Theme) {
       justifyContent: 'center',
       borderRadius: tema.radius.md,
       backgroundColor: tema.color.primary,
+      paddingHorizontal: tema.space.s3,
     },
+    rotulo: { flexShrink: 1 },
     pulsado: { opacity: tema.opacity.pulsado },
   });
 }

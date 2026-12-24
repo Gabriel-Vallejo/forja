@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { mensajeDeError } from '../api/errores';
 import type { PaginaSesiones } from '../api/esquemas';
-import { useCifrasEnFilas } from '../componentes/letraGrande';
+import { useLetraGrande } from '../componentes/letraGrande';
 import { Aviso } from '../componentes/Aviso';
 import { useNombres } from '../progreso/nombres';
 import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
@@ -99,14 +99,14 @@ function Tarjeta({ sesion, nombre, titulo, grupo }: { sesion: Sesion; nombre: (i
 function Actividad() {
   const estilos = crearEstilos(useTheme());
   const r = useResumenProgreso().data;
-  const enFilas = useCifrasEnFilas();
+  const enFilas = useLetraGrande();
   if (!r || r.sesiones === 0) return null;
   const carga = formatoCarga(r.kgMovidos);
   const hecho = cumplimiento(r);
   const cifras = [
     { valor: String(r.sesiones), texto: r.sesiones === 1 ? 'sesión' : 'sesiones' },
-    { valor: `${carga.valor} ${carga.unidad}`, texto: carga.unidad === 't' ? 'movidas' : 'movidos' },
-    ...(hecho ? [{ valor: `${Math.round((100 * hecho.hechos) / hecho.previstos)} %`, texto: 'cumplimiento' }] : []),
+    { valor: `${carga.valor}\u00A0${carga.unidad}`, texto: carga.unidad === 't' ? 'movidas' : 'movidos' },
+    ...(hecho ? [{ valor: `${Math.round((100 * hecho.hechos) / hecho.previstos)}\u00A0%`, texto: 'cumplimiento' }] : []),
   ];
   return (
     <>
@@ -115,7 +115,7 @@ function Actividad() {
         <Texto estilo="etiquetaEstrecha">Desde que empezaste</Texto>
         <View style={[estilos.cifras, enFilas && estilos.apiladas]}>
           {cifras.map((c) => (
-            <View key={c.texto} accessible accessibilityLabel={`${c.valor} ${c.texto}`} style={enFilas ? estilos.cifraEnFila : estilos.textos}>
+            <View key={c.texto} accessible accessibilityLabel={`${c.valor} ${c.texto}`} style={enFilas ? estilos.cifraEnFila : estilos.cifra}>
               <Texto estilo="cifraPequena">{c.valor}</Texto>
               <Texto estilo="mini" tono="secundario">{c.texto}</Texto>
             </View>
@@ -212,8 +212,9 @@ function crearEstilos(tema: Theme) {
     textos: { flex: 1, gap: tema.space.s05 },
     grupo: { gap: tema.space.s2 },
     actividad: { gap: tema.space.s25, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surfaceHigh },
-    cifras: { flexDirection: 'row', gap: tema.space.s3 },
-    apiladas: { flexDirection: 'column', gap: tema.space.s2 },
+    cifras: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s3 },
+    cifra: { flexGrow: 1, gap: tema.space.s05 },
+    apiladas: { flexDirection: 'column', flexWrap: 'nowrap', gap: tema.space.s2 },
     cifraEnFila: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: tema.space.s2 },
     ejercicio: { gap: tema.space.s05 },
   });
