@@ -3,6 +3,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { crearApiSintetica } from '../muestrario/apiSintetica';
 import ResultadoDeEscaner from '../muestrario/escaner-resultado';
 import Indice from '../muestrario/index';
+import FotoDeVision from '../muestrario/vision-foto';
 import ResultadoDeVision from '../muestrario/vision-resultado';
 import { Dieta } from './pantallas/Dieta';
 import { Escaner } from './pantallas/Escaner';
@@ -41,4 +42,9 @@ test('los resultados de visión y escáner se ven sin pasar por la cámara', asy
   await vision.unmount();
   await renderizar(<ResultadoDeEscaner />, crearApiSintetica());
   expect(screen.getByText('Riesgo por ingredientes declarados')).toBeOnTheScreen();
+});
+
+test('la foto de proporciones, apagada en la app, se revisa aquí', async () => {
+  await renderizar(<FotoDeVision />, crearApiSintetica());
+  expect(screen.getByRole('button', { name: 'Subir foto' })).toBeOnTheScreen();
 });

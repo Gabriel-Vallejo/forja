@@ -7,6 +7,7 @@
 - En «Crear rutina» puedes elegir el tipo (torso y pierna, anterior y posterior, empuje-tirón-pierna o cuerpo entero); el que no cabe dice por qué.
 - «Proporciones» estrena el mismo diseño (dieta y escáner también, pero siguen apagados).
 - «Mi plan» dice en qué semana y versión del plan vas; los días que vienen llevan fecha si tienes días preferidos guardados.
+- El escáner de suplementos y la foto de proporciones dejan de ofrecerse mientras la visión está apagada; las proporciones se siguen midiendo con cinta.
 - «Mi plan» vuelve a abrirse cuando tus limitaciones retiran algún ejercicio del plan: antes daba «no tiene el formato esperado».
 - En la zona de rangos el toque responde sin redibujar todas las figuras, salen todos los grupos musculares y la pantalla baja hasta el panel del que tocas.
 - En «Perfil», las cifras de arriba quedan centradas y la fila del escáner no se parte.

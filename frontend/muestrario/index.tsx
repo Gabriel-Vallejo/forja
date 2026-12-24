@@ -9,6 +9,7 @@ const VISTAS = [
   ['Nutrición', '/dieta'],
   ['Visión: proporciones', '/proporciones'],
   ['Escáner de suplementos', '/escaner'],
+  ['Visión: tomar la foto', '/vision-foto'],
   ['Visión: resultado de la foto', '/vision-resultado'],
   ['Escáner: resultado', '/escaner-resultado'],
 ] as const;

@@ -23,6 +23,7 @@ jest.mock('expo-camera', () => {
 });
 const mockElegir = jest.fn();
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: () => mockElegir() }));
+jest.mock('../proporciones/disponible', () => ({ FOTO_PROPORCIONES_DISPONIBLE: true }));
 jest.mock('../proporciones/foto', () => ({ prepararFoto: (_: unknown, usar: (b: Uint8Array) => unknown) => usar(new Uint8Array([1])) }));
 
 beforeEach(() => {

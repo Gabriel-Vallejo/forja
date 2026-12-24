@@ -11,6 +11,8 @@ import { Texto } from '../componentes/Texto';
 import { useAjustesApp } from '../plan/ajustesApp';
 import { formatoDescanso, DESCANSO_MS } from '../registro/descanso';
 import { DIETA_DISPONIBLE } from '../dieta/disponible';
+import { ESCANER_DISPONIBLE } from '../escaner/disponible';
+import { FOTO_PROPORCIONES_DISPONIBLE } from '../proporciones/disponible';
 import { useRangos } from '../rango/consultas';
 import { formatoCarga, useResumenProgreso } from '../progreso/resumen';
 import { useResumenLimitaciones } from '../limitaciones/consultas';
@@ -109,7 +111,7 @@ export function Perfil() {
     { etiqueta: 'Tests de movilidad', ...movilidad, ruta: '/movilidad' },
     // No salen en la referencia, pero son funciones de la app: al final del grupo.
     { etiqueta: 'Medidas', ...medidas, ruta: RUTA_DATOS },
-    { etiqueta: 'Proporciones', valor: 'Foto o cinta', ruta: '/proporciones' },
+    { etiqueta: 'Proporciones', valor: FOTO_PROPORCIONES_DISPONIBLE ? 'Foto o cinta' : 'Con cinta', ruta: '/proporciones' },
   ];
   const r = resumen.data;
   const carga = formatoCarga(r?.kgMovidos ?? 0);
@@ -165,13 +167,15 @@ export function Perfil() {
         ]}
         peligro={{ etiqueta: 'Borrar mi cuenta', ruta: '/borrar-cuenta' }}
       />
-      <Grupo
-        titulo={DIETA_DISPONIBLE ? 'Dieta y suplementos' : 'Suplementos'}
-        opciones={[
-          ...(DIETA_DISPONIBLE ? [{ etiqueta: 'Cesta de proteína', valor: 'La más barata', ruta: '/dieta' } as const] : []),
-          { etiqueta: 'Escáner de suplementos', valor: '', ruta: '/escaner' },
-        ]}
-      />
+      {DIETA_DISPONIBLE || ESCANER_DISPONIBLE ? (
+        <Grupo
+          titulo={[DIETA_DISPONIBLE ? 'Dieta' : null, ESCANER_DISPONIBLE ? 'Suplementos' : null].filter(Boolean).join(' y ')}
+          opciones={[
+            ...(DIETA_DISPONIBLE ? [{ etiqueta: 'Cesta de proteína', valor: 'La más barata', ruta: '/dieta' } as const] : []),
+            ...(ESCANER_DISPONIBLE ? [{ etiqueta: 'Escáner de suplementos', valor: '', ruta: '/escaner' } as const] : []),
+          ]}
+        />
+      ) : null}
       <CerrarSesion />
     </Pantalla>
   );
