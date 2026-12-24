@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.forja.entreno.catalogo.repositorio.EjercicioRepositorio;
+import es.forja.entreno.perfil.modelo.AjustesEntreno;
+import es.forja.entreno.perfil.repositorio.PerfilEntrenoRepositorio;
 import es.forja.restricciones.filtro.AdaptadorCatalogo;
 import es.forja.restricciones.filtro.Decision;
 import es.forja.restricciones.filtro.EjercicioCandidato;
@@ -22,12 +24,15 @@ public class ServicioEfecto {
 
 	private final ServicioRestricciones restricciones;
 	private final EjercicioRepositorio ejercicios;
+	private final PerfilEntrenoRepositorio perfiles;
 	private final FiltroRestricciones filtro = new FiltroRestricciones();
 
 	// shortcut: el catálogo solo cambia al arrancar (Flyway), así que se carga una vez; si se edita en caliente, invalidar aquí.
 	private volatile List<EjercicioCandidato> catalogo;
 
-	public ServicioEfecto(ServicioRestricciones restricciones, EjercicioRepositorio ejercicios) {
+	public ServicioEfecto(ServicioRestricciones restricciones, EjercicioRepositorio ejercicios,
+			PerfilEntrenoRepositorio perfiles) {
+		this.perfiles = perfiles;
 		this.restricciones = restricciones;
 		this.ejercicios = ejercicios;
 	}
@@ -35,13 +40,18 @@ public class ServicioEfecto {
 	/**
 	 * Solo los ejercicios que cambian (excluidos, sustituidos o permitidos con anotaciones) y que el generador puede
 	 * poner en el plan: los curados. Los derivados nunca entran y su nombre está sin traducir.
+	 *
+	 * <p>Como el generador, solo mira lo que se puede hacer con el material guardado (o el de por defecto): así no
+	 * ofrece un relevo que la persona no tiene.
 	 */
 	@Transactional(readOnly = true)
 	public List<EfectoEjercicio> calcular(UUID usuario) {
 		long usuarioId = restricciones.exigir(usuario);
 		List<Restriccion> activas = restricciones.listarDeUsuarioId(usuarioId).stream()
 				.map(RestriccionGuardada::restriccion).toList();
-		List<EjercicioCandidato> candidatos = catalogo();
+		List<String> material = perfiles.buscar(usuarioId).orElse(AjustesEntreno.POR_DEFECTO).material();
+		List<EjercicioCandidato> candidatos = catalogo().stream().filter(c -> material.contains(c.implemento()))
+				.toList();
 		Map<String, EjercicioCandidato> porId = candidatos.stream()
 				.collect(Collectors.toMap(EjercicioCandidato::idExterno, e -> e));
 		return filtro.aplicar(candidatos, activas).entrySet().stream()

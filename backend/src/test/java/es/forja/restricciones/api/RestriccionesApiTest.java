@@ -219,6 +219,30 @@ class RestriccionesApiTest extends SoporteLimitaciones {
 	}
 
 	@Test
+	void elEfectoSoloHablaDelMaterialQueTienesYSoloOfreceRelevosQuePuedesHacer() throws Exception {
+		Cliente cliente = clienteConLimitaciones();
+		actualizar("/api/v1/perfil/entreno", cliente, Map.of("diasPorSemana", 3, "minutosPorSesion", 60, "material",
+				java.util.List.of("mancuerna", "peso_corporal"))).andExpect(status().isOk());
+		crearRestriccion(cliente, restriccion("hombro", null, "sin_por_encima_cabeza"));
+
+		JsonNode efecto = cuerpoDe(consultar(RUTA_RESTRICCIONES + "/efecto", cliente).andExpect(status().isOk()));
+
+		java.util.List<String> ids = new java.util.ArrayList<>();
+		for (JsonNode e : efecto) {
+			ids.add(e.get("idExterno").asString());
+			JsonNode sustituto = e.get("sustituto");
+			if (sustituto != null && !sustituto.isNull()) {
+				ids.add(sustituto.get("idExterno").asString());
+			}
+		}
+		assertThat(ids).isNotEmpty();
+		assertThat(jdbc.sql("""
+				SELECT DISTINCT m.codigo FROM ejercicio e JOIN material m ON m.id = e.implemento_id
+				WHERE e.id_externo IN (:ids)""").param("ids", ids).query(String.class).list())
+				.isSubsetOf("mancuerna", "peso_corporal");
+	}
+
+	@Test
 	void sinRestriccionesElEfectoEstaVacio() throws Exception {
 		Cliente cliente = clienteConLimitaciones();
 
