@@ -14,7 +14,6 @@ import { Pantalla } from '../componentes/Pantalla';
 import { Segmentado } from '../componentes/Segmentado';
 import { Tarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
-import { TituloPantalla } from '../componentes/TituloPantalla';
 import { aTexto } from '../componentes/Contador';
 import { fechaCorta } from '../plan/plan';
 import { useSesion } from '../sesion/sesion';
@@ -39,7 +38,7 @@ const RUTA_VISTA = { Calculadora: '/calculadora', Marcas: '/marcas', Historial: 
 function Pestanas() {
   const router = useRouter();
   return (
-    <Segmentado etiqueta="Vista" opciones={VISTAS} valor="Rangos" alElegir={(v) => v !== 'Rangos' && router.push(RUTA_VISTA[v])} />
+    <Segmentado subrayado etiqueta="Vista" opciones={VISTAS} valor="Rangos" alElegir={(v) => v !== 'Rangos' && router.push(RUTA_VISTA[v])} />
   );
 }
 
@@ -56,7 +55,7 @@ function Panel({ grupo, musculos }: { grupo: Grupo; musculos: Rangos['musculos']
     : 'El rango del músculo sale de su mejor ejercicio con estándar: sentadilla, banca y peso muerto con barra, dominadas y fondos (con su lastre). Son estándares de quien compite: el listón es alto. El resto suma volumen, no rango.';
 
   return (
-    <View accessibilityLiveRegion="polite" accessibilityLabel={`Rango de ${mus.nombre}`} style={[estilos.panel, { borderTopColor: paleta.base }]}>
+    <View accessibilityLiveRegion="polite" accessibilityLabel={`Rango de ${mus.nombre}`} style={estilos.panel}>
       <View style={estilos.asa} />
       <View style={estilos.panelCabecera}>
         {mus.tipo === 'sin' ? null : <Emblema tipo={tipoEmblema(mus.tipo)} grado={mus.grado} tam={EMBLEMA_PANEL} />}
@@ -134,13 +133,7 @@ export function Progreso() {
     () =>
       ZONAS.map((z) => {
         const mus = musculos[z.clave];
-        const paleta = tema.rango[mus.tipo];
-        // Sin rango, la paleta es gris como el resto del cuerpo: se aclara para que se vea qué zona es.
-        const resalte = mus.tipo === 'sin' ? tema.color.onSurfaceVariant : paleta.base;
-        const pintados = Object.fromEntries(
-          GRUPOS.map((g) => [g, z.partes.includes(g) ? resalte : tema.cuerpo.neutro]),
-        ) as ColoresCuerpo;
-        return { ...z, rango: nombreRangoMayusculas(mus.tipo, mus.grado), paleta, pintados };
+        return { ...z, rango: nombreRangoMayusculas(mus.tipo, mus.grado), paleta: tema.rango[mus.tipo] };
       }),
     [tema, musculos],
   );
@@ -158,7 +151,7 @@ export function Progreso() {
   return (
     <Pantalla bordes={['top']} hueco="s35" refDesplazable={desplazable}>
       <Cabecera racha={resumen.data?.semanasDeRacha} alPulsarRacha={() => router.push('/racha')} />
-      <TituloPantalla titulo="Progreso" kanji="力" />
+      <Texto estilo="title" encabezado>Progreso</Texto>
       <Pestanas />
       <Pressable
         accessibilityRole="button"
@@ -168,14 +161,13 @@ export function Progreso() {
       >
         <View style={estilos.globalTextos}>
           <Texto estilo="etiquetaEstrecha" tono="secundario">Rango Forja · ver escala ›</Texto>
-          <Texto estilo="rangoMedio" color={tema.destaque.titulo}>{global ? nombreRangoMayusculas(global.tipo, global.grado) : 'SIN RANGO'}</Texto>
+          <Texto estilo="rangoMedio" color={tema.color.onBackground}>{global ? nombreRangoMayusculas(global.tipo, global.grado) : 'SIN RANGO'}</Texto>
           <Texto estilo="nota" color={global ? tema.rango[global.tipo].texto : tema.color.onSurfaceVariant}>
             {global ? 'Índice Forja: media de tus levantamientos · estimado' : sinRango}
           </Texto>
         </View>
         {global ? <Emblema tipo={global.tipo} grado={global.grado} tam={EMBLEMA_GLOBAL} /> : null}
       </Pressable>
-      <VolumenSemana />
       <View style={estilos.mapa}>
         <Texto estilo="nota" tono="secundario">Toca un músculo · arrastra para girar</Texto>
         <Cuerpo ancho={ANCHO_CUERPO} seleccion={sel} alTocar={setSel} colores={colores} etiqueta="Mapa de rangos por músculo" />
@@ -192,26 +184,17 @@ export function Progreso() {
         <Panel grupo={sel} musculos={musculos} />
       </View>
       <View style={estilos.entre}>
-        <Texto estilo="seccion" encabezado>Por zona</Texto>
+        <Texto estilo="etiquetaEstrecha" tono="secundario" encabezado>Por zona</Texto>
         <Pressable accessibilityRole="link" onPress={() => router.push('/escala')} style={estilos.enlace}>
           <Texto estilo="nota" tono="secundario">Escala completa ›</Texto>
         </Pressable>
       </View>
       <View accessibilityRole="list" style={estilos.zonas}>
         {zonas.map((z) => (
-          <FilaRango
-            key={z.nombre}
-            nombre={z.nombre}
-            rango={z.rango}
-            colores={z.paleta}
-            musculos={z.pintados}
-            desplazamiento={z.desplazamiento}
-            cara={z.cara}
-            clave={z.clave}
-            alElegir={elegirZona}
-          />
+          <FilaRango key={z.nombre} nombre={z.nombre} rango={z.rango} colores={z.paleta} clave={z.clave} alElegir={elegirZona} />
         ))}
       </View>
+      <VolumenSemana />
     </Pantalla>
   );
 }
@@ -226,25 +209,24 @@ function crearEstilos(tema: Theme) {
       paddingVertical: tema.space.s35,
       paddingHorizontal: tema.space.s4,
       borderRadius: tema.radius.md,
-      backgroundColor: tema.destaque.fondo,
+      backgroundColor: tema.color.primaryContainer,
       borderWidth: tema.border.fino,
       borderColor: tema.color.primary,
     },
     globalTextos: { flex: 1, gap: tema.space.s1 },
     mapa: { alignItems: 'center', gap: tema.space.s25 },
-    leyenda: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: tema.space.s25 },
-    muestraFila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s1 },
+    leyenda: { flexDirection: 'row', flexWrap: 'wrap', alignSelf: 'stretch', rowGap: tema.space.s25 },
+    // Cuatro por fila, como en la referencia.
+    muestraFila: { width: '25%', flexDirection: 'row', alignItems: 'center', gap: tema.space.s1 },
     muestra: { width: MUESTRA, height: MUESTRA, borderRadius: tema.radius.xs / 2 },
     panel: {
       gap: tema.space.s25,
       paddingTop: tema.space.s25,
       paddingHorizontal: tema.space.s4,
       paddingBottom: tema.space.s35,
-      borderTopLeftRadius: tema.radius.hoja,
-      borderTopRightRadius: tema.radius.hoja,
-      borderBottomLeftRadius: tema.radius.md,
-      borderBottomRightRadius: tema.radius.md,
-      borderTopWidth: tema.border.fino,
+      borderRadius: tema.radius.hoja,
+      borderWidth: tema.border.fino,
+      borderColor: tema.color.surfaceVariant,
       backgroundColor: tema.color.surface,
     },
     asa: { alignSelf: 'center', width: tema.hit.icono, height: tema.space.s1, borderRadius: tema.radius.xs, backgroundColor: tema.color.outline },
@@ -253,7 +235,7 @@ function crearEstilos(tema: Theme) {
     enlace: { minHeight: tema.hit.icono, justifyContent: 'center' },
     ejercicio: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, paddingVertical: tema.space.s25 },
     separado: { borderTopWidth: tema.border.fino, borderTopColor: tema.color.surfaceVariant },
-    zonas: { gap: tema.space.s2 },
+    zonas: { gap: tema.space.s15 },
     volumen: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     volumenNombre: { flexBasis: '30%' },
     volumenCifra: { minWidth: tema.space.s6, textAlign: 'right' },

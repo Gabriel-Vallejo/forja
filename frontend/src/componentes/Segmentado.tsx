@@ -61,7 +61,7 @@ function crearEstilos(tema: Theme) {
       borderColor: 'transparent',
     },
     fila: { flexDirection: 'row', flexWrap: 'wrap', borderBottomWidth: tema.border.fino, borderBottomColor: tema.color.surfaceVariant },
-    pestana: { flexGrow: 1, minHeight: tema.hit.min, paddingHorizontal: tema.space.s2, alignItems: 'center', justifyContent: 'center', borderBottomWidth: tema.border.marca, borderBottomColor: 'transparent' },
+    pestana: { flexGrow: 1, minHeight: tema.hit.min, paddingHorizontal: tema.space.s1, alignItems: 'center', justifyContent: 'center', borderBottomWidth: tema.border.marca, borderBottomColor: 'transparent' },
     pestanaElegida: { borderBottomColor: tema.color.primary },
     elegida: { backgroundColor: tema.color.primaryContainer, borderColor: tema.color.primary },
   });
