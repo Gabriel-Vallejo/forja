@@ -15,9 +15,18 @@ const GUARDADOS = { diasPreferidos: [1, 3], tema: 'sistema', unidad: 'kg', desca
 test('cambia el descanso sin tocar el resto de ajustes', async () => {
   const api = apiFalsa({ ajustesApp: jest.fn().mockResolvedValue(GUARDADOS) });
   await renderizar(<AjustesApp />, api);
-  expect(await screen.findByRole('radio', { name: '2:00' })).toBeChecked();
+  await fireEvent.press(await screen.findByRole('button', { name: 'Descanso entre series: 2:00' }));
+  expect(screen.getByRole('radio', { name: '2:00' })).toBeChecked();
   await fireEvent.press(screen.getByRole('radio', { name: '3:00' }));
   await waitFor(() => expect(api.guardarAjustesApp).toHaveBeenCalledWith({ ...GUARDADOS, descansoSegundos: 180 }));
+});
+
+test('los días de entrenamiento se marcan y se guardan en orden', async () => {
+  const api = apiFalsa({ ajustesApp: jest.fn().mockResolvedValue(GUARDADOS) });
+  await renderizar(<AjustesApp />, api);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Días de entrenamiento: Lunes, Miércoles' }));
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Martes' }));
+  await waitFor(() => expect(api.guardarAjustesApp).toHaveBeenCalledWith({ ...GUARDADOS, diasPreferidos: [1, 2, 3] }));
 });
 
 test('sin el servidor actualizado lo dice', async () => {

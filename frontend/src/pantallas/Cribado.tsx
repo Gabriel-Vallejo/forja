@@ -1,19 +1,23 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { mensajeDeError } from '../api/errores';
 import type { CuestionarioCribado, PreguntaCribado, ResultadoCribado, SolicitudCribado } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
+import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { Boton } from '../componentes/Boton';
+import { BotonIcono } from '../componentes/BotonIcono';
+import { Cabecera } from '../componentes/Cabecera';
 import { ConConsulta } from '../componentes/ConConsulta';
-import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
 import { SiNo } from '../componentes/SiNo';
 import { Texto } from '../componentes/Texto';
 import { Veredicto } from '../componentes/Veredicto';
 import { CLAVE_BLOQUEO, usePreguntasCribado } from '../limitaciones/consultas';
 import { useSesion } from '../sesion/sesion';
+import { type Theme, useTheme } from '../theme';
 import { ConConsentimiento } from './ConConsentimiento';
 
 type Mapa = Readonly<Record<string, boolean>>;
@@ -49,6 +53,7 @@ function Resultado({ resultado, alVolver, alRepetir }: { resultado: ResultadoCri
 /** Las respuestas viven solo en este estado: no se guardan en ningún sitio (datos de salud, ADR 0004). */
 function Cuestionario({ cuestionario: { preguntas, semanasReciente } }: { cuestionario: CuestionarioCribado }) {
   const router = useRouter();
+  const estilos = crearEstilos(useTheme());
   const { api } = useSesion();
   const consultas = useQueryClient();
   const [respuestas, setRespuestas] = useState<Mapa>({});
@@ -77,10 +82,17 @@ function Cuestionario({ cuestionario: { preguntas, semanasReciente } }: { cuesti
     envio.reset();
   };
 
+  const contestadas = preguntas.filter((p) => respuestas[p.codigo] !== undefined).length;
+
   if (envio.data) return <Resultado resultado={envio.data} alVolver={() => router.back()} alRepetir={repetir} />;
   return (
     <>
-      <Texto tono="secundario">Contesta las siete. Tus respuestas no se guardan: solo sirven para darte el resultado.</Texto>
+      <Texto estilo="etiquetaEstrecha" tono="secundario">{`${contestadas} de ${preguntas.length} contestadas`}</Texto>
+      <View style={estilos.carril}>
+        <View style={[estilos.avance, { width: `${(contestadas / Math.max(1, preguntas.length)) * 100}%` }]} />
+      </View>
+      <Texto estilo="seccion" encabezado>Queremos saber si hay algo que debamos tener en cuenta.</Texto>
+      <Texto estilo="texto" tono="secundario">Contesta las siete. Tus respuestas no se guardan: solo sirven para darte el resultado.</Texto>
       {preguntas.map((p) => (
         <Pregunta
           key={p.codigo}
@@ -94,12 +106,14 @@ function Cuestionario({ cuestionario: { preguntas, semanasReciente } }: { cuesti
       ))}
       {envio.isError ? <Aviso tipo="error" mensaje={mensajeDeError(envio.error)} /> : null}
       <Boton
+        grande
         etiqueta="Ver resultado"
         etiquetaCargando="Calculando…"
         cargando={envio.isPending}
         deshabilitado={!completo}
         onPress={enviar}
       />
+      <Texto estilo="mini" tono="secundario">Si aparece una bandera roja, Forja te indicará cuándo consultar con un profesional.</Texto>
     </>
   );
 }
@@ -114,20 +128,23 @@ interface PropsPregunta {
 }
 
 function Pregunta({ pregunta, semanasReciente, respuesta, reciente, alContestar, alMarcarReciente }: PropsPregunta) {
+  const estilos = crearEstilos(useTheme());
   return (
-    <>
+    <View style={estilos.tarjeta}>
       <SiNo etiqueta={pregunta.texto} valor={respuesta} alCambiar={alContestar} />
       {pregunta.admiteReciente && respuesta ? (
         <SiNo etiqueta="¿Fue hace poco?" ayuda={ayudaReciente(semanasReciente)} valor={reciente} alCambiar={alMarcarReciente} />
       ) : null}
-    </>
+    </View>
   );
 }
 
 export function Cribado() {
+  const router = useRouter();
   return (
-    <Pantalla hueco="s4">
-      <EncabezadoAtras titulo="Cribado previo" />
+    <Pantalla hueco="s25" bordes={['top', 'left', 'right']} barra={<BarraDeVuelta activo="perfil" />}>
+      <Cabecera derecha={<BotonIcono icono="atras" etiqueta="Volver" onPress={() => router.back()} />} />
+      <Texto estilo="pantalla" encabezado>Antes de crear tu plan</Texto>
       <ConConsentimiento>
         <Preguntas />
       </ConConsentimiento>
@@ -138,4 +155,12 @@ export function Cribado() {
 function Preguntas() {
   const preguntas = usePreguntasCribado();
   return <ConConsulta consulta={preguntas} cargando="Cargando las preguntas…">{(cuestionario) => <Cuestionario cuestionario={cuestionario} />}</ConConsulta>;
+}
+
+function crearEstilos(tema: Theme) {
+  return StyleSheet.create({
+    carril: { height: tema.space.s1, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant },
+    avance: { height: tema.space.s1, borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
+    tarjeta: { gap: tema.space.s2, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.fino, borderColor: tema.color.outline, backgroundColor: tema.color.surface },
+  });
 }

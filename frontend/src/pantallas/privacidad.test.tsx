@@ -37,11 +37,14 @@ function consentimientosVivos(inicial: string[]) {
   };
 }
 
+const abrirConsentimientos = async () => fireEvent.press(await screen.findByRole('button', { name: /^Consentimientos: \d de 5 activos$/ }));
+const abrirOtros = async () => fireEvent.press(await screen.findByRole('button', { name: /^Otros dispositivos:/ }));
 const tarjeta = (nombre: string) => within(screen.getByLabelText(`Consentimiento: ${nombre}`));
 
 describe('Privacidad: consentimientos', () => {
   test('lista los cinco tipos: el dado con su fecha, los demás sin darse', async () => {
     await renderizar(<Privacidad />, apiFalsa({ consentimientos: jest.fn().mockResolvedValue([consentimiento('limitaciones')]) }));
+    await abrirConsentimientos();
 
     expect(await screen.findByLabelText('Consentimiento: Limitaciones')).toBeOnTheScreen();
     for (const nombre of ['Fotos de cuerpo', 'Medidas y peso', 'Lesiones', 'Limitaciones', 'Suplementos']) {
@@ -54,6 +57,7 @@ describe('Privacidad: consentimientos', () => {
 
   test('los que aún no tienen función se enseñan «sin usar todavía», sin botón de darlos', async () => {
     await renderizar(<Privacidad />);
+    await abrirConsentimientos();
     await screen.findByLabelText('Consentimiento: Suplementos');
 
     expect(tarjeta('Lesiones').getByText('Sin usar todavía')).toBeOnTheScreen();
@@ -62,6 +66,7 @@ describe('Privacidad: consentimientos', () => {
 
   test('fotos de cuerpo sin dar enlaza a proporciones', async () => {
     await renderizar(<Privacidad />);
+    await abrirConsentimientos();
 
     await fireEvent.press(await screen.findByRole('button', { name: /Dar consentimiento de fotos/i }));
 
@@ -70,6 +75,7 @@ describe('Privacidad: consentimientos', () => {
 
   test('limitaciones sin dar enlaza a su pantalla de consentimiento', async () => {
     await renderizar(<Privacidad />);
+    await abrirConsentimientos();
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Dar consentimiento de limitaciones' }));
 
@@ -79,6 +85,7 @@ describe('Privacidad: consentimientos', () => {
 
   test('medidas y peso se da desde los tests de movilidad', async () => {
     await renderizar(<Privacidad />);
+    await abrirConsentimientos();
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Dar consentimiento de medidas y peso' }));
 
@@ -88,6 +95,7 @@ describe('Privacidad: consentimientos', () => {
   test('retirar pide confirmación y dice qué se borra y que la app sigue funcionando', async () => {
     const api = apiFalsa(consentimientosVivos(['limitaciones']));
     await renderizar(<Privacidad />, api);
+    await abrirConsentimientos();
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Retirar consentimiento de limitaciones' }));
 
@@ -100,6 +108,7 @@ describe('Privacidad: consentimientos', () => {
   test('cancelar no retira nada', async () => {
     const api = apiFalsa(consentimientosVivos(['limitaciones']));
     await renderizar(<Privacidad />, api);
+    await abrirConsentimientos();
     await fireEvent.press(await screen.findByRole('button', { name: 'Retirar consentimiento de limitaciones' }));
 
     await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
@@ -112,6 +121,7 @@ describe('Privacidad: consentimientos', () => {
   test('confirmar retira el consentimiento y la lista pasa a «No lo has dado»', async () => {
     const api = apiFalsa(consentimientosVivos(['limitaciones']));
     await renderizar(<Privacidad />, api);
+    await abrirConsentimientos();
     await fireEvent.press(await screen.findByRole('button', { name: 'Retirar consentimiento de limitaciones' }));
 
     await fireEvent.press(screen.getByRole('button', { name: 'Sí, retirar y borrar' }));
@@ -138,6 +148,7 @@ describe('Privacidad: consentimientos', () => {
       </>,
       api,
     );
+    await abrirConsentimientos();
     expect(await screen.findByText('Limitaciones: 1 activa')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Retirar consentimiento de limitaciones' }));
 
@@ -150,6 +161,7 @@ describe('Privacidad: consentimientos', () => {
   test('retirar uno que no guarda nada lo dice y no habla de borrar datos', async () => {
     const api = apiFalsa(consentimientosVivos(['suplementos']));
     await renderizar(<Privacidad />, api);
+    await abrirConsentimientos();
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Retirar consentimiento de suplementos' }));
 
@@ -164,6 +176,7 @@ describe('Privacidad: consentimientos', () => {
       retirarConsentimiento: jest.fn().mockRejectedValue(new ErrorApi(0, 'No hay conexión con el servidor.')),
     });
     await renderizar(<Privacidad />, api);
+    await abrirConsentimientos();
     await fireEvent.press(await screen.findByRole('button', { name: 'Retirar consentimiento de limitaciones' }));
 
     await fireEvent.press(screen.getByRole('button', { name: 'Sí, retirar y borrar' }));
@@ -178,12 +191,14 @@ describe('Privacidad: consentimientos', () => {
 
     expect(await screen.findByText('Sin red.')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+    await abrirConsentimientos();
 
     expect(await screen.findByLabelText('Consentimiento: Suplementos')).toBeOnTheScreen();
   });
 
   test('no usa palabras de finalidad sanitaria', async () => {
     await renderizar(<Privacidad />, apiFalsa(consentimientosVivos(['limitaciones', 'suplementos'])));
+    await abrirConsentimientos();
     await fireEvent.press(await screen.findByRole('button', { name: 'Retirar consentimiento de limitaciones' }));
 
     expect(textoVisible()).not.toMatch(PROHIBIDAS);
@@ -195,6 +210,7 @@ describe('Privacidad: dispositivos', () => {
 
   test('lista nombre, plataforma y último uso, y marca cuál es este dispositivo', async () => {
     await renderizar(<Privacidad />, dosDispositivos());
+    await abrirOtros();
 
     const este = within(await screen.findByLabelText('Dispositivo: Pixel 8'));
     expect(este.getByText('Este dispositivo')).toBeOnTheScreen();
@@ -206,6 +222,7 @@ describe('Privacidad: dispositivos', () => {
 
   test('este dispositivo no se cierra desde aquí: remite a «Cerrar sesión»', async () => {
     await renderizar(<Privacidad />, dosDispositivos());
+    await abrirOtros();
 
     const este = within(await screen.findByLabelText('Dispositivo: Pixel 8'));
 
@@ -216,6 +233,7 @@ describe('Privacidad: dispositivos', () => {
   test('cerrar otro pide confirmación y no llama a la API hasta confirmar', async () => {
     const api = dosDispositivos();
     await renderizar(<Privacidad />, api);
+    await abrirOtros();
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Cerrar sesión en PC de casa' }));
 
@@ -234,6 +252,7 @@ describe('Privacidad: dispositivos', () => {
       }),
     });
     await renderizar(<Privacidad />, api);
+    await abrirOtros();
     await fireEvent.press(await screen.findByRole('button', { name: 'Cerrar sesión en PC de casa' }));
 
     await fireEvent.press(screen.getByRole('button', { name: 'Sí, cerrar sesión' }));
@@ -249,6 +268,7 @@ describe('Privacidad: dispositivos', () => {
       cerrarDispositivo: jest.fn().mockRejectedValue(new ErrorApi(404, 'No existe ese dispositivo.')),
     });
     await renderizar(<Privacidad />, api);
+    await abrirOtros();
     await fireEvent.press(await screen.findByRole('button', { name: 'Cerrar sesión en PC de casa' }));
 
     await fireEvent.press(screen.getByRole('button', { name: 'Sí, cerrar sesión' }));

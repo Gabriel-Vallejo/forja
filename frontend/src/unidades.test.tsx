@@ -34,6 +34,7 @@ test('en libras, la serie sin tocar guarda los mismos kg y la escrita se convier
 test('la unidad se elige en Ajustes', async () => {
   const api = apiFalsa();
   await renderizar(<AjustesApp />, api);
-  await fireEvent.press(await screen.findByRole('radio', { name: 'Libras (lb)' }));
+  await fireEvent.press(await screen.findByRole('button', { name: /^Unidades:/ }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'Libras (lb)' }));
   await waitFor(() => expect(api.guardarAjustesApp).toHaveBeenCalledWith(expect.objectContaining({ unidad: 'lb' })));
 });
