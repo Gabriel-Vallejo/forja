@@ -11,8 +11,9 @@ name: Entreno libre
 - tapOn: Añadir ejercicio
 - inputText: press
 - hideKeyboard
+# Por su etiqueta «Añadir …»: «Press.*» a secas casa también con el «press» recién escrito en el buscador.
 - tapOn:
-    text: Press.*
+    text: Añadir Press.*
     index: 0
 - scrollUntilVisible:
     element: Calentamiento
