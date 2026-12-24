@@ -21,6 +21,7 @@ interface PropsTexto {
   /** Tope de la letra del sistema, solo donde una palabra no cabe en su columna. */
   letraMaxima?: number;
   estiloExtra?: StyleProp<TextStyle>;
+  testID?: string;
   children: ReactNode;
 }
 
@@ -38,6 +39,7 @@ export function Texto({
   encoger,
   letraMaxima,
   estiloExtra,
+  testID,
   children,
 }: PropsTexto) {
   const tema = useTheme();
@@ -50,6 +52,7 @@ export function Texto({
       adjustsFontSizeToFit={encoger}
       minimumFontScale={encoger ? ENCOGIDO_MAXIMO : undefined}
       maxFontSizeMultiplier={letraMaxima}
+      testID={testID}
       style={[
         texto(tema, estilo),
         peso ? letra(tema, familia, peso as never) : null,

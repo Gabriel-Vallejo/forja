@@ -84,7 +84,7 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
   const campo = (
     <TextInput
       ref={entrada}
-      onFocus={() => setEditando(true)}
+      autoFocus={grande}
       onBlur={() => setEditando(false)}
       accessibilityLabel={`${etiqueta}, ${contexto}`}
       value={valor}
@@ -110,13 +110,35 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
       <View style={estilos.contenedorGrande}>
         <View style={estilos.filaGrande}>
           {boton(-1)}
-          {/* El campo solo recibe el dedo mientras se edita: si no, un arrastre que empiece en la cifra no desplaza. */}
-          <Pressable accessible={false} style={estilos.cifra} onPress={() => entrada.current?.focus()}>
-            <View testID="hueco-cifra" pointerEvents={editando ? 'auto' : 'none'}>
-              {campo}
-            </View>
+          {/*
+            Sin campo hasta que se toca: en Android, enfocar por código uno de los dos campos acababa escribiendo en
+            el primero (las repeticiones se guardaban en el peso). Además, un arrastre sobre la cifra desplaza.
+          */}
+          <View style={estilos.cifra}>
+            {editando ? (
+              campo
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${etiqueta}, ${contexto}`}
+                accessibilityValue={{ text: valor || sugerencia }}
+                accessibilityHint="Toca para escribir"
+                onPress={() => setEditando(true)}
+                style={estilos.cifraPulsable}
+              >
+                <Texto
+                  testID={`cifra-${etiqueta.toLowerCase()}`}
+                  estilo={estiloDeCifra((valor || sugerencia || '').length, anchoVentana)}
+                  tono={valor ? undefined : 'secundario'}
+                  letraMaxima={MAXIMO_LETRA_CIFRA}
+                  centrado
+                >
+                  {valor || sugerencia || ''}
+                </Texto>
+              </Pressable>
+            )}
             <Texto estilo="dataMini" tono="secundario">{rotulo}</Texto>
-          </Pressable>
+          </View>
           {boton(1)}
         </View>
         {pista ? <Texto estilo="mini" tono="secundario" centrado>{pista}</Texto> : null}
@@ -161,6 +183,7 @@ function crearEstilos(tema: Theme) {
     cabecera: { gap: tema.space.s05 },
     contenedorGrande: { flexGrow: 1, flexBasis: tema.hit.icono * 2 + ANCHO_CIFRA, gap: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surface },
     cifra: { flex: 1, alignItems: 'center' },
+    cifraPulsable: { width: ANCHO_CIFRA, minHeight: tema.space.s6 + tema.space.s2, alignItems: 'center', justifyContent: 'center' },
     pasoGrande: { width: tema.hit.icono, minHeight: tema.hit.icono, borderRadius: tema.radius.sm, borderWidth: 0, backgroundColor: tema.color.surfaceHighest },
     // Sin relleno propio: el de Android se comía la primera cifra.
     campoGrande: { ...texto(tema, 'cifraMedia'), width: ANCHO_CIFRA, minWidth: 0, minHeight: tema.space.s6 + tema.space.s2, paddingHorizontal: 0, paddingVertical: 0, backgroundColor: 'transparent', textAlign: 'center' },

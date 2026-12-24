@@ -12,6 +12,7 @@ import { renderizar } from '../pruebas/renderizar';
 import { SIN_REGISTRO_LOCAL } from './ConOutbox';
 import { ESPERA_RED_MS, SIN_PLAN_SIN_RED } from './ConPlanParaEntrenar';
 import { DESHACER_MS, SesionEntreno , tiempoDeSesion } from './SesionEntreno';
+import { cifra, escribir } from '../pruebas/cifras';
 
 const mockRouter = { replace: jest.fn(), push: jest.fn(), back: jest.fn(), navigate: jest.fn(), dismissTo: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
@@ -56,8 +57,8 @@ describe('Sesión en curso', () => {
 
   test('guardar serie usa los valores del objetivo, se pueden cambiar con −/+ y arranca el descanso', async () => {
     const almacen = await abrir();
-    expect(screen.getByLabelText(`Peso, ${PRESS}`).props.value).toBe('80');
-    expect(screen.getByLabelText(`Repeticiones, ${PRESS}`).props.value).toBe('10');
+    expect(cifra(`Peso, ${PRESS}`)).toBe('80');
+    expect(cifra(`Repeticiones, ${PRESS}`)).toBe('10');
     expect(screen.getByRole('radio', { name: `RIR 2, ${PRESS}` })).toBeSelected();
 
     await fireEvent.press(screen.getByRole('button', { name: `Subir peso, ${PRESS}` }));
@@ -70,7 +71,7 @@ describe('Sesión en curso', () => {
       expect.objectContaining({ ejercicio: 'press_banca', orden: 1, pesoKg: 82.5, repeticiones: 9, rir: 2, calentamiento: false, dolor: null }),
     ]);
     // La siguiente serie se precarga con la última guardada.
-    expect(screen.getByLabelText('Peso, Press de banca, serie 2').props.value).toBe('82,5');
+    expect(cifra('Peso, Press de banca, serie 2')).toBe('82,5');
     expect(screen.getByText('2:00')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: '+30 s' }));
     expect(screen.getByText('2:30')).toBeOnTheScreen();
@@ -164,14 +165,14 @@ describe('Sesión en curso', () => {
   test('el peso también se teclea; si no es un número no guarda y lo dice', async () => {
     const almacen = await abrir();
 
-    await fireEvent.changeText(screen.getByLabelText(`Peso, ${PRESS}`), 'ochenta');
+    await escribir(`Peso, ${PRESS}`, 'ochenta');
     await guardar();
 
     expect(await screen.findByText('Escribe peso, repeticiones y RIR con números.')).toBeOnTheScreen();
     const [sesion] = await almacen.listarSesiones();
     expect(await almacen.listarSeries(sesion!.uuid)).toEqual([]);
 
-    await fireEvent.changeText(screen.getByLabelText(`Peso, ${PRESS}`), '77,5');
+    await escribir(`Peso, ${PRESS}`, '77,5');
     await guardar();
     expect(await screen.findByLabelText(/hecha: 77,5 kg × 10 · RIR 2$/)).toBeOnTheScreen();
   });
@@ -232,7 +233,7 @@ describe('Sesión en curso', () => {
     await abrir(almacen, conPlan({ guardarSesion: jest.fn().mockRejectedValue(new ErrorApi(0, 'sin red')) }));
 
     expect(await screen.findByText('Objetivo 4 × 6-10 · RIR 2 · 82,5 kg')).toBeOnTheScreen();
-    expect(screen.getByLabelText(`Peso, ${PRESS}`).props.value).toBe('82,5');
+    expect(cifra(`Peso, ${PRESS}`)).toBe('82,5');
   });
 
   test('corregir una serie añade una versión nueva y la lista enseña la última', async () => {
@@ -241,7 +242,7 @@ describe('Sesión en curso', () => {
     await fireEvent.press(await screen.findByRole('button', { name: /^Serie 1 hecha:/ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Corregir serie 1 de Press de banca' }));
 
-    await fireEvent.changeText(screen.getByLabelText('Repeticiones, Press de banca, serie 1 (corrección)'), '7');
+    await escribir('Repeticiones, Press de banca, serie 1 (corrección)', '7');
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar corrección, Press de banca, serie 1 (corrección)' }));
 
     expect(await screen.findByLabelText(/hecha: 80 kg × 7 · RIR 2$/)).toBeOnTheScreen();
@@ -451,9 +452,7 @@ describe('Sesión sin conexión con el plan guardado', () => {
 
     expect(screen.getByText(/^Objetivo 4 × 6-10 · RIR 2/)).not.toHaveTextContent(/ 0 kg/);
     expect(screen.queryByText(/^0 kg/)).toBeNull();
-    const peso = screen.getByLabelText(`Peso, ${PRESS}`);
-    expect(peso.props.value).toBe('');
-    expect(peso.props.placeholder).toBe('elige');
+    expect(cifra(`Peso, ${PRESS}`)).toBe('elige');
     await guardar();
     expect(await screen.findByText('Falta el peso: escribe con cuántos kg haces esta serie.')).toBeOnTheScreen();
   });
@@ -496,7 +495,7 @@ describe('La red cambia con la sesión abierta', () => {
     const api = conPlan({ planActual: jest.fn(antes) });
     await abrir(almacen, api);
     await fireEvent.press(screen.getByRole('button', { name: 'Siguiente ejercicio' }));
-    await fireEvent.changeText(screen.getByLabelText(/^Peso, /), '41');
+    await escribir(/^Peso, /, '41');
 
     jest.mocked(api.planActual).mockImplementation(despues);
     await cambiarRed();
@@ -504,7 +503,7 @@ describe('La red cambia con la sesión abierta', () => {
     await act(async () => new Promise((r) => setTimeout(r, 50)));
 
     expect(screen.getByText('Ejercicio 2 de 3 · TORSO')).toBeOnTheScreen();
-    expect(screen.getByLabelText(/^Peso, /).props.value).toBe('41');
+    expect(cifra(/^Peso, /)).toBe('41');
   });
 });
 

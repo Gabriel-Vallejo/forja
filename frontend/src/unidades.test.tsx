@@ -6,6 +6,7 @@ import { apiFalsa, planDePrueba } from './pruebas/dobles';
 import { renderizar } from './pruebas/renderizar';
 import { crearAlmacenMemoria } from './registro/almacenMemoria';
 import { aUnidad, deUnidad, fijarUnidad, formatoPeso } from './unidades';
+import { escribir } from './pruebas/cifras';
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn(), push: jest.fn() }) }));
 afterEach(() => act(() => fijarUnidad('kg')));
@@ -21,10 +22,10 @@ test('en libras, la serie sin tocar guarda los mismos kg y la escrita se convier
   fijarUnidad('lb');
   const almacen = crearAlmacenMemoria();
   await renderizar(<SesionEntreno />, apiFalsa({ planActual: jest.fn().mockResolvedValue(planDePrueba()), ajustesApp: jest.fn().mockResolvedValue({ diasPreferidos: [], tema: 'sistema', unidad: 'lb' }) }), almacen);
-  expect((await screen.findByLabelText('Peso, Press de banca, serie 1')).props.value).toBe('176,4');
+  expect((await screen.findByLabelText('Peso, Press de banca, serie 1')).props.accessibilityValue.text).toBe('176,4');
   await fireEvent.press(screen.getByRole('button', { name: 'Guardar serie, Press de banca, serie 1' }));
   await screen.findByLabelText(/hecha: 176,4 lb × 10 · RIR 2$/);
-  await fireEvent.changeText(screen.getByLabelText('Peso, Press de banca, serie 2'), '185');
+  await escribir('Peso, Press de banca, serie 2', '185');
   await fireEvent.press(screen.getByRole('button', { name: 'Guardar serie, Press de banca, serie 2' }));
   await screen.findByLabelText(/hecha: 185 lb × 10 · RIR 2$/);
   const [sesion] = await almacen.listarSesiones();

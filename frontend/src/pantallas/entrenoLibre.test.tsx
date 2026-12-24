@@ -6,6 +6,7 @@ import { apiFalsa, planDePrueba, USUARIO_ID } from '../pruebas/dobles';
 import { renderizar } from '../pruebas/renderizar';
 import { EntrenoLibre, HAY_SESION_DEL_PLAN } from './EntrenoLibre';
 import { HAY_ENTRENO_LIBRE, SesionEntreno } from './SesionEntreno';
+import { cifra, escribir } from '../pruebas/cifras';
 
 const mockRouter = { replace: jest.fn(), push: jest.fn(), back: jest.fn(), dismissTo: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
@@ -25,7 +26,7 @@ test('no crea la sesión hasta guardar la primera serie, sin día de plan', asyn
   expect(await almacen.listarSesiones()).toEqual([]);
 
   await fireEvent.press(screen.getByRole('button', { name: /Serie 1 de Press de banca/ }));
-  await fireEvent.changeText(screen.getByLabelText('Peso, Press de banca, serie 1'), '60');
+  await escribir('Peso, Press de banca, serie 1', '60');
   await fireEvent.press(screen.getByRole('button', { name: 'Guardar serie, Press de banca, serie 1' }));
 
   expect(await screen.findByLabelText(/hecha: 60 kg × 10 · RIR 2$/)).toBeOnTheScreen();
@@ -71,14 +72,14 @@ test('al buscar se apartan los bloques para que los resultados queden arriba, y 
   await fireEvent.changeText(buscador, 'banca');
   await fireEvent.press(screen.getByRole('button', { name: 'Añadir Press de banca' }));
   await fireEvent.press(screen.getByRole('button', { name: /Serie 1 de Press de banca/ }));
-  await fireEvent.changeText(screen.getByLabelText('Peso, Press de banca, serie 1'), '60');
+  await escribir('Peso, Press de banca, serie 1', '60');
 
-  await fireEvent.changeText(screen.getByLabelText('Añadir ejercicio'), 'pre');
+  await escribir('Añadir ejercicio', 'pre');
   expect(screen.queryByLabelText('Peso, Press de banca, serie 1')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Proponme una exprés de 30 min' })).toBeNull();
 
-  await fireEvent.changeText(screen.getByLabelText('Añadir ejercicio'), '');
-  expect(screen.getByLabelText('Peso, Press de banca, serie 1').props.value).toBe('60');
+  await escribir('Añadir ejercicio', '');
+  expect(cifra('Peso, Press de banca, serie 1')).toBe('60');
 });
 
 test('descartar el entreno borra las series: no se guarda ni se envía nada', async () => {
@@ -87,7 +88,7 @@ test('descartar el entreno borra las series: no se guarda ni se envía nada', as
   await fireEvent.changeText(await screen.findByLabelText('Añadir ejercicio'), 'banca');
   await fireEvent.press(screen.getByRole('button', { name: 'Añadir Press de banca' }));
   await fireEvent.press(screen.getByRole('button', { name: /Serie 1 de Press de banca/ }));
-  await fireEvent.changeText(screen.getByLabelText('Peso, Press de banca, serie 1'), '60');
+  await escribir('Peso, Press de banca, serie 1', '60');
   await fireEvent.press(screen.getByRole('button', { name: 'Guardar serie, Press de banca, serie 1' }));
   await screen.findByLabelText(/hecha: 60 kg × 10 · RIR 2$/);
 

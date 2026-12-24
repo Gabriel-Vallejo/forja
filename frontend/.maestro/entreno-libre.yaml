@@ -28,9 +28,9 @@ name: Entreno libre
     direction: DOWN
 - tapOn: Serie 1 de .*, pendiente.*
 - scrollUntilVisible:
-    element: (Peso|Lastre), .*serie 1
+    element: (Peso|Lastre), .*serie 1.*
     direction: DOWN
-- tapOn: (Peso|Lastre), .*serie 1
+- tapOn: (Peso|Lastre), .*serie 1.*
 - eraseText: 10
 - inputText: "20"
 - pressKey: Enter

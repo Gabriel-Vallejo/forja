@@ -14,9 +14,13 @@ test.each([
   expect(estiloDeCifra(valor.length, ventana)).toBe(estilo);
 });
 
+const pintar = (alCambiar = jest.fn()) =>
+  renderizar(<Contador grande etiqueta="Peso" contexto="Remo, serie 1" valor="20" alCambiar={alCambiar} paso={2.5} min={0} max={500} unidad="kg" />);
+
 // Con `flex` positivo Yoga ignora el ancho y parte de 0: en Android el peso y las repeticiones no se veían.
 test('el campo grande tiene ancho propio y ningún «flex» que lo anule', async () => {
-  await renderizar(<Contador grande etiqueta="Peso" contexto="Remo, serie 1" valor="20" alCambiar={() => {}} paso={2.5} min={0} max={500} unidad="kg" />);
+  await pintar();
+  await fireEvent.press(screen.getByLabelText('Peso, Remo, serie 1'));
 
   const estilo = StyleSheet.flatten(screen.getByLabelText('Peso, Remo, serie 1').props.style);
 
@@ -24,16 +28,15 @@ test('el campo grande tiene ancho propio y ningún «flex» que lo anule', async
   expect(estilo.width).toBeGreaterThan(0);
 });
 
-// En Android el campo grande se quedaba el arrastre y la sesión no se desplazaba si el dedo empezaba sobre la cifra.
-test('el campo grande no toca el gesto hasta que se edita', async () => {
-  await renderizar(<Contador grande etiqueta="Peso" contexto="Remo, serie 1" valor="20" alCambiar={() => {}} paso={2.5} min={0} max={500} unidad="kg" />);
-  const hueco = () => screen.getByTestId('hueco-cifra');
-  const campo = screen.getByLabelText('Peso, Remo, serie 1');
-  expect(hueco().props.pointerEvents).toBe('none');
+// En Android, con los dos campos montados, lo tecleado en repeticiones se guardaba en el peso y el arrastre que
+// empezaba sobre la cifra no desplazaba: hasta que se toca no hay campo, y al salir vuelve a no haberlo.
+test('el campo grande solo existe mientras se edita', async () => {
+  await pintar();
+  expect(screen.queryByDisplayValue('20')).toBeNull();
 
-  await fireEvent(campo, 'focus');
-  expect(hueco().props.pointerEvents).toBe('auto');
+  await fireEvent.press(screen.getByLabelText('Peso, Remo, serie 1'));
+  expect(screen.getByDisplayValue('20').props.autoFocus).toBe(true);
 
-  await fireEvent(campo, 'blur');
-  expect(hueco().props.pointerEvents).toBe('none');
+  await fireEvent(screen.getByDisplayValue('20'), 'blur');
+  expect(screen.queryByDisplayValue('20')).toBeNull();
 });
