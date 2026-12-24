@@ -4,7 +4,7 @@ import { nombreRango, nombreRangoMayusculas, topDe } from './rango';
 describe('e1RM de Epley', () => {
   test.each([
     [80.5, 8, 102],
-    [100, 1, 103],
+    [100, 1, 100],
     [60, 30, 120],
     [20, 10, 27],
   ])('%p kg × %p reps ≈ %p kg', (peso, reps, esperado) => {

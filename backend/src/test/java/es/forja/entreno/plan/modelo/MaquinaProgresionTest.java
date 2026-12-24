@@ -314,7 +314,9 @@ class MaquinaProgresionTest {
 		assertThat(E1rm.deSerie(new SerieTrabajo(new BigDecimal("50"), 12, 1), 12)).hasValueSatisfying(
 				e -> assertThat(e).isEqualByComparingTo("70.00"));
 		assertThat(E1rm.deSerie(new SerieTrabajo(new BigDecimal("100"), 1, 0), 12)).hasValueSatisfying(
-				e -> assertThat(e).isEqualByComparingTo("103.33"));
+				e -> assertThat(e).isEqualByComparingTo("100"));
+		assertThat(E1rm.deSerie(new SerieTrabajo(new BigDecimal("100"), 2, 0), 12)).hasValueSatisfying(
+				e -> assertThat(e).isEqualByComparingTo("106.67"));
 	}
 
 	@Test

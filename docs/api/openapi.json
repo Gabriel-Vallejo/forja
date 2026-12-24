@@ -30,6 +30,50 @@
         "required" : [ "tipo" ],
         "type" : "object"
       },
+      "AjustesApp" : {
+        "properties" : {
+          "avisoDescanso" : {
+            "type" : "boolean"
+          },
+          "avisoEntreno" : {
+            "type" : "boolean"
+          },
+          "avisoSincronizacion" : {
+            "type" : "boolean"
+          },
+          "descansoSegundos" : {
+            "format" : "int32",
+            "maximum" : 600,
+            "minimum" : 15,
+            "type" : "integer"
+          },
+          "diasPreferidos" : {
+            "items" : {
+              "format" : "int32",
+              "maximum" : 7,
+              "minimum" : 1,
+              "type" : "integer"
+            },
+            "maxItems" : 7,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "horaAvisoEntreno" : {
+            "pattern" : "([01]\\d|2[0-3]):[0-5]\\d",
+            "type" : "string"
+          },
+          "tema" : {
+            "pattern" : "sistema|oscuro|claro",
+            "type" : "string"
+          },
+          "unidad" : {
+            "pattern" : "kg|lb",
+            "type" : "string"
+          }
+        },
+        "required" : [ "diasPreferidos", "tema", "unidad" ],
+        "type" : "object"
+      },
       "AjustesEntreno" : {
         "properties" : {
           "diasPorSemana" : {
@@ -329,6 +373,9 @@
       },
       "DatosExportados" : {
         "properties" : {
+          "ajustesApp" : {
+            "$ref" : "#/components/schemas/AjustesApp"
+          },
           "bloqueos" : {
             "items" : {
               "$ref" : "#/components/schemas/BloqueoActivo"
@@ -413,7 +460,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "bloqueos", "consentimientos", "cuenta", "dispositivos", "formato", "generadoEn", "limitaciones", "medidas", "movilidad", "perfilDatos", "perfilEntreno", "planes", "preferenciasPlan", "productosDieta", "proporciones", "sesiones" ],
+        "required" : [ "ajustesApp", "bloqueos", "consentimientos", "cuenta", "dispositivos", "formato", "generadoEn", "limitaciones", "medidas", "movilidad", "perfilDatos", "perfilEntreno", "planes", "preferenciasPlan", "productosDieta", "proporciones", "sesiones" ],
         "type" : "object"
       },
       "DatosObjetivos" : {
@@ -510,6 +557,26 @@
         "required" : [ "idExterno", "motivo", "nombre", "tipo" ],
         "type" : "object"
       },
+      "Dia" : {
+        "properties" : {
+          "dia" : {
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "ejercicios" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Ejercicio"
+            },
+            "maxItems" : 15,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "dia", "ejercicios" ],
+        "type" : "object"
+      },
       "DiaEntreno" : {
         "properties" : {
           "dia" : {
@@ -524,9 +591,13 @@
           },
           "nombre" : {
             "type" : "string"
+          },
+          "segundos" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "dia", "ejercicios", "nombre" ],
+        "required" : [ "dia", "ejercicios", "nombre", "segundos" ],
         "type" : "object"
       },
       "DiaPlan" : {
@@ -588,6 +659,113 @@
           }
         },
         "required" : [ "idExterno", "sesionesConDolor", "sesionesMiradas" ],
+        "type" : "object"
+      },
+      "Ejercicio" : {
+        "properties" : {
+          "idExterno" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "rangoOrdenado" : {
+            "type" : "boolean"
+          },
+          "repeticionesMax" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "repeticionesMin" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "rirObjetivo" : {
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "series" : {
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "idExterno", "repeticionesMax", "repeticionesMin", "rirObjetivo", "series" ],
+        "type" : "object"
+      },
+      "EjercicioBiblioteca" : {
+        "properties" : {
+          "autor" : {
+            "type" : [ "string", "null" ]
+          },
+          "categoria" : {
+            "type" : "string"
+          },
+          "familia" : {
+            "type" : [ "string", "null" ]
+          },
+          "fuente" : {
+            "type" : "string"
+          },
+          "idExterno" : {
+            "type" : "string"
+          },
+          "lateralidad" : {
+            "type" : "string"
+          },
+          "licencia" : {
+            "type" : "string"
+          },
+          "material" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "mecanica" : {
+            "type" : [ "string", "null" ]
+          },
+          "musculosPrimarios" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "musculosSecundarios" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "nivel" : {
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "patron" : {
+            "type" : "string"
+          },
+          "planificable" : {
+            "type" : "boolean"
+          },
+          "regiones" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "revisado" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "autor", "categoria", "familia", "fuente", "idExterno", "lateralidad", "licencia", "material", "mecanica", "musculosPrimarios", "musculosSecundarios", "nivel", "nombre", "patron", "planificable", "regiones", "revisado" ],
         "type" : "object"
       },
       "EjercicioPlan" : {
@@ -1011,6 +1189,30 @@
         "required" : [ "cadera", "hombro", "tobillo" ],
         "type" : "object"
       },
+      "Musculo" : {
+        "properties" : {
+          "directas" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "indirectas" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "musculo" : {
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "ponderadas" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "required" : [ "directas", "indirectas", "musculo", "nombre", "ponderadas" ],
+        "type" : "object"
+      },
       "MusculoEjercicio" : {
         "properties" : {
           "grupo" : {
@@ -1317,6 +1519,36 @@
           }
         },
         "required" : [ "uuid" ],
+        "type" : "object"
+      },
+      "PlanManual" : {
+        "properties" : {
+          "dias" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Dia"
+            },
+            "maxItems" : 7,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "dias" ],
+        "type" : "object"
+      },
+      "PlanManualGuardado" : {
+        "properties" : {
+          "avisos" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "uuid" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "avisos", "uuid" ],
         "type" : "object"
       },
       "PlanRutina" : {
@@ -2520,7 +2752,6 @@
             "type" : "string"
           }
         },
-        "required" : [ "idExterno", "nombre" ],
         "type" : "object"
       },
       "TablaEstandar" : {
@@ -2607,6 +2838,13 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "segundosPorDia" : {
+            "additionalProperties" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "object"
+          },
           "volumen" : {
             "items" : {
               "$ref" : "#/components/schemas/VolumenMusculo"
@@ -2614,7 +2852,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "contribuciones", "descartes", "objetivo", "volumen" ],
+        "required" : [ "contribuciones", "descartes", "objetivo", "segundosPorDia", "volumen" ],
         "type" : "object"
       },
       "VersionPlan" : {
@@ -2703,6 +2941,22 @@
           }
         },
         "required" : [ "fuente", "maximo", "minimo", "musculo", "nombre", "objetivo", "series" ],
+        "type" : "object"
+      },
+      "VolumenSemana" : {
+        "properties" : {
+          "lunes" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "musculos" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Musculo"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "lunes", "musculos" ],
         "type" : "object"
       }
     }
@@ -2922,6 +3176,58 @@
           }
         },
         "tags" : [ "evaluacion-controlador" ]
+      }
+    },
+    "/api/v1/catalogo/ejercicios" : {
+      "get" : {
+        "operationId" : "ejercicios",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/EjercicioBiblioteca"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Catálogo completo de ejercicios, ordenado por nombre",
+        "tags" : [ "biblioteca-controlador" ]
+      }
+    },
+    "/api/v1/catalogo/ejercicios/{idExterno}/sustitutos" : {
+      "get" : {
+        "operationId" : "sustitutos",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "idExterno",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Sustituto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sustitutos con tu material, tus limitaciones y algún músculo principal en común",
+        "tags" : [ "sustitutos-controlador" ]
       }
     },
     "/api/v1/catalogo/materiales" : {
@@ -3354,7 +3660,7 @@
     },
     "/api/v1/movilidad" : {
       "get" : {
-        "operationId" : "obtener_2",
+        "operationId" : "obtener_3",
         "responses" : {
           "200" : {
             "content" : {
@@ -3370,7 +3676,7 @@
         "tags" : [ "movilidad-controlador" ]
       },
       "put" : {
-        "operationId" : "guardar_4",
+        "operationId" : "guardar_5",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -3394,6 +3700,52 @@
           }
         },
         "tags" : [ "movilidad-controlador" ]
+      }
+    },
+    "/api/v1/perfil/ajustes-app" : {
+      "get" : {
+        "operationId" : "obtener_2",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AjustesApp"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ajustes de la app; sin nada guardado, los valores por defecto",
+        "tags" : [ "ajustes-app-controlador" ]
+      },
+      "put" : {
+        "operationId" : "guardar_4",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AjustesApp"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AjustesApp"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Guarda los ajustes de la app completos",
+        "tags" : [ "ajustes-app-controlador" ]
       }
     },
     "/api/v1/perfil/datos" : {
@@ -3658,7 +4010,7 @@
     },
     "/api/v1/planes/actual/ajustes/vista-previa" : {
       "post" : {
-        "operationId" : "vistaPrevia",
+        "operationId" : "vistaPrevia_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -3752,6 +4104,35 @@
         "tags" : [ "planes-controlador" ]
       }
     },
+    "/api/v1/planes/manual" : {
+      "post" : {
+        "operationId" : "guardar_6",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlanManual"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanManualGuardado"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Guarda un plan armado a mano y devuelve lo que conviene revisar",
+        "tags" : [ "plan-manual-controlador" ]
+      }
+    },
     "/api/v1/planes/preferencias" : {
       "get" : {
         "operationId" : "preferencias",
@@ -3794,6 +4175,35 @@
           }
         },
         "tags" : [ "ajustes-controlador" ]
+      }
+    },
+    "/api/v1/planes/vista-previa" : {
+      "post" : {
+        "operationId" : "vistaPrevia",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SolicitudRutina"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanRutina"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Resuelve el plan y lo devuelve sin guardarlo",
+        "tags" : [ "vista-previa-controlador" ]
       }
     },
     "/api/v1/progresion/{idExterno}" : {
@@ -3862,6 +4272,37 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ResumenProgreso"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "progreso-controlador" ]
+      }
+    },
+    "/api/v1/progreso/volumen" : {
+      "get" : {
+        "operationId" : "volumen",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "zona",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VolumenSemana"
+                  },
+                  "type" : "array"
                 }
               }
             },
