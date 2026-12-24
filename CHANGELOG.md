@@ -2,6 +2,13 @@
 
 ## [Sin publicar]
 - El servidor da la fecha en la que registraste cada limitación.
+- «Crear rutina» enseña cómo quedaría tu plan antes de aplicarlo.
+- «Entreno libre»: registra series fuera del plan, con ejercicios tuyos o con una propuesta exprés de 30 minutos.
+- En Progreso, «Volumen» enseña tus series por músculo y semana.
+- En Perfil eliges el descanso entre series; desaparecen las filas de ejemplo.
+- En Hoy, los accesos de ejemplo pasan a llevar a plantillas, crear rutina y plan desde cero.
+- También puedes armar el plan desde cero o partir de una plantilla.
+- Biblioteca de ejercicios en Entreno: búsqueda, filtros por músculo y material, ficha y sustitutos.
 - Plantillas de entrenamiento (cuerpo completo, torso y pierna, empuje-tracción-pierna y fuerza e hipertrofia), adaptadas al material, los días, los minutos y las limitaciones (`GET /planes/plantillas`). Son heurísticas de entrenadores. Solo con peso corporal no sale ninguna: el catálogo revisado no tiene sentadilla ni zancada sin material.
 - En Progreso, «Historial» enseña tus sesiones enviadas con sus series.
 - En Progreso, «Marcas» enseña la mejor serie de cada ejercicio y su 1RM estimado.
@@ -11,7 +18,7 @@
 - Con una sola repetición, tu máximo estimado es justo lo que has levantado: antes salía un 3,3 % de más.
 - El servidor cuenta las series hechas por músculo y semana, separando las directas de las indirectas.
 - El servidor también enseña el plan antes de guardarlo, propone sustitutos, acepta un plan armado a mano y estima cuánto dura cada día.
-- El servidor ya guarda tus ajustes (unidades, tema, descanso, días preferidos y avisos) y da el catálogo completo de ejercicios; las pantallas que los usan están en desarrollo.
+- El servidor ya guarda tus ajustes (unidades, tema, descanso, días preferidos y avisos) y da el catálogo completo de ejercicios.
 - La figura del cuerpo gira con un arrastre corto.
 - Las tarjetas de los días siguientes en Hoy enseñan su figura, sus ejercicios, sus series y sus grupos.
 - «Explícamelo» queda oculta y apagada hasta cerrar la evaluación de impacto sobre tus datos.

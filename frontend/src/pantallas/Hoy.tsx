@@ -6,7 +6,7 @@ import type { PlanActual } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { Cabecera } from '../componentes/Cabecera';
-import { Icono, type NombreIcono } from '../componentes/Icono';
+import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
 import { TarjetaSesion } from '../componentes/TarjetaSesion';
 import { Texto } from '../componentes/Texto';
@@ -20,11 +20,12 @@ import { ConPlanParaEntrenar } from './ConPlanParaEntrenar';
 const ICONO_FILA = 20;
 const LADO_ICONO = 40;
 
-const OTRAS_FORMAS: readonly { icono: NombreIcono; titulo: string; detalle: string }[] = [
-  { icono: 'plantillas', titulo: 'Plantillas', detalle: 'Full body, torso-pierna, empuje-tracción-pierna' },
-  { icono: 'ajustar', titulo: 'Sesión exprés de 30 min', detalle: 'Forja la arma con tus días y tu material' },
-  { icono: 'mas', titulo: 'Entreno libre', detalle: 'Añade ejercicios sobre la marcha' },
-];
+const OTRAS_FORMAS = [
+  { icono: 'plantillas', titulo: 'Plantillas', detalle: 'Repartos ya montados con tu material', ruta: '/plantillas' },
+  { icono: 'ajustar', titulo: 'Crear rutina', detalle: 'Forja la arma y la ves antes de aplicarla', ruta: '/crear-rutina' },
+  { icono: 'ajustar', titulo: 'Desde cero', detalle: 'Tú eliges días, ejercicios y series', ruta: '/plan-manual' },
+  { icono: 'mas', titulo: 'Entreno libre', detalle: 'Tus ejercicios, o una exprés de 30 min', ruta: '/entreno-libre' },
+] as const;
 
 const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
 
@@ -132,14 +133,14 @@ export function Hoy() {
       <ConPlanParaEntrenar>{(plan) => <Semana plan={plan} />}</ConPlanParaEntrenar>
       <EstadoRegistro />
       <View style={estilos.otras}>
-        <Texto estilo="body" peso="700" encabezado>¿Otra forma de entrenar hoy?</Texto>
+        <Texto estilo="body" peso="700" encabezado>¿Otra forma de entrenar?</Texto>
         <View style={estilos.grupo}>
           {OTRAS_FORMAS.map((f, i) => (
             <Pressable
               key={f.titulo}
               accessibilityRole="button"
               accessibilityLabel={`${f.titulo}. ${f.detalle}`}
-              onPress={() => router.push({ pathname: '/proximamente', params: { titulo: f.titulo } })}
+              onPress={() => router.push(f.ruta)}
               style={({ pressed }) => [estilos.fila, i > 0 && estilos.separada, pressed && estilos.pulsada]}
             >
               <View style={estilos.icono}>

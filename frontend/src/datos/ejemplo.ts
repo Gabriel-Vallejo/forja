@@ -54,11 +54,3 @@ export const ZONAS: readonly { nombre: string; clave: Grupo; partes: readonly Gr
   { nombre: 'Piernas', clave: 'cuadriceps', partes: ['cuadriceps', 'aductores'], desplazamiento: -70 },
   { nombre: 'Core', clave: 'abdomen', partes: ['abdomen'], desplazamiento: -40 },
 ];
-
-export const PERFIL = {
-  personaliza: [
-    { etiqueta: 'Tema', valor: 'Oscuro' },
-    { etiqueta: 'Unidades · descanso', valor: 'kg · 2:00', dato: true },
-    { etiqueta: 'Avisos', valor: 'Días de entreno' },
-  ],
-} as const;

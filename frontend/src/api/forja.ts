@@ -34,6 +34,21 @@ import {
   esquemaAnalisisPose,
   type Proporcion,
   esquemaMarcas,
+  esquemaBiblioteca,
+  esquemaVistaPreviaPlan,
+  type VistaPreviaPlan,
+  esquemaPlanGuardado,
+  esquemaAjustesApp,
+  esquemaVolumen,
+  type SemanaDeVolumen,
+  type AjustesDeApp,
+  esquemaPlantillas,
+  type PlanAMano,
+  type PlanGuardado,
+  type Plantilla,
+  esquemaSustitutos,
+  type EjercicioBiblioteca,
+  type Sustituto,
   esquemaPaginaSesiones,
   type PaginaSesiones,
   esquemaResumenProgreso,
@@ -127,9 +142,19 @@ export interface ApiForja {
   estandares(): Promise<TablaEstandar[]>;
   /** La mejor serie de cada ejercicio hecho; vacía en una cuenta nueva. */
   marcas(): Promise<Marca[]>;
+  biblioteca(): Promise<EjercicioBiblioteca[]>;
+  sustitutos(idExterno: string): Promise<Sustituto[]>;
   sesiones(pagina: number): Promise<PaginaSesiones>;
   /** Sin ajustes, usa los guardados del perfil (o los de por defecto del backend). */
   generarPlan(ajustes?: AjustesEntreno): Promise<PlanGenerado>;
+  /** El plan que saldría con estos ajustes; no guarda nada. */
+  vistaPreviaPlan(ajustes: AjustesEntreno): Promise<VistaPreviaPlan>;
+  plantillas(ajustes: AjustesEntreno): Promise<Plantilla[]>;
+  /** Sustituye el plan por uno armado a mano; devuelve avisos de volumen, material y duración. */
+  guardarPlanManual(plan: PlanAMano): Promise<PlanGuardado>;
+  volumen(): Promise<SemanaDeVolumen[]>;
+  ajustesApp(): Promise<AjustesDeApp>;
+  guardarAjustesApp(ajustes: AjustesDeApp): Promise<AjustesDeApp>;
   /** Días, minutos y material del plan; sin guardar, los de por defecto con `porDefecto: true`. */
   perfilEntreno(): Promise<PerfilEntreno>;
   guardarPerfilEntreno(ajustes: AjustesEntreno): Promise<PerfilEntreno>;
@@ -293,6 +318,9 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
     estandares: () => cliente.pedir({ ruta: '/api/v1/estandares', esquema: esquemaEstandares }),
     marcas: () => cliente.pedir({ ruta: '/api/v1/progreso/marcas', esquema: esquemaMarcas }),
     sesiones: (pagina) => cliente.pedir({ ruta: `/api/v1/sesiones?pagina=${pagina}`, esquema: esquemaPaginaSesiones }),
+    biblioteca: () => cliente.pedir({ ruta: '/api/v1/catalogo/ejercicios', esquema: esquemaBiblioteca }),
+    sustitutos: (idExterno) =>
+      cliente.pedir({ ruta: `/api/v1/catalogo/ejercicios/${encodeURIComponent(idExterno)}/sustitutos`, esquema: esquemaSustitutos }),
     dolorRepetido: () => cliente.pedir({ ruta: '/api/v1/sesiones/dolor-repetido', esquema: esquemaDolorRepetido }),
     resumenProgreso: () =>
       cliente.pedir({
@@ -312,6 +340,31 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
         esquema: esquemaPlanGenerado,
       });
     },
+    vistaPreviaPlan: ({ diasPorSemana, minutosPorSesion, material }) =>
+      cliente.pedir({
+        metodo: 'POST',
+        ruta: '/api/v1/planes/vista-previa',
+        cuerpo: { diasPorSemana, minutosPorSesion, material, exclusiones: [], prioritarios: [] },
+        esquema: esquemaVistaPreviaPlan,
+      }),
+    plantillas({ diasPorSemana, minutosPorSesion, material }) {
+      const consulta = new URLSearchParams([
+        ['dias', String(diasPorSemana)],
+        ['minutos', String(minutosPorSesion)],
+        ...material.map((m) => ['material', m]),
+      ]);
+      return cliente.pedir({ ruta: `/api/v1/planes/plantillas?${consulta}`, esquema: esquemaPlantillas });
+    },
+    guardarPlanManual: (plan) =>
+      cliente.pedir({ metodo: 'POST', ruta: '/api/v1/planes/manual', cuerpo: plan, esquema: esquemaPlanGuardado }),
+    volumen: () =>
+      cliente.pedir({
+        ruta: `/api/v1/progreso/volumen?zona=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`,
+        esquema: esquemaVolumen,
+      }),
+    ajustesApp: () => cliente.pedir({ ruta: '/api/v1/perfil/ajustes-app', esquema: esquemaAjustesApp }),
+    guardarAjustesApp: (ajustes) =>
+      cliente.pedir({ metodo: 'PUT', ruta: '/api/v1/perfil/ajustes-app', cuerpo: ajustes, esquema: esquemaAjustesApp }),
     perfilEntreno: leerPerfilEntreno,
     guardarPerfilEntreno: (ajustes) =>
       cliente.pedir({ metodo: 'PUT', ruta: '/api/v1/perfil/entreno', cuerpo: ajustes, esquema: esquemaPerfilEntreno }),

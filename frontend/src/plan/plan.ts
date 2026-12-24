@@ -51,7 +51,8 @@ export const NOMBRE_ESTADO: Record<ObjetivoEjercicio['estado'], string> = {
 };
 
 /** «optimo» → el mejor plan que encuentra el solver; «factible» → uno bueno. */
-export const calidadPlan = (estado: string) => (estado === 'optimo' ? 'El mejor plan' : 'Un buen plan');
+export const calidadPlan = (estado: string) =>
+  estado === 'manual' ? 'Tu plan' : estado === 'optimo' ? 'El mejor plan' : 'Un buen plan';
 
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 export const diaDeLaSemana = (fecha: Date) => DIAS[fecha.getDay()] ?? '';

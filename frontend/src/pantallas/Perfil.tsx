@@ -7,7 +7,8 @@ import { Emblema } from '../componentes/Emblema';
 import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
-import { PERFIL } from '../datos/ejemplo';
+import { useAjustesApp } from '../plan/ajustesApp';
+import { formatoDescanso, DESCANSO_MS } from '../registro/descanso';
 import { DIETA_DISPONIBLE } from '../dieta/disponible';
 import { useRangos } from '../rango/consultas';
 import { formatoCarga, useResumenProgreso } from '../progreso/resumen';
@@ -87,10 +88,10 @@ export function Perfil() {
   const limitaciones = useResumenLimitaciones();
   const movilidad = useResumenMovilidad();
   const ajustes = usePerfilEntreno();
+  const ajustesApp = useAjustesApp();
   const privacidad = useResumenPrivacidad();
   const resumen = useResumenProgreso();
   const medidas = useResumenMedidas();
-  // Las filas de Entreno son datos reales; de ejemplo quedan las estadísticas, «Personaliza» y la descarga de datos.
   const entreno: readonly Opcion[] = [
     { etiqueta: 'Medidas', ...medidas, ruta: RUTA_DATOS },
     {
@@ -119,12 +120,7 @@ export function Perfil() {
 
   return (
     <Pantalla bordes={['top']} hueco="s2">
-      <Cabecera
-        ejemplo
-        derecha={
-          <BotonIcono icono="ajustes" etiqueta="Ajustes" onPress={() => router.push({ pathname: '/proximamente', params: { titulo: 'Ajustes' } })} />
-        }
-      />
+      <Cabecera derecha={<BotonIcono icono="ajustes" etiqueta="Ajustes" onPress={() => router.push('/ajustes-app')} />} />
       <View style={estilos.tarjeta}>
         <View style={estilos.fila}>
           <Emblema tipo={g ? g.tipo : 'hierro'} grado={g ? g.grado : 1} tam={EMBLEMA} />
@@ -152,7 +148,17 @@ export function Perfil() {
           { etiqueta: 'Escáner de suplementos', valor: 'Ingredientes', ruta: '/escaner' },
         ]}
       />
-      <Grupo titulo="Personaliza" opciones={PERFIL.personaliza} />
+      <Grupo
+        titulo="Personaliza"
+        opciones={[
+          {
+            etiqueta: 'Descanso entre series',
+            valor: formatoDescanso(ajustesApp.data?.descansoSegundos ? ajustesApp.data.descansoSegundos * 1000 : DESCANSO_MS),
+            dato: true,
+            ruta: '/ajustes-app',
+          },
+        ]}
+      />
       <Grupo
         titulo="Privacidad"
         opciones={[

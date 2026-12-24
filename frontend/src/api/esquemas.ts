@@ -110,6 +110,82 @@ export const esquemaPlanGenerado = z.object({
 }) satisfies z.ZodType<Lectura<Esquemas['PlanGenerado']>>;
 export type PlanGenerado = z.infer<typeof esquemaPlanGenerado>;
 
+/** El plan que saldría con unos ajustes, sin guardarlo (`PlanRutina`): solo lo que se enseña antes de aplicar. */
+export const esquemaVistaPreviaPlan = z.object({
+  dias: z.array(
+    z.object({
+      dia: z.number().int(),
+      segundos: z.number().int(),
+      ejercicios: z.array(z.object({ idExterno: z.string(), nombre: z.string(), series: z.number().int() })),
+    }),
+  ),
+  notas: z.array(z.string()),
+  holguras: z.array(z.object({ mensaje: z.string() })),
+  descartes: z.array(z.object({ idExterno: z.string(), nombre: z.string(), tipo: z.string(), motivo: z.string() })),
+});
+export type VistaPreviaPlan = z.infer<typeof esquemaVistaPreviaPlan>;
+
+/** Lo que admite `POST /planes/manual`. */
+export interface EjercicioManual {
+  idExterno: string;
+  series: number;
+  repeticionesMin: number;
+  repeticionesMax: number;
+  rirObjetivo: number;
+}
+export interface PlanAMano {
+  dias: { dia: number; ejercicios: EjercicioManual[] }[];
+}
+export const esquemaPlanGuardado = z.object({ uuid: z.string(), avisos: z.array(z.string()) });
+export type PlanGuardado = z.infer<typeof esquemaPlanGuardado>;
+
+/** Ajustes de la app. `loose`: al guardar se devuelve entero, también lo que esta versión aún no usa. */
+export const esquemaAjustesApp = z.looseObject({
+  diasPreferidos: z.array(z.number().int()),
+  tema: z.string(),
+  unidad: z.string(),
+  descansoSegundos: z.number().int().nullish(),
+});
+export type AjustesDeApp = z.infer<typeof esquemaAjustesApp>;
+
+/** Series hechas por músculo en cada semana. */
+export const esquemaVolumen = z.array(
+  z.object({
+    lunes: z.string(),
+    musculos: z.array(
+      z.object({ musculo: z.string(), nombre: z.string(), directas: z.number().int(), indirectas: z.number().int(), ponderadas: z.number() }),
+    ),
+  }),
+);
+export type SemanaDeVolumen = z.infer<typeof esquemaVolumen>[number];
+
+/** Plantillas ya adaptadas a tu material y tus limitaciones. */
+export const esquemaPlantillas = z.array(
+  z.object({
+    codigo: z.string(),
+    nombre: z.string(),
+    descripcion: z.string(),
+    dias: z.array(
+      z.object({
+        dia: z.number().int(),
+        nombre: z.string(),
+        segundos: z.number().int(),
+        ejercicios: z.array(
+          z.object({
+            idExterno: z.string(),
+            nombre: z.string(),
+            series: z.number().int(),
+            repeticionesMin: z.number().int(),
+            repeticionesMax: z.number().int(),
+            rirObjetivo: z.number().int(),
+          }),
+        ),
+      }),
+    ),
+  }),
+);
+export type Plantilla = z.infer<typeof esquemaPlantillas>[number];
+
 // El backend manda `null` (o nada) en lo que no aplica; en la app es `undefined`.
 const opcional = <T extends z.ZodType>(esquema: T) =>
   esquema
@@ -193,6 +269,27 @@ export const esquemaPaginaSesiones = z.object({
   ),
 }) satisfies z.ZodType<Lectura<Esquemas['PaginaSesiones']>>;
 export type PaginaSesiones = z.infer<typeof esquemaPaginaSesiones>;
+
+/** El catálogo completo (`GET /catalogo/ejercicios`): solo lo que la biblioteca enseña. */
+export const esquemaBiblioteca = z.array(
+  z.object({
+    idExterno: z.string(),
+    nombre: z.string(),
+    patron: z.string(),
+    nivel: z.string(),
+    material: z.array(z.string()),
+    musculosPrimarios: z.array(z.string()),
+    musculosSecundarios: z.array(z.string()),
+    planificable: z.boolean(),
+    fuente: z.string(),
+    licencia: z.string(),
+    autor: z.string().nullable(),
+  }),
+);
+export type EjercicioBiblioteca = z.infer<typeof esquemaBiblioteca>[number];
+
+export const esquemaSustitutos = z.array(z.object({ idExterno: z.string(), nombre: z.string() }));
+export type Sustituto = z.infer<typeof esquemaSustitutos>[number];
 
 /** RF-27: un ejercicio que ha dolido en varias de sus últimas sesiones. Es dato de salud: solo en memoria. */
 export const esquemaDolorRepetido = z.array(

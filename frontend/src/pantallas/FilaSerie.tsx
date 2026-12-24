@@ -45,10 +45,12 @@ interface PropsFilaSerie {
   etiquetaGuardar: string;
   alGuardar: (valores: ValoresSerie) => Promise<void>;
   alCancelar?: () => void;
+  /** Entreno libre: no hay objetivo que enseñar. */
+  sinObjetivo?: boolean;
 }
 
 /** Fila de registro de serie en edición (docs/design-system.md §5.3). Lo imprescindible arriba; el dolor, a demanda. */
-export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuardar, alCancelar }: PropsFilaSerie) {
+export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuardar, alCancelar, sinObjetivo = false }: PropsFilaSerie) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const [peso, setPeso] = useState(inicial.pesoKg === undefined ? '' : aTexto(inicial.pesoKg));
@@ -106,7 +108,7 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
         <Contador
           etiqueta="Repeticiones"
           contexto={contexto}
-          pista={`objetivo ${objetivo.repeticionesMin}-${objetivo.repeticionesMax}`}
+          pista={sinObjetivo ? undefined : `objetivo ${objetivo.repeticionesMin}-${objetivo.repeticionesMax}`}
           valor={repeticiones}
           alCambiar={setRepeticiones}
           paso={1}
@@ -116,7 +118,7 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
         <Contador
           etiqueta="RIR"
           contexto={contexto}
-          pista={`objetivo ${objetivo.rirObjetivo}`}
+          pista={sinObjetivo ? undefined : `objetivo ${objetivo.rirObjetivo}`}
           valor={rir}
           alCambiar={setRir}
           paso={1}

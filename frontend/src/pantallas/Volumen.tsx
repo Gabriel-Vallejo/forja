@@ -1,0 +1,86 @@
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { ErrorApi } from '../api/errores';
+import type { SemanaDeVolumen } from '../api/esquemas';
+import { Aviso } from '../componentes/Aviso';
+import { ConConsulta } from '../componentes/ConConsulta';
+import { aTexto } from '../componentes/Contador';
+import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
+import { Pantalla } from '../componentes/Pantalla';
+import { Seleccion } from '../componentes/Seleccion';
+import { Texto } from '../componentes/Texto';
+import { fechaCorta } from '../plan/plan';
+import { useSesion } from '../sesion/sesion';
+import { type Theme, useTheme } from '../theme';
+
+export const SIN_SERVIDOR = 'El servidor todavía no cuenta el volumen: llegará cuando se actualice.';
+export const SIN_SERIES = 'No hay series registradas esa semana.';
+
+function Semanas({ semanas }: { semanas: readonly SemanaDeVolumen[] }) {
+  const tema = useTheme();
+  const estilos = crearEstilos(tema);
+  const ordenadas = [...semanas].sort((a, b) => a.lunes.localeCompare(b.lunes));
+  const [elegida, setElegida] = useState<string>();
+  const semana = ordenadas.find((s) => s.lunes === elegida) ?? ordenadas.at(-1);
+  const musculos = [...(semana?.musculos ?? [])].sort((a, b) => b.ponderadas - a.ponderadas);
+  const tope = Math.max(1, ...musculos.map((m) => m.ponderadas));
+  return (
+    <>
+      <Seleccion
+        etiqueta="Semana que empieza el"
+        opciones={ordenadas.map((s) => ({ valor: s.lunes, etiqueta: fechaCorta(s.lunes) }))}
+        valor={semana?.lunes}
+        alCambiar={(v) => v && setElegida(v)}
+      />
+      {musculos.length === 0 ? <Texto>{SIN_SERIES}</Texto> : null}
+      {musculos.map((m) => (
+        <View
+          key={m.musculo}
+          accessible
+          accessibilityLabel={`${m.nombre}: ${m.directas} series directas, ${m.indirectas} indirectas, ${aTexto(m.ponderadas)} ponderadas`}
+          style={estilos.fila}
+        >
+          <View style={estilos.cabecera}>
+            <Texto peso="700">{m.nombre}</Texto>
+            <Texto estilo="dataMedio">{aTexto(m.ponderadas)}</Texto>
+          </View>
+          <View style={estilos.carril}>
+            <View style={[estilos.barra, { width: `${(m.ponderadas / tope) * 100}%` }]} />
+          </View>
+          <Texto estilo="mini" tono="secundario">{`${m.directas} directas · ${m.indirectas} indirectas`}</Texto>
+        </View>
+      ))}
+      <Texto estilo="mini" tono="secundario">
+        Ponderadas: cada serie directa cuenta 1 y cada indirecta, media. Es una convención para sumarlas, no una medida.
+      </Texto>
+    </>
+  );
+}
+
+export function Volumen() {
+  const { api } = useSesion();
+  const consulta = useQuery({ queryKey: ['progreso', 'volumen'], queryFn: () => api.volumen() });
+  return (
+    <Pantalla hueco="s4">
+      <EncabezadoAtras titulo="Volumen" />
+      {consulta.error instanceof ErrorApi && consulta.error.estado === 404 ? (
+        <Aviso tipo="info" mensaje={SIN_SERVIDOR} />
+      ) : (
+        <ConConsulta consulta={consulta} cargando="Contando tus series…">
+          {(semanas) => <Semanas semanas={semanas} />}
+        </ConConsulta>
+      )}
+    </Pantalla>
+  );
+}
+
+function crearEstilos(tema: Theme) {
+  return StyleSheet.create({
+    fila: { gap: tema.space.s1, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
+    cabecera: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    carril: { height: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surfaceVariant },
+    barra: { height: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.primary },
+  });
+}

@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { DolorRepetido, PlanActual } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
+import { Boton } from '../componentes/Boton';
 import { FilaEjercicio } from '../componentes/FilaEjercicio';
 import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
@@ -119,18 +120,21 @@ function Plan({ plan }: { plan: PlanActual }) {
 }
 
 export function MiPlan() {
+  const router = useRouter();
   return (
     <Pantalla bordes={['top']} hueco="s35">
       <View>
         <Texto estilo="etiqueta" tono="secundario">Tu plan actual</Texto>
         <Texto estilo="title" encabezado>Mi plan</Texto>
       </View>
+      <Boton variante="secundario" etiqueta="Crear rutina" onPress={() => router.push('/crear-rutina')} />
+      <Boton variante="secundario" etiqueta="Biblioteca de ejercicios" onPress={() => router.push('/biblioteca')} />
       <ConPlan>
         {(plan) => (
           <>
             <Texto estilo="mini" tono="secundario">{`Generado el ${fechaCorta(plan.creadoEn)}`}</Texto>
             <Plan plan={plan} />
-            <AjustarPlan />
+            {plan.estado === 'manual' ? null : <AjustarPlan />}
             <RegenerarPlan etiqueta="Regenerar mi plan" />
           </>
         )}
