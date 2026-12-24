@@ -1,0 +1,56 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+
+import { ErrorApi } from '../api/errores';
+import { apiFalsa } from '../pruebas/dobles';
+import { renderizar } from '../pruebas/renderizar';
+import { CrearRutina, SIN_SERVIDOR } from './CrearRutina';
+
+const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn() };
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+
+const VISTA = {
+  estado: 'OPTIMO',
+  dias: [{ dia: 1, segundos: 3300, ejercicios: [{ idExterno: 'press', nombre: 'Press de banca', series: 3 }] }],
+  notas: ['Una nota del generador.'],
+  holguras: [{ mensaje: 'Faltan 2 series de espalda.' }],
+  descartes: [{ idExterno: 'dips', nombre: 'Fondos', tipo: 'restriccion', motivo: 'Lo has marcado como limitado.' }],
+};
+const conVista = (cambios = {}) => apiFalsa({ vistaPreviaPlan: jest.fn().mockResolvedValue(VISTA), ...cambios });
+
+test('enseña la vista previa sin guardar nada y aplica con los mismos ajustes', async () => {
+  const api = conVista();
+  await renderizar(<CrearRutina />, api);
+  await fireEvent.press(await screen.findByRole('radio', { name: '4' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver vista previa' }));
+
+  expect(await screen.findByText('Press de banca')).toBeOnTheScreen();
+  expect(screen.getByText('Día 1 · 55 min')).toBeOnTheScreen();
+  expect(screen.getByText('3 series')).toBeOnTheScreen();
+  expect(screen.getByText('Una nota del generador.')).toBeOnTheScreen();
+  expect(screen.getByText('Faltan 2 series de espalda.')).toBeOnTheScreen();
+  expect(screen.getByText('Fondos')).toBeOnTheScreen();
+  expect(api.generarPlan).not.toHaveBeenCalled();
+  expect(api.guardarPerfilEntreno).not.toHaveBeenCalled();
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Aplicar plan' }));
+  const ajustes = expect.objectContaining({ diasPorSemana: 4, minutosPorSesion: 60 });
+  await waitFor(() => expect(api.generarPlan).toHaveBeenCalledWith(ajustes));
+  expect(api.guardarPerfilEntreno).toHaveBeenCalledWith(ajustes);
+  await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
+});
+
+test('cambiar un ajuste descarta la vista previa', async () => {
+  await renderizar(<CrearRutina />, conVista());
+  await fireEvent.press(await screen.findByRole('button', { name: 'Ver vista previa' }));
+  await screen.findByText('Press de banca');
+  await fireEvent.press(screen.getByRole('radio', { name: '2' }));
+  expect(screen.queryByText('Press de banca')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Aplicar plan' })).toBeNull();
+});
+
+test('si el servidor todavía no tiene la vista previa, lo dice', async () => {
+  const vistaPreviaPlan = jest.fn().mockRejectedValue(new ErrorApi(404, 'No encontrado'));
+  await renderizar(<CrearRutina />, conVista({ vistaPreviaPlan }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Ver vista previa' }));
+  expect(await screen.findByText(SIN_SERVIDOR)).toBeOnTheScreen();
+});

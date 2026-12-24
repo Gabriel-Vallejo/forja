@@ -38,6 +38,7 @@ function SinPlan() {
       ) : null}
       {bloqueado ? <AvisoBloqueo nivel={bloqueo.data?.nivel} /> : null}
       {generar.isError ? <Aviso tipo="error" mensaje={mensajeDeError(generar.error)} /> : null}
+      {ajustes.data ? <Boton variante="texto" etiqueta="Ver antes cómo quedaría" onPress={() => router.push('/crear-rutina')} /> : null}
       {ajustes.data ? (
         <Boton
           etiqueta="Generar mi plan"

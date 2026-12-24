@@ -167,6 +167,8 @@ describe('Generar y regenerar usan los ajustes guardados', () => {
     expect(await screen.findByText('Lo armamos con 5 días por semana, 45 minutos por sesión y 2 tipos de material.')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Cambiar ajustes del plan' }));
     expect(mockRouter.push).toHaveBeenCalledWith('/ajustes-plan');
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver antes cómo quedaría' }));
+    expect(mockRouter.push).toHaveBeenLastCalledWith('/crear-rutina');
     await fireEvent.press(screen.getByRole('button', { name: 'Generar mi plan' }));
 
     await waitFor(() => expect(api.generarPlan).toHaveBeenCalledTimes(1));
