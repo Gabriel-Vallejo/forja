@@ -194,6 +194,27 @@ export const esquemaPaginaSesiones = z.object({
 }) satisfies z.ZodType<Lectura<Esquemas['PaginaSesiones']>>;
 export type PaginaSesiones = z.infer<typeof esquemaPaginaSesiones>;
 
+/** El catálogo completo (`GET /catalogo/ejercicios`): solo lo que la biblioteca enseña. */
+export const esquemaBiblioteca = z.array(
+  z.object({
+    idExterno: z.string(),
+    nombre: z.string(),
+    patron: z.string(),
+    nivel: z.string(),
+    material: z.array(z.string()),
+    musculosPrimarios: z.array(z.string()),
+    musculosSecundarios: z.array(z.string()),
+    planificable: z.boolean(),
+    fuente: z.string(),
+    licencia: z.string(),
+    autor: z.string().nullable(),
+  }),
+);
+export type EjercicioBiblioteca = z.infer<typeof esquemaBiblioteca>[number];
+
+export const esquemaSustitutos = z.array(z.object({ idExterno: z.string(), nombre: z.string() }));
+export type Sustituto = z.infer<typeof esquemaSustitutos>[number];
+
 /** RF-27: un ejercicio que ha dolido en varias de sus últimas sesiones. Es dato de salud: solo en memoria. */
 export const esquemaDolorRepetido = z.array(
   z.object({ idExterno: z.string(), sesionesConDolor: z.number().int(), sesionesMiradas: z.number().int() }),

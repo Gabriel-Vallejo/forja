@@ -34,6 +34,10 @@ import {
   esquemaAnalisisPose,
   type Proporcion,
   esquemaMarcas,
+  esquemaBiblioteca,
+  esquemaSustitutos,
+  type EjercicioBiblioteca,
+  type Sustituto,
   esquemaPaginaSesiones,
   type PaginaSesiones,
   esquemaResumenProgreso,
@@ -127,6 +131,8 @@ export interface ApiForja {
   estandares(): Promise<TablaEstandar[]>;
   /** La mejor serie de cada ejercicio hecho; vacía en una cuenta nueva. */
   marcas(): Promise<Marca[]>;
+  biblioteca(): Promise<EjercicioBiblioteca[]>;
+  sustitutos(idExterno: string): Promise<Sustituto[]>;
   sesiones(pagina: number): Promise<PaginaSesiones>;
   /** Sin ajustes, usa los guardados del perfil (o los de por defecto del backend). */
   generarPlan(ajustes?: AjustesEntreno): Promise<PlanGenerado>;
@@ -293,6 +299,9 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
     estandares: () => cliente.pedir({ ruta: '/api/v1/estandares', esquema: esquemaEstandares }),
     marcas: () => cliente.pedir({ ruta: '/api/v1/progreso/marcas', esquema: esquemaMarcas }),
     sesiones: (pagina) => cliente.pedir({ ruta: `/api/v1/sesiones?pagina=${pagina}`, esquema: esquemaPaginaSesiones }),
+    biblioteca: () => cliente.pedir({ ruta: '/api/v1/catalogo/ejercicios', esquema: esquemaBiblioteca }),
+    sustitutos: (idExterno) =>
+      cliente.pedir({ ruta: `/api/v1/catalogo/ejercicios/${encodeURIComponent(idExterno)}/sustitutos`, esquema: esquemaSustitutos }),
     dolorRepetido: () => cliente.pedir({ ruta: '/api/v1/sesiones/dolor-repetido', esquema: esquemaDolorRepetido }),
     resumenProgreso: () =>
       cliente.pedir({

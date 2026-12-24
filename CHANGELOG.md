@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- Biblioteca de ejercicios en Entreno: búsqueda, filtros por músculo y material, ficha y sustitutos.
 - En Progreso, «Historial» enseña tus sesiones enviadas con sus series.
 - En Progreso, «Marcas» enseña la mejor serie de cada ejercicio y su 1RM estimado.
 - La sesión enseña un ejercicio cada vez, con barra de avance para saltar entre ellos, y el descanso sigue aunque salgas de la pantalla.

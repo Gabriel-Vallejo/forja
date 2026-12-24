@@ -149,6 +149,8 @@ export function apiFalsa(cambios: Partial<ApiForja> = {}): jest.Mocked<ApiForja>
     alCaducar: jest.fn().mockReturnValue(() => undefined),
     alBorrarseLaCuenta: jest.fn().mockReturnValue(() => undefined),
     dolorRepetido: jest.fn().mockResolvedValue([]),
+    biblioteca: jest.fn().mockResolvedValue([]),
+    sustitutos: jest.fn().mockResolvedValue([]),
     sesiones: jest.fn().mockResolvedValue({ total: 0, sesiones: [] }),
     resumenProgreso: jest.fn().mockResolvedValue(resumenDePrueba()),
     estandares: jest.fn().mockResolvedValue([]),
