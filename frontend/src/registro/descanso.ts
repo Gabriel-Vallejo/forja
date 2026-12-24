@@ -22,7 +22,7 @@ export interface MemoriaDescanso {
   escribir(finEn: number | null): void;
 }
 
-export function useDescanso(reloj: () => number = Date.now, memoria?: MemoriaDescanso): Descanso {
+export function useDescanso(reloj: () => number = Date.now, memoria?: MemoriaDescanso, duracionMs = DESCANSO_MS): Descanso {
   const [finEn, setFinEn] = useState<number | null>(() => {
     const guardado = memoria?.leer() ?? null;
     return guardado !== null && guardado > reloj() ? guardado : null;
@@ -44,7 +44,7 @@ export function useDescanso(reloj: () => number = Date.now, memoria?: MemoriaDes
 
   return {
     restanteMs: finEn === null ? null : Math.max(0, finEn - reloj()),
-    empezar: () => setFinEn(reloj() + DESCANSO_MS),
+    empezar: () => setFinEn(reloj() + duracionMs),
     sumar: () => setFinEn((fin) => Math.max(fin ?? 0, reloj()) + SUMA_DESCANSO_MS),
     saltar: () => setFinEn(null),
   };

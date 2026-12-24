@@ -14,7 +14,8 @@ import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
 import { kilos, pesoCorporal, prescripcion } from '../plan/plan';
 import type { SerieLocal, SesionLocal } from '../registro/almacen';
-import { type Descanso, formatoDescanso, type MemoriaDescanso, useDescanso } from '../registro/descanso';
+import { useAjustesApp } from '../plan/ajustesApp';
+import { DESCANSO_MS, type Descanso, formatoDescanso, type MemoriaDescanso, useDescanso } from '../registro/descanso';
 import { ErrorRegistro, mensajeDeRegistro, type Outbox } from '../registro/outbox';
 import { useCargasSiguientes, useSincronizacion } from '../registro/sincronizacion';
 import { type Theme, useTheme } from '../theme';
@@ -531,7 +532,8 @@ export function SesionEntreno() {
       consultas.setQueryData(CLAVE_DESCANSO, finEn);
     },
   }));
-  const descanso = useDescanso(Date.now, memoria);
+  const segundos = useAjustesApp().data?.descansoSegundos;
+  const descanso = useDescanso(Date.now, memoria, segundos ? segundos * 1000 : DESCANSO_MS);
   const { restanteMs } = descanso;
   const [confirmando, setConfirmando] = useState(false);
   // La serie que provocó el aviso de dolor alto (si se deshace, el aviso se va con ella).

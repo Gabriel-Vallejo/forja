@@ -139,6 +139,15 @@ export interface PlanAMano {
 export const esquemaPlanGuardado = z.object({ uuid: z.string(), avisos: z.array(z.string()) });
 export type PlanGuardado = z.infer<typeof esquemaPlanGuardado>;
 
+/** Ajustes de la app. `loose`: al guardar se devuelve entero, también lo que esta versión aún no usa. */
+export const esquemaAjustesApp = z.looseObject({
+  diasPreferidos: z.array(z.number().int()),
+  tema: z.string(),
+  unidad: z.string(),
+  descansoSegundos: z.number().int().nullish(),
+});
+export type AjustesDeApp = z.infer<typeof esquemaAjustesApp>;
+
 /** Plantillas ya adaptadas a tu material y tus limitaciones. */
 export const esquemaPlantillas = z.array(
   z.object({
