@@ -4,7 +4,9 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { ErrorApi } from '../api/errores';
 import type { SemanaDeVolumen } from '../api/esquemas';
+import { enFila } from '../componentes/filaQueEnvuelve';
 import { anchoDeNombres } from '../componentes/anchoPalabra';
+import { useLetraGrande } from '../componentes/letraGrande';
 import { Aviso } from '../componentes/Aviso';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { FiguraSesion } from '../componentes/FiguraSesion';
@@ -33,15 +35,29 @@ function PorSemana({ semanas, elegida }: { semanas: readonly SemanaDeVolumen[]; 
   const estilos = crearEstilos(useTheme());
   const barras = semanas.slice(-SEMANAS_EN_GRAFICO).map((s) => ({ lunes: s.lunes, total: s.musculos.reduce((t, m) => t + m.ponderadas, 0) }));
   const tope = Math.max(1, ...barras.map((b) => b.total));
+  // Con la letra grande no caben ocho rótulos en columnas: cada semana va en una fila, con la barra tumbada.
+  const tumbado = useLetraGrande();
   return (
     <View style={estilos.fila}>
       <Texto estilo="etiquetaEstrecha" tono="secundario">Series por semana</Texto>
-      <View style={estilos.grafico}>
+      <View style={tumbado ? estilos.graficoTumbado : estilos.grafico}>
         {barras.map((b) => (
-          <View key={b.lunes} accessible accessibilityLabel={`Semana del ${fechaCorta(b.lunes)}: ${aTexto(b.total)} series ponderadas`} style={estilos.columna}>
-            <Texto estilo="micro" tono="secundario">{aTexto(b.total)}</Texto>
-            <View style={[estilos.pilar, { height: (b.total / tope) * ALTO_GRAFICO }, b.lunes !== elegida && estilos.apagado]} />
-            <Texto estilo="micro" tono="secundario">{fechaCorta(b.lunes)}</Texto>
+          <View key={b.lunes} accessible accessibilityLabel={`Semana del ${fechaCorta(b.lunes)}: ${aTexto(b.total)} series ponderadas`} style={tumbado ? estilos.filaSemana : estilos.columna}>
+            {tumbado ? (
+              <>
+                <Texto estilo="micro" tono="secundario">{fechaCorta(b.lunes)}</Texto>
+                <View style={estilos.hueco}>
+                  <View style={[estilos.barra, { width: `${(b.total / tope) * 100}%` }, b.lunes !== elegida && estilos.apagado]} />
+                </View>
+                <Texto estilo="micro" tono="secundario">{aTexto(b.total)}</Texto>
+              </>
+            ) : (
+              <>
+                <Texto estilo="micro" tono="secundario">{aTexto(b.total)}</Texto>
+                <View style={[estilos.pilar, { height: (b.total / tope) * ALTO_GRAFICO }, b.lunes !== elegida && estilos.apagado]} />
+                <Texto estilo="micro" tono="secundario">{fechaCorta(b.lunes)}</Texto>
+              </>
+            )}
           </View>
         ))}
       </View>
@@ -96,8 +112,8 @@ function Semanas({ semanas }: { semanas: readonly SemanaDeVolumen[] }) {
           <Miniatura musculo={m.musculo} />
           <View style={apilar ? estilos.datosApilados : estilos.datos}>
             <View style={estilos.cabecera}>
-              <Texto peso="700">{m.nombre}</Texto>
-              <Texto estilo="dataMedio">{aTexto(m.ponderadas)}</Texto>
+              <Texto estiloExtra={enFila.crece} peso="700">{m.nombre}</Texto>
+              <Texto estiloExtra={enFila.alFinal} estilo="dataMedio">{aTexto(m.ponderadas)}</Texto>
             </View>
             <View style={estilos.carril}>
               <View style={[estilos.barra, { width: `${(m.ponderadas / tope) * 100}%` }]} />
@@ -140,9 +156,12 @@ function crearEstilos(tema: Theme) {
     fila: { ...estiloTarjeta(tema), gap: tema.space.s1, padding: tema.space.s35 },
     grafico: { flexDirection: 'row', alignItems: 'flex-end', gap: tema.space.s2 },
     columna: { flex: 1, alignItems: 'center', gap: tema.space.s1 },
+    graficoTumbado: { gap: tema.space.s2 },
+    filaSemana: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
+    hueco: { flex: 1 },
     pilar: { alignSelf: 'stretch', borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
     apagado: { opacity: tema.opacity.deshabilitado },
-    cabecera: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' },
+    cabecera: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: tema.space.s3 },
     carril: { height: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surfaceVariant },
     barra: { height: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.primary },
   });

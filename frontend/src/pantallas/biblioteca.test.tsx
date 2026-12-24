@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { ErrorApi } from '../api/errores';
 import { apiFalsa } from '../pruebas/dobles';
@@ -72,4 +73,9 @@ test('el deltoides lateral se llama por su nombre y cuenta como hombro', async (
   await fireEvent.press(screen.getByRole('radio', { name: 'Hombro' }));
   expect(screen.getByRole('button', { name: 'Elevaciones laterales' })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Press de banca' })).toBeNull();
+});
+
+test('la cuenta de resultados crece en su fila, para que Android no se coma «ejercicio»', async () => {
+  await renderizar(<Biblioteca />, conLista());
+  expect(StyleSheet.flatten((await screen.findByText('3 ejercicios')).props.style).flexGrow).toBe(1);
 });

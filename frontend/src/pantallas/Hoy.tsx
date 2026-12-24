@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import type { PlanActual } from '../api/esquemas';
+import { enFila } from '../componentes/filaQueEnvuelve';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { Cabecera } from '../componentes/Cabecera';
@@ -70,7 +71,7 @@ function EstadoRegistro() {
     <>
       {pendientes > 0 ? (
         <View style={estilos.porEnviar}>
-          <Texto estilo="nota" tono="secundario">{plural(pendientes, 'sesión por enviar', 'sesiones por enviar')}</Texto>
+          <Texto estiloExtra={enFila.crece} estilo="nota" tono="secundario">{plural(pendientes, 'sesión por enviar', 'sesiones por enviar')}</Texto>
           <Boton variante="texto" etiqueta="Reintentar ahora" cargando={enviando} etiquetaCargando="Enviando…" onPress={() => void sincronizar()} />
         </View>
       ) : null}
@@ -194,7 +195,7 @@ export function Hoy() {
       <View>
         <Texto estilo="nota" tono="secundario">{fechaLarga(ahora)}</Texto>
         <View style={estilos.titulo}>
-          <Texto estilo="pantalla" encabezado>Tu semana</Texto>
+          <Texto estiloExtra={enFila.crece} estilo="pantalla" encabezado>Tu semana</Texto>
           <Pressable accessibilityRole="link" onPress={() => router.navigate('/entreno')} style={estilos.enlace}>
             <Texto estilo="texto" tono="secundario">Ver plan ›</Texto>
           </Pressable>

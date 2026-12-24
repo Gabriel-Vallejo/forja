@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ErrorApi, mensajeDeError } from '../api/errores';
 import type { EjercicioBiblioteca } from '../api/esquemas';
+import { enFila } from '../componentes/filaQueEnvuelve';
 import { Aviso } from '../componentes/Aviso';
 import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { Boton } from '../componentes/Boton';
@@ -205,8 +206,8 @@ function Editor({ ejercicios }: { ejercicios: readonly EjercicioBiblioteca[] }) 
           {volumen.map(([m, n]) => (
             <View key={m} accessible accessibilityLabel={`${conMayuscula(nombreMusculo(m))}: ${n} series`} style={estilos.volumen}>
               <View style={estilos.entre}>
-                <Texto estilo="mini">{conMayuscula(nombreMusculo(m))}</Texto>
-                <Texto estilo="mini" peso="700">{`${n} series`}</Texto>
+                <Texto estiloExtra={enFila.crece} estilo="mini">{conMayuscula(nombreMusculo(m))}</Texto>
+                <Texto estiloExtra={enFila.alFinal} estilo="mini" peso="700">{`${n} series`}</Texto>
               </View>
               <View style={estilos.carril}>
                 <View style={[estilos.barra, { width: `${(n / tope) * 100}%` }]} />

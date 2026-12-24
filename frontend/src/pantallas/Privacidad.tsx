@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ErrorApi, mensajeDeError } from '../api/errores';
 import type { Consentimiento, DispositivoCuenta } from '../api/esquemas';
+import { enFila } from '../componentes/filaQueEnvuelve';
 import { Aviso } from '../componentes/Aviso';
 import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { Boton } from '../componentes/Boton';
@@ -104,8 +105,8 @@ function FilaDispositivo({ dispositivo }: { dispositivo: DispositivoCuenta }) {
       {dispositivo.actual ? (
         <>
           <View style={estilos.entre}>
-            <Texto estilo="mini" peso="700">Este dispositivo</Texto>
-            <Texto estilo="mini">Activo</Texto>
+            <Texto estiloExtra={enFila.crece} estilo="mini" peso="700">Este dispositivo</Texto>
+            <Texto estiloExtra={enFila.alFinal} estilo="mini">Activo</Texto>
           </View>
           <Texto estilo="mini" tono="secundario">Para salir de aquí usa «Cerrar sesión» en tu perfil.</Texto>
         </>

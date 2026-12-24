@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Line, Path, Text as TextoSvg } from 'react-native-svg';
 
+import { enFila } from '../componentes/filaQueEnvuelve';
 import { Aviso } from '../componentes/Aviso';
 import { mensajeDeError } from '../api/errores';
 import { Boton } from '../componentes/Boton';
@@ -163,8 +164,8 @@ function Resultado({ ejercicio, peso, repeticiones, estimacion: r }: PropsResult
         </Svg>
       </View>
       <View style={estilos.entre}>
-        <Texto estilo="etiquetaEstrecha" tono="secundario">Entre competidores</Texto>
-        <Texto estilo="dataMedio" peso="700" color={tema.destaque.titulo}>{`TOP ${r.top} %`}</Texto>
+        <Texto estiloExtra={enFila.crece} estilo="etiquetaEstrecha" tono="secundario">Entre competidores</Texto>
+        <Texto estiloExtra={enFila.alFinal} estilo="dataMedio" peso="700" color={tema.destaque.titulo}>{`TOP ${r.top} %`}</Texto>
       </View>
       <Texto estilo="nota" tono="secundario" centrado>
         {`Frente a ${r.tabla.muestra.toLocaleString('es-ES')} personas de tu sexo y tu peso que compiten en powerlifting sin equipación. Es un listón alto: quien compite levanta más que la media del gimnasio. Datos de OpenPowerlifting (openpowerlifting.org), de dominio público.`}

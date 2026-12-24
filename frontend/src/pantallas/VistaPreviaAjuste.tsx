@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { ErrorApi, mensajeDeError } from '../api/errores';
 import type { Ajuste, VistaPrevia } from '../api/esquemas';
+import { enFila } from '../componentes/filaQueEnvuelve';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
@@ -48,8 +49,8 @@ function Diferencias({ vista }: { vista: VistaPrevia }) {
           <Texto estilo="etiquetaEstrecha" tono="secundario">Series por músculo a la semana</Texto>
           {vista.musculos.map((m) => (
             <View key={m.musculo} style={estilos.fila}>
-              <Texto estilo="texto">{m.nombre}</Texto>
-              <Texto estilo="data" tono="secundario">{`${numeroSeries(m.antes)} → ${numeroSeries(m.despues)}`}</Texto>
+              <Texto estiloExtra={enFila.crece} estilo="texto">{m.nombre}</Texto>
+              <Texto estiloExtra={enFila.alFinal} estilo="data" tono="secundario">{`${numeroSeries(m.antes)} → ${numeroSeries(m.despues)}`}</Texto>
             </View>
           ))}
         </View>

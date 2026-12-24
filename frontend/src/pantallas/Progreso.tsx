@@ -3,7 +3,9 @@ import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
+import { enFila } from '../componentes/filaQueEnvuelve';
 import { anchoDePalabraMasLarga, anchoDeNombres } from '../componentes/anchoPalabra';
+import { useLetraGrande } from '../componentes/letraGrande';
 import { Boton } from '../componentes/Boton';
 import { Cabecera } from '../componentes/Cabecera';
 import { Cuerpo } from '../componentes/Cuerpo';
@@ -68,8 +70,8 @@ function Panel({ grupo, musculos }: { grupo: Grupo; musculos: Rangos['musculos']
         </View>
       </View>
       <View style={estilos.entre}>
-        <Texto estilo="etiquetaEstrecha" tono="secundario">Tus ejercicios</Texto>
-        <Texto estilo="dataMini" tono="secundario">mejor serie</Texto>
+        <Texto estiloExtra={enFila.crece} estilo="etiquetaEstrecha" tono="secundario">Tus ejercicios</Texto>
+        <Texto estiloExtra={enFila.alFinal} estilo="dataMini" tono="secundario">mejor serie</Texto>
       </View>
       <View accessibilityRole="list">
         {mus.ejercicios.map((e, i) => (
@@ -102,6 +104,7 @@ function VolumenSemana() {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const { width, fontScale } = useWindowDimensions();
+  const grande = useLetraGrande();
   const consulta = useQuery({ queryKey: ['progreso', 'volumen'], queryFn: () => api.volumen() });
   const semana = [...(consulta.data ?? [])].sort((a, b) => a.lunes.localeCompare(b.lunes)).at(-1);
   const musculos = [...(semana?.musculos ?? [])].sort((a, b) => b.ponderadas - a.ponderadas).slice(0, MUSCULOS_EN_RESUMEN);
@@ -113,7 +116,7 @@ function VolumenSemana() {
   return (
     <Tarjeta>
       <View style={estilos.entre}>
-        <Texto estilo="etiquetaEstrecha" tono="secundario" estiloExtra={estilos.rotuloVolumen}>{`Volumen · semana del ${fechaCorta(semana.lunes)}`}</Texto>
+        <Texto estilo="etiquetaEstrecha" tono="secundario" estiloExtra={grande ? estilos.nombreEntero : estilos.rotuloVolumen}>{`Volumen · semana del ${fechaCorta(semana.lunes)}`}</Texto>
         <Pressable accessibilityRole="link" accessibilityLabel="Ver todo el volumen" onPress={() => router.push('/volumen')} style={estilos.enlace}>
           <Texto estilo="nota" tono="secundario">Ver todo ›</Texto>
         </Pressable>
@@ -234,7 +237,7 @@ export function Progreso() {
           <FuerzaEstimada />
           <VolumenSemana />
           <View style={estilos.entre}>
-            <Texto estilo="seccion" encabezado>Tu rango por músculo</Texto>
+            <Texto estiloExtra={enFila.crece} estilo="seccion" encabezado>Tu rango por músculo</Texto>
             <Pressable accessibilityRole="link" onPress={() => router.push('/escala')} style={estilos.enlace}>
               <Texto estilo="nota" tono="secundario">Escala ›</Texto>
             </Pressable>

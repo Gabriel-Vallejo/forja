@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 
 import { ErrorApi } from '../api/errores';
 import type { EjercicioBiblioteca } from '../api/esquemas';
+import { enFila } from '../componentes/filaQueEnvuelve';
 import { Aviso } from '../componentes/Aviso';
 import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { Boton } from '../componentes/Boton';
@@ -161,7 +162,7 @@ function Contenido({ ejercicios }: { ejercicios: readonly EjercicioBiblioteca[] 
         ))}
       </ScrollView>
       <View style={estilos.cuenta}>
-        <Texto estilo="texto" peso="700">{`${filtrados.length} ${filtrados.length === 1 ? 'ejercicio' : 'ejercicios'}`}</Texto>
+        <Texto estiloExtra={enFila.crece} estilo="texto" peso="700">{`${filtrados.length} ${filtrados.length === 1 ? 'ejercicio' : 'ejercicios'}`}</Texto>
         <Pressable accessibilityRole="button" accessibilityLabel="Filtrar" accessibilityState={{ expanded: conFiltros }} onPress={() => setConFiltros(!conFiltros)} style={estilos.filtrar}>
           <Texto estilo="texto" peso="700">Filtrar</Texto>
         </Pressable>
