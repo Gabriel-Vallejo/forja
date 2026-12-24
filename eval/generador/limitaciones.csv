@@ -9,13 +9,13 @@ gimnasio;AISLAMIENTO_PIERNA;LIMITAR_CARGA;0;2;FEASIBLE;3017;0;0;0.0;0;0;89;4;0;5
 gimnasio;AISLAMIENTO_PIERNA;SIN_CARGA_AXIAL;0;2;FEASIBLE;3017;0;0;0.0;0;0;89;4;0;59;59;;0;
 gimnasio;CADERA;LIMITAR_RANGO;2;14;FEASIBLE;3024;0;0;0.0;0;0;88;4;0;59;59;;0;peso_muerto:1d/5s
 gimnasio;CODO;LIMITAR_RANGO;13;19;FEASIBLE;661;0;1;1.5;2;1;88;3;0;59;59;biceps-1.5;0;peso_muerto:1d/4s|peso_muerto_rumano:1d/4s|sentadilla:1d/2s
-gimnasio;CODO;SIN_POR_ENCIMA_CABEZA;8;3;FEASIBLE;1766;0;0;0.0;0;2;88;3;0;57;59;;1;acarreo:2d/8s|peso_muerto:1d/5s|sentadilla:1d/3s
+gimnasio;CODO;SIN_POR_ENCIMA_CABEZA;8;4;FEASIBLE;1987;0;0;0.0;0;2;89;4;0;59;59;;0;peso_muerto_rumano:1d/5s
 gimnasio;COLUMNA_LUMBAR;LIMITAR_CARGA;6;16;FEASIBLE;2419;0;0;0.0;0;1;90;4;0;59;59;;0;
 gimnasio;COLUMNA_LUMBAR;LIMITAR_RANGO;6;17;FEASIBLE;3121;0;0;0.0;0;0;89;0;0;59;59;;0;peso_muerto:1d/5s
 gimnasio;COLUMNA_LUMBAR;SIN_CARGA_AXIAL;6;14;FEASIBLE;3031;0;0;0.0;0;0;89;4;0;59;59;;0;
 gimnasio;EMPUJE_HORIZONTAL;LIMITAR_RANGO;1;8;FEASIBLE;3018;0;0;0.0;0;0;88;4;0;59;59;;0;peso_muerto:1d/5s
 gimnasio;HOMBRO;LIMITAR_RANGO;9;21;FEASIBLE;1450;0;1;1.0;1;1;89;3;0;59;59;deltoides_lateral-1.0;0;peso_muerto:2d/9s|sentadilla:2d/8s
-gimnasio;HOMBRO;SIN_POR_ENCIMA_CABEZA;8;3;FEASIBLE;1766;0;0;0.0;0;2;88;3;0;57;59;;1;acarreo:2d/8s|peso_muerto:1d/5s|sentadilla:1d/3s
+gimnasio;HOMBRO;SIN_POR_ENCIMA_CABEZA;8;4;FEASIBLE;1987;0;0;0.0;0;2;89;4;0;59;59;;0;peso_muerto_rumano:1d/5s
 gimnasio;MUNECA;LIMITAR_RANGO;3;14;FEASIBLE;3001;0;0;0.0;0;0;89;4;0;59;59;;0;peso_muerto:1d/5s|sentadilla:1d/4s
 gimnasio;RODILLA;LIMITAR_RANGO;7;10;FEASIBLE;2847;0;0;0.0;0;0;87;4;0;58;59;;0;peso_muerto_rumano:2d/10s|traccion_horizontal:1d/3s
 gimnasio;TOBILLO;LIMITAR_CARGA;4;6;FEASIBLE;2958;0;0;0.0;0;0;88;4;0;59;59;;0;peso_muerto:1d/4s

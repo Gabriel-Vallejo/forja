@@ -129,7 +129,7 @@ ejercicios:
 
   # --- core ---
   - {id: Plank, nombre_es: Plancha, patron: core, mecanica: aislamiento, familia_sustitucion: core_anti_extension, implemento: peso_corporal, musculos_primarios: [abdominales], musculos_secundarios: [deltoides_anterior], regiones_extra: [codo]}
-  - {id: Ab_Roller, nombre_es: Rueda abdominal, patron: core, mecanica: compuesto, familia_sustitucion: core_anti_extension, implemento: otro, agarre: ligero, musculos_primarios: [abdominales], musculos_secundarios: [deltoides_anterior, dorsales], regiones_extra: [codo, muneca]}
+  - {id: Ab_Roller, por_encima_cabeza: true, nombre_es: Rueda abdominal, patron: core, mecanica: compuesto, familia_sustitucion: core_anti_extension, implemento: otro, agarre: ligero, musculos_primarios: [abdominales], musculos_secundarios: [deltoides_anterior, dorsales], regiones_extra: [codo, muneca]}
   - {id: Hanging_Leg_Raise, nombre_es: Elevación de piernas colgado, patron: core, mecanica: aislamiento, familia_sustitucion: core_flexion, implemento: peso_corporal, agarre: pesado, por_encima_cabeza: true, musculos_primarios: [abdominales], musculos_secundarios: [antebrazos], regiones_extra: [codo, cadera]}
   - {id: Cable_Crunch, nombre_es: Crunch en polea, patron: core, mecanica: aislamiento, familia_sustitucion: core_flexion, implemento: polea, musculos_primarios: [abdominales], musculos_secundarios: [], regiones_extra: [rodilla]}
 

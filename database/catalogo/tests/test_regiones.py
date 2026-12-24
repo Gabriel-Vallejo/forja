@@ -55,3 +55,8 @@ def test_zonas_revisadas_a_mano_en_los_curados() -> None:
     faltan = {i: sorted(z - set(catalogo[i].regiones)) for i, z in esperadas.items()}
 
     assert {i: z for i, z in faltan.items() if z} == {}
+
+
+def test_la_rueda_abdominal_cuenta_como_por_encima_de_la_cabeza() -> None:
+    # Al estirarse, los brazos pasan por encima de la cabeza (convención de curado.yaml).
+    assert _catalogo()["Ab_Roller"].por_encima_cabeza
