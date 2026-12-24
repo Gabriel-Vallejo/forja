@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
  */
 public record PlanRutina(String estado, String resumen, long objetivo, List<DiaPlan> dias,
 		List<VolumenMusculo> volumen, List<Holgura> holguras, List<ContribucionEjercicio> contribuciones,
-		List<Alternativa> alternativas, List<Descarte> descartes, List<String> notas) {
+		List<Alternativa> alternativas, List<Descarte> descartes, List<String> notas, TipoRutina tipo) {
 
 	public static final String OPTIMO = "OPTIMAL";
 	public static final String FACTIBLE = "FEASIBLE";
@@ -30,6 +30,15 @@ public record PlanRutina(String estado, String resumen, long objetivo, List<DiaP
 		alternativas = List.copyOf(alternativas);
 		descartes = List.copyOf(descartes);
 		notas = List.copyOf(notas);
+		tipo = tipo == null ? TipoRutina.AUTO : tipo;
+	}
+
+	/** Un plan sin tipo elegido. */
+	public PlanRutina(String estado, String resumen, long objetivo, List<DiaPlan> dias, List<VolumenMusculo> volumen,
+			List<Holgura> holguras, List<ContribucionEjercicio> contribuciones, List<Alternativa> alternativas,
+			List<Descarte> descartes, List<String> notas) {
+		this(estado, resumen, objetivo, dias, volumen, holguras, contribuciones, alternativas, descartes, notas,
+				TipoRutina.AUTO);
 	}
 
 	/** @param segundos duración estimada con los tiempos de la configuración */

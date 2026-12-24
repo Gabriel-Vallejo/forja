@@ -52,6 +52,13 @@ class RutinasApiTest extends SoporteLimitaciones {
 		return tipos;
 	}
 
+	private List<String> nombresDelPlanActual(Cliente cliente) throws Exception {
+		List<String> nombres = new ArrayList<>();
+		cuerpoDe(consultar("/api/v1/planes/actual", cliente).andExpect(status().isOk())).get("dias")
+				.forEach(d -> nombres.add(d.get("nombre").asString()));
+		return nombres;
+	}
+
 	@Test
 	void laConfiguracionDeApplicationYmlEsLaDeLosTests() {
 		assertThat(propiedades.aConfiguracion()).isEqualTo(ConfiguracionDePrueba.estandar());
@@ -92,6 +99,43 @@ class RutinasApiTest extends SoporteLimitaciones {
 		JsonNode plan = cuerpoDe(enviarAutenticado(RUTA, cliente, cuerpo(4, 60)).andExpect(status().isOk()));
 
 		assertThat(tiposDeDescarte(plan)).doesNotContain("restriccion", "sustitucion");
+	}
+
+	@Test
+	void elTipoElegidoNombraLosDiasYSeConservaAlAjustar() throws Exception {
+		Cliente cliente = cuentaConSesion("Pixel");
+		Map<String, Object> cuerpo = cuerpo(4, 60);
+		cuerpo.put("tipo", "ANTERIOR_POSTERIOR");
+
+		enviarAutenticado(RUTA, cliente, cuerpo).andExpect(status().isOk())
+				.andExpect(jsonPath("$.tipo").value("ANTERIOR_POSTERIOR"));
+		assertThat(nombresDelPlanActual(cliente)).containsExactly("ANTERIOR", "POSTERIOR", "ANTERIOR", "POSTERIOR");
+
+		JsonNode vista = cuerpoDe(enviarAutenticado("/api/v1/planes/actual/ajustes/vista-previa", cliente,
+				Map.of("tipo", "variedad")).andExpect(status().isOk()));
+		assertThat(vista.get("plan").get("tipo").asString()).isEqualTo("ANTERIOR_POSTERIOR");
+	}
+
+	@Test
+	void losTiposDicenCualesCabenConLosDiasPedidos() throws Exception {
+		Cliente cliente = cuentaConSesion("Pixel");
+
+		JsonNode tipos = cuerpoDe(consultar("/api/v1/rutinas/tipos?dias=2", cliente)
+				.andExpect(status().isOk()));
+
+		assertThat(tipos).hasSize(5);
+		tipos.forEach(t -> assertThat(t.get("cabe").asBoolean()).as(t.get("codigo").asString())
+				.isEqualTo(!"EMPUJE_TIRON_PIERNA".equals(t.get("codigo").asString())));
+	}
+
+	@Test
+	void unTipoQueNoCabeDa422ConSuCodigo() throws Exception {
+		Cliente cliente = cuentaConSesion("Pixel");
+		Map<String, Object> cuerpo = cuerpo(2, 60);
+		cuerpo.put("tipo", "EMPUJE_TIRON_PIERNA");
+
+		enviarAutenticado(RUTA, cliente, cuerpo).andExpect(status().isUnprocessableContent())
+				.andExpect(jsonPath("$.codigo").value("tipo_no_cabe"));
 	}
 
 	@Test

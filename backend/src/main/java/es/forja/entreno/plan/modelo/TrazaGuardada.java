@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import es.forja.entreno.rutina.modelo.PlanRutina;
+import es.forja.entreno.rutina.modelo.TipoRutina;
 import es.forja.entreno.rutina.modelo.PlanRutina.ContribucionEjercicio;
 import es.forja.entreno.rutina.modelo.PlanRutina.Descarte;
 import es.forja.entreno.rutina.modelo.PlanRutina.VolumenMusculo;
@@ -18,17 +19,27 @@ import es.forja.entreno.rutina.solver.ReglasExplicadas;
  * términos de movilidad y de palancas también se quitan: delatan el tramo de cada test y de cada proporción.
  */
 public record TrazaGuardada(long objetivo, List<VolumenMusculo> volumen, List<ContribucionEjercicio> contribuciones,
-		List<Descarte> descartes, Map<Integer, Integer> segundosPorDia) {
+		List<Descarte> descartes, Map<Integer, Integer> segundosPorDia, TipoRutina tipo) {
 
 	private static final List<String> DESCARTES_SIN_SALUD = List.of("material", "exclusion");
 	private static final List<String> TERMINOS_DE_SALUD = List.of(ReglasExplicadas.MOVILIDAD,
 			ReglasExplicadas.PALANCAS);
 
+	public TrazaGuardada {
+		tipo = tipo == null ? TipoRutina.AUTO : tipo;
+	}
+
+	/** Sin tipo elegido: planes manuales y los guardados antes de que se pudiera elegir. */
+	public TrazaGuardada(long objetivo, List<VolumenMusculo> volumen, List<ContribucionEjercicio> contribuciones,
+			List<Descarte> descartes, Map<Integer, Integer> segundosPorDia) {
+		this(objetivo, volumen, contribuciones, descartes, segundosPorDia, TipoRutina.AUTO);
+	}
+
 	public static TrazaGuardada de(PlanRutina plan) {
 		return new TrazaGuardada(plan.objetivo(), plan.volumen(),
 				plan.contribuciones().stream().map(TrazaGuardada::sinMovilidad).toList(), plan.descartes().stream()
 						.filter(d -> DESCARTES_SIN_SALUD.contains(d.tipo())).toList(),
-				plan.dias().stream().collect(Collectors.toMap(PlanRutina.DiaPlan::dia, PlanRutina.DiaPlan::segundos)));
+				plan.dias().stream().collect(Collectors.toMap(PlanRutina.DiaPlan::dia, PlanRutina.DiaPlan::segundos)), plan.tipo());
 	}
 
 	private static ContribucionEjercicio sinMovilidad(ContribucionEjercicio c) {

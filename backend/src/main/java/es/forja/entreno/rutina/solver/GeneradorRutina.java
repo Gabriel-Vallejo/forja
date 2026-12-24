@@ -1,6 +1,7 @@
 package es.forja.entreno.rutina.solver;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -8,7 +9,10 @@ import java.util.Objects;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+
+import org.springframework.http.HttpStatus;
 
 import es.forja.comun.api.ErrorNegocio;
 import es.forja.entreno.rutina.modelo.CatalogoRutina;
@@ -18,6 +22,7 @@ import es.forja.entreno.rutina.modelo.EntradaRutina;
 import es.forja.entreno.rutina.modelo.PlanRutina;
 import es.forja.entreno.rutina.modelo.PlanRutina.Alternativa;
 import es.forja.entreno.rutina.modelo.PlanRutina.Holgura;
+import es.forja.entreno.rutina.modelo.TipoRutina;
 import es.forja.entreno.rutina.solver.Resolutor.Resultado;
 import es.forja.entreno.rutina.solver.Resolutor.Solucion;
 import es.forja.restricciones.modelo.Patron;
@@ -29,6 +34,7 @@ import es.forja.restricciones.modelo.Patron;
 public class GeneradorRutina {
 
 	static final String SIN_PLAN = "plan_no_disponible";
+	static final String TIPO_NO_CABE = "tipo_no_cabe";
 	private static final int AMPLIACION_DEL_ULTIMO_INTENTO = 5;
 
 	/** Tope de re-resoluciones del «por qué este y no aquel» en una misma petición: cada una cuesta CPU. */
@@ -41,9 +47,15 @@ public class GeneradorRutina {
 		this.config = Objects.requireNonNull(config, "config es obligatoria");
 	}
 
+	/** Los ejercicios que encajan con el material, las exclusiones y las limitaciones. */
+	public List<EjercicioRutina> candidatos(CatalogoRutina catalogo, EntradaRutina entrada) {
+		return FiltroPrevio.aplicar(catalogo.ejercicios(), entrada).candidatos();
+	}
+
 	public PlanRutina generar(CatalogoRutina catalogo, EntradaRutina solicitada) {
 		EntradaRutina entrada = solicitada;
 		FiltroPrevio.Resultado filtro = FiltroPrevio.aplicar(catalogo.ejercicios(), entrada);
+		exigirQueQuepa(entrada, filtro.candidatos());
 		List<String> notas = new ArrayList<>();
 		if (sinTironPorRestriccion(catalogo, entrada, filtro.candidatos())) {
 			notas.add(Textos.SIN_TIRON);
@@ -109,11 +121,15 @@ public class GeneradorRutina {
 				: Textos.RESUMEN_FACTIBLE;
 		List<PlanRutina.DiaPlan> dias = traza
 				.dias(conMotivosDeMovilidad(filtro.anotaciones(), filtro.candidatos(), entrada));
+		if (entrada.tipo() != TipoRutina.AUTO && dias.stream().anyMatch(d -> d.ejercicios().isEmpty())) {
+			throw noCabe(entrada, filtro.candidatos(),
+					"Con esos días y esos minutos %s deja algún día vacío.".formatted(entrada.tipo().nombre()));
+		}
 		avisarDeLaDuracion(dias, filtro.candidatos(), entrada, notas);
 		return new PlanRutina(solucion.estado(), resumen, solucion.objetivo(), dias,
 				traza.volumen(), holguras, traza.contribuciones(),
 				alternativas(entrada, filtro.candidatos(), minimos, traza, solucion, fase1.objetivo()), filtro.descartes(),
-				notas);
+				notas, entrada.tipo());
 	}
 
 	/**
@@ -191,6 +207,21 @@ public class GeneradorRutina {
 		return Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista()).solucion()
 				.filter(s -> modelo.complementarios(s.series()) > base.complementarios(fase1.series()))
 				.map(s -> s.conEstado(fase1.estado())).orElse(fase1);
+	}
+
+	private static void exigirQueQuepa(EntradaRutina entrada, List<EjercicioRutina> candidatos) {
+		entrada.tipo().porQueNoCabe(entrada.dias(), candidatos).ifPresent(motivo -> {
+			throw noCabe(entrada, candidatos, motivo);
+		});
+	}
+
+	/** 422 con el porqué y los tipos que sí caben. */
+	private static ErrorNegocio noCabe(EntradaRutina entrada, List<EjercicioRutina> candidatos, String motivo) {
+		String caben = Arrays.stream(TipoRutina.values())
+				.filter(t -> t != entrada.tipo() && t.porQueNoCabe(entrada.dias(), candidatos).isEmpty())
+				.map(TipoRutina::nombre).collect(Collectors.joining(", "));
+		return ErrorNegocio.conCodigo(HttpStatus.UNPROCESSABLE_CONTENT, motivo + " Sí caben: " + caben + ".",
+				TIPO_NO_CABE);
 	}
 
 	/** Había tracciones con tu material y las restricciones no dejan ninguna. */
