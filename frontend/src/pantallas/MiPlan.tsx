@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import type { DolorRepetido, ObjetivoEjercicio, PlanActual } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
+import { BotonIcono } from '../componentes/BotonIcono';
 import { FilaEjercicio } from '../componentes/FilaEjercicio';
 import { FilaEnlace } from '../componentes/FilaEnlace';
 import { Icono } from '../componentes/Icono';
@@ -34,6 +35,7 @@ import { type Theme, useTheme } from '../theme';
 import { ConPlan } from './ConPlan';
 
 const ICONO_CALIDAD = 13;
+const ICONO_RESUMEN = 16;
 /** Con más días que estos, la fila de tarjetas se desliza. */
 const ANCHO_DIA = 104;
 /** Lo que ocupa el porqué en la fila; entero se lee en la ficha. */
@@ -45,7 +47,8 @@ function Fila({ plan, dia, e, indice, cargaSiguiente, dolor }: { plan: string; d
   const razon = usePorQue(plan, dia, e.idExterno).data?.[0];
   return (
     <FilaEjercicio
-      primera={indice === 0}
+      id={e.idExterno}
+      musculos={e.musculos}
       lineasNota={LINEAS_NOTA}
       numero={numeroDeOrden(indice)}
       nombre={e.nombre}
@@ -108,11 +111,12 @@ function Plan({ plan }: { plan: PlanActual }) {
   return (
     <>
       <View style={estilos.resumen}>
+        <Icono nombre="calendario" tam={ICONO_RESUMEN} color={tema.color.onSurfaceVariant} />
+        <Texto estilo="dataMini" tono="secundario" estiloExtra={estilos.resumenDatos}>{resumen}</Texto>
         <View style={estilos.calidad}>
           <Icono nombre={optimo ? 'check' : 'info'} tam={ICONO_CALIDAD} color={optimo ? tema.color.success : tema.color.info} />
           <Texto estilo="nota">{calidadPlan(plan.estado)}</Texto>
         </View>
-        <Texto estilo="dataMini" tono="secundario" estiloExtra={estilos.resumenDatos}>{resumen}</Texto>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" accessibilityLabel="Días" contentContainerStyle={estilos.dias}>
         {pestanas}
@@ -150,12 +154,17 @@ export function MiPlan() {
       <ConPlan>
         {(plan) => (
           <>
-            <View style={estilos.cabecera}>
-              <View style={estilos.titulos}>
-                <Texto estilo="etiqueta" tono="secundario">{`Semana ${semanaDelPlan(plan.creadoEn, new Date())}${plan.version ? ` · plan v${plan.version}` : ''}`}</Texto>
-                <Texto estilo="title" encabezado>Mi plan</Texto>
+            <View>
+              <View style={estilos.vuelta}>
+                <BotonIcono icono="atras" etiqueta="Volver a Hoy" onPress={() => router.navigate('/hoy')} />
+                <Texto estilo="dataMini" tono="secundario">{`Semana ${semanaDelPlan(plan.creadoEn, new Date())}${plan.version ? ` · Plan v${plan.version}` : ''}`}</Texto>
               </View>
-              <Boton variante="secundario" etiqueta="Cambiar" onPress={() => router.push('/crear-rutina')} />
+              <View style={estilos.cabecera}>
+                <View style={estilos.titulos}>
+                  <Texto estilo="title" encabezado>Mi plan</Texto>
+                </View>
+                <Boton variante="secundario" icono="cambiar" etiqueta="Cambiar" onPress={() => router.push('/crear-rutina')} />
+              </View>
             </View>
             <Plan plan={plan} />
             {plan.estado === 'manual' ? null : <AjustarPlan />}
@@ -171,8 +180,9 @@ export function MiPlan() {
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
+    vuelta: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     titulos: { flex: 1 },
-    resumen: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
+    resumen: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tema.space.s2 },
     resumenDatos: { flexShrink: 1 },
     calidad: {
       flexDirection: 'row',
@@ -185,8 +195,8 @@ function crearEstilos(tema: Theme) {
     },
     dias: { flexGrow: 1, gap: tema.space.s2 },
     dia: { ...estiloTarjeta(tema), flexGrow: 1, flexBasis: 0, minWidth: ANCHO_DIA, justifyContent: 'space-between', gap: tema.space.s3, padding: tema.space.s3 },
-    diaElegido: { backgroundColor: tema.color.surfaceHigh, borderColor: tema.color.primary },
+    diaElegido: { backgroundColor: tema.destaque.fondo, borderColor: tema.color.primary },
     cabeceraLista: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: tema.space.s2 },
-    lista: { ...estiloTarjeta(tema), overflow: 'hidden' },
+    lista: { gap: tema.space.s2 },
   });
 }

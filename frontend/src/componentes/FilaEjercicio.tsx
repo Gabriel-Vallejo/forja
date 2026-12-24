@@ -1,13 +1,19 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import type { Musculo } from '../api/esquemas';
 import { type Theme, useTheme } from '../theme';
+import { FotoEjercicio } from './FotoEjercicio';
 import { Icono } from './Icono';
+import { estiloTarjeta } from './Tarjeta';
 import { Texto } from './Texto';
 
-const LADO_NUMERO = 40;
+const LADO_NUMERO = 32;
 const CHEVRON = 18;
 
 interface PropsFilaEjercicio {
+  /** Para buscar su foto. */
+  id: string;
+  musculos: readonly Musculo[];
   numero: string;
   nombre: string;
   prescripcion: string;
@@ -17,13 +23,11 @@ interface PropsFilaEjercicio {
   lineasNota?: number;
   /** Nivel de evidencia de la nota (A-D, H o P), si es una razón del plan. */
   nivel?: string;
-  /** Primera fila de la lista: sin separador encima. */
-  primera?: boolean;
   alPulsar: () => void;
 }
 
-/** Fila numerada del plan (boceto Plan.dc.html). */
-export function FilaEjercicio({ numero, nombre, prescripcion, nota, lineasNota, nivel, primera = false, alPulsar }: PropsFilaEjercicio) {
+/** Tarjeta numerada de un ejercicio del plan, con su foto. */
+export function FilaEjercicio({ id, musculos, numero, nombre, prescripcion, nota, lineasNota, nivel, alPulsar }: PropsFilaEjercicio) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   return (
@@ -32,11 +36,12 @@ export function FilaEjercicio({ numero, nombre, prescripcion, nota, lineasNota, 
       accessibilityLabel={`${numero}. ${nombre}. ${prescripcion}${nota ? `. ${nota}` : ''}${nivel ? `. Nivel ${nivel}` : ''}`}
       accessibilityHint="Abre el detalle del ejercicio"
       onPress={alPulsar}
-      style={({ pressed }) => [estilos.fila, !primera && estilos.separada, pressed && estilos.pulsada]}
+      style={({ pressed }) => [estilos.fila, pressed && estilos.pulsada]}
     >
       <View style={estilos.numero}>
         <Texto estilo="dataMedio" peso="700" tono="secundario">{numero}</Texto>
       </View>
+      <FotoEjercicio id={id} musculos={musculos} />
       <View style={estilos.textos}>
         <Texto estilo="body" peso="700">{nombre}</Texto>
         <Texto estilo="dataMini" tono="secundario">{prescripcion}</Texto>
@@ -66,16 +71,16 @@ function crearEstilos(tema: Theme) {
     fila: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: tema.space.s3,
-      paddingVertical: tema.space.s3,
-      paddingHorizontal: tema.space.s35,
+      gap: tema.space.s2,
+      padding: tema.space.s2,
+      ...estiloTarjeta(tema),
     },
-    separada: { borderTopWidth: tema.border.fino, borderTopColor: tema.color.surfaceVariant },
     pulsada: { backgroundColor: tema.color.surfaceHigh },
     numero: {
       width: LADO_NUMERO,
       minHeight: LADO_NUMERO,
       borderRadius: tema.radius.sm,
+      alignSelf: 'flex-start',
       backgroundColor: tema.color.surfaceHigh,
       alignItems: 'center',
       justifyContent: 'center',
