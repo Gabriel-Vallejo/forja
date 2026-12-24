@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -10,7 +11,13 @@ import { Emblema, NOMBRE_RANGO } from '../componentes/Emblema';
 import type { ColoresCuerpo } from '../componentes/FiguraCuerpo';
 import { FilaRango } from '../componentes/FilaRango';
 import { Pantalla } from '../componentes/Pantalla';
+import { Segmentado } from '../componentes/Segmentado';
+import { Tarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
+import { TituloPantalla } from '../componentes/TituloPantalla';
+import { aTexto } from '../componentes/Contador';
+import { fechaCorta } from '../plan/plan';
+import { useSesion } from '../sesion/sesion';
 import { NIVELES_DE_ARRIBA_ABAJO, ZONAS } from '../datos/ejemplo';
 import { useResumenProgreso } from '../progreso/resumen';
 import { useRangos } from '../rango/consultas';
@@ -19,34 +26,20 @@ import { nombreRango, nombreRangoMayusculas, tipoEmblema } from '../rango/rango'
 import type { Rangos } from '../rango/rangos';
 import { type Theme, useTheme } from '../theme';
 
-const ANCHO_CUERPO = 262;
+const ANCHO_CUERPO = 200;
 const EMBLEMA_GLOBAL = 72;
 const EMBLEMA_PANEL = 64;
 const EMBLEMA_FILA = 36;
 const MUESTRA = 10;
 const LEYENDA = [...NIVELES_DE_ARRIBA_ABAJO].reverse();
 
+const VISTAS = ['Rangos', 'Calculadora', 'Marcas', 'Historial', 'Volumen'] as const;
+const RUTA_VISTA = { Calculadora: '/calculadora', Marcas: '/marcas', Historial: '/historial', Volumen: '/volumen' } as const;
+
 function Pestanas() {
   const router = useRouter();
-  const tema = useTheme();
-  const estilos = crearEstilos(tema);
-  const otras = [
-    { etiqueta: 'Calculadora', ir: () => router.push('/calculadora') },
-    { etiqueta: 'Marcas', ir: () => router.push('/marcas') },
-    { etiqueta: 'Historial', ir: () => router.push('/historial') },
-    { etiqueta: 'Volumen', ir: () => router.push('/volumen') },
-  ];
   return (
-    <View accessibilityRole="tablist" accessibilityLabel="Vista" style={estilos.pestanas}>
-      <View accessibilityRole="tab" accessibilityState={{ selected: true }} style={[estilos.pestana, estilos.pestanaActiva]}>
-        <Texto estilo="body" peso="700">Rangos</Texto>
-      </View>
-      {otras.map((o) => (
-        <Pressable key={o.etiqueta} accessibilityRole="tab" accessibilityState={{ selected: false }} onPress={o.ir} style={estilos.pestana}>
-          <Texto estilo="body" tono="secundario">{o.etiqueta}</Texto>
-        </Pressable>
-      ))}
-    </View>
+    <Segmentado etiqueta="Vista" opciones={VISTAS} valor="Rangos" alElegir={(v) => v !== 'Rangos' && router.push(RUTA_VISTA[v])} />
   );
 }
 
@@ -96,6 +89,39 @@ function Panel({ grupo, musculos }: { grupo: Grupo; musculos: Rangos['musculos']
   );
 }
 
+const MUSCULOS_EN_RESUMEN = 5;
+
+/** Las series de la última semana registrada, los músculos que más llevan. Sin datos no sale nada. */
+function VolumenSemana() {
+  const { api } = useSesion();
+  const router = useRouter();
+  const estilos = crearEstilos(useTheme());
+  const consulta = useQuery({ queryKey: ['progreso', 'volumen'], queryFn: () => api.volumen() });
+  const semana = [...(consulta.data ?? [])].sort((a, b) => a.lunes.localeCompare(b.lunes)).at(-1);
+  const musculos = [...(semana?.musculos ?? [])].sort((a, b) => b.ponderadas - a.ponderadas).slice(0, MUSCULOS_EN_RESUMEN);
+  if (!semana || musculos.length === 0) return null;
+  const tope = Math.max(1, ...musculos.map((m) => m.ponderadas));
+  return (
+    <Tarjeta>
+      <View style={estilos.entre}>
+        <Texto estilo="etiquetaEstrecha" tono="secundario">{`Volumen · semana del ${fechaCorta(semana.lunes)}`}</Texto>
+        <Pressable accessibilityRole="link" accessibilityLabel="Ver todo el volumen" onPress={() => router.push('/volumen')} style={estilos.enlace}>
+          <Texto estilo="nota" tono="secundario">Ver todo ›</Texto>
+        </Pressable>
+      </View>
+      {musculos.map((m) => (
+        <View key={m.musculo} accessible accessibilityLabel={`${m.nombre}: ${aTexto(m.ponderadas)} series ponderadas`} style={estilos.volumen}>
+          <Texto estilo="mini" estiloExtra={estilos.volumenNombre}>{m.nombre}</Texto>
+          <View style={estilos.carril}>
+            <View style={[estilos.barra, { width: `${(m.ponderadas / tope) * 100}%` }]} />
+          </View>
+          <Texto estilo="dataMini" estiloExtra={estilos.volumenCifra}>{aTexto(m.ponderadas)}</Texto>
+        </View>
+      ))}
+    </Tarjeta>
+  );
+}
+
 export function Progreso() {
   const router = useRouter();
   const resumen = useResumenProgreso();
@@ -111,6 +137,7 @@ export function Progreso() {
   return (
     <Pantalla bordes={['top']} hueco="s35">
       <Cabecera racha={resumen.data?.semanasDeRacha} alPulsarRacha={() => router.push('/racha')} />
+      <TituloPantalla titulo="Progreso" kanji="力" />
       <Pestanas />
       <Pressable
         accessibilityRole="button"
@@ -127,6 +154,7 @@ export function Progreso() {
         </View>
         {global ? <Emblema tipo={global.tipo} grado={global.grado} tam={EMBLEMA_GLOBAL} /> : null}
       </Pressable>
+      <VolumenSemana />
       <View style={estilos.mapa}>
         <Texto estilo="nota" tono="secundario">Toca un músculo · arrastra para girar</Texto>
         <Cuerpo ancho={ANCHO_CUERPO} seleccion={sel} alTocar={setSel} colores={colores} etiqueta="Mapa de rangos por músculo" />
@@ -173,17 +201,6 @@ export function Progreso() {
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     flex: { flex: 1, gap: tema.space.s075 },
-    pestanas: { flexDirection: 'row', flexWrap: 'wrap', borderBottomWidth: tema.border.fino, borderBottomColor: tema.color.surfaceVariant },
-    pestana: {
-      flexGrow: 1,
-      paddingHorizontal: tema.space.s2,
-      minHeight: tema.hit.icono,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderBottomWidth: tema.border.foco,
-      borderBottomColor: 'transparent',
-    },
-    pestanaActiva: { borderBottomColor: tema.color.primary },
     global: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -219,5 +236,10 @@ function crearEstilos(tema: Theme) {
     ejercicio: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, paddingVertical: tema.space.s25 },
     separado: { borderTopWidth: tema.border.fino, borderTopColor: tema.color.surfaceVariant },
     zonas: { gap: tema.space.s2 },
+    volumen: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
+    volumenNombre: { flexBasis: '30%' },
+    volumenCifra: { minWidth: tema.space.s6, textAlign: 'right' },
+    carril: { flex: 1, height: tema.space.s2, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant },
+    barra: { height: tema.space.s2, borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
   });
 }

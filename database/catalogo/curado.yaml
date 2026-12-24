@@ -9,6 +9,8 @@
 #   rango_movimiento   «reducido» = la variante limita el recorrido (tope mecánico, apoyo, altura).
 #   posicion_estirada  true solo con evidencia (ver «fuente» en cada caso); si no, false.
 #   regiones           si se omite, salen de patron + carga_axial (regiones_de en derivar.py).
+#   regiones_extra     zonas que se suman a las anteriores (nunca quitan). Criterio propio, hacia más prudencia.
+#                      El hombro se añade solo a lo que va por encima de la cabeza, colgado o en apoyo de brazos.
 #   materiales         si se omite, es solo el implemento.
 # Referencias de posicion_estirada (ADR 0007, regla 3):
 #   [Maeo 2021]  Maeo S et al., Med Sci Sports Exerc 2021, PMID 33009197: curl femoral sentado frente a tumbado.
@@ -44,9 +46,9 @@ ejercicios:
   - {id: Split_Squat_with_Dumbbells, nombre_es: Sentadilla dividida con mancuernas, patron: zancada, mecanica: compuesto, familia_sustitucion: zancada, implemento: mancuerna, carga_axial: true, agarre: ligero, lateralidad: unilateral, rango_movimiento: reducido, musculos_primarios: [cuadriceps, gluteos], musculos_secundarios: [aductores]}
 
   # --- peso muerto ---
-  - {id: Barbell_Deadlift, nombre_es: Peso muerto convencional, patron: bisagra, mecanica: compuesto, familia_sustitucion: peso_muerto, implemento: barra, carga_axial: true, agarre: pesado, musculos_primarios: [gluteos, isquiotibiales, lumbares], musculos_secundarios: [cuadriceps, dorsales, trapecio, espalda_media, antebrazos]}
-  - {id: Sumo_Deadlift, nombre_es: Peso muerto sumo, patron: bisagra, mecanica: compuesto, familia_sustitucion: peso_muerto, implemento: barra, carga_axial: true, agarre: pesado, musculos_primarios: [gluteos, aductores, cuadriceps], musculos_secundarios: [isquiotibiales, lumbares, trapecio, espalda_media, antebrazos]}
-  - {id: Trap_Bar_Deadlift, nombre_es: Peso muerto con barra hexagonal, patron: bisagra, mecanica: compuesto, familia_sustitucion: peso_muerto, implemento: otro, carga_axial: true, agarre: pesado, rango_movimiento: reducido, musculos_primarios: [cuadriceps, gluteos], musculos_secundarios: [isquiotibiales, lumbares, trapecio, antebrazos]}
+  - {id: Barbell_Deadlift, nombre_es: Peso muerto convencional, patron: bisagra, mecanica: compuesto, familia_sustitucion: peso_muerto, implemento: barra, carga_axial: true, agarre: pesado, musculos_primarios: [gluteos, isquiotibiales, lumbares], musculos_secundarios: [cuadriceps, dorsales, trapecio, espalda_media, antebrazos], regiones_extra: [rodilla]}
+  - {id: Sumo_Deadlift, nombre_es: Peso muerto sumo, patron: bisagra, mecanica: compuesto, familia_sustitucion: peso_muerto, implemento: barra, carga_axial: true, agarre: pesado, musculos_primarios: [gluteos, aductores, cuadriceps], musculos_secundarios: [isquiotibiales, lumbares, trapecio, espalda_media, antebrazos], regiones_extra: [rodilla]}
+  - {id: Trap_Bar_Deadlift, nombre_es: Peso muerto con barra hexagonal, patron: bisagra, mecanica: compuesto, familia_sustitucion: peso_muerto, implemento: otro, carga_axial: true, agarre: pesado, rango_movimiento: reducido, musculos_primarios: [cuadriceps, gluteos], musculos_secundarios: [isquiotibiales, lumbares, trapecio, antebrazos], regiones_extra: [rodilla]}
 
   # --- peso muerto rumano: isquios alargados bajo carga (evidencia indirecta, Pedrosa 2026) ---
   - {id: Romanian_Deadlift, nombre_es: Peso muerto rumano, patron: bisagra, mecanica: compuesto, familia_sustitucion: peso_muerto_rumano, implemento: barra, carga_axial: true, agarre: pesado, posicion_estirada: true, musculos_primarios: [isquiotibiales, gluteos], musculos_secundarios: [lumbares, antebrazos, trapecio]}  # fuente: [Pedrosa 2026], indirecta
@@ -114,7 +116,7 @@ ejercicios:
   - {id: Standing_Dumbbell_Calf_Raise, nombre_es: Elevación de talones de pie con mancuernas, patron: aislamiento_pierna, mecanica: aislamiento, familia_sustitucion: gemelo, implemento: mancuerna, carga_axial: true, agarre: ligero, posicion_estirada: true, musculos_primarios: [gemelos], musculos_secundarios: []}  # fuente: [Kinoshita 2023], misma postura, no medida con mancuernas: indirecta (nivel C)
 
   # --- bíceps ---
-  - {id: Barbell_Curl, nombre_es: Curl con barra, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: curl_biceps, implemento: barra, agarre: ligero, musculos_primarios: [biceps], musculos_secundarios: [antebrazos]}
+  - {id: Barbell_Curl, nombre_es: Curl con barra, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: curl_biceps, implemento: barra, agarre: ligero, musculos_primarios: [biceps], musculos_secundarios: [antebrazos], regiones_extra: [muneca]}
   - {id: Incline_Dumbbell_Curl, nombre_es: Curl inclinado con mancuernas, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: curl_biceps, implemento: mancuerna, agarre: ligero, posicion_estirada: true, musculos_primarios: [biceps], musculos_secundarios: [antebrazos]}  # fuente: [Curl 2026], hombro extendido > predicador (diferencia pequeña-moderada)
   - {id: Hammer_Curls, nombre_es: Curl martillo, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: curl_biceps, implemento: mancuerna, agarre: ligero, musculos_primarios: [biceps], musculos_secundarios: [antebrazos]}
 
@@ -122,18 +124,18 @@ ejercicios:
   - {id: Standing_Dumbbell_Triceps_Extension, nombre_es: Extensión de tríceps por encima de la cabeza con mancuerna, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: triceps_encima_cabeza, implemento: mancuerna, por_encima_cabeza: true, posicion_estirada: true, musculos_primarios: [triceps], musculos_secundarios: []}  # fuente: [Maeo 2023a], medido con polea: indirecta (nivel C)
   - {id: Triceps_Overhead_Extension_with_Rope, nombre_es: Extensión de tríceps por encima de la cabeza en polea con cuerda, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: triceps_encima_cabeza, implemento: polea, por_encima_cabeza: true, posicion_estirada: true, musculos_primarios: [triceps], musculos_secundarios: []}  # fuente: [Maeo 2023a]
   - {id: Triceps_Pushdown, nombre_es: Jalón de tríceps en polea, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: extension_triceps, implemento: polea, musculos_primarios: [triceps], musculos_secundarios: []}
-  - {id: EZ-Bar_Skullcrusher, nombre_es: Press francés con barra EZ, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: extension_triceps, implemento: barra_ez, agarre: ligero, musculos_primarios: [triceps], musculos_secundarios: [antebrazos]}
+  - {id: EZ-Bar_Skullcrusher, nombre_es: Press francés con barra EZ, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: extension_triceps, implemento: barra_ez, agarre: ligero, musculos_primarios: [triceps], musculos_secundarios: [antebrazos], regiones_extra: [muneca]}
   - {id: Machine_Triceps_Extension, nombre_es: Extensión de tríceps en máquina, patron: aislamiento_brazo, mecanica: aislamiento, familia_sustitucion: extension_triceps, implemento: maquina, musculos_primarios: [triceps], musculos_secundarios: []}
 
   # --- core ---
-  - {id: Plank, nombre_es: Plancha, patron: core, mecanica: aislamiento, familia_sustitucion: core_anti_extension, implemento: peso_corporal, musculos_primarios: [abdominales], musculos_secundarios: [deltoides_anterior]}
-  - {id: Ab_Roller, nombre_es: Rueda abdominal, patron: core, mecanica: compuesto, familia_sustitucion: core_anti_extension, implemento: otro, agarre: ligero, musculos_primarios: [abdominales], musculos_secundarios: [deltoides_anterior, dorsales]}
-  - {id: Hanging_Leg_Raise, nombre_es: Elevación de piernas colgado, patron: core, mecanica: aislamiento, familia_sustitucion: core_flexion, implemento: peso_corporal, agarre: pesado, por_encima_cabeza: true, musculos_primarios: [abdominales], musculos_secundarios: [antebrazos]}
-  - {id: Cable_Crunch, nombre_es: Crunch en polea, patron: core, mecanica: aislamiento, familia_sustitucion: core_flexion, implemento: polea, musculos_primarios: [abdominales], musculos_secundarios: []}
+  - {id: Plank, nombre_es: Plancha, patron: core, mecanica: aislamiento, familia_sustitucion: core_anti_extension, implemento: peso_corporal, musculos_primarios: [abdominales], musculos_secundarios: [deltoides_anterior], regiones_extra: [codo]}
+  - {id: Ab_Roller, nombre_es: Rueda abdominal, patron: core, mecanica: compuesto, familia_sustitucion: core_anti_extension, implemento: otro, agarre: ligero, musculos_primarios: [abdominales], musculos_secundarios: [deltoides_anterior, dorsales], regiones_extra: [codo, muneca]}
+  - {id: Hanging_Leg_Raise, nombre_es: Elevación de piernas colgado, patron: core, mecanica: aislamiento, familia_sustitucion: core_flexion, implemento: peso_corporal, agarre: pesado, por_encima_cabeza: true, musculos_primarios: [abdominales], musculos_secundarios: [antebrazos], regiones_extra: [codo, cadera]}
+  - {id: Cable_Crunch, nombre_es: Crunch en polea, patron: core, mecanica: aislamiento, familia_sustitucion: core_flexion, implemento: polea, musculos_primarios: [abdominales], musculos_secundarios: [], regiones_extra: [rodilla]}
 
   # --- acarreo ---
-  - {id: Farmers_Walk, nombre_es: Paseo del granjero, patron: acarreo, mecanica: compuesto, familia_sustitucion: acarreo, implemento: otro, carga_axial: true, agarre: pesado, apto_fuerza: true, musculos_primarios: [antebrazos, trapecio], musculos_secundarios: [abdominales, gluteos, isquiotibiales, cuadriceps, lumbares]}
-  - {id: Rickshaw_Carry, nombre_es: Paseo con barra rickshaw, patron: acarreo, mecanica: compuesto, familia_sustitucion: acarreo, implemento: otro, carga_axial: true, agarre: pesado, apto_fuerza: true, musculos_primarios: [antebrazos, trapecio], musculos_secundarios: [abdominales, gluteos, cuadriceps, lumbares]}
+  - {id: Farmers_Walk, nombre_es: Paseo del granjero, patron: acarreo, mecanica: compuesto, familia_sustitucion: acarreo, implemento: otro, carga_axial: true, agarre: pesado, apto_fuerza: true, musculos_primarios: [antebrazos, trapecio], musculos_secundarios: [abdominales, gluteos, isquiotibiales, cuadriceps, lumbares], regiones_extra: [cadera, rodilla]}
+  - {id: Rickshaw_Carry, nombre_es: Paseo con barra rickshaw, patron: acarreo, mecanica: compuesto, familia_sustitucion: acarreo, implemento: otro, carga_axial: true, agarre: pesado, apto_fuerza: true, musculos_primarios: [antebrazos, trapecio], musculos_secundarios: [abdominales, gluteos, cuadriceps, lumbares], regiones_extra: [cadera, rodilla]}
 
 # Fichas propias: ejercicios que free-exercise-db no tiene. Etiquetas y nombre son de Forja (fuente «forja»).
 propios:

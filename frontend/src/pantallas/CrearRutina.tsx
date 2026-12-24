@@ -4,19 +4,21 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ErrorApi, mensajeDeError } from '../api/errores';
-import type { AjustesEntreno, Material, PerfilEntreno, VistaPreviaPlan } from '../api/esquemas';
+import type { AjustesDePlan, Material, PerfilEntreno, VistaPreviaPlan } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { AvisoBloqueo } from '../componentes/AvisoBloqueo';
 import { Boton } from '../componentes/Boton';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
-import { FilaEnlace } from '../componentes/FilaEnlace';
 import { Pantalla } from '../componentes/Pantalla';
-import { Seleccion } from '../componentes/Seleccion';
+import { Segmentado } from '../componentes/Segmentado';
+import { FichaOpcion, Seleccion } from '../componentes/Seleccion';
+import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
 import { useBloqueoSalud } from '../limitaciones/consultas';
 import { DIAS_POSIBLES, MINUTOS_POSIBLES, resumenMaterial, useGuardarAjustes, useMateriales, usePerfilEntreno } from '../plan/ajustes';
 import { useGenerarPlan } from '../plan/generar';
+import { MAXIMO_ENFOQUE, MUSCULOS_ENFOCABLES } from '../plan/preferencias';
 import { useSesion } from '../sesion/sesion';
 import { type Theme, useTheme } from '../theme';
 
@@ -67,24 +69,37 @@ function Formulario({ perfil, materiales }: { perfil: PerfilEntreno; materiales:
   const bloqueo = useBloqueoSalud();
   const guardar = useGuardarAjustes();
   const generar = useGenerarPlan();
-  const previa = useMutation({ mutationFn: (ajustes: AjustesEntreno) => api.vistaPreviaPlan(ajustes) });
+  const previa = useMutation({ mutationFn: (ajustes: AjustesDePlan) => api.vistaPreviaPlan(ajustes) });
   const [dias, setDias] = useState(String(perfil.diasPorSemana));
   const [minutos, setMinutos] = useState(String(perfil.minutosPorSesion));
   // El material se cambia en «Ajustes del plan»; aquí solo el que el backend sigue ofreciendo.
   const material = perfil.material.filter((m) => materiales.some((o) => o.codigo === m));
+  const [prioritarios, setPrioritarios] = useState<string[]>([]);
   const ajustes = { diasPorSemana: Number(dias), minutosPorSesion: Number(minutos), material };
+  // Sin ninguno no se manda nada y el solver usa los guardados con «Enfocar músculos».
+  const delPlan = prioritarios.length > 0 ? { ...ajustes, prioritarios } : ajustes;
+  const estilos = crearEstilos(useTheme());
   const bloqueado = bloqueo.data?.bloquea === true;
 
-  const cambiar = (poner: (valor: string) => void) => (valor: string | undefined) => {
-    if (!valor) return;
-    poner(valor);
+  const olvidarVista = () => {
     previa.reset();
     guardar.reset();
     generar.reset();
   };
+  const cambiar = (poner: (valor: string) => void) => (valor: string | undefined) => {
+    if (!valor) return;
+    poner(valor);
+    olvidarVista();
+  };
+  const alternar = (codigo: string) => {
+    const marcado = prioritarios.includes(codigo);
+    if (!marcado && prioritarios.length >= MAXIMO_ENFOQUE) return;
+    setPrioritarios(marcado ? prioritarios.filter((m) => m !== codigo) : [...prioritarios, codigo]);
+    olvidarVista();
+  };
   // Primero el perfil: así «Regenerar» y las sesiones usan los mismos ajustes que el plan que se aplica.
   const aplicar = () =>
-    guardar.mutate(ajustes, { onSuccess: () => generar.mutate(ajustes, { onSuccess: () => router.back() }) });
+    guardar.mutate(ajustes, { onSuccess: () => generar.mutate(delPlan, { onSuccess: () => router.back() }) });
   const falloPrevia =
     previa.error instanceof ErrorApi && previa.error.estado === 404 ? SIN_SERVIDOR : previa.isError ? mensajeDeError(previa.error) : null;
   const falloAplicar = guardar.error ?? generar.error;
@@ -95,6 +110,17 @@ function Formulario({ perfil, materiales }: { perfil: PerfilEntreno; materiales:
       <Seleccion etiqueta="Minutos por sesión" opciones={OPCIONES_MINUTOS} valor={minutos} alCambiar={cambiar(setMinutos)} />
       <Texto estilo="nota" tono="secundario">{`Material: ${resumenMaterial(perfil)}.`}</Texto>
       <Boton variante="texto" etiqueta="Cambiar el material" onPress={() => router.push('/ajustes-plan')} />
+      <View accessibilityRole="group" accessibilityLabel="Músculos prioritarios" style={estilos.grupo}>
+        <Texto peso="700">Músculos prioritarios</Texto>
+        <Texto estilo="nota" tono="secundario">
+          {`Hasta ${MAXIMO_ENFOQUE}. Valen para este plan y no se guardan al regenerar. Sin marcar ninguno, cuentan los de «Enfocar músculos».`}
+        </Texto>
+        <View style={estilos.fichas}>
+          {MUSCULOS_ENFOCABLES.map((m) => (
+            <FichaOpcion key={m.codigo} etiqueta={m.nombre} rol="checkbox" marcada={prioritarios.includes(m.codigo)} alPulsar={() => alternar(m.codigo)} />
+          ))}
+        </View>
+      </View>
       {bloqueado ? <AvisoBloqueo nivel={bloqueo.data?.nivel} /> : null}
       {falloPrevia ? <Aviso tipo="error" mensaje={falloPrevia} /> : null}
       {previa.data ? (
@@ -115,12 +141,14 @@ function Formulario({ perfil, materiales }: { perfil: PerfilEntreno; materiales:
           etiqueta="Ver vista previa"
           deshabilitado={bloqueado || material.length === 0}
           cargando={previa.isPending}
-          onPress={() => previa.mutate(ajustes)}
+          onPress={() => previa.mutate(delPlan)}
         />
       )}
     </>
   );
 }
+
+const FORMAS = ['Forja la arma', 'Plantillas', 'Desde cero'] as const;
 
 /** Forja arma la rutina: se ve antes de aplicarla. */
 export function CrearRutina() {
@@ -130,6 +158,12 @@ export function CrearRutina() {
   return (
     <Pantalla hueco="s4">
       <EncabezadoAtras titulo="Crear rutina" />
+      <Segmentado
+        etiqueta="Cómo crearla"
+        opciones={FORMAS}
+        valor="Forja la arma"
+        alElegir={(v) => v !== 'Forja la arma' && router.push(v === 'Plantillas' ? '/plantillas' : '/plan-manual')}
+      />
       <ConConsulta consulta={perfil} cargando="Cargando tus ajustes…">
         {(datos) => (
           <ConConsulta consulta={materiales} cargando="Cargando el material…">
@@ -137,17 +171,16 @@ export function CrearRutina() {
           </ConConsulta>
         )}
       </ConConsulta>
-      <Texto estilo="seccion" encabezado>O hazlo a tu manera</Texto>
-      <FilaEnlace etiqueta="Plantillas" detalle="Repartos ya montados con tu material" alPulsar={() => router.push('/plantillas')} />
-      <FilaEnlace etiqueta="Desde cero" detalle="Tú eliges días, ejercicios y series" alPulsar={() => router.push('/plan-manual')} />
     </Pantalla>
   );
 }
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
-    bloque: { gap: tema.space.s2, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
+    bloque: { ...estiloTarjeta(tema), gap: tema.space.s2, padding: tema.space.s35 },
     fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
     nombre: { flex: 1 },
+    grupo: { gap: tema.space.s2 },
+    fichas: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
   });
 }

@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Vibration } from 'react-native';
+import { StyleSheet, Vibration, View } from 'react-native';
 
 import { mensajeDeError } from '../api/errores';
 import type { EjercicioBiblioteca, ObjetivoEjercicio, PerfilEntreno } from '../api/esquemas';
@@ -15,7 +15,7 @@ import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
 import { useBloqueoSalud } from '../limitaciones/consultas';
 import { usePerfilEntreno } from '../plan/ajustes';
-import { sinTildes } from '../plan/nombresCatalogo';
+import { coincideNombre, sinTildes } from '../plan/nombresCatalogo';
 import { useUltimaVez } from '../progreso/ultimaVez';
 import type { SerieLocal, SesionLocal } from '../registro/almacen';
 import { mensajeDeRegistro, type Outbox } from '../registro/outbox';
@@ -23,6 +23,7 @@ import { useSesion } from '../sesion/sesion';
 import { ConOutbox } from './ConOutbox';
 import { DOLOR_ALTO, PASO_PESO_KG, type ValoresSerie } from './FilaSerie';
 import { aDatos, AvisoDolorAlto, BloqueEjercicio, conMensaje, DESHACER_MS, PanelDescanso, useDescansoDeSesion } from './SesionEntreno';
+import { type Theme, useTheme } from '../theme';
 
 export const HAY_SESION_DEL_PLAN = 'Tienes una sesión del plan a medias. Termínala o descártala antes de empezar un entreno libre.';
 export const NOTA_LIBRE = 'Aquí eliges tú: la lista no se filtra por tus limitaciones.';
@@ -113,6 +114,7 @@ function Registro({ outbox, alGuardarSerie, alDeshacerSerie, alDolorAlto, pausad
   const [terminada, setTerminada] = useState(false);
   const [error, setError] = useState<string>();
   const ultimaVez = useUltimaVez(sesion?.uuid);
+  const estilos = crearEstilos(useTheme());
 
   useEffect(() => {
     let vigente = true;
@@ -160,7 +162,7 @@ function Registro({ outbox, alGuardarSerie, alDeshacerSerie, alDolorAlto, pausad
   const fichas = new Map((biblioteca.data ?? []).map((e) => [e.idExterno, e]));
   const texto = sinTildes(busqueda.trim());
   const resultados = texto
-    ? (biblioteca.data ?? []).filter((e) => !ejercicios.includes(e.idExterno) && sinTildes(e.nombre).includes(texto)).slice(0, MAX_RESULTADOS)
+    ? (biblioteca.data ?? []).filter((e) => !ejercicios.includes(e.idExterno) && coincideNombre(e, texto)).slice(0, MAX_RESULTADOS)
     : [];
 
   const recargar = async (uuid: string) => setSeries(await outbox.seriesValidas(uuid));
@@ -204,6 +206,8 @@ function Registro({ outbox, alGuardarSerie, alDeshacerSerie, alDolorAlto, pausad
 
   return (
     <>
+      {/* Al buscar, lo de arriba se aparta (sin desmontarlo) y el teclado no tapa los resultados. */}
+      <View style={texto ? estilos.oculto : estilos.bloques}>
       <Texto estilo="nota" tono="secundario">{NOTA_LIBRE}</Texto>
       {ejercicios.length === 0 ? <Expres alElegir={setAnadidos} /> : null}
       {ejercicios.map((id) => {
@@ -230,6 +234,7 @@ function Registro({ outbox, alGuardarSerie, alDeshacerSerie, alDolorAlto, pausad
           />
         );
       })}
+      </View>
       <CampoTexto etiqueta="Añadir ejercicio" valor={busqueda} alCambiar={setBusqueda} ayuda="Escribe parte del nombre." />
       {biblioteca.isError ? <Aviso tipo="aviso" mensaje="No se ha podido cargar la lista de ejercicios. Comprueba la conexión." /> : null}
       {resultados.map((e) => (
@@ -245,7 +250,7 @@ function Registro({ outbox, alGuardarSerie, alDeshacerSerie, alDolorAlto, pausad
         />
       ))}
       {error ? <Aviso tipo="error" mensaje={error} /> : null}
-      {sesion ? (
+      {sesion && !texto ? (
         descartando ? (
           <Confirmacion
             mensaje="¿Descartar el entreno? Sus series no se enviarán."
@@ -265,6 +270,14 @@ function Registro({ outbox, alGuardarSerie, alDeshacerSerie, alDolorAlto, pausad
       ) : null}
     </>
   );
+}
+
+function crearEstilos(tema: Theme) {
+  return StyleSheet.create({
+    // La misma separación que la pantalla (hueco `s4`).
+    bloques: { gap: tema.space.s4 },
+    oculto: { display: 'none' },
+  });
 }
 
 /** Entreno fuera del plan: eliges ejercicios sobre la marcha y se registra igual, con o sin conexión. */

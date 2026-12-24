@@ -78,6 +78,7 @@ import {
   type SolicitudBanderas,
   type SolicitudCribado,
   type SolicitudRegistro,
+  type AjustesDePlan,
   type AjustesEntreno,
   type Material,
   type PerfilEntreno,
@@ -146,9 +147,9 @@ export interface ApiForja {
   sustitutos(idExterno: string): Promise<Sustituto[]>;
   sesiones(pagina: number): Promise<PaginaSesiones>;
   /** Sin ajustes, usa los guardados del perfil (o los de por defecto del backend). */
-  generarPlan(ajustes?: AjustesEntreno): Promise<PlanGenerado>;
+  generarPlan(ajustes?: AjustesDePlan): Promise<PlanGenerado>;
   /** El plan que saldría con estos ajustes; no guarda nada. */
-  vistaPreviaPlan(ajustes: AjustesEntreno): Promise<VistaPreviaPlan>;
+  vistaPreviaPlan(ajustes: AjustesDePlan): Promise<VistaPreviaPlan>;
   plantillas(ajustes: AjustesEntreno): Promise<Plantilla[]>;
   /** Sustituye el plan por uno armado a mano; devuelve avisos de volumen, material y duración. */
   guardarPlanManual(plan: PlanAMano): Promise<PlanGuardado>;
@@ -333,18 +334,19 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
     },
     async generarPlan(ajustes) {
       const { diasPorSemana, minutosPorSesion, material } = ajustes ?? (await leerPerfilEntreno());
+      const prioritarios = ajustes?.prioritarios ?? [];
       return cliente.pedir({
         metodo: 'POST',
         ruta: '/api/v1/rutinas/generar',
-        cuerpo: { diasPorSemana, minutosPorSesion, material, exclusiones: [], prioritarios: [] },
+        cuerpo: { diasPorSemana, minutosPorSesion, material, exclusiones: [], prioritarios },
         esquema: esquemaPlanGenerado,
       });
     },
-    vistaPreviaPlan: ({ diasPorSemana, minutosPorSesion, material }) =>
+    vistaPreviaPlan: ({ diasPorSemana, minutosPorSesion, material, prioritarios = [] }) =>
       cliente.pedir({
         metodo: 'POST',
         ruta: '/api/v1/planes/vista-previa',
-        cuerpo: { diasPorSemana, minutosPorSesion, material, exclusiones: [], prioritarios: [] },
+        cuerpo: { diasPorSemana, minutosPorSesion, material, exclusiones: [], prioritarios },
         esquema: esquemaVistaPreviaPlan,
       }),
     plantillas({ diasPorSemana, minutosPorSesion, material }) {

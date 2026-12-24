@@ -149,6 +149,6 @@ describe('carga siguiente calculada sin red en el plan', () => {
 
     await renderizar(<Ejercicio dia={1} idExterno="press_banca" />, conPlan({ guardarSesion: SIN_RED() }), almacen);
 
-    expect(await screen.findByText('4 × 6-10 · RIR 2 · 82,5 kg')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('4 × 6-10 · RIR 2 · 82,5 kg')).toBeOnTheScreen();
   });
 });

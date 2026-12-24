@@ -200,6 +200,20 @@ def _carga_axial(texto: str, patron: str, implemento: str, por_encima_cabeza: bo
     return carga and por_encima_cabeza and not _tiene(texto, _SIN_CARGA_AXIAL_ENCIMA)
 
 
+# Colgado de las manos o con el peso sobre los brazos: el hombro trabaja aunque el patrón sea
+# otro (core, sobre todo).
+_APOYO_O_COLGADO = (
+    "hanging", "plank", "push up", "pushup", "push-up", "dip", "handstand", "rollout",
+    "ab roller", "muscle up", "pullup", "pull up", "chin-up", "chin up",
+)  # fmt: skip
+
+
+def zonas_de_los_brazos(nombre: str, por_encima_cabeza: bool) -> tuple[str, ...]:
+    """Hombro para lo que va por encima de la cabeza, colgado o en apoyo de brazos. Solo añade."""
+    brazos = por_encima_cabeza or _tiene(_texto(nombre), _APOYO_O_COLGADO)
+    return ("hombro",) if brazos else ()
+
+
 def regiones_de(
     patron: str, carga_axial: bool, musculos_primarios: tuple[str, ...]
 ) -> tuple[str, ...]:
@@ -213,6 +227,13 @@ def regiones_de(
     if carga_axial:
         regiones = (*regiones, "columna_lumbar")
     return tuple(sorted(set(regiones)))
+
+
+def _regiones_derivadas(
+    nombre: str, patron: str, axial: bool, primarios: tuple[str, ...], encima: bool
+) -> tuple[str, ...]:
+    brazos = zonas_de_los_brazos(nombre, encima)
+    return tuple(sorted({*regiones_de(patron, axial, primarios), *brazos}))
 
 
 def derivar(registro: Mapping[str, Any]) -> Ejercicio:
@@ -253,6 +274,6 @@ def derivar(registro: Mapping[str, Any]) -> Ejercicio:
         revisado=False,
         musculos_primarios=primarios,
         musculos_secundarios=secundarios,
-        regiones=regiones_de(patron, axial, primarios),
+        regiones=_regiones_derivadas(registro["name"], patron, axial, primarios, encima),
         materiales=(implemento,),
     )

@@ -16,7 +16,7 @@ from typing import Any
 import yaml
 
 import descargar
-from derivar import derivar, regiones_de
+from derivar import derivar, regiones_de, zonas_de_los_brazos
 from modelo import PESO_PRIMARIO, PESO_SECUNDARIO, Ejercicio
 
 AQUI = Path(__file__).parent
@@ -31,7 +31,7 @@ OBLIGATORIAS = ("nombre_es", "patron", "mecanica", "familia_sustitucion", "imple
 _ESCALARES = ("nombre_es", "patron", "mecanica", "familia_sustitucion", "implemento", "nivel",
               "carga_axial", "impacto", "agarre", "lateralidad", "por_encima_cabeza",
               "posicion_estirada", "rango_movimiento", "apto_fuerza", "revisado")  # fmt: skip
-_LISTAS = ("musculos_primarios", "musculos_secundarios", "regiones", "materiales")
+_LISTAS = ("musculos_primarios", "musculos_secundarios", "regiones", "regiones_extra", "materiales")
 PERMITIDAS = frozenset({"id", *_ESCALARES, *_LISTAS})
 # Procedencia de las fichas que escribe Forja; «commit» es su versión.
 FUENTE_PROPIA = {"fuente": "forja", "licencia": "MIT", "commit": "1"}
@@ -98,9 +98,10 @@ def fusionar(derivado: Ejercicio, curado: Mapping[str, Any]) -> Ejercicio:
     carga_axial = cambios.get("carga_axial", derivado.carga_axial)
     patron = cambios["patron"]
     implemento = cambios["implemento"]
-    cambios["regiones"] = tuple(
-        curado.get("regiones") or regiones_de(patron, carga_axial, cambios["musculos_primarios"])
-    )
+    base = curado.get("regiones") or regiones_de(patron, carga_axial, cambios["musculos_primarios"])
+    encima = cambios.get("por_encima_cabeza", derivado.por_encima_cabeza)
+    brazos = zonas_de_los_brazos(derivado.nombre_original, encima)
+    cambios["regiones"] = tuple(sorted({*base, *brazos, *curado.get("regiones_extra", ())}))
     cambios["materiales"] = tuple(curado.get("materiales") or (implemento,))
     cambios["origen_etiquetado"] = "curado"
     cambios.setdefault("revisado", False)

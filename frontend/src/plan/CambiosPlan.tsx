@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import type { PlanActual } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { Texto } from '../componentes/Texto';
 import { type Theme, useTheme } from '../theme';
 import { useCambiosPlan } from './cambios';
 
-/** Qué quitó o cambió el generador en el plan recién generado, y sus notas. */
-export function CambiosPlan({ uuid }: { uuid: string }) {
-  const cambios = useCambiosPlan(uuid);
+/** Qué quitó o cambió el generador al hacer este plan, y sus notas. */
+export function CambiosPlan({ plan }: { plan: PlanActual }) {
+  const cambios = useCambiosPlan(plan);
   const [abierto, setAbierto] = useState(false);
   const estilos = crearEstilos(useTheme());
   if (!cambios) return null;

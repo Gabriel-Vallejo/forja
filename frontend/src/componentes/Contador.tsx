@@ -24,10 +24,12 @@ interface PropsContador {
   decimales?: boolean;
   /** Texto del campo vacío («elige»): un hueco, no un valor objetivo. */
   sugerencia?: string;
+  /** El valor arriba y −/+ debajo: dos campos caben en una fila a partir de 360 px. */
+  compacto?: boolean;
 }
 
 /** Campo numérico con −/+ de 48 dp (docs/design-system.md §5.3): se usa con una mano y también se puede teclear. */
-export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max, unidad, pista, decimales = false, sugerencia }: PropsContador) {
+export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max, unidad, pista, decimales = false, sugerencia, compacto = false }: PropsContador) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const actual = aNumero(valor);
@@ -44,34 +46,48 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
         accessibilityState={{ disabled: tope }}
         disabled={tope}
         onPress={() => mover(signo)}
-        style={({ pressed }) => [estilos.paso, pressed && estilos.pulsado, tope && estilos.tope]}
+        style={({ pressed }) => [estilos.paso, compacto && estilos.pasoCompacto, pressed && estilos.pulsado, tope && estilos.tope]}
       >
         <Icono nombre={signo === 1 ? 'mas' : 'menos'} />
       </Pressable>
     );
   };
 
+  const campo = (
+    <TextInput
+      accessibilityLabel={`${etiqueta}, ${contexto}`}
+      value={valor}
+      onChangeText={alCambiar}
+      keyboardType={decimales ? 'decimal-pad' : 'number-pad'}
+      selectTextOnFocus
+      placeholder={sugerencia}
+      placeholderTextColor={tema.color.onSurfaceVariant}
+      selectionColor={tema.color.primary}
+      style={[estilos.campo, compacto && estilos.campoCompacto]}
+    />
+  );
+
   return (
-    <View style={estilos.contenedor}>
+    <View style={[estilos.contenedor, compacto && estilos.contenedorCompacto]}>
       <View style={estilos.cabecera}>
         <Texto estilo="etiquetaEstrecha" tono="secundario">{unidad ? `${etiqueta} (${unidad})` : etiqueta}</Texto>
         {pista ? <Texto estilo="mini" tono="secundario">{pista}</Texto> : null}
       </View>
-      <View style={estilos.fila}>
-        {boton(-1)}
-        <TextInput
-          accessibilityLabel={`${etiqueta}, ${contexto}`}
-          value={valor}
-          onChangeText={alCambiar}
-          keyboardType={decimales ? 'decimal-pad' : 'number-pad'}
-          selectTextOnFocus
-          placeholder={sugerencia}
-          placeholderTextColor={tema.color.onSurfaceVariant}
-          selectionColor={tema.color.primary}
-          style={estilos.campo}
-        />
-        {boton(1)}
-      </View>
+      {compacto ? (
+        <>
+          {campo}
+          <View style={estilos.fila}>
+            {boton(-1)}
+            {boton(1)}
+          </View>
+        </>
+      ) : (
+        <View style={estilos.fila}>
+          {boton(-1)}
+          {campo}
+          {boton(1)}
+        </View>
+      )}
     </View>
   );
 }
@@ -80,6 +96,9 @@ function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     // Lo mínimo para que −, el campo y + no se monten: con menos sitio, el de al lado baja de línea.
     contenedor: { gap: tema.space.s1, flex: 1, minWidth: tema.hit.min * 3 + tema.space.s1 * 2 },
+    contenedorCompacto: { minWidth: tema.hit.icono * 2 + tema.space.s1, justifyContent: 'flex-end' },
+    pasoCompacto: { width: undefined, flex: 1 },
+    campoCompacto: { flex: 0, alignSelf: 'stretch' },
     cabecera: { gap: tema.space.s05 },
     fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s1 },
     paso: {

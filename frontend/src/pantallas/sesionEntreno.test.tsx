@@ -54,7 +54,7 @@ describe('Sesión en curso', () => {
     const almacen = await abrir();
     expect(screen.getByLabelText(`Peso, ${PRESS}`).props.value).toBe('80');
     expect(screen.getByLabelText(`Repeticiones, ${PRESS}`).props.value).toBe('10');
-    expect(screen.getByLabelText(`RIR, ${PRESS}`).props.value).toBe('2');
+    expect(screen.getByRole('radio', { name: `RIR 2, ${PRESS}` })).toBeSelected();
 
     await fireEvent.press(screen.getByRole('button', { name: `Subir peso, ${PRESS}` }));
     await fireEvent.press(screen.getByRole('button', { name: `Bajar repeticiones, ${PRESS}` }));

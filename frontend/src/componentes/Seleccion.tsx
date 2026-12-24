@@ -26,10 +26,12 @@ interface PropsFichaOpcion {
   alPulsar: () => void;
   /** Para lectores de pantalla, si la etiqueta visible no basta («8,5» → «RPE 8,5»). */
   etiquetaAccesible?: string;
+  /** Opción de segundo plano: sin caja y en letra pequeña, con el mismo objetivo táctil. */
+  discreta?: boolean;
 }
 
 /** Ficha pulsable de una opción: objetivo táctil mínimo del tema y estado con borde y peso, no solo con color. */
-export function FichaOpcion({ etiqueta, rol, marcada, alPulsar, etiquetaAccesible = etiqueta }: PropsFichaOpcion) {
+export function FichaOpcion({ etiqueta, rol, marcada, alPulsar, etiquetaAccesible = etiqueta, discreta = false }: PropsFichaOpcion) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   return (
@@ -38,9 +40,13 @@ export function FichaOpcion({ etiqueta, rol, marcada, alPulsar, etiquetaAccesibl
       accessibilityLabel={etiquetaAccesible}
       accessibilityState={{ selected: marcada, checked: marcada }}
       onPress={alPulsar}
-      style={[estilos.opcion, marcada && estilos.elegida]}
+      style={[estilos.opcion, discreta && estilos.discreta, marcada && estilos.elegida]}
     >
-      <Texto estilo="texto" peso={marcada ? '700' : '400'} color={marcada ? tema.color.secondary : tema.color.onBackground}>
+      <Texto
+        estilo={discreta ? 'mini' : 'texto'}
+        peso={marcada ? '700' : '400'}
+        color={discreta && !marcada ? tema.color.onSurfaceVariant : tema.color.onBackground}
+      >
         {etiqueta}
       </Texto>
     </Pressable>
@@ -86,16 +92,18 @@ function crearEstilos(tema: Theme) {
     contenedor: { gap: tema.space.s2 },
     opciones: opcionesFila(tema),
     opcion: {
+      flexGrow: 1,
       minHeight: tema.hit.min,
       minWidth: tema.hit.min,
       paddingHorizontal: tema.space.s35,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: tema.radius.sm,
+      borderRadius: tema.radius.mini,
       borderWidth: tema.border.control,
-      borderColor: tema.color.onSurfaceVariant,
+      borderColor: tema.color.outline,
       backgroundColor: tema.color.surface,
     },
-    elegida: { borderColor: tema.color.primary, backgroundColor: tema.color.surfaceHigh },
+    discreta: { borderColor: 'transparent', backgroundColor: 'transparent', paddingHorizontal: tema.space.s2 },
+    elegida: { borderColor: tema.color.primary, backgroundColor: tema.color.primaryContainer },
   });
 }
