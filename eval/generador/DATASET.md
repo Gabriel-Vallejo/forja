@@ -152,3 +152,19 @@ Medido sobre 228 planes (herramienta de investigación, `61fd943` frente a este 
 | Planes con flexiones | 1 | 2 |
 
 En la matriz de 30 (sin limitaciones) empeora un poco: series que faltan de 172 a 175, frecuencias incumplidas de 30 a 31 y familias repetidas de 1 a 2; los óptimos suben de 4 a 5.
+## Paso 5: torso y pierna en días distintos (2026-12-24)
+
+Con cuatro días o más, los días impares son de torso y los pares de pierna (con un número impar, el último queda libre). Es una fase aparte, después de la de complementarios: resta 60 puntos (heurística propia, no hay evidencia de que un reparto sea superior a otro) por cada ejercicio fuera de su día y tiene prohibido perder mínimos, frecuencias, básicos o series, subir el volumen de un músculo con meta o repetir familia. Al ajustar un plan ya repartido el reparto sigue contando, salvo para lo que se pide enfocar. Con dos o tres días las sesiones siguen siendo de cuerpo completo.
+
+| Suma de las 30 | Antes | Con reparto |
+|---|---|---|
+| Ejercicios de torso o pierna fuera de su día (4 días o más) | 206 de 390 | 146 de 385 |
+| Músculos bajo mínimo (series que faltan) | 52 (175) | 52 (175) |
+| Frecuencias incumplidas | 31 | 30 |
+| Básicos que faltan | 17 | 17 |
+| Series / de core | 2237 / 71 | 2246 / 104 |
+| Familias repetidas en un día | 2 | 1 |
+| Días seguidos con la misma familia pesada | 10 | 7 |
+| Planes óptimos | 5 | 5 |
+
+El reparto no es completo: donde separar costaría un mínimo, el ejercicio se queda donde estaba.
