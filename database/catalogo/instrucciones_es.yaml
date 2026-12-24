@@ -1,0 +1,286 @@
+# «Cómo se hace» de los ejercicios que entran en planes. Texto redactado por Forja (con IA), licencia
+# MIT, sin revisar por un entrenador. No viene de free-exercise-db (procedencia dudosa de sus textos).
+# Cada ejercicio: lista de pasos. Sin lenguaje sanitario ni promesas (lo comprueba la prueba).
+Barbell_Squat:
+  - Coloca la barra en el soporte a la altura del pecho y apóyala sobre la parte alta de la espalda, no sobre el cuello.
+  - Sácala, da uno o dos pasos atrás y separa los pies algo más que las caderas, con las puntas un poco hacia fuera.
+  - Toma aire, aprieta el abdomen y baja llevando la cadera atrás y abajo, con las rodillas en la dirección de los pies.
+  - Baja hasta donde mantengas la espalda firme y sube empujando el suelo con todo el pie.
+Front_Barbell_Squat:
+  - Apoya la barra sobre la parte delantera de los hombros, con los codos altos y apuntando al frente.
+  - Separa los pies a la anchura de las caderas o algo más, con las puntas un poco hacia fuera.
+  - Baja con el torso lo más vertical que puedas, sin dejar caer los codos.
+  - Sube empujando con todo el pie y manteniendo el pecho alto.
+Goblet_Squat:
+  - Sujeta la pesa pegada al pecho con las dos manos y los codos hacia abajo.
+  - Separa los pies algo más que las caderas, con las puntas un poco hacia fuera.
+  - Baja entre tus piernas con el torso erguido y las rodillas en la dirección de los pies.
+  - Sube empujando el suelo y aprieta los glúteos arriba.
+Hack_Squat:
+  - Apoya la espalda y los hombros en los respaldos y coloca los pies en la plataforma a la anchura de las caderas.
+  - Suelta los topes y baja de forma controlada sin despegar la espalda del respaldo.
+  - Sube empujando con todo el pie, sin bloquear de golpe las rodillas.
+  - Al terminar, vuelve a poner los topes antes de salir.
+Leg_Press:
+  - Siéntate con la espalda y la cadera apoyadas y los pies en la plataforma a la anchura de las caderas.
+  - Suelta los topes y baja la plataforma hasta donde la cadera siga apoyada en el asiento.
+  - Empuja con todo el pie hasta casi estirar las piernas, sin bloquear de golpe las rodillas.
+  - Al terminar, vuelve a poner los topes antes de salir.
+Barbell_Lunge:
+  - Apoya la barra sobre la parte alta de la espalda y ponte de pie con los pies a la anchura de las caderas.
+  - Da un paso largo al frente y baja hasta que las dos rodillas queden cerca de los 90 grados.
+  - Empuja con la pierna de delante para volver a la posición inicial.
+  - Alterna las piernas y cuenta las repeticiones de cada una.
+Dumbbell_Lunges:
+  - De pie, con una mancuerna en cada mano y los brazos estirados a los lados.
+  - Da un paso al frente y baja hasta que la rodilla de atrás quede cerca del suelo.
+  - Empuja con la pierna de delante para volver al inicio, sin balancear el torso.
+  - Alterna las piernas y cuenta las repeticiones de cada una.
+Split_Squat_with_Dumbbells:
+  - Con una mancuerna en cada mano, coloca un pie delante y otro detrás, separados como en un paso largo.
+  - Sin mover los pies, baja en vertical hasta que la rodilla de atrás quede cerca del suelo.
+  - Sube empujando sobre todo con la pierna de delante.
+  - Completa las repeticiones de un lado y cambia.
+Barbell_Deadlift:
+  - Ponte con la barra sobre la mitad del pie, los pies a la anchura de las caderas y las manos justo por fuera de las piernas.
+  - Flexiona hasta que las espinillas toquen la barra, saca pecho y deja la espalda recta.
+  - Toma aire, aprieta el abdomen y empuja el suelo, subiendo cadera y hombros a la vez con la barra pegada al cuerpo.
+  - Termina de pie sin inclinarte atrás y baja llevando primero la cadera atrás.
+Sumo_Deadlift:
+  - Abre bien los pies, con las puntas hacia fuera, y agarra la barra con las manos por dentro de las piernas.
+  - Baja la cadera, lleva las rodillas hacia fuera y deja la espalda recta y el pecho alto.
+  - Empuja el suelo hacia abajo y hacia fuera hasta quedar de pie, con la barra pegada al cuerpo.
+  - Baja llevando la cadera atrás y apoya la barra antes de la siguiente repetición.
+Trap_Bar_Deadlift:
+  - Colócate en el centro de la barra hexagonal, con los pies a la anchura de las caderas.
+  - Agarra las asas, baja la cadera y deja la espalda recta y el pecho alto.
+  - Empuja el suelo hasta quedar de pie, sin encoger los hombros.
+  - Baja de forma controlada hasta apoyar los discos.
+Romanian_Deadlift:
+  - Empieza de pie con la barra en las manos y las rodillas un poco flexionadas.
+  - Lleva la cadera atrás y desliza la barra pegada a los muslos, con la espalda recta.
+  - Baja hasta notar el estiramiento detrás del muslo sin redondear la espalda.
+  - Vuelve arriba empujando la cadera al frente y apretando los glúteos.
+Stiff-Legged_Dumbbell_Deadlift:
+  - De pie, con una mancuerna en cada mano por delante de los muslos y las piernas casi estiradas.
+  - Inclina el torso llevando la cadera atrás, con las mancuernas cerca de las piernas y la espalda recta.
+  - Baja hasta donde puedas sin redondear la espalda.
+  - Sube apretando los glúteos.
+Barbell_Hip_Thrust:
+  - Apoya la parte alta de la espalda en un banco y coloca la barra, con una almohadilla, sobre la cadera.
+  - Planta los pies a la anchura de las caderas, de modo que las espinillas queden verticales arriba.
+  - Sube la cadera hasta que torso y muslos formen una línea, con la barbilla hacia el pecho.
+  - Aprieta los glúteos un instante y baja de forma controlada.
+Single_Leg_Glute_Bridge:
+  - Túmbate boca arriba con una rodilla flexionada y el pie apoyado, y la otra pierna en el aire.
+  - Sube la cadera empujando con el pie apoyado, sin que se incline hacia un lado.
+  - Aprieta el glúteo arriba y baja despacio.
+  - Completa las repeticiones de un lado y cambia.
+Barbell_Bench_Press_-_Medium_Grip:
+  - Túmbate en el banco con los ojos bajo la barra, los pies firmes y las escápulas juntas y abajo.
+  - Agarra la barra algo más ancho que los hombros, rodeándola con el pulgar, y sácala del soporte.
+  - Baja hasta la parte media del pecho con los codos algo cerrados respecto a los hombros.
+  - Empuja hasta estirar los brazos. Con cargas altas, ten a alguien que te asista o usa los topes.
+Dumbbell_Bench_Press:
+  - Túmbate en el banco con una mancuerna en cada mano a los lados del pecho y los pies firmes.
+  - Empuja hacia arriba hasta casi estirar los brazos, sin chocar las mancuernas.
+  - Baja de forma controlada con los codos algo cerrados, hasta la altura del pecho.
+Machine_Bench_Press:
+  - Ajusta el asiento para que las asas queden a la altura de la parte media del pecho.
+  - Apoya la espalda, junta las escápulas y planta los pies.
+  - Empuja hasta casi estirar los brazos y vuelve despacio sin dejar caer el peso.
+Pushups:
+  - Apoya las manos algo más anchas que los hombros y los pies juntos, con el cuerpo en línea recta.
+  - Aprieta abdomen y glúteos y baja el pecho hacia el suelo con los codos a unos 45 grados del torso.
+  - Empuja el suelo hasta estirar los brazos. Si no llegas, apoya las rodillas o las manos en un banco.
+Barbell_Incline_Bench_Press_-_Medium_Grip:
+  - Pon el banco entre 30 y 45 grados y agarra la barra algo más ancho que los hombros.
+  - Con las escápulas juntas, baja la barra a la parte alta del pecho.
+  - Empuja hacia arriba hasta estirar los brazos. Con cargas altas, ten a alguien que te asista.
+Incline_Dumbbell_Press:
+  - Siéntate en un banco inclinado entre 30 y 45 grados con una mancuerna en cada mano a la altura del pecho.
+  - Empuja hacia arriba hasta casi estirar los brazos.
+  - Baja despacio hasta la parte alta del pecho, con los codos algo cerrados.
+Dips_-_Chest_Version:
+  - Sujétate en las paralelas con los brazos estirados e inclina el torso hacia delante.
+  - Baja flexionando los codos, algo abiertos, hasta donde controles el movimiento.
+  - Empuja hasta estirar los brazos sin encoger los hombros.
+Dips_-_Triceps_Version:
+  - Sujétate en las paralelas con los brazos estirados y el torso lo más vertical posible.
+  - Baja con los codos cerca del cuerpo, hasta unos 90 grados de flexión.
+  - Empuja hasta estirar los codos.
+Standing_Military_Press:
+  - De pie, sujeta la barra sobre la parte alta del pecho con las manos algo más anchas que los hombros.
+  - Aprieta abdomen y glúteos para no arquear la espalda.
+  - Empuja la barra hacia arriba, apartando un poco la cabeza, hasta estirar los brazos sobre ella.
+  - Baja despacio hasta la posición inicial.
+Seated_Dumbbell_Press:
+  - Siéntate en un banco con respaldo y sube las mancuernas a la altura de los hombros.
+  - Con la espalda apoyada, empuja hasta casi estirar los brazos sobre la cabeza.
+  - Baja despacio hasta la altura de las orejas o los hombros.
+Dumbbell_Shoulder_Press:
+  - De pie o sentado, con una mancuerna en cada mano a la altura de los hombros y los codos bajo las muñecas.
+  - Aprieta el abdomen y empuja hacia arriba hasta casi estirar los brazos.
+  - Baja despacio a la posición inicial.
+Leverage_Shoulder_Press:
+  - Ajusta el asiento para que las asas queden a la altura de los hombros.
+  - Apoya la espalda y empuja hacia arriba hasta casi estirar los brazos.
+  - Vuelve despacio sin dejar que el peso golpee.
+Pullups:
+  - Cuélgate de la barra con las palmas hacia delante y las manos algo más anchas que los hombros.
+  - Baja primero las escápulas y tira con los codos hacia las costillas.
+  - Sube hasta que la barbilla pase la barra y baja hasta estirar los brazos.
+Chin-Up:
+  - Cuélgate de la barra con las palmas hacia ti y las manos a la anchura de los hombros.
+  - Baja las escápulas y tira llevando los codos hacia abajo.
+  - Sube hasta pasar la barbilla y baja despacio hasta estirar los brazos.
+Wide-Grip_Lat_Pulldown:
+  - Ajusta el rodillo sobre los muslos y agarra la barra más ancho que los hombros, con las palmas hacia delante.
+  - Con el torso apenas inclinado, lleva los codos hacia abajo y la barra a la parte alta del pecho.
+  - Sube despacio hasta estirar los brazos, sin balancearte.
+Underhand_Cable_Pulldowns:
+  - Siéntate y agarra la barra con las palmas hacia ti, a la anchura de los hombros.
+  - Tira hacia la parte alta del pecho llevando los codos pegados al cuerpo.
+  - Vuelve despacio hasta estirar los brazos.
+Bent_Over_Barbell_Row:
+  - Con las rodillas algo flexionadas, inclina el torso llevando la cadera atrás y deja la espalda recta.
+  - Agarra la barra algo más ancho que las piernas.
+  - Tira hacia el abdomen llevando los codos atrás y junta las escápulas arriba.
+  - Baja despacio sin levantar el torso.
+Seated_Cable_Rows:
+  - Siéntate con los pies en los apoyos, las rodillas un poco flexionadas y la espalda recta.
+  - Tira del agarre hacia el abdomen llevando los codos atrás.
+  - Vuelve despacio estirando los brazos sin encorvarte ni balancear el torso.
+One-Arm_Dumbbell_Row:
+  - Apoya una mano y la rodilla del mismo lado en un banco, con la espalda recta.
+  - Con la otra mano, tira de la mancuerna hacia la cadera sin girar el torso.
+  - Baja hasta estirar el brazo. Completa un lado y cambia.
+Leverage_Iso_Row:
+  - Ajusta el asiento y apoya el pecho en la almohadilla.
+  - Tira de las asas llevando los codos atrás y junta las escápulas.
+  - Vuelve despacio sin despegar el pecho.
+Face_Pull:
+  - Coloca la cuerda en la polea a la altura de la cara y agárrala con los pulgares hacia ti.
+  - Tira hacia la cara abriendo los codos, de modo que las manos terminen junto a las orejas.
+  - Vuelve despacio estirando los brazos.
+Reverse_Machine_Flyes:
+  - Siéntate de cara al respaldo con las asas a la altura de los hombros.
+  - Con los codos apenas flexionados, abre los brazos hasta la línea del torso.
+  - Vuelve despacio sin dejar que las placas se toquen.
+Reverse_Flyes:
+  - Apoya el pecho en un banco inclinado con una mancuerna en cada mano y los brazos colgando.
+  - Con los codos apenas flexionados, abre los brazos hasta la altura de los hombros.
+  - Baja despacio sin impulsarte.
+Side_Lateral_Raise:
+  - De pie, con una mancuerna en cada mano a los lados del cuerpo.
+  - Sube los brazos hacia los lados, con los codos algo flexionados, hasta la altura de los hombros.
+  - Baja despacio sin balancear el torso.
+Cable_Seated_Lateral_Raise:
+  - Siéntate entre las poleas bajas y cruza los cables, con un agarre en cada mano.
+  - Sube los brazos hacia los lados hasta la altura de los hombros.
+  - Baja despacio manteniendo la tensión del cable.
+Dumbbell_Flyes:
+  - Túmbate en un banco con las mancuernas sobre el pecho y las palmas enfrentadas.
+  - Con los codos algo flexionados y fijos, abre los brazos hasta notar el estiramiento del pecho.
+  - Vuelve a juntar las mancuernas describiendo un arco.
+Cable_Crossover:
+  - Sitúate entre dos poleas altas, con un agarre en cada mano y un pie adelantado.
+  - Con los codos algo flexionados, junta las manos delante del cuerpo.
+  - Abre despacio hasta notar el estiramiento del pecho.
+Butterfly:
+  - Ajusta el asiento para que las asas queden a la altura del pecho y apoya la espalda.
+  - Junta los brazos delante del cuerpo sin despegar la espalda.
+  - Vuelve despacio hasta notar el estiramiento del pecho.
+Leg_Extensions:
+  - Ajusta el respaldo para que la rodilla coincida con el eje de la máquina y el rodillo quede sobre el empeine.
+  - Estira las piernas sin dar un golpe arriba.
+  - Baja despacio hasta la posición inicial.
+Single-Leg_Leg_Extension:
+  - Ajusta la máquina como para dos piernas y coloca solo una bajo el rodillo.
+  - Estira la rodilla de forma controlada y baja despacio.
+  - Completa las repeticiones de un lado y cambia.
+Seated_Leg_Curl:
+  - Siéntate con la rodilla alineada con el eje, el rodillo sobre la parte baja de la pierna y la sujeción sobre los muslos.
+  - Flexiona las rodillas llevando los talones hacia atrás.
+  - Vuelve despacio hasta casi estirar las piernas.
+Lying_Leg_Curls:
+  - Túmbate boca abajo con las rodillas justo fuera del banco y el rodillo sobre los talones.
+  - Flexiona las rodillas sin levantar la cadera.
+  - Baja despacio hasta casi estirar las piernas.
+Glute_Ham_Raise:
+  - Coloca los muslos sobre la almohadilla y sujeta los pies, con el cuerpo en línea de rodillas a cabeza.
+  - Baja el torso estirando las rodillas de forma controlada.
+  - Vuelve flexionando las rodillas, sin doblar la cadera. Ayúdate con las manos si no llegas.
+Standing_Calf_Raises:
+  - Apoya los hombros bajo las almohadillas y la parte delantera de los pies en el escalón.
+  - Baja los talones hasta notar el estiramiento.
+  - Sube sobre las puntas, para un instante y baja despacio.
+Seated_Calf_Raise:
+  - Siéntate con la almohadilla sobre los muslos y la parte delantera de los pies en el apoyo.
+  - Suelta el tope y baja los talones hasta notar el estiramiento.
+  - Sube sobre las puntas, para un instante y baja despacio.
+Standing_Dumbbell_Calf_Raise:
+  - De pie, con una mancuerna en cada mano y la parte delantera de los pies sobre un escalón o disco.
+  - Baja los talones hasta notar el estiramiento.
+  - Sube sobre las puntas, para un instante y baja despacio.
+Barbell_Curl:
+  - De pie, agarra la barra con las palmas hacia delante, a la anchura de los hombros.
+  - Con los codos pegados al costado, flexiona hasta subir la barra.
+  - Baja despacio hasta estirar los brazos, sin balancearte.
+Incline_Dumbbell_Curl:
+  - Siéntate en un banco inclinado con una mancuerna en cada mano y los brazos colgando.
+  - Sin adelantar los codos, flexiona llevando las palmas hacia arriba.
+  - Baja despacio hasta estirar los brazos.
+Hammer_Curls:
+  - De pie, con una mancuerna en cada mano y las palmas enfrentadas.
+  - Flexiona los codos sin girar las muñecas ni mover los brazos hacia delante.
+  - Baja despacio.
+Standing_Dumbbell_Triceps_Extension:
+  - Sujeta una mancuerna con las dos manos y llévala sobre la cabeza.
+  - Con los codos apuntando hacia arriba, bájala por detrás de la cabeza.
+  - Estira los codos para subirla, sin arquear la espalda.
+Triceps_Overhead_Extension_with_Rope:
+  - De espaldas a la polea, agarra la cuerda por detrás de la cabeza y adelanta un pie.
+  - Con los codos quietos, estira los brazos hacia delante y arriba.
+  - Vuelve despacio hasta notar el estiramiento del tríceps.
+Triceps_Pushdown:
+  - De pie frente a la polea alta, agarra la barra con los codos pegados al costado.
+  - Empuja hacia abajo hasta estirar los brazos.
+  - Sube despacio sin despegar los codos.
+EZ-Bar_Skullcrusher:
+  - Túmbate en un banco y sujeta la barra EZ sobre el pecho con los brazos estirados.
+  - Flexiona solo los codos y baja la barra hacia la frente o justo detrás de la cabeza.
+  - Estira los codos para volver arriba.
+Machine_Triceps_Extension:
+  - Ajusta el asiento para que los codos coincidan con el eje de la máquina.
+  - Estira los brazos sin despegar los codos del apoyo.
+  - Vuelve despacio.
+Plank:
+  - Apoya los antebrazos, con los codos bajo los hombros, y las puntas de los pies.
+  - Forma una línea recta de la cabeza a los talones apretando abdomen y glúteos.
+  - Aguanta el tiempo indicado respirando con normalidad y para si no puedes mantener la línea.
+Ab_Roller:
+  - De rodillas, agarra la rueda bajo los hombros.
+  - Aprieta el abdomen y rueda hacia delante hasta donde no se arquee la zona lumbar.
+  - Vuelve tirando con el abdomen, sin sentarte sobre los talones antes de tiempo.
+Hanging_Leg_Raise:
+  - Cuélgate de la barra con los brazos estirados y el cuerpo quieto.
+  - Sube las piernas enrollando la pelvis hacia arriba. Flexiona las rodillas si no puedes con las piernas estiradas.
+  - Baja despacio sin balancearte.
+Cable_Crunch:
+  - De rodillas frente a la polea alta, sujeta la cuerda junto a la cabeza.
+  - Flexiona el torso acercando las costillas a la cadera, sin mover la cadera.
+  - Vuelve despacio a la posición inicial.
+Farmers_Walk:
+  - Coge un peso en cada mano flexionando las piernas y con la espalda recta.
+  - Camina con pasos cortos, el torso erguido y los hombros atrás.
+  - Al llegar a la distancia indicada, apoya el peso flexionando las piernas.
+Rickshaw_Carry:
+  - Colócate entre las asas del rickshaw y levántalo flexionando las piernas y con la espalda recta.
+  - Camina con pasos cortos y rápidos, con el abdomen apretado.
+  - Apoya la carga flexionando las piernas al llegar a la distancia indicada.
+forja_sentadilla_bulgara:
+  - Apoya el empeine del pie de atrás en un banco y adelanta el otro pie, con una mancuerna en cada mano.
+  - Baja en vertical hasta que la rodilla de atrás quede cerca del suelo, con el torso algo inclinado.
+  - Sube empujando con todo el pie de delante.
+  - Completa las repeticiones de un lado y cambia.

@@ -64,6 +64,7 @@ class CatalogoSemillaTest {
 						"V14__deltoides_en_tres.sql", "V15__cola_trabajos_y_proporciones.sql",
 						"es.forja.entreno.movilidad.migracion.V16__cifrar_tramos_movilidad",
 						"V17__dieta_productos.sql", "V18__ajustes_app.sql", "V19__plan_manual.sql", "V20__notas_del_plan.sql",
+						"V21__instrucciones_ejercicio.sql",
 						"R__catalogo_semilla.sql", "R__estandares_fuerza.sql");
 		assertThat(flyway.info().pending()).isEmpty();
 	}
@@ -94,6 +95,14 @@ class CatalogoSemillaTest {
 		assertThat(contar("""
 				SELECT COUNT(*) FROM (SELECT nombre_es FROM ejercicio GROUP BY nombre_es HAVING COUNT(*) > 1) r"""))
 				.isZero();
+	}
+
+	@Test
+	void todoEjercicioPlanificableExplicaComoSeHaceEnEspanol() {
+		assertThat(contar("""
+				SELECT COUNT(*) FROM ejercicio WHERE origen_etiquetado = 'curado'
+				  AND (instrucciones_es IS NULL OR TRIM(instrucciones_es) = '')""")).isZero();
+		assertThat(contar("SELECT COUNT(*) FROM ejercicio WHERE instrucciones_es IS NOT NULL")).isEqualTo(66);
 	}
 
 	@Test
