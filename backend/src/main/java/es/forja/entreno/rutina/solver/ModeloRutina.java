@@ -257,6 +257,20 @@ final class ModeloRutina {
 		return total;
 	}
 
+	/** Ningún músculo de {@code dobles} baja de esas series dobles. */
+	void noBajarDe(Map<String, Long> dobles) {
+		dobles.forEach((musculo, minimo) -> cp.addGreaterOrEqual(seriesDobles(musculo), minimo));
+	}
+
+	/** Series dobles de la semana de un músculo en un plan. */
+	long doblesDe(String musculo, int[][] plan) {
+		long total = 0;
+		for (int e = 0; e < ejercicios.size(); e++) {
+			total += (long) ejercicios.get(e).pesoDoble(musculo) * IntStream.of(plan[e]).sum();
+		}
+		return total;
+	}
+
 	/** Series dobles de complementarios que se premian en un plan: lo que busca ampliar esa fase. */
 	long complementarios(int[][] plan) {
 		long total = 0;
