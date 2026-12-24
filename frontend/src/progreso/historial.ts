@@ -43,6 +43,21 @@ export function semanaDelPlan(creadoEn: string, ahora: Date): number {
   return Math.max(0, Math.round(dias / DIAS_SEMANA)) + 1;
 }
 
+/**
+ * Cuándo caerían los días que vienen (todos menos el primero de `ciclo`, que es el de hoy) según tus días
+ * preferidos (1 = lunes … 7 = domingo), empezando mañana. Sin días preferidos no se inventa ninguno.
+ */
+export function diasPrevistos(ciclo: readonly number[], hechos: ReadonlySet<number>, preferidos: readonly number[], ahora: Date): Map<number, string> {
+  const previstos = new Map<number, string>();
+  if (preferidos.length === 0) return previstos;
+  const pendientes = ciclo.slice(1).filter((dia) => !hechos.has(dia));
+  for (let salto = 1; pendientes.length > previstos.size; salto++) {
+    const fecha = (ahora.getDay() + salto) % DIAS_SEMANA;
+    if (preferidos.includes(fecha === 0 ? DIAS_SEMANA : fecha)) previstos.set(pendientes[previstos.size]!, ABREVIATURAS[fecha]!);
+  }
+  return previstos;
+}
+
 export interface PuntoE1rm {
   fecha: string;
   kg: number;

@@ -11,7 +11,8 @@ import { Pantalla } from '../componentes/Pantalla';
 import { estiloTarjeta, Tarjeta } from '../componentes/Tarjeta';
 import { TarjetaSesion } from '../componentes/TarjetaSesion';
 import { Texto } from '../componentes/Texto';
-import { useDiasDeSemanaHechos } from '../progreso/historial';
+import { useAjustesApp } from '../plan/ajustesApp';
+import { diasPrevistos, useDiasDeSemanaHechos } from '../progreso/historial';
 import { useResumenProgreso } from '../progreso/resumen';
 import { gruposPrincipales, musculosDelDia } from '../plan/musculos';
 import { diaDeLaSemana, diasDesdeHoy, seriesDe } from '../plan/plan';
@@ -96,6 +97,8 @@ function Semana({ plan }: { plan: PlanActual }) {
   const { width } = useWindowDimensions();
   const ancho = width - tema.space.s4 * 2 - ASOMA;
   const dias = diasDesdeHoy(plan);
+  const preferidos = useAjustesApp().data?.diasPreferidos ?? [];
+  const previstos = diasPrevistos(dias.map((d) => d.dia), new Set(hechos.keys()), preferidos, new Date());
   return (
     <ScrollView
       horizontal
@@ -112,7 +115,7 @@ function Semana({ plan }: { plan: PlanActual }) {
           <TarjetaSesion
             key={d.dia}
             ancho={ancho}
-            insignia={esHoy ? `Hoy · ${diaDeLaSemana(new Date())}` : hecho ? `Hecho · ${hechos.get(d.dia)}` : 'Después'}
+            insignia={esHoy ? `Hoy · ${diaDeLaSemana(new Date())}` : hecho ? `Hecho · ${hechos.get(d.dia)}` : (previstos.get(d.dia) ?? 'Después')}
             etiqueta={`Día ${d.dia} de ${plan.dias.length}`}
             titulo={d.nombre}
             datos={datosDe(d)}

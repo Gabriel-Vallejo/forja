@@ -18,10 +18,12 @@ import {
   hayPrimeraSesion,
   prescripcion,
   seriesDe,
+  diasDesdeHoy,
 } from '../plan/plan';
 import { esMaterialCompleto, resumenDiasYMinutos, usePerfilEntreno } from '../plan/ajustes';
 import { AjustarPlan } from '../plan/AjustarPlan';
-import { semanaDelPlan, useDiasDeSemanaHechos } from '../progreso/historial';
+import { useAjustesApp } from '../plan/ajustesApp';
+import { diasPrevistos, semanaDelPlan, useDiasDeSemanaHechos } from '../progreso/historial';
 import { usePorQue } from '../plan/porQue';
 import { CambiosPlan } from '../plan/CambiosPlan';
 import { textoDolorRepetido, useDolorRepetido } from '../plan/dolorRepetido';
@@ -67,6 +69,8 @@ function Plan({ plan }: { plan: PlanActual }) {
   const dolor = useDolorRepetido();
   const [elegido, setElegido] = useState(plan.diaDeHoy);
   const hechos = useDiasDeSemanaHechos(plan.uuid);
+  const preferidos = useAjustesApp().data?.diasPreferidos ?? [];
+  const previstos = diasPrevistos(diasDesdeHoy(plan).map((d) => d.dia), new Set(hechos.keys()), preferidos, new Date());
   const dia = plan.dias.find((d) => d.dia === elegido) ?? plan.dias[0];
   const optimo = plan.estado === 'optimo';
 
@@ -81,8 +85,9 @@ function Plan({ plan }: { plan: PlanActual }) {
     const sel = d.dia === dia?.dia;
     const hoy = d.dia === plan.diaDeHoy;
     const hecho = hechos.has(d.dia);
-    // Los días que vienen no tienen fecha: la app no guarda qué días de la semana entrenas.
-    const cuando = hoy ? ' · hoy' : hecho ? ` · ${hechos.get(d.dia)}` : '';
+    // Sin días preferidos, los que vienen no llevan fecha: no se inventa.
+    const dia = hecho ? hechos.get(d.dia) : previstos.get(d.dia);
+    const cuando = hoy ? ' · hoy' : dia ? ` · ${dia}` : '';
     return (
       <Pressable
         key={d.dia}
