@@ -24,6 +24,16 @@ name: Registrar una serie
 - assertVisible: "20"
 - copyTextFrom: "Repeticiones, .*serie 1"
 - assertTrue: ${/^[0-9]+$/.test(maestro.copiedText)}
+# Calentamiento está plegado tras «···».
+- repeat:
+    while:
+      notVisible: Más opciones.*
+    times: 8
+    commands:
+      - swipe:
+          start: 3%, 75%
+          end: 3%, 35%
+- tapOn: Más opciones.*
 # Tras la ✓ el campo de la carga sigue enfocado y en Android se queda el gesto vertical: scrollUntilVisible desliza
 # desde el centro (encima de los campos) y no se mueve. Se desliza por el margen, como haría una persona.
 - repeat:

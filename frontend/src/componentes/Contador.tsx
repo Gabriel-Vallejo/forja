@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { Keyboard, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { texto, type Theme, useTheme } from '../theme';
 import { Icono } from './Icono';
@@ -14,11 +15,12 @@ export const aTexto = (n: number) => String(Math.round(n * 100) / 100).replace('
  * longitud: «102,5» cabe a tamaño completo desde 360 dp; más larga, o en pantallas estrechas, baja un escalón.
  */
 export function estiloDeCifra(caracteres: number, anchoVentana: number) {
-  return caracteres <= 5 && anchoVentana >= VENTANA_ESTRECHA ? 'cifra' : 'cifraMedia';
+  return caracteres <= 4 && anchoVentana >= VENTANA_ESTRECHA ? 'cifraMedia' : 'cifraPequena';
 }
 
 const VENTANA_ESTRECHA = 360;
-const ANCHO_CIFRA = 150;
+/** Hueco de la cifra entre −/+: con menos, «102,5» no cabe y el otro campo baja de línea. */
+const ANCHO_CIFRA = 72;
 /** La cifra ya es muy grande: con la letra del sistema al máximo no crece hasta salirse. */
 const MAXIMO_LETRA_CIFRA = 1.1;
 
@@ -39,7 +41,7 @@ interface PropsContador {
   sugerencia?: string;
   /** El valor arriba y −/+ debajo: dos campos caben en una fila a partir de 360 px. */
   compacto?: boolean;
-  /** El de la sesión: −/+ redondos a los lados y la cifra en grande, sin rótulo encima. */
+  /** El de la sesión: −/+ redondos a los lados y la unidad bajo la cifra, sin rótulo; caben dos por fila. */
   grande?: boolean;
 }
 
@@ -50,6 +52,14 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
   const actual = aNumero(valor);
   const { width: anchoVentana } = useWindowDimensions();
   const rotulo = unidad ?? 'reps';
+  const entrada = useRef<ComponentRef<typeof TextInput>>(null);
+  const [editando, setEditando] = useState(false);
+  // Esconder el teclado con «atrás» no quita el foco en Android, y el campo seguiría quedándose el arrastre.
+  useEffect(() => {
+    if (!editando) return undefined;
+    const escucha = Keyboard.addListener('keyboardDidHide', () => entrada.current?.blur());
+    return () => escucha.remove();
+  }, [editando]);
   const tamano = tema.type[estiloDeCifra((valor || sugerencia || '').length, anchoVentana)];
   const mover = (signo: 1 | -1) => {
     const base = Number.isNaN(actual) ? min : actual;
@@ -73,6 +83,9 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
 
   const campo = (
     <TextInput
+      ref={entrada}
+      onFocus={() => setEditando(true)}
+      onBlur={() => setEditando(false)}
       accessibilityLabel={`${etiqueta}, ${contexto}`}
       value={valor}
       onChangeText={alCambiar}
@@ -95,12 +108,15 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
   if (grande) {
     return (
       <View style={estilos.contenedorGrande}>
-        <View style={estilos.fila}>
+        <View style={estilos.filaGrande}>
           {boton(-1)}
-          <View style={estilos.cifra}>
-            {campo}
+          {/* El campo solo recibe el dedo mientras se edita: si no, un arrastre que empiece en la cifra no desplaza. */}
+          <Pressable accessible={false} style={estilos.cifra} onPress={() => entrada.current?.focus()}>
+            <View testID="hueco-cifra" pointerEvents={editando ? 'auto' : 'none'}>
+              {campo}
+            </View>
             <Texto estilo="dataMini" tono="secundario">{rotulo}</Texto>
-          </View>
+          </Pressable>
           {boton(1)}
         </View>
         {pista ? <Texto estilo="mini" tono="secundario" centrado>{pista}</Texto> : null}
@@ -143,12 +159,14 @@ function crearEstilos(tema: Theme) {
     campoElastico: { flex: 1 },
     campoCompacto: { alignSelf: 'stretch' },
     cabecera: { gap: tema.space.s05 },
-    contenedorGrande: { gap: tema.space.s1 },
-    cifra: { flex: 1, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: tema.space.s1 },
-    pasoGrande: { width: tema.hit.cta, minHeight: tema.hit.cta, borderRadius: tema.hit.cta / 2, borderWidth: 0, backgroundColor: tema.color.surfaceHighest },
+    contenedorGrande: { flexGrow: 1, flexBasis: tema.hit.icono * 2 + ANCHO_CIFRA, gap: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surface },
+    cifra: { flex: 1, alignItems: 'center' },
+    pasoGrande: { width: tema.hit.icono, minHeight: tema.hit.icono, borderRadius: tema.radius.sm, borderWidth: 0, backgroundColor: tema.color.surfaceHighest },
     // Sin relleno propio: el de Android se comía la primera cifra.
-    campoGrande: { ...texto(tema, 'cifra'), width: ANCHO_CIFRA, flexShrink: 1, minWidth: 0, minHeight: tema.hit.cta, paddingHorizontal: 0, backgroundColor: 'transparent', textAlign: 'right' },
+    campoGrande: { ...texto(tema, 'cifraMedia'), width: ANCHO_CIFRA, minWidth: 0, minHeight: tema.space.s6 + tema.space.s2, paddingHorizontal: 0, paddingVertical: 0, backgroundColor: 'transparent', textAlign: 'center' },
     fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s1 },
+    // Sin huecos entre −, la cifra y +: en 360 dp caben los dos campos en una fila.
+    filaGrande: { flexDirection: 'row', alignItems: 'center' },
     paso: {
       width: tema.hit.min,
       minHeight: tema.hit.min,

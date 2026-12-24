@@ -20,6 +20,7 @@ const PLAN = planDePrueba();
 const conPlan = (cambios = {}) => apiFalsa({ planActual: jest.fn().mockResolvedValue(PLAN), ...cambios });
 const outboxDe = (almacen: AlmacenRegistro) => crearOutbox({ almacen, usuarioActual: async () => USUARIO_ID });
 const PRESS = 'Press de banca, serie 1';
+const MAS = 'Más opciones: calentamiento y RPE';
 
 async function abrir(almacen: AlmacenRegistro = crearAlmacenMemoria(), api = conPlan()) {
   await renderizar(<SesionEntreno />, api, almacen);
@@ -81,6 +82,26 @@ describe('Sesión en curso', () => {
     await guardar();
 
     expect(await screen.findByText('1 de 12 series · 0 de 3 ejercicios')).toBeOnTheScreen();
+  });
+
+  test('todas las series van en una tabla y la que se apunta enseña lo que hay en los controles', async () => {
+    await abrir();
+    expect(screen.getAllByLabelText(/^Serie [234] pendiente$/)).toHaveLength(3);
+    const activa = () => screen.getByTestId('fila-activa', { includeHiddenElements: true });
+    expect(activa()).toHaveTextContent(/80 kg/);
+
+    await fireEvent.press(screen.getByRole('button', { name: `Subir peso, ${PRESS}` }));
+
+    expect(activa()).toHaveTextContent(/82,5 kg/);
+  });
+
+  test('pausar y salir está arriba y vuelve sin terminar la sesión', async () => {
+    const almacen = await abrir();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Pausar y salir' }));
+
+    expect(mockRouter.back).toHaveBeenCalled();
+    expect(await almacen.listarSesiones()).toEqual([expect.objectContaining({ estado: 'en_curso' })]);
   });
 
   test('enseña un ejercicio cada vez y deja moverse entre ellos', async () => {
@@ -154,6 +175,7 @@ describe('Sesión en curso', () => {
   test('una serie de calentamiento con dolor: se guarda marcada y no cuenta como serie de trabajo', async () => {
     const almacen = await abrir();
 
+    await fireEvent.press(screen.getByRole('button', { name: MAS }));
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Calentamiento' }));
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Dolor: sin marcar' }));
     await fireEvent.press(screen.getByRole('radio', { name: '3' }));
@@ -268,6 +290,7 @@ describe('Sesión en curso', () => {
   test('el RPE es opcional y se guarda con la serie', async () => {
     const almacen = await abrir();
 
+    await fireEvent.press(screen.getByRole('button', { name: MAS }));
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Anotar RPE' }));
     await fireEvent.press(screen.getByRole('radio', { name: 'RPE 8,5' }));
     await guardar();

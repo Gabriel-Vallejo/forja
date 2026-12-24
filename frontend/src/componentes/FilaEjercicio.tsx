@@ -72,7 +72,8 @@ function crearEstilos(tema: Theme) {
     },
     pulsada: { backgroundColor: tema.color.surfaceHigh },
     numero: {
-      width: LADO_NUMERO,
+      // Mínimo y no fijo: con la letra al máximo «01» se partía en dos líneas.
+      minWidth: LADO_NUMERO,
       minHeight: LADO_NUMERO,
       borderRadius: tema.radius.sm,
       alignSelf: 'flex-start',

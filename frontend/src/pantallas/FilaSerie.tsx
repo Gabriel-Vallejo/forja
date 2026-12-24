@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { ObjetivoEjercicio } from '../api/esquemas';
@@ -11,6 +11,7 @@ import { pesoCorporal } from '../plan/plan';
 import { aUnidad, deUnidad, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
 import { BotonGuardarSerie, usePieDeSerie } from './PieDeSerie';
+import { FilaActiva } from './TablaSeries';
 
 /** Paso del peso si el plan no trae `incrementoKg` (peso corporal): el disco más pequeño habitual. */
 export const PASO_PESO_KG = 2.5;
@@ -21,6 +22,8 @@ const MAX_REPETICIONES = 100;
 /** Fichas de RIR: 0 a 3 y «4 o más», que a efectos de carga ya es lo mismo. */
 const RIR_TOPE = 4;
 const NIVELES_RIR = [0, 1, 2, 3, RIR_TOPE];
+/** La fila de RIR son cinco fichas: el rótulo no crece hasta empujarlas fuera. */
+const LETRA_RIR = 1.3;
 const MAX_DOLOR = 10;
 const NIVELES_DOLOR = Array.from({ length: MAX_DOLOR + 1 }, (_, i) => i);
 /** RPE de 6 a 10 en medios puntos: por debajo de 6 no es una serie de trabajo. */
@@ -54,10 +57,12 @@ interface PropsFilaSerie {
   sinObjetivo?: boolean;
   /** Lo que hiciste en esta serie la última vez: «60 kg × 8». */
   anterior?: string;
+  /** La tabla de series: esta es la fila activa, entre las de antes y las de después. */
+  tabla: { numero: string; cabecera: ReactNode; antes: ReactNode[]; despues: ReactNode[] };
 }
 
 /** Fila de registro de serie en edición (docs/design-system.md §5.3). Lo imprescindible arriba; el dolor, a demanda. */
-export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuardar, alCancelar, sinObjetivo = false, anterior }: PropsFilaSerie) {
+export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuardar, alCancelar, sinObjetivo = false, anterior, tabla }: PropsFilaSerie) {
   const estilos = crearEstilos(useTheme());
   const unidad = useUnidad();
   const [textoInicial] = useState(inicial.pesoKg === undefined ? '' : aTexto(aUnidad(inicial.pesoKg)));
@@ -69,6 +74,8 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
   const [conDolor, setConDolor] = useState(inicial.dolor !== undefined);
   const [rpe, setRpe] = useState(inicial.rpe);
   const [conRpe, setConRpe] = useState(inicial.rpe !== undefined);
+  // Calentamiento y RPE van plegados: se abren con «···» y se quedan a la vista si hay algo marcado.
+  const [mas, setMas] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
   const contexto = `${objetivo.nombre}, ${titulo.toLowerCase()}`;
@@ -104,10 +111,14 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
 
   return (
     <View style={estilos.fila} accessibilityLabel={`${objetivo.nombre}, ${titulo}`}>
-      <View style={estilos.cabecera}>
-        <Texto estilo="seccion" estiloExtra={estilos.titulo}>{titulo}</Texto>
-        {anterior ? <Texto estilo="dataMini" tono="secundario">{`última vez: ${anterior}`}</Texto> : null}
+      <View style={estilos.tabla}>
+        {tabla.cabecera}
+        {tabla.antes}
+        <FilaActiva serie={tabla.numero} peso={peso.trim() === '' ? '–' : `${peso} ${unidad}`} reps={repeticiones || '–'} rir={rir || '–'} />
+        {tabla.despues}
       </View>
+      {titulo.includes('(') || titulo === 'Serie extra' ? <Texto estilo="etiquetaEstrecha" tono="secundario">{titulo}</Texto> : null}
+      {anterior ? <Texto estilo="dataMini" tono="secundario">{`última vez: ${anterior}`}</Texto> : null}
       <View style={estilos.contadores}>
         <Contador
           etiqueta={corporal ? 'Lastre' : 'Peso'}
@@ -120,7 +131,6 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
           max={aUnidad(MAX_PESO_KG)}
           decimales
           sugerencia="elige"
-          pista={inicial.pesoKg === undefined ? 'primera vez: elige la carga' : undefined}
           grande
         />
         <Contador
@@ -134,35 +144,53 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
           grande
         />
       </View>
-      <View accessibilityRole="radiogroup" accessibilityLabel={`RIR, ${contexto}`} style={estilos.dolor}>
-        <Texto estilo="etiquetaEstrecha" tono="secundario">
-          RIR · te sobraban
+      {inicial.pesoKg === undefined ? <Texto estilo="mini" tono="secundario" centrado>primera vez: elige la carga</Texto> : null}
+      <View accessibilityRole="radiogroup" accessibilityLabel={`RIR, ${contexto}`} style={estilos.rir}>
+        <Texto estilo="etiquetaEstrecha" tono="secundario" letraMaxima={LETRA_RIR}>
+          RIR
         </Texto>
-        <View style={estilos.rir}>
-          {NIVELES_RIR.map((n) => (
-            <FichaOpcion
-              key={n}
-              etiqueta={n === RIR_TOPE ? `${n}+` : String(n)}
-              etiquetaAccesible={`RIR ${n === RIR_TOPE ? `${n} o más` : n}, ${contexto}`}
-              rol="radio"
-              // Una serie ya guardada con más de 4 se ve como «4+» y no cambia mientras no se toque.
-              marcada={Math.min(aNumero(rir), RIR_TOPE) === n}
-              alPulsar={() => setRir(String(n))}
-            />
-          ))}
-        </View>
+        {NIVELES_RIR.map((n) => (
+          <FichaOpcion
+            key={n}
+            etiqueta={n === RIR_TOPE ? `${n}+` : String(n)}
+            etiquetaAccesible={`RIR ${n === RIR_TOPE ? `${n} o más` : n}, ${contexto}`}
+            rol="radio"
+            // Una serie ya guardada con más de 4 se ve como «4+» y no cambia mientras no se toque.
+            marcada={Math.min(aNumero(rir), RIR_TOPE) === n}
+            alPulsar={() => setRir(String(n))}
+          />
+        ))}
       </View>
-      {/* El dolor va donde la referencia; calentamiento y RPE, que no salen en ella, debajo. */}
-      <FichaOpcion
-        discontinua
-        etiqueta={conDolor && dolor !== undefined ? `Dolor: ${dolor}` : 'Dolor: sin marcar'}
-        rol="checkbox"
-        marcada={conDolor}
-        alPulsar={() => {
-          setConDolor((c) => !c);
-          setDolor(undefined);
-        }}
-      />
+      {/* El dolor, siempre a la vista; calentamiento y RPE, detrás de «···». */}
+      <View style={estilos.secundarias}>
+        <FichaOpcion
+          discontinua
+          etiqueta={conDolor && dolor !== undefined ? `Dolor: ${dolor}` : 'Dolor: sin marcar'}
+          rol="checkbox"
+          marcada={conDolor}
+          alPulsar={() => {
+            setConDolor((c) => !c);
+            setDolor(undefined);
+          }}
+        />
+        <Boton variante="secundario" etiqueta="···" etiquetaAccesible="Más opciones: calentamiento y RPE" onPress={() => setMas((m) => !m)} />
+      </View>
+      {mas || calentamiento || conRpe ? (
+        <View style={estilos.secundarias}>
+          <FichaOpcion discreta etiqueta="Calentamiento" rol="checkbox" marcada={calentamiento} alPulsar={() => setCalentamiento((c) => !c)} />
+          <FichaOpcion
+            discreta
+            etiqueta="RPE"
+            etiquetaAccesible="Anotar RPE"
+            rol="checkbox"
+            marcada={conRpe}
+            alPulsar={() => {
+              setConRpe((c) => !c);
+              setRpe(undefined);
+            }}
+          />
+        </View>
+      ) : null}
       {calentamiento ? <Texto estilo="nota" tono="secundario">El calentamiento no cuenta para el volumen ni para subir la carga.</Texto> : null}
       {conDolor ? (
         <View accessibilityRole="radiogroup" accessibilityLabel={`Dolor de 0 a 10, ${contexto}`} style={estilos.dolor}>
@@ -198,20 +226,6 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
           </View>
         </View>
       ) : null}
-      <View style={estilos.secundarias}>
-        <FichaOpcion discreta etiqueta="Calentamiento" rol="checkbox" marcada={calentamiento} alPulsar={() => setCalentamiento((c) => !c)} />
-        <FichaOpcion
-          discreta
-          etiqueta="RPE"
-          etiquetaAccesible="Anotar RPE"
-          rol="checkbox"
-          marcada={conRpe}
-          alPulsar={() => {
-            setConRpe((c) => !c);
-            setRpe(undefined);
-          }}
-        />
-      </View>
       {enLaFila ? <BotonGuardarSerie {...boton} /> : null}
       {alCancelar ? <Boton variante="texto" etiqueta="Cancelar" onPress={alCancelar} /> : null}
     </View>
@@ -220,21 +234,13 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
-    fila: {
-      gap: tema.space.s2,
-      padding: tema.space.s25,
-      borderRadius: tema.radius.md,
-      borderWidth: tema.border.control,
-      borderColor: tema.color.primary,
-      backgroundColor: tema.color.surface,
-    },
-    cabecera: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: tema.space.s2 },
-    titulo: { textTransform: 'uppercase' },
-    contadores: { gap: tema.space.s2 },
+    fila: { gap: tema.space.s2 },
+    tabla: { gap: tema.space.s1 },
+    // Lado a lado; si no caben, uno debajo del otro.
+    contadores: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
     opciones: opcionesFila(tema),
-    // Las cinco fichas de RIR en una sola fila.
-    rir: { flexDirection: 'row', gap: tema.space.s1 },
-    secundarias: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s1 },
+    rir: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s1 },
+    secundarias: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
     dolor: { gap: tema.space.s2 },
   });
 }

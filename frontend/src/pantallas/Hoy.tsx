@@ -113,6 +113,8 @@ function SesionDeHoy({ plan }: { plan: PlanActual }) {
   );
 }
 
+const LETRA_PARA_APILAR = 1.3;
+
 /** Racha y, si el historial ya permite subir una carga hoy, el próximo objetivo. */
 function AlPie({ plan }: { plan: PlanActual | undefined }) {
   const router = useRouter();
@@ -127,15 +129,17 @@ function AlPie({ plan }: { plan: PlanActual | undefined }) {
   const objetivo = e?.cargaKg;
   const actual = e ? ultimaCarga(sesiones ?? [], e.idExterno) : undefined;
   const conObjetivo = e !== undefined && objetivo !== undefined;
+  // Con la letra grande, en media pantalla se partían «semanas» y «sesiones».
+  const apilados = useWindowDimensions().fontScale > LETRA_PARA_APILAR;
   if (semanas === undefined && !plan) return null;
   return (
-    <View style={estilos.pie}>
+    <View testID="hoy-al-pie" style={[estilos.pie, apilados && estilos.pieApilado]}>
       {semanas === undefined ? null : (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Racha de ${semanas} semanas`}
           onPress={() => router.push('/racha')}
-          style={({ pressed }) => [estilos.dato, estilos.racha, pressed && estilos.pulsada]}
+          style={({ pressed }) => [estilos.dato, !apilados && estilos.racha, pressed && estilos.pulsada]}
         >
           <Icono nombre="fuego" tam={ICONO_PIE} color={tema.color.primary} />
           <View style={estilos.textos}>
@@ -145,7 +149,7 @@ function AlPie({ plan }: { plan: PlanActual | undefined }) {
         </Pressable>
       )}
       {conObjetivo ? (
-        <View style={[estilos.dato, estilos.objetivo]}>
+        <View style={[estilos.dato, !apilados && estilos.objetivo]}>
           <Icono nombre="diana" tam={ICONO_PIE} color={tema.color.primary} />
           <View style={estilos.textos}>
             <Texto estilo="mini" tono="secundario">Próximo objetivo</Texto>
@@ -161,7 +165,7 @@ function AlPie({ plan }: { plan: PlanActual | undefined }) {
           </View>
         </View>
       ) : plan ? (
-        <View style={[estilos.dato, estilos.objetivo]}>
+        <View style={[estilos.dato, !apilados && estilos.objetivo]}>
           <Icono nombre="calendario" tam={ICONO_PIE} color={tema.color.primary} />
           <View style={estilos.textos}>
             <Texto estilo="mini" tono="secundario">Esta semana</Texto>
@@ -230,6 +234,7 @@ function crearEstilos(tema: Theme) {
     pulsada: { backgroundColor: tema.color.surfaceHigh },
     textos: { flex: 1 },
     pie: { flexDirection: 'row', gap: tema.space.s2 },
+    pieApilado: { flexDirection: 'column' },
     dato: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s25, paddingHorizontal: tema.space.s3, paddingVertical: tema.space.s1 },
     racha: { flex: 1 },
     objetivo: { flex: 1 },

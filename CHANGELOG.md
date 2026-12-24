@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- La sesión cambia: todas las series en una tabla, peso y repeticiones lado a lado, el descanso encima de «Completar serie» y «Pausar y salir» arriba. Arrastrar empezando sobre el peso ya desplaza la pantalla.
 - Emblemas de rango nuevos (yunque, mancuerna, cascos, espada, tridente, cristal, estrella y Forjado) y pantalla de rangos con una tarjeta por rango.
 - «Hoy» y «Mi plan» estrenan el diseño nuevo: semana de lunes a domingo, tarjeta del día con la figura, racha y próximo objetivo al pie, y cada ejercicio en su tarjeta.
 - En Hoy y Mi plan, todo cabe mejor en el móvil: días a lo ancho, filas más bajas, avisos plegados debajo de la lista (los de limitaciones, arriba) y una figura más sobria.
