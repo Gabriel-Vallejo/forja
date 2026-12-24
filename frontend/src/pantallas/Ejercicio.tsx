@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Linking, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import type { PlanActual, Razon } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
@@ -11,6 +11,7 @@ import { ConConsulta } from '../componentes/ConConsulta';
 import { CuerpoDoble } from '../componentes/CuerpoDoble';
 import { InsigniaNivel } from '../componentes/InsigniaNivel';
 import { Pantalla } from '../componentes/Pantalla';
+import { Segmentado } from '../componentes/Segmentado';
 import { Texto } from '../componentes/Texto';
 import { cabeJuntoAlCuerpo } from '../plan/anchoFicha';
 import { etiquetaMusculo } from '../plan/musculos';
@@ -66,19 +67,7 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
         </View>
         <CuerpoDoble musculos={e.musculos} ancho={ANCHO_CUERPO} />
       </View>
-      <View accessibilityRole="tablist" accessibilityLabel="Ficha" style={estilos.pestanas}>
-        {PESTANAS.map((nombre) => (
-          <Pressable
-            key={nombre}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: pestana === nombre }}
-            onPress={() => setPestana(nombre)}
-            style={[estilos.pestana, pestana === nombre && estilos.pestanaActiva]}
-          >
-            <Texto estilo="nota" peso="700" tono={pestana === nombre ? 'principal' : 'secundario'}>{nombre}</Texto>
-          </Pressable>
-        ))}
-      </View>
+      <Segmentado etiqueta="Ficha" opciones={PESTANAS} valor={pestana} alElegir={setPestana} />
       {pestana === 'Cómo se hace' ? (
         <View style={estilos.tarjeta}>
           <Texto tono="secundario">{SIN_INSTRUCCIONES}</Texto>
@@ -232,9 +221,6 @@ function crearEstilos(tema: Theme) {
       borderRadius: tema.radius.md,
       backgroundColor: tema.color.surface,
     },
-    pestanas: { flexDirection: 'row', borderBottomWidth: tema.border.fino, borderBottomColor: tema.color.surfaceVariant },
-    pestana: { flexGrow: 1, minHeight: tema.hit.icono, alignItems: 'center', justifyContent: 'center', borderBottomWidth: tema.border.foco, borderBottomColor: 'transparent' },
-    pestanaActiva: { borderBottomColor: tema.color.primary },
     cabecera: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     razon: { gap: tema.space.s1 },
     pie: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },

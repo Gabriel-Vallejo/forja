@@ -10,6 +10,7 @@ import { Emblema, NOMBRE_RANGO } from '../componentes/Emblema';
 import type { ColoresCuerpo } from '../componentes/FiguraCuerpo';
 import { FilaRango } from '../componentes/FilaRango';
 import { Pantalla } from '../componentes/Pantalla';
+import { Segmentado } from '../componentes/Segmentado';
 import { Texto } from '../componentes/Texto';
 import { NIVELES_DE_ARRIBA_ABAJO, ZONAS } from '../datos/ejemplo';
 import { useResumenProgreso } from '../progreso/resumen';
@@ -26,27 +27,13 @@ const EMBLEMA_FILA = 36;
 const MUESTRA = 10;
 const LEYENDA = [...NIVELES_DE_ARRIBA_ABAJO].reverse();
 
+const VISTAS = ['Rangos', 'Calculadora', 'Marcas', 'Historial', 'Volumen'] as const;
+const RUTA_VISTA = { Calculadora: '/calculadora', Marcas: '/marcas', Historial: '/historial', Volumen: '/volumen' } as const;
+
 function Pestanas() {
   const router = useRouter();
-  const tema = useTheme();
-  const estilos = crearEstilos(tema);
-  const otras = [
-    { etiqueta: 'Calculadora', ir: () => router.push('/calculadora') },
-    { etiqueta: 'Marcas', ir: () => router.push('/marcas') },
-    { etiqueta: 'Historial', ir: () => router.push('/historial') },
-    { etiqueta: 'Volumen', ir: () => router.push('/volumen') },
-  ];
   return (
-    <View accessibilityRole="tablist" accessibilityLabel="Vista" style={estilos.pestanas}>
-      <View accessibilityRole="tab" accessibilityState={{ selected: true }} style={[estilos.pestana, estilos.pestanaActiva]}>
-        <Texto estilo="body" peso="700">Rangos</Texto>
-      </View>
-      {otras.map((o) => (
-        <Pressable key={o.etiqueta} accessibilityRole="tab" accessibilityState={{ selected: false }} onPress={o.ir} style={estilos.pestana}>
-          <Texto estilo="body" tono="secundario">{o.etiqueta}</Texto>
-        </Pressable>
-      ))}
-    </View>
+    <Segmentado etiqueta="Vista" opciones={VISTAS} valor="Rangos" alElegir={(v) => v !== 'Rangos' && router.push(RUTA_VISTA[v])} />
   );
 }
 
@@ -173,17 +160,6 @@ export function Progreso() {
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     flex: { flex: 1, gap: tema.space.s075 },
-    pestanas: { flexDirection: 'row', flexWrap: 'wrap', borderBottomWidth: tema.border.fino, borderBottomColor: tema.color.surfaceVariant },
-    pestana: {
-      flexGrow: 1,
-      paddingHorizontal: tema.space.s2,
-      minHeight: tema.hit.icono,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderBottomWidth: tema.border.foco,
-      borderBottomColor: 'transparent',
-    },
-    pestanaActiva: { borderBottomColor: tema.color.primary },
     global: {
       flexDirection: 'row',
       alignItems: 'center',

@@ -297,11 +297,11 @@ Todos [propuesta] en estructura y estados; usan solo tokens de §2-§3. Estados 
 
 | Variante | Relleno | Texto | Borde |
 |---|---|---|---|
-| Principal | `primary` | `onPrimary` (4,62 oscuro / 6,22 claro) | ninguno |
+| Principal | `cta` (#d32f32 oscuro, #c1121f claro) | `onCta`, blanco (AA) | ninguno |
 | Secundario | transparente | `onBackground` | 1,5 px `onSurfaceVariant` |
 | Texto | transparente | `onBackground`, subrayado | ninguno |
 
-Estados: pulsado = `secondary` de relleno (el principal) o `surfaceHigh` (secundario), 120 ms. Altura mínima 48 dp, `radius-sm`, etiqueta `body` en 700 con verbo delante («Guardar serie», «Ver el plan»). Solo un botón principal por zona. Tras una acción, el aviso confirma («Guardar» → «Guardado»).
+Estados: pulsado = `ctaPulsado` de relleno (el principal) o `surfaceHigh` (secundario), 120 ms. Altura mínima 48 dp, radio 10, etiqueta `body` en 700 con verbo delante («Guardar serie», «Ver el plan»). Solo un botón principal por zona. Tras una acción, el aviso confirma («Guardar» → «Guardado»).
 
 ### 5.2 Tarjeta de ejercicio (con «por qué» y nivel de evidencia)
 

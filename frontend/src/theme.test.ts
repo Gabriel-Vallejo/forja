@@ -33,6 +33,12 @@ const PARES_USADOS: readonly ParDeContraste[] = [
     minimo: AA_TEXTO_NORMAL,
   },
   {
+    descripcion: 'texto de la acción principal',
+    primerPlano: 'onCta',
+    fondos: ['cta', 'ctaPulsado'],
+    minimo: AA_TEXTO_NORMAL,
+  },
+  {
     descripcion: 'texto de acento de controles seleccionados',
     primerPlano: 'secondary',
     fondos: ['surfaceLow', 'surface', 'surfaceHigh'],

@@ -57,7 +57,7 @@ export function Boton({
         deshabilitado && estilos.deshabilitado,
       ]}
     >
-      {icono ? <Icono nombre={icono} tam={ICONO} color={variante === 'principal' ? tema.color.onPrimary : tema.color.onBackground} /> : null}
+      {icono ? <Icono nombre={icono} tam={ICONO} color={variante === 'principal' ? tema.color.onCta : tema.color.onBackground} /> : null}
       <Text style={[estilos.etiqueta, estilos[`etiqueta_${variante}`]]}>{visible}</Text>
     </Pressable>
   );
@@ -68,7 +68,7 @@ function crearEstilos(tema: Theme) {
     base: {
       minHeight: tema.hit.min,
       minWidth: tema.hit.min,
-      borderRadius: tema.radius.sm,
+      borderRadius: tema.radius.mini,
       paddingHorizontal: tema.space.s4,
       flexDirection: 'row',
       gap: tema.space.s2,
@@ -76,15 +76,15 @@ function crearEstilos(tema: Theme) {
       justifyContent: 'center',
     },
     grande: { minHeight: tema.hit.cta },
-    principal: { backgroundColor: tema.color.primary },
-    principalPulsado: { backgroundColor: tema.color.secondary },
-    secundario: { borderWidth: tema.border.control, borderColor: tema.color.onSurfaceVariant },
+    principal: { backgroundColor: tema.color.cta },
+    principalPulsado: { backgroundColor: tema.color.ctaPulsado },
+    secundario: { borderWidth: tema.border.control, borderColor: tema.color.outline, backgroundColor: tema.color.surface },
     secundarioPulsado: { backgroundColor: tema.color.surfaceHigh },
     texto: {},
     textoPulsado: { backgroundColor: tema.color.surfaceHigh },
     deshabilitado: { opacity: tema.opacity.deshabilitado },
     etiqueta: { ...texto(tema, 'body'), ...letra(tema, 'sans', '700'), textAlign: 'center' },
-    etiqueta_principal: { color: tema.color.onPrimary },
+    etiqueta_principal: { color: tema.color.onCta },
     etiqueta_secundario: { color: tema.color.onBackground },
     etiqueta_texto: { color: tema.color.onBackground, textDecorationLine: 'underline' },
   });
