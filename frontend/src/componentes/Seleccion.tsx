@@ -86,6 +86,7 @@ function crearEstilos(tema: Theme) {
     contenedor: { gap: tema.space.s2 },
     opciones: opcionesFila(tema),
     opcion: {
+      flexGrow: 1,
       minHeight: tema.hit.min,
       minWidth: tema.hit.min,
       paddingHorizontal: tema.space.s35,
