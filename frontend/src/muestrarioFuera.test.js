@@ -24,3 +24,11 @@ test('sin FORJA_MUESTRARIO la configuración no cambia la raíz de rutas', () =>
   expect(configurar({ config: {} }).extra.router.root).toBe('muestrario');
   delete process.env.FORJA_MUESTRARIO;
 });
+
+// Metro mete en el paquete todo lo que se importa, aunque la ruta redirija: apagada no basta, no se puede importar.
+test('la app no importa la pantalla apagada de Forja IA', () => {
+  const culpables = [...fuentes(join(RAIZ, 'app')), ...fuentes(join(RAIZ, 'src'))]
+    .filter((f) => !/\.test\.[jt]sx?$/.test(f))
+    .filter((f) => /from '[^']*\/ForjaIA'/.test(readFileSync(f, 'utf8')));
+  expect(culpables).toEqual([]);
+});
