@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- App: corregido lo visto en el emulador de Android: RIR tapado en la sesión, plantillas sin figuras, textos partidos o cortados en Hoy, Mi plan, ficha, Progreso y Rangos.
 - Títulos en Montserrat. Figuras de músculos en Plantillas, vista previa, Volumen, Biblioteca y tipos de rutina. En Hoy la figura va entera, sin pisar el texto. Emblemas y fotos no se amplían más del doble. La bienvenida estrena un dibujo propio.
 - Sesión en pantallas bajas: solo «Completar serie» queda fijo, y peso, repeticiones y RIR van justo bajo su serie.
 - Sesión: el pie se retira con el teclado abierto y tocar «kg» o «reps» abre el campo. Hoy a 320 de ancho, sin figura.
