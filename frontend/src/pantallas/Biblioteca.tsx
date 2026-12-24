@@ -8,6 +8,7 @@ import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { CampoTexto } from '../componentes/CampoTexto';
 import { ConConsulta } from '../componentes/ConConsulta';
+import { EstadoVacio } from '../componentes/EstadoVacio';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
 import { FichaOpcion, opcionesFila } from '../componentes/Seleccion';
@@ -92,7 +93,7 @@ function Contenido({ ejercicios }: { ejercicios: readonly EjercicioBiblioteca[] 
       <Filtro titulo="Músculo" opciones={usadas(NOMBRE_MUSCULO, new Set(ejercicios.flatMap((e) => e.musculosPrimarios)))} valor={musculo} alCambiar={alCambiar(setMusculo)} />
       <Filtro titulo="Material" opciones={usadas(NOMBRE_MATERIAL, new Set(ejercicios.flatMap((e) => e.material)))} valor={material} alCambiar={alCambiar(setMaterial)} />
       <Texto estilo="data" tono="secundario">{`${filtrados.length} ${filtrados.length === 1 ? 'ejercicio' : 'ejercicios'}`}</Texto>
-      {filtrados.length === 0 ? <Texto tono="secundario">{SIN_RESULTADOS}</Texto> : null}
+      {filtrados.length === 0 ? <EstadoVacio mensaje={SIN_RESULTADOS} /> : null}
       {visibles.map((e) => <Fila key={e.idExterno} e={e} />)}
       {visibles.length < filtrados.length ? <Boton variante="secundario" etiqueta="Ver más" onPress={() => setTandas((t) => t + 1)} /> : null}
     </>

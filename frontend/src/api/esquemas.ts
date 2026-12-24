@@ -83,6 +83,8 @@ export const esquemaPlanActual = z.object({
     z.object({
       dia: z.number().int().positive(),
       nombre: z.string(),
+      /** Duración estimada por el solver; los planes guardados antes en el móvil no la traen. */
+      segundos: z.number().int().optional(),
       ejercicios: z.array(esquemaObjetivoEjercicio),
     }),
   ),

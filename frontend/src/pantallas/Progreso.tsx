@@ -173,9 +173,10 @@ export function Progreso() {
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     flex: { flex: 1, gap: tema.space.s075 },
-    pestanas: { flexDirection: 'row', borderBottomWidth: tema.border.fino, borderBottomColor: tema.color.surfaceVariant },
+    pestanas: { flexDirection: 'row', flexWrap: 'wrap', borderBottomWidth: tema.border.fino, borderBottomColor: tema.color.surfaceVariant },
     pestana: {
-      flex: 1,
+      flexGrow: 1,
+      paddingHorizontal: tema.space.s2,
       minHeight: tema.hit.icono,
       alignItems: 'center',
       justifyContent: 'center',
@@ -194,7 +195,7 @@ function crearEstilos(tema: Theme) {
       borderWidth: tema.border.fino,
       borderColor: tema.color.primary,
     },
-    globalTextos: { gap: tema.space.s1 },
+    globalTextos: { flex: 1, gap: tema.space.s1 },
     mapa: { alignItems: 'center', gap: tema.space.s25 },
     leyenda: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: tema.space.s25 },
     muestraFila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s1 },

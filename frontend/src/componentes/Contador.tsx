@@ -84,7 +84,7 @@ function crearEstilos(tema: Theme) {
     fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s1 },
     paso: {
       width: tema.hit.min,
-      height: tema.hit.min,
+      minHeight: tema.hit.min,
       borderRadius: tema.radius.sm,
       borderWidth: tema.border.control,
       borderColor: tema.color.onSurfaceVariant,

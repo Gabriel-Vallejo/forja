@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { DolorRepetido, PlanActual } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
@@ -100,7 +100,9 @@ function Plan({ plan }: { plan: PlanActual }) {
         <>
           <View style={estilos.cabeceraLista}>
             <Texto estilo="body" peso="700">{`${dia.ejercicios.length} ejercicios`}</Texto>
-            <Texto estilo="data" tono="secundario">{`${seriesDe(dia)} series`}</Texto>
+            <Texto estilo="data" tono="secundario">
+              {dia.segundos ? `${seriesDe(dia)} series · ≈ ${Math.round(dia.segundos / 60)} min (estimación)` : `${seriesDe(dia)} series`}
+            </Texto>
           </View>
           <View accessibilityRole="list" style={estilos.lista}>
             {dia.ejercicios.map((e, i) => (
@@ -123,11 +125,15 @@ function Plan({ plan }: { plan: PlanActual }) {
 
 export function MiPlan() {
   const router = useRouter();
+  const estilos = crearEstilos(useTheme());
   return (
     <Pantalla bordes={['top']} hueco="s35">
       <View>
         <Texto estilo="etiqueta" tono="secundario">Tu plan actual</Texto>
-        <Texto estilo="title" encabezado>Mi plan</Texto>
+        <View style={estilos.titulo}>
+          <Texto estilo="title" encabezado>Mi plan</Texto>
+          <Text style={estilos.kanji} accessibilityElementsHidden importantForAccessibility="no">鍛</Text>
+        </View>
       </View>
       <Boton variante="secundario" etiqueta="Crear rutina" onPress={() => router.push('/crear-rutina')} />
       <Boton variante="secundario" etiqueta="Biblioteca de ejercicios" onPress={() => router.push('/biblioteca')} />
@@ -147,6 +153,8 @@ export function MiPlan() {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
+    titulo: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
+    kanji: { fontFamily: tema.font.kanji, color: tema.color.primary, fontSize: tema.kanji.m },
     resumen: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     calidad: {
       flexDirection: 'row',
@@ -160,7 +168,7 @@ function crearEstilos(tema: Theme) {
     dias: { flexDirection: 'row', gap: tema.space.s2 },
     dia: {
       flex: 1,
-      height: ALTO_DIA,
+      minHeight: ALTO_DIA,
       padding: tema.space.s25,
       borderRadius: tema.radius.md,
       backgroundColor: tema.color.surface,

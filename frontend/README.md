@@ -56,6 +56,10 @@ cd ../frontend && npm run api           # escribe src/api/esquema.d.ts
 
 Los dos archivos se versionan y el CI falla si no coinciden con lo generado. Las respuestas se validan con los esquemas Zod de `src/api/esquemas.ts`, atados a esos tipos con `satisfies`: si el backend cambia un campo, `tsc` avisa.
 
+## Navegación, sistema visual y uso sin conexión
+
+En [`docs/app.md`](../docs/app.md).
+
 ## Estructura
 
 ```

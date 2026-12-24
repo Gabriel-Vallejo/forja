@@ -1,0 +1,28 @@
+# Pausar y salir de la sesión y recuperarla desde Hoy. Termina descartándola: no hay ninguna serie guardada.
+appId: io.github.gabrielvallejo.forja
+name: Pausar y retomar la sesión
+---
+- runFlow: comun/abrir.yaml
+- runFlow: comun/entrar.yaml
+- tapOn: "(Empezar|Continuar) sesión"
+- scrollUntilVisible:
+    element: Pausar y salir
+    direction: DOWN
+    timeout: 90000
+- tapOn: Pausar y salir
+- extendedWaitUntil:
+    visible: Continuar sesión
+    timeout: 30000
+- tapOn: Continuar sesión
+- scrollUntilVisible:
+    element: Terminar sesión
+    direction: DOWN
+    timeout: 90000
+- tapOn: Terminar sesión
+- scrollUntilVisible:
+    element: Sí, descartar
+    direction: DOWN
+- tapOn: Sí, descartar
+- extendedWaitUntil:
+    visible: Tu semana
+    timeout: 30000

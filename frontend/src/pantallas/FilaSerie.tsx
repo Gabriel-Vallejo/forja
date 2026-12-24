@@ -1,16 +1,16 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { ObjetivoEjercicio } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { aNumero, aTexto, Contador } from '../componentes/Contador';
-import { Icono } from '../componentes/Icono';
 import { FichaOpcion, opcionesFila } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
 import { pesoCorporal } from '../plan/plan';
 import { aUnidad, deUnidad, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
+import { BotonGuardarSerie, usePieDeSerie } from './PieDeSerie';
 
 /** Paso del peso si el plan no trae `incrementoKg` (peso corporal): el disco más pequeño habitual. */
 export const PASO_PESO_KG = 2.5;
@@ -54,8 +54,7 @@ interface PropsFilaSerie {
 
 /** Fila de registro de serie en edición (docs/design-system.md §5.3). Lo imprescindible arriba; el dolor, a demanda. */
 export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuardar, alCancelar, sinObjetivo = false }: PropsFilaSerie) {
-  const tema = useTheme();
-  const estilos = crearEstilos(tema);
+  const estilos = crearEstilos(useTheme());
   const unidad = useUnidad();
   const [textoInicial] = useState(inicial.pesoKg === undefined ? '' : aTexto(aUnidad(inicial.pesoKg)));
   const [peso, setPeso] = useState(textoInicial);
@@ -94,6 +93,10 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
       setGuardando(false);
     }
   };
+
+  const textoBoton = guardando ? 'Guardando…' : etiquetaGuardar;
+  const boton = { etiqueta: textoBoton, accesible: `${textoBoton}, ${contexto}`, guardando, error, guardar: () => void guardar() };
+  const enLaFila = usePieDeSerie(boton);
 
   return (
     <View style={estilos.fila} accessibilityLabel={`${objetivo.nombre}, ${titulo}`}>
@@ -189,18 +192,7 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
           </View>
         </View>
       ) : null}
-      {error ? <Aviso tipo="error" mensaje={error} /> : null}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${guardando ? 'Guardando…' : etiquetaGuardar}, ${contexto}`}
-        accessibilityState={{ disabled: guardando, busy: guardando }}
-        disabled={guardando}
-        onPress={guardar}
-        style={({ pressed }) => [estilos.guardar, pressed && estilos.guardarPulsado]}
-      >
-        <Icono nombre="check" color={tema.color.onPrimary} />
-        <Texto estilo="destacado" color={tema.color.onPrimary}>{guardando ? 'Guardando…' : etiquetaGuardar}</Texto>
-      </Pressable>
+      {enLaFila ? <BotonGuardarSerie {...boton} /> : null}
       {alCancelar ? <Boton variante="texto" etiqueta="Cancelar" onPress={alCancelar} /> : null}
     </View>
   );
@@ -220,16 +212,5 @@ function crearEstilos(tema: Theme) {
     dos: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s3 },
     opciones: opcionesFila(tema),
     dolor: { gap: tema.space.s2 },
-    // Botón de confirmar: 72 dp, ancho completo, relleno primario (§5.3).
-    guardar: {
-      minHeight: tema.hit.confirm,
-      flexDirection: 'row',
-      gap: tema.space.s2,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: tema.radius.sm,
-      backgroundColor: tema.color.primary,
-    },
-    guardarPulsado: { backgroundColor: tema.color.secondary },
   });
 }

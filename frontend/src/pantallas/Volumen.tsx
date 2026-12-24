@@ -6,16 +6,20 @@ import { ErrorApi } from '../api/errores';
 import type { SemanaDeVolumen } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { ConConsulta } from '../componentes/ConConsulta';
+import { CuerpoDoble } from '../componentes/CuerpoDoble';
 import { aTexto } from '../componentes/Contador';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
 import { Seleccion } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
 import { fechaCorta } from '../plan/plan';
+import { musculosDeVolumen } from '../plan/volumenCuerpo';
 import { useSesion } from '../sesion/sesion';
 import { type Theme, useTheme } from '../theme';
 
 export const SIN_SERVIDOR = 'El servidor todavía no cuenta el volumen: llegará cuando se actualice.';
+const ANCHO_FIGURA = 110;
+export const LEYENDA_FIGURA = 'En rojo fuerte, lo que más series llevó esa semana (la mitad del máximo o más); en claro, el resto.';
 export const SIN_SERIES = 'No hay series registradas esa semana.';
 
 function Semanas({ semanas }: { semanas: readonly SemanaDeVolumen[] }) {
@@ -35,6 +39,12 @@ function Semanas({ semanas }: { semanas: readonly SemanaDeVolumen[] }) {
         alCambiar={(v) => v && setElegida(v)}
       />
       {musculos.length === 0 ? <Texto>{SIN_SERIES}</Texto> : null}
+      {musculos.length > 0 ? (
+        <View style={estilos.figura}>
+          <CuerpoDoble musculos={musculosDeVolumen(musculos)} ancho={ANCHO_FIGURA} />
+          <Texto estilo="mini" tono="secundario" centrado>{LEYENDA_FIGURA}</Texto>
+        </View>
+      ) : null}
       {musculos.map((m) => (
         <View
           key={m.musculo}
@@ -78,6 +88,7 @@ export function Volumen() {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
+    figura: { alignItems: 'center', gap: tema.space.s2 },
     fila: { gap: tema.space.s1, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
     cabecera: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     carril: { height: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surfaceVariant },

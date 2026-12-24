@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { Linking, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useState } from 'react';
+import { Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import type { PlanActual, Razon } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
@@ -17,6 +18,7 @@ import { NOMBRE_ESTADO, numeroDeOrden, prescripcion } from '../plan/plan';
 import { textoDolorRepetido, useDolorRepetido } from '../plan/dolorRepetido';
 import { EXPLICACION_DISPONIBLE } from '../ia/disponible';
 import { Explicacion } from '../plan/Explicacion';
+import { HistorialEjercicio } from '../plan/HistorialEjercicio';
 import { usePorQue } from '../plan/porQue';
 import { trozosFuente } from '../plan/referencias';
 import { Sustitutos } from '../plan/Sustitutos';
@@ -27,6 +29,9 @@ import { ConPlan } from './ConPlan';
 
 // Frente y espalda lado a lado: así se ve cualquier músculo, también gemelos o espalda.
 const ANCHO_CUERPO = 56;
+
+const PESTANAS = ['Por qué', 'Cómo se hace', 'Historial'] as const;
+export const SIN_INSTRUCCIONES = 'Forja todavía no tiene instrucciones con licencia para este ejercicio, y no se las inventa.';
 
 interface PropsEjercicio {
   dia: number;
@@ -41,6 +46,7 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
   const cargas = useCargasSiguientes(plan);
   useUnidad();
   const dolor = useDolorRepetido().get(idExterno);
+  const [pestana, setPestana] = useState<(typeof PESTANAS)[number]>('Por qué');
   const ejercicios = plan.dias.find((d) => d.dia === dia)?.ejercicios ?? [];
   const indice = ejercicios.findIndex((e) => e.idExterno === idExterno);
   const e = ejercicios[indice];
@@ -60,6 +66,30 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
         </View>
         <CuerpoDoble musculos={e.musculos} ancho={ANCHO_CUERPO} />
       </View>
+      <View accessibilityRole="tablist" accessibilityLabel="Ficha" style={estilos.pestanas}>
+        {PESTANAS.map((nombre) => (
+          <Pressable
+            key={nombre}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: pestana === nombre }}
+            onPress={() => setPestana(nombre)}
+            style={[estilos.pestana, pestana === nombre && estilos.pestanaActiva]}
+          >
+            <Texto estilo="nota" peso="700" tono={pestana === nombre ? 'principal' : 'secundario'}>{nombre}</Texto>
+          </Pressable>
+        ))}
+      </View>
+      {pestana === 'Cómo se hace' ? (
+        <View style={estilos.tarjeta}>
+          <Texto tono="secundario">{SIN_INSTRUCCIONES}</Texto>
+        </View>
+      ) : null}
+      {pestana === 'Historial' ? (
+        <View style={estilos.tarjeta} accessibilityLabel="Historial">
+          <HistorialEjercicio idExterno={idExterno} />
+        </View>
+      ) : null}
+      {pestana === 'Por qué' ? (
       <View style={estilos.tarjeta} accessibilityLabel="Qué toca">
         <View style={estilos.cabecera}>
           <Texto estilo="etiquetaEstrecha" tono="secundario">Qué toca</Texto>
@@ -69,6 +99,7 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
         </View>
         <Texto estilo="texto">{e.motivo}</Texto>
       </View>
+      ) : null}
       {dolor ? (
         <View style={estilos.tarjeta} accessibilityLabel="Te ha dolido">
           <Aviso
@@ -82,7 +113,7 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
           />
         </View>
       ) : null}
-      <PorQue plan={plan.uuid} dia={dia} idExterno={idExterno} />
+      {pestana === 'Por qué' ? <PorQue plan={plan.uuid} dia={dia} idExterno={idExterno} /> : null}
       <Boton etiqueta="Empezar" onPress={() => router.push('/sesion')} />
       <View style={estilos.tarjeta} accessibilityLabel="Sustitutos">
         <Texto estilo="etiquetaEstrecha" tono="secundario">Sustitutos</Texto>
@@ -201,6 +232,9 @@ function crearEstilos(tema: Theme) {
       borderRadius: tema.radius.md,
       backgroundColor: tema.color.surface,
     },
+    pestanas: { flexDirection: 'row', borderBottomWidth: tema.border.fino, borderBottomColor: tema.color.surfaceVariant },
+    pestana: { flexGrow: 1, minHeight: tema.hit.icono, alignItems: 'center', justifyContent: 'center', borderBottomWidth: tema.border.foco, borderBottomColor: 'transparent' },
+    pestanaActiva: { borderBottomColor: tema.color.primary },
     cabecera: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     razon: { gap: tema.space.s1 },
     pie: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },

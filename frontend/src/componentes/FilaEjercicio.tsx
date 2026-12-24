@@ -56,7 +56,7 @@ function crearEstilos(tema: Theme) {
     pulsada: { backgroundColor: tema.color.surfaceHigh },
     numero: {
       width: LADO_NUMERO,
-      height: LADO_NUMERO,
+      minHeight: LADO_NUMERO,
       borderRadius: tema.radius.sm,
       backgroundColor: tema.color.surfaceHigh,
       alignItems: 'center',

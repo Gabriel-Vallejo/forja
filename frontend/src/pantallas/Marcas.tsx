@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { Marca } from '../rango/rangos';
 import { ConConsulta } from '../componentes/ConConsulta';
+import { EstadoVacio } from '../componentes/EstadoVacio';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
@@ -20,7 +21,7 @@ const estimado = (m: Marca, unidad: string) => (m.pesoKg === 0 ? null : `${Math.
 function Lista({ marcas }: { marcas: readonly Marca[] }) {
   const estilos = crearEstilos(useTheme());
   const unidad = useUnidad();
-  if (marcas.length === 0) return <Texto tono="secundario">{SIN_MARCAS}</Texto>;
+  if (marcas.length === 0) return <EstadoVacio mensaje={SIN_MARCAS} />;
   const ordenadas = [...marcas].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   return (
     <>

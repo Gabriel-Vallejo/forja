@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { type ComponentRef, type ReactNode, useMemo, useRef } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { type Edge, SafeAreaView } from 'react-native-safe-area-context';
 
 import { texto, type Theme, useTheme } from '../theme';
@@ -39,24 +39,27 @@ export function Pantalla({ titulo, hueco = 's6', fija = false, bordes = TODOS, f
   return (
     <SafeAreaView edges={bordes} style={[estilos.zonaSegura, fondo ? { backgroundColor: fondo } : null]}>
       <StatusBar style={tema.mode === 'dark' ? 'light' : 'dark'} />
-      {fija ? (
-        <View style={[estilos.contenido, estilos.fija, separacion]}>
-          {cabecera}
-          {children}
-        </View>
-      ) : (
-        <ScrollView
-          ref={desplazable}
-          testID="pantalla-desplazable"
-          contentContainerStyle={[estilos.contenido, separacion]}
-          keyboardShouldPersistTaps="handled"
-          onContentSizeChange={seguirFinal ? () => desplazable.current?.scrollToEnd({ animated: true }) : undefined}
-        >
-          {cabecera}
-          {children}
-        </ScrollView>
-      )}
-      {pie ? <View style={estilos.pie}>{pie}</View> : null}
+      {/* Android con la pantalla de borde a borde ya no encoge la ventana solo: el teclado taparía el campo. */}
+      <KeyboardAvoidingView behavior="padding" style={estilos.teclado}>
+        {fija ? (
+          <View style={[estilos.contenido, estilos.fija, separacion]}>
+            {cabecera}
+            {children}
+          </View>
+        ) : (
+          <ScrollView
+            ref={desplazable}
+            testID="pantalla-desplazable"
+            contentContainerStyle={[estilos.contenido, separacion]}
+            keyboardShouldPersistTaps="handled"
+            onContentSizeChange={seguirFinal ? () => desplazable.current?.scrollToEnd({ animated: true }) : undefined}
+          >
+            {cabecera}
+            {children}
+          </ScrollView>
+        )}
+        {pie ? <View style={estilos.pie}>{pie}</View> : null}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -64,6 +67,7 @@ export function Pantalla({ titulo, hueco = 's6', fija = false, bordes = TODOS, f
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     zonaSegura: { flex: 1, backgroundColor: tema.color.background },
+    teclado: { flex: 1 },
     contenido: { padding: tema.space.s4 },
     fija: { flex: 1 },
     pie: { paddingHorizontal: tema.space.s4, paddingBottom: tema.space.s4, gap: tema.space.s2 },

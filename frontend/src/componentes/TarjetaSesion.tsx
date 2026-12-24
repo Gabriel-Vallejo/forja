@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import type { Musculo } from '../api/esquemas';
 import { type Theme, useTheme } from '../theme';
@@ -33,9 +33,11 @@ export function TarjetaSesion({ cuando, etiqueta, titulo, datos, musculos = [], 
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const hoy = alEmpezar !== undefined;
+  // En pantallas estrechas la tarjeta se encoge: con ancho fijo, «Empezar sesión» quedaba cortado.
+  const ancho = Math.min(ANCHO_TARJETA, useWindowDimensions().width - 2 * tema.space.s4);
 
   return (
-    <View accessibilityLabel={`${etiqueta}: ${titulo}`} style={[estilos.tarjeta, !hoy && estilos.apagada]}>
+    <View accessibilityLabel={`${etiqueta}: ${titulo}`} style={[estilos.tarjeta, { width: ancho }, !hoy && estilos.apagada]}>
       {cuando ? (
         <View style={estilos.cuando}>
           <Texto estilo="etiquetaDia">{cuando}</Texto>
@@ -58,8 +60,7 @@ export function TarjetaSesion({ cuando, etiqueta, titulo, datos, musculos = [], 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     tarjeta: {
-      width: ANCHO_TARJETA,
-      height: ALTO_TARJETA,
+      minHeight: ALTO_TARJETA,
       padding: tema.space.s45,
       borderRadius: tema.radius.md,
       backgroundColor: tema.color.surface,
