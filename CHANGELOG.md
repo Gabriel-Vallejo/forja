@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Sin publicar]
+- «Descartar entreno» en el entreno libre borra las series; antes cerraba la sesión y la enviaba al historial.
+- La app tiene un diseño nuevo en todas sus pantallas.
+- Hoy marca los días entrenados de lunes a domingo y los días del plan ya hechos; en «Marcas» hay una línea de tu 1RM estimado.
+- En «Crear rutina» eliges hasta dos músculos prioritarios.
+- En el entreno libre, los resultados de la búsqueda quedan arriba mientras escribes.
+- En pantallas bajas, el teclado ya no tapa la contraseña al entrar.
 - Todos los ejercicios del catálogo tienen nombre en español (traducción propia, sin revisar por un entrenador); el servidor da también el original para poder buscar por los dos.
 - «Cómo se hace» en los 66 ejercicios que entran en planes, redactado por Forja y sin revisar por un entrenador; la biblioteca lo da como lista de pasos (V21).
 - El plan actual recuerda los avisos de cuando se generó y los ejercicios que tus limitaciones cambiaron. Van cifrados y se borran si editas o borras una limitación o retiras el permiso.
