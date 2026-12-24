@@ -118,7 +118,12 @@ export function Perfil() {
     },
     { icono: 'escudo', etiqueta: 'Limitaciones', ...limitaciones, ruta: '/limitaciones' },
     { icono: 'correr', etiqueta: 'Tests de movilidad', ...movilidad, ruta: '/movilidad' },
-    { icono: 'camara', etiqueta: 'Proporciones', valor: FOTO_PROPORCIONES_DISPONIBLE ? 'Foto o cinta' : 'Con cinta', ruta: '/proporciones' },
+    {
+      icono: FOTO_PROPORCIONES_DISPONIBLE ? 'camara' : 'regla',
+      etiqueta: 'Proporciones',
+      valor: FOTO_PROPORCIONES_DISPONIBLE ? 'Foto o cinta' : 'Con cinta',
+      ruta: '/proporciones',
+    },
   ];
   const r = resumen.data;
   const carga = formatoCarga(r?.kgMovidos ?? 0);
