@@ -1238,6 +1238,12 @@
       },
       "NotasPlan" : {
         "properties" : {
+          "alternativas" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Alternativa"
+            },
+            "type" : "array"
+          },
           "avisos" : {
             "items" : {
               "type" : "string"
@@ -1251,7 +1257,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "avisos", "cambios" ],
+        "required" : [ "alternativas", "avisos", "cambios" ],
         "type" : "object"
       },
       "NuevoProducto" : {
@@ -1705,6 +1711,12 @@
       },
       "PorQueEjercicio" : {
         "properties" : {
+          "alternativas" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Alternativa"
+            },
+            "type" : "array"
+          },
           "dia" : {
             "format" : "int32",
             "type" : "integer"
@@ -1719,7 +1731,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "dia", "idExterno", "porQue" ],
+        "required" : [ "alternativas", "dia", "idExterno", "porQue" ],
         "type" : "object"
       },
       "Precio" : {

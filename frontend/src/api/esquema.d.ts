@@ -1318,6 +1318,7 @@ export interface components {
             rol: "primario" | "secundario";
         };
         NotasPlan: {
+            alternativas: components["schemas"]["Alternativa"][];
             avisos: string[];
             cambios: components["schemas"]["Descarte"][];
         };
@@ -1464,6 +1465,7 @@ export interface components {
             nombre?: string;
         };
         PorQueEjercicio: {
+            alternativas: components["schemas"]["Alternativa"][];
             /** Format: int32 */
             dia: number;
             idExterno: string;
