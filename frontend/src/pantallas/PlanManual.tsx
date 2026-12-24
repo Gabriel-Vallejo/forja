@@ -255,7 +255,7 @@ function crearEstilos(tema: Theme) {
     cabecera: { minHeight: tema.hit.min, justifyContent: 'center', gap: tema.space.s05 },
     campos: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tema.space.s2 },
     volumen: { gap: tema.space.s1 },
-    entre: { flexDirection: 'row', justifyContent: 'space-between' },
+    entre: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
     carril: { height: tema.space.s15, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant },
     barra: { height: tema.space.s15, borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
     nota: { gap: tema.space.s1, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.fino, borderColor: tema.color.primary, backgroundColor: tema.color.primaryContainer },

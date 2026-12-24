@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
+import { anchoDePalabraMasLarga, anchoDeNombres } from '../componentes/anchoPalabra';
 import { Boton } from '../componentes/Boton';
 import { Cabecera } from '../componentes/Cabecera';
 import { Cuerpo } from '../componentes/Cuerpo';
@@ -90,21 +91,29 @@ function Panel({ grupo, musculos }: { grupo: Grupo; musculos: Rangos['musculos']
 }
 
 const MUSCULOS_EN_RESUMEN = 6;
+// Lo que la tarjeta quita al ancho: márgenes de pantalla, relleno y borde; y en cada fila, la cifra y dos huecos.
+const MARCO_VOLUMEN = 62;
+const CIFRA_Y_HUECOS = 48;
 
 /** Las series de la última semana registrada, los músculos que más llevan. Sin datos no sale nada. */
 function VolumenSemana() {
   const { api } = useSesion();
   const router = useRouter();
-  const estilos = crearEstilos(useTheme());
+  const tema = useTheme();
+  const estilos = crearEstilos(tema);
+  const { width, fontScale } = useWindowDimensions();
   const consulta = useQuery({ queryKey: ['progreso', 'volumen'], queryFn: () => api.volumen() });
   const semana = [...(consulta.data ?? [])].sort((a, b) => a.lunes.localeCompare(b.lunes)).at(-1);
   const musculos = [...(semana?.musculos ?? [])].sort((a, b) => b.ponderadas - a.ponderadas).slice(0, MUSCULOS_EN_RESUMEN);
   if (!semana || musculos.length === 0) return null;
   const tope = Math.max(1, ...musculos.map((m) => m.ponderadas));
+  // El nombre comparte la fila con la barra; si una palabra no cabe en su mitad, va en su propia línea.
+  const columna = (width - MARCO_VOLUMEN - CIFRA_Y_HUECOS) / 2;
+  const apilar = anchoDeNombres(musculos.map((m) => m.nombre), tema.type.mini.size * fontScale) > columna;
   return (
     <Tarjeta>
       <View style={estilos.entre}>
-        <Texto estilo="etiquetaEstrecha" tono="secundario" estiloExtra={estilos.flex}>{`Volumen · semana del ${fechaCorta(semana.lunes)}`}</Texto>
+        <Texto estilo="etiquetaEstrecha" tono="secundario" estiloExtra={estilos.rotuloVolumen}>{`Volumen · semana del ${fechaCorta(semana.lunes)}`}</Texto>
         <Pressable accessibilityRole="link" accessibilityLabel="Ver todo el volumen" onPress={() => router.push('/volumen')} style={estilos.enlace}>
           <Texto estilo="nota" tono="secundario">Ver todo ›</Texto>
         </Pressable>
@@ -112,8 +121,8 @@ function VolumenSemana() {
       {/* Barras tumbadas: en columnas, seis nombres de músculo no se podían leer. */}
       <View style={estilos.grafica}>
         {musculos.map((m) => (
-          <View key={m.musculo} accessible accessibilityLabel={`${m.nombre}: ${aTexto(m.ponderadas)} series ponderadas`} style={estilos.columna}>
-            <Texto estilo="mini" tono="secundario" estiloExtra={estilos.flex}>{m.nombre}</Texto>
+          <View key={m.musculo} accessible accessibilityLabel={`${m.nombre}: ${aTexto(m.ponderadas)} series ponderadas`} style={[estilos.columna, apilar && estilos.columnaApilada]}>
+            <Texto estilo="mini" tono="secundario" estiloExtra={apilar ? estilos.nombreEntero : estilos.flex}>{m.nombre}</Texto>
             <View style={estilos.flex}>
               <View style={[estilos.barra, { width: `${(m.ponderadas / tope) * 100}%` }]} />
             </View>
@@ -191,6 +200,10 @@ export function Progreso() {
     : 'Registra sentadilla, banca, peso muerto, dominadas o fondos, o usa la calculadora';
 
   // Sin ninguna marca comparable: antes del mapa se explica cómo conseguir el primer rango.
+  // El emblema baja de línea antes de que el nombre del rango se parta.
+  const { width, fontScale } = useWindowDimensions();
+  const nombre = global ? nombreRangoMayusculas(global.tipo, global.grado) : 'SIN RANGO';
+  const anchoDelRango = Math.min(width - MARCO_VOLUMEN, anchoDePalabraMasLarga(nombre, tema.type.rangoMedio.size * fontScale));
   const sinMarcas = !cargando && !global && GRUPOS.every((g) => musculos[g].ejercicios.length === 0);
 
   return (
@@ -208,9 +221,9 @@ export function Progreso() {
             onPress={() => router.push('/escala')}
             style={estilos.global}
           >
-            <View style={estilos.globalTextos}>
+            <View style={[estilos.globalTextos, { minWidth: anchoDelRango }]}>
               <Texto estilo="etiquetaEstrecha" tono="secundario">Rango Forja · ver escala ›</Texto>
-              <Texto estilo="rangoMedio" color={tema.color.onBackground}>{global ? nombreRangoMayusculas(global.tipo, global.grado) : 'SIN RANGO'}</Texto>
+              <Texto estilo="rangoMedio" color={tema.color.onBackground}>{nombre}</Texto>
               <Texto estilo="mini" color={global ? tema.color.onSurfaceVariant : tema.color.onBackground}>
                 {global ? 'Índice Forja: media de tus levantamientos · estimado' : sinRango}
               </Texto>
@@ -264,6 +277,7 @@ function crearEstilos(tema: Theme) {
     flex: { flex: 1, gap: tema.space.s075 },
     global: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingVertical: tema.space.s25,
@@ -297,8 +311,12 @@ function crearEstilos(tema: Theme) {
     ejercicio: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, paddingVertical: tema.space.s25 },
     separado: { borderTopWidth: tema.border.fino, borderTopColor: tema.color.surfaceVariant },
     zonas: { gap: tema.space.s15 },
+    // Ocupa su línea entera antes que partir «VOLUMEN»; «Ver todo» baja.
+    rotuloVolumen: { flexGrow: 1, flexShrink: 1 },
     grafica: { gap: tema.space.s2 },
     columna: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
+    columnaApilada: { flexWrap: 'wrap', rowGap: tema.space.s1 },
+    nombreEntero: { width: '100%' },
     barra: { height: tema.space.s2, borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
     cuanto: { minWidth: tema.space.s6, textAlign: 'right' },
   });

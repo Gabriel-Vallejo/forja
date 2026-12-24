@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { letra, texto, type Theme, useTheme } from '../theme';
 import { Icono } from './Icono';
+import { useTecladoAbierto } from './useTecladoAbierto';
 
 export type IdPestana = 'hoy' | 'entreno' | 'ajustar' | 'progreso' | 'perfil';
 
@@ -20,6 +21,8 @@ const CIRCULO_CENTRAL = 48;
 const ELEVACION_CENTRAL = -14;
 /** Con más, «Progreso» se parte: son cinco pestañas en el ancho del móvil. */
 const MAXIMO_LETRA_PESTANA = 1.3;
+/** Antes que «Progre…», la letra encoge. */
+const ENCOGIDO_PESTANA = 0.7;
 
 interface PropsTabBar {
   activo: IdPestana;
@@ -31,6 +34,9 @@ export function TabBar({ activo, alElegir }: PropsTabBar) {
   const tema = useTheme();
   const estilos = useMemo(() => crearEstilos(tema), [tema]);
   const { bottom } = useSafeAreaInsets();
+  const tecladoAbierto = useTecladoAbierto();
+  // Android encoge la ventana con el teclado y la barra quedaría encima de lo que se está buscando.
+  if (tecladoAbierto) return null;
 
   return (
     <View accessibilityRole="tablist" accessibilityLabel="Secciones" style={[estilos.barra, { paddingBottom: Math.max(tema.space.s3, bottom) }]}>
@@ -50,7 +56,7 @@ export function TabBar({ activo, alElegir }: PropsTabBar) {
           >
             {elegida ? <View style={estilos.marcador} /> : null}
             {id === 'ajustar' ? <View style={estilos.circuloCentral}>{icono}</View> : icono}
-            <Text numberOfLines={1} maxFontSizeMultiplier={MAXIMO_LETRA_PESTANA} style={[estilos.etiqueta, elegida && estilos.etiquetaElegida, { color: colorTexto }]}>{etiqueta}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={ENCOGIDO_PESTANA} maxFontSizeMultiplier={MAXIMO_LETRA_PESTANA} style={[estilos.etiqueta, elegida && estilos.etiquetaElegida, { color: colorTexto }]}>{etiqueta}</Text>
           </Pressable>
         );
       })}

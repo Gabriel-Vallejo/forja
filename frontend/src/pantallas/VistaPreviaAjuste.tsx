@@ -120,6 +120,6 @@ function crearEstilos(tema: Theme) {
       borderRadius: tema.radius.md,
       backgroundColor: tema.color.surface,
     },
-    fila: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: tema.space.s2 },
+    fila: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: tema.space.s2 },
   });
 }
