@@ -292,6 +292,8 @@ export const esquemaBiblioteca = z.array(
     nombre: z.string(),
     /** El nombre en inglés de la fuente; un servidor anterior no lo manda. */
     nombreOriginal: z.string().nullish(),
+    /** Pasos propios de Forja; vacío si no hay y ausente en un servidor anterior. */
+    instrucciones: z.array(z.string()).optional(),
     patron: z.string(),
     nivel: z.string(),
     material: z.array(z.string()),
