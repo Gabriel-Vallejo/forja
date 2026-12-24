@@ -106,6 +106,7 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
   );
 
   if (grande) {
+    const rotuloDeUnidad = <Texto estilo="dataMini" tono="secundario">{rotulo}</Texto>;
     return (
       <View style={estilos.contenedorGrande}>
         <View style={estilos.filaGrande}>
@@ -116,8 +117,12 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
           */}
           <View style={estilos.cifra}>
             {editando ? (
-              campo
+              <>
+                {campo}
+                {rotuloDeUnidad}
+              </>
             ) : (
+              // Toda la zona central abre el campo, también «kg» o «reps».
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`${etiqueta}, ${contexto}`}
@@ -129,15 +134,15 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
                 <Texto
                   testID={`cifra-${etiqueta.toLowerCase()}`}
                   estilo={estiloDeCifra((valor || sugerencia || '').length, anchoVentana)}
-                  tono={valor ? undefined : 'secundario'}
+                  tono={valor ? 'principal' : 'secundario'}
                   letraMaxima={MAXIMO_LETRA_CIFRA}
                   centrado
                 >
                   {valor || sugerencia || ''}
                 </Texto>
+                {rotuloDeUnidad}
               </Pressable>
             )}
-            <Texto estilo="dataMini" tono="secundario">{rotulo}</Texto>
           </View>
           {boton(1)}
         </View>
@@ -183,7 +188,7 @@ function crearEstilos(tema: Theme) {
     cabecera: { gap: tema.space.s05 },
     contenedorGrande: { flexGrow: 1, flexBasis: tema.hit.icono * 2 + ANCHO_CIFRA, gap: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surface },
     cifra: { flex: 1, alignItems: 'center' },
-    cifraPulsable: { width: ANCHO_CIFRA, minHeight: tema.space.s6 + tema.space.s2, alignItems: 'center', justifyContent: 'center' },
+    cifraPulsable: { alignSelf: 'stretch', minHeight: tema.hit.icono, alignItems: 'center', justifyContent: 'center' },
     pasoGrande: { width: tema.hit.icono, minHeight: tema.hit.icono, borderRadius: tema.radius.sm, borderWidth: 0, backgroundColor: tema.color.surfaceHighest },
     // Sin relleno propio: el de Android se comía la primera cifra.
     campoGrande: { ...texto(tema, 'cifraMedia'), width: ANCHO_CIFRA, minWidth: 0, minHeight: tema.space.s6 + tema.space.s2, paddingHorizontal: 0, paddingVertical: 0, backgroundColor: 'transparent', textAlign: 'center' },

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Vibration } from 'react-native';
+import { Keyboard, Pressable, ScrollView, Vibration } from 'react-native';
 import { onlineManager } from '@tanstack/react-query';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
@@ -53,6 +53,24 @@ describe('Sesión en curso', () => {
     const [sesion, ...otras] = await almacen.listarSesiones();
     expect(otras).toEqual([]);
     expect(sesion).toMatchObject({ estado: 'en_curso', diaPlan: 1, planVersion: PLAN.uuid, usuario: USUARIO_ID });
+  });
+
+  test('con el teclado abierto el pie se retira para no tapar la cifra que se edita', async () => {
+    const escuchas: Record<string, () => void> = {};
+    const espia = jest.spyOn(Keyboard, 'addListener').mockImplementation((evento, f) => {
+      escuchas[evento] = f as () => void;
+      return { remove: () => {} } as never;
+    });
+    await abrir();
+
+    await act(async () => escuchas.keyboardDidShow!());
+    expect(screen.queryByRole('button', { name: `Guardar serie, ${PRESS}` })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Siguiente ejercicio' })).toBeNull();
+
+    await act(async () => escuchas.keyboardDidHide!());
+    expect(screen.getByRole('button', { name: `Guardar serie, ${PRESS}` })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Siguiente ejercicio' })).toBeOnTheScreen();
+    espia.mockRestore();
   });
 
   test('guardar serie usa los valores del objetivo, se pueden cambiar con −/+ y arranca el descanso', async () => {

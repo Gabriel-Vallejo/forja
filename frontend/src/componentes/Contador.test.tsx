@@ -40,3 +40,11 @@ test('el campo grande solo existe mientras se edita', async () => {
   await fireEvent(screen.getByDisplayValue('20'), 'blur');
   expect(screen.queryByDisplayValue('20')).toBeNull();
 });
+
+test('tocar el rótulo de la unidad también abre el campo', async () => {
+  await pintar();
+
+  await fireEvent.press(screen.getByText('kg'));
+
+  expect(screen.getByDisplayValue('20')).toBeOnTheScreen();
+});

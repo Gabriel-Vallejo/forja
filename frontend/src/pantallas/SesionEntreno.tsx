@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { type ComponentProps, createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Vibration, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, Vibration, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import type { ObjetivoEjercicio, PlanActual } from '../api/esquemas';
@@ -336,6 +336,15 @@ function NavegacionEnElPie({ posicion, total, irA }: Navegacion) {
     return () => publicar?.(null);
   }, [publicar, posicion, total, ir]);
   return null;
+}
+
+function useTecladoAbierto(): boolean {
+  const [abierto, setAbierto] = useState(false);
+  useEffect(() => {
+    const escuchas = [Keyboard.addListener('keyboardDidShow', () => setAbierto(true)), Keyboard.addListener('keyboardDidHide', () => setAbierto(false))];
+    return () => escuchas.forEach((e) => e.remove());
+  }, []);
+  return abierto;
 }
 
 /** RPE y dolor, que no tienen columna. */
@@ -719,12 +728,14 @@ export function SesionEntreno() {
   const [navegacion, setNavegacion] = useState<Navegacion | null>(null);
   // El descanso va al pie, encima de «Completar serie»; con el aviso de dolor alto, el sitio es del aviso.
   const enDescanso = restanteMs !== null && dolorAlto === null;
+  // Con el teclado abierto el pie tapaba la cifra que se está editando: se retira, salvo el aviso de dolor.
+  const tecladoAbierto = useTecladoAbierto();
   const pie =
-    dolorAlto !== null || botonSerie !== null || enDescanso || navegacion !== null ? (
+    dolorAlto !== null || (!tecladoAbierto && (botonSerie !== null || enDescanso || navegacion !== null)) ? (
       <>
         {dolorAlto !== null ? <AvisoDolorAlto alCerrar={() => setDolorAlto(null)} /> : null}
-        {enDescanso ? <PanelDescanso descanso={descanso} restanteMs={restanteMs} /> : null}
-        {navegacion === null ? null : (
+        {enDescanso && !tecladoAbierto ? <PanelDescanso descanso={descanso} restanteMs={restanteMs} /> : null}
+        {navegacion === null || tecladoAbierto ? null : (
           <View style={estilos.navegacion}>
             <View style={estilos.boton}>
               <Boton variante="secundario" etiqueta="Anterior" deshabilitado={navegacion.posicion === 0} onPress={() => navegacion.irA(navegacion.posicion - 1)} />
@@ -734,7 +745,7 @@ export function SesionEntreno() {
             </View>
           </View>
         )}
-        {botonSerie === null ? null : <BotonGuardarSerie {...botonSerie} />}
+        {botonSerie === null || tecladoAbierto ? null : <BotonGuardarSerie {...botonSerie} />}
       </>
     ) : undefined;
   return (

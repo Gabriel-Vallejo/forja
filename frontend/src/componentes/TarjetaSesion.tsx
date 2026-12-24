@@ -10,6 +10,8 @@ import { Texto } from './Texto';
 
 /** Con la letra del sistema más grande que esto, el texto se queda con toda la tarjeta. */
 const LETRA_SIN_FIGURA = 1.3;
+/** Y con una tarjeta más estrecha que esta (pantallas de 320), tampoco cabe junto a «TORSO» y «≈ 60 min». */
+const ANCHO_MINIMO_CON_FIGURA = 328;
 const ANCHO_CUERPO = 194;
 /** Hueco de la figura, pegado al borde derecho de la tarjeta. */
 const ANCHO_HUECO = 170;
@@ -52,7 +54,7 @@ interface PropsTarjetaSesion {
 export function TarjetaSesion({ etiqueta, titulo, datos, musculos = [], cuerpo = [], guia, alEmpezar, etiquetaEmpezar = 'Empezar sesión', nota, nombreAccesible, ancho }: PropsTarjetaSesion) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
-  const conFigura = useWindowDimensions().fontScale <= LETRA_SIN_FIGURA;
+  const conFigura = useWindowDimensions().fontScale <= LETRA_SIN_FIGURA && ancho >= ANCHO_MINIMO_CON_FIGURA;
   const hueco = (conFigura ? PARTE_TEXTO : 1) * (ancho - 2 * (tema.space.s35 + tema.border.fino));
   const tam = tamTitulo(titulo, hueco, tema.type.hero.size);
   return (

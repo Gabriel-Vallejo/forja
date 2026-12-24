@@ -20,6 +20,15 @@ name: Registrar una serie
 # serie», y si ya está cerrado hace «atrás» y saca de la sesión.
 - pressKey: Enter
 # Editar las repeticiones no toca el peso: en Android lo tecleado aquí llegó a guardarse en el peso.
+# En 320x640 las repeticiones caen debajo del peso, tras el pie: se baja por el margen.
+- repeat:
+    while:
+      notVisible: "Repeticiones, .*serie 1.*"
+    times: 6
+    commands:
+      - swipe:
+          start: 3%, 60%
+          end: 3%, 40%
 - tapOn: "Repeticiones, .*serie 1.*"
 - eraseText: 3
 - inputText: "9"
@@ -28,9 +37,11 @@ name: Registrar una serie
 - assertVisible:
     id: cifra-repeticiones
     text: "9"
-- assertVisible:
-    id: "cifra-(peso|lastre)"
-    text: "20"
+- scrollUntilVisible:
+    element:
+      id: "cifra-(peso|lastre)"
+      text: "20"
+    direction: UP
 # Calentamiento está plegado tras «···».
 - repeat:
     while:
