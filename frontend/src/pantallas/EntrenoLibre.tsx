@@ -15,7 +15,7 @@ import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
 import { useBloqueoSalud } from '../limitaciones/consultas';
 import { usePerfilEntreno } from '../plan/ajustes';
-import { sinTildes } from '../plan/nombresCatalogo';
+import { coincideNombre, sinTildes } from '../plan/nombresCatalogo';
 import { useUltimaVez } from '../progreso/ultimaVez';
 import type { SerieLocal, SesionLocal } from '../registro/almacen';
 import { mensajeDeRegistro, type Outbox } from '../registro/outbox';
@@ -162,7 +162,7 @@ function Registro({ outbox, alGuardarSerie, alDeshacerSerie, alDolorAlto, pausad
   const fichas = new Map((biblioteca.data ?? []).map((e) => [e.idExterno, e]));
   const texto = sinTildes(busqueda.trim());
   const resultados = texto
-    ? (biblioteca.data ?? []).filter((e) => !ejercicios.includes(e.idExterno) && sinTildes(e.nombre).includes(texto)).slice(0, MAX_RESULTADOS)
+    ? (biblioteca.data ?? []).filter((e) => !ejercicios.includes(e.idExterno) && coincideNombre(e, texto)).slice(0, MAX_RESULTADOS)
     : [];
 
   const recargar = async (uuid: string) => setSeries(await outbox.seriesValidas(uuid));

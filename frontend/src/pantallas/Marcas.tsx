@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { StyleSheet, View } from 'react-native';
 
+import { serieE1rm } from '../progreso/historial';
+import { LineaE1rm, textoE1rm } from '../progreso/LineaE1rm';
+import { useUltimasSesiones } from '../progreso/ultimasSesiones';
 import type { Marca } from '../rango/rangos';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { EstadoVacio } from '../componentes/EstadoVacio';
@@ -21,6 +24,7 @@ const estimado = (m: Marca, unidad: string) => (m.pesoKg === 0 ? null : `${Math.
 function Lista({ marcas }: { marcas: readonly Marca[] }) {
   const estilos = crearEstilos(useTheme());
   const unidad = useUnidad();
+  const sesiones = useUltimasSesiones().data ?? [];
   if (marcas.length === 0) return <EstadoVacio mensaje={SIN_MARCAS} />;
   const ordenadas = [...marcas].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   return (
@@ -28,23 +32,28 @@ function Lista({ marcas }: { marcas: readonly Marca[] }) {
       <View accessibilityRole="list" style={estilos.lista}>
         {ordenadas.map((m, i) => {
           const maximo = estimado(m, unidad);
+          const puntos = serieE1rm(sesiones, m.idExterno);
+          const linea = textoE1rm(puntos, unidad);
           return (
             <View
               key={m.idExterno}
               accessible
-              accessibilityLabel={`${m.nombre}: ${serie(m)}${maximo ? `, máximo estimado ${maximo}` : ''}`}
+              accessibilityLabel={`${m.nombre}: ${serie(m)}${maximo ? `, máximo estimado ${maximo}` : ''}${linea ? `. ${linea}` : ''}`}
               style={[estilos.fila, i > 0 && estilos.separada]}
             >
-              <View style={estilos.textos}>
-                <Texto estilo="body" peso="700">{m.nombre}</Texto>
-                <Texto estilo="dataMedio" tono="secundario">{serie(m)}</Texto>
-              </View>
-              {maximo ? (
-                <View style={estilos.maximo}>
-                  <Texto estilo="dataMedio">{maximo}</Texto>
-                  <Texto estilo="mini" tono="secundario">1RM estimado</Texto>
+              <View style={estilos.cabecera}>
+                <View style={estilos.textos}>
+                  <Texto estilo="body" peso="700">{m.nombre}</Texto>
+                  <Texto estilo="dataMedio" tono="secundario">{serie(m)}</Texto>
                 </View>
-              ) : null}
+                {maximo ? (
+                  <View style={estilos.maximo}>
+                    <Texto estilo="dataMedio">{maximo}</Texto>
+                    <Texto estilo="mini" tono="secundario">1RM estimado</Texto>
+                  </View>
+                ) : null}
+              </View>
+              <LineaE1rm puntos={puntos} unidad={unidad} />
             </View>
           );
         })}
@@ -73,7 +82,8 @@ export function Marcas() {
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     lista: { borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
-    fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, minHeight: tema.hit.cta, padding: tema.space.s35 },
+    fila: { justifyContent: 'center', gap: tema.space.s2, minHeight: tema.hit.cta, padding: tema.space.s35 },
+    cabecera: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
     separada: { borderTopWidth: tema.border.fino, borderTopColor: tema.color.surfaceVariant },
     textos: { flex: 1, gap: tema.space.s05 },
     maximo: { alignItems: 'flex-end' },

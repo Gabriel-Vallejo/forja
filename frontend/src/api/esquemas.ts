@@ -90,6 +90,17 @@ export const esquemaPlanActual = z.object({
   ),
   /** Nombres de los ejercicios que las limitaciones actuales dejan fuera; los planes guardados antes no lo traen. */
   retirados: z.array(z.string()).optional(),
+  /**
+   * Lo que el generador avisó y cambió al hacer este plan; null en planes a mano, antiguos o tras tocar una
+   * limitación. Puede hablar de limitaciones: no se guarda en el móvil.
+   */
+  notas: z
+    .object({
+      avisos: z.array(z.string()),
+      cambios: z.array(z.object({ idExterno: z.string(), nombre: z.string(), tipo: z.string(), motivo: z.string() })),
+    })
+    .nullable()
+    .optional(),
 }) satisfies z.ZodType<Lectura<Esquemas['PlanActual']>>;
 export type PlanActual = z.infer<typeof esquemaPlanActual>;
 
@@ -279,6 +290,8 @@ export const esquemaBiblioteca = z.array(
   z.object({
     idExterno: z.string(),
     nombre: z.string(),
+    /** El nombre en inglés de la fuente; un servidor anterior no lo manda. */
+    nombreOriginal: z.string().nullish(),
     patron: z.string(),
     nivel: z.string(),
     material: z.array(z.string()),
@@ -434,6 +447,8 @@ export const esquemaProblema = z.object({
 
 /** Ajustes del plan: lo que se guarda con `PUT /perfil/entreno` y lo que usa «Generar mi plan». */
 export type AjustesEntreno = Required<Esquemas['AjustesEntreno']>;
+/** Los ajustes con los músculos a priorizar, que valen para este plan y no se guardan en el perfil. */
+export type AjustesDePlan = AjustesEntreno & { prioritarios?: string[] };
 
 export const esquemaPerfilEntreno = z.object({
   diasPorSemana: z.number().int(),

@@ -54,3 +54,18 @@ test('si el servidor todavía no tiene la vista previa, lo dice', async () => {
   await fireEvent.press(await screen.findByRole('button', { name: 'Ver vista previa' }));
   expect(await screen.findByText(SIN_SERVIDOR)).toBeOnTheScreen();
 });
+
+test('los músculos prioritarios van en la vista previa y al generar, como mucho dos, y no en el perfil', async () => {
+  const api = conVista();
+  await renderizar(<CrearRutina />, api);
+  for (const nombre of ['Pecho', 'Glúteos', 'Bíceps']) await fireEvent.press(await screen.findByRole('checkbox', { name: nombre }));
+  expect(screen.getByRole('checkbox', { name: 'Bíceps' })).not.toBeChecked();
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver vista previa' }));
+  const conPrioritarios = expect.objectContaining({ prioritarios: ['pecho', 'gluteos'] });
+  await waitFor(() => expect(api.vistaPreviaPlan).toHaveBeenCalledWith(conPrioritarios));
+
+  await fireEvent.press(await screen.findByRole('button', { name: 'Aplicar plan' }));
+  await waitFor(() => expect(api.generarPlan).toHaveBeenCalledWith(conPrioritarios));
+  expect(api.guardarPerfilEntreno).toHaveBeenCalledWith(expect.not.objectContaining({ prioritarios: expect.anything() }));
+});
