@@ -63,3 +63,13 @@ test('contra un servidor sin biblioteca lo explica', async () => {
   await renderizar(<Biblioteca />, apiFalsa({ biblioteca }));
   expect(await screen.findByText(SIN_SERVIDOR)).toBeOnTheScreen();
 });
+
+test('el deltoides lateral se llama por su nombre y cuenta como hombro', async () => {
+  const lista = [ejercicio('laterales', 'Elevaciones laterales', 'deltoides_lateral'), ejercicio('press', 'Press de banca', 'pecho', { musculosSecundarios: ['deltoides_lateral'] })];
+  await renderizar(<Biblioteca />, conLista({ biblioteca: jest.fn().mockResolvedValue(lista) }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Press de banca' }));
+  expect(screen.getByText('Secundarios: Deltoides lateral')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('radio', { name: 'Hombro' }));
+  expect(screen.getByRole('button', { name: 'Elevaciones laterales' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Press de banca' })).toBeNull();
+});

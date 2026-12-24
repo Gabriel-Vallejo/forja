@@ -3,6 +3,7 @@
 ## [Sin publicar]
 - App: ilustración nueva de remo con barra, pies en la figura anatómica, emblemas sin muescas y colores de rango como sus emblemas (el mapa muscular no cambia). Retiradas las cinco fotos recortadas: esos ejercicios enseñan la figura.
 - App: emblemas, figura anatómica, cinco ilustraciones de ejercicio, portada, retrato e iconos nuevos a partir del paquete de recursos de Forja (imágenes bajo CC BY 4.0, ver `ASSETS_LICENSE.md`). En web, los músculos resaltados ya se pintan encima de la figura.
+- La app: el deltoides lateral sale con su nombre (antes, «deltoides_lateral») y la zona «Hombro» de la Biblioteca lo incluye.
 - La app: con la letra grande, las pestañas de día, los nombres de músculo y de rango y la cabecera de «Mi plan» no se parten ni se salen; con el teclado abierto se quita la barra de pestañas para que se vean los resultados.
 - App: Rangos, Mi plan, ficha y Progreso se adaptan a pantallas estrechas y a la letra grande; avisos de guardado separados.
 - App: corregido lo visto en el emulador de Android: RIR tapado en la sesión, plantillas sin figuras, textos partidos o cortados en Hoy, Mi plan, ficha, Progreso y Rangos.

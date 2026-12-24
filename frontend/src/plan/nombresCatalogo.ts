@@ -7,6 +7,7 @@ export const NOMBRE_MUSCULO: Readonly<Record<string, string>> = {
   lumbares: 'Lumbares',
   hombros: 'Hombros',
   deltoides_anterior: 'Deltoides anterior',
+  deltoides_lateral: 'Deltoides lateral',
   deltoides_posterior: 'Deltoides posterior',
   biceps: 'Bíceps',
   triceps: 'Tríceps',
