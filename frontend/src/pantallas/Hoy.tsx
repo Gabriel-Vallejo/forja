@@ -24,7 +24,7 @@ const OTRAS_FORMAS = [
   { icono: 'plantillas', titulo: 'Plantillas', detalle: 'Repartos ya montados con tu material', ruta: '/plantillas' },
   { icono: 'ajustar', titulo: 'Crear rutina', detalle: 'Forja la arma y la ves antes de aplicarla', ruta: '/crear-rutina' },
   { icono: 'ajustar', titulo: 'Desde cero', detalle: 'Tú eliges días, ejercicios y series', ruta: '/plan-manual' },
-  { icono: 'mas', titulo: 'Entreno libre', detalle: 'Añade ejercicios sobre la marcha', ruta: '/entreno-libre' },
+  { icono: 'mas', titulo: 'Entreno libre', detalle: 'Tus ejercicios, o una exprés de 30 min', ruta: '/entreno-libre' },
 ] as const;
 
 const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;

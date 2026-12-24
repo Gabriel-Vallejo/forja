@@ -1,9 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Vibration } from 'react-native';
 
-import type { EjercicioBiblioteca, ObjetivoEjercicio } from '../api/esquemas';
+import { mensajeDeError } from '../api/errores';
+import type { EjercicioBiblioteca, ObjetivoEjercicio, PerfilEntreno } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { AvisoBloqueo } from '../componentes/AvisoBloqueo';
 import { Boton } from '../componentes/Boton';
@@ -13,6 +14,7 @@ import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
 import { useBloqueoSalud } from '../limitaciones/consultas';
+import { usePerfilEntreno } from '../plan/ajustes';
 import { sinTildes } from '../plan/nombresCatalogo';
 import type { SerieLocal, SesionLocal } from '../registro/almacen';
 import { mensajeDeRegistro, type Outbox } from '../registro/outbox';
@@ -54,6 +56,44 @@ interface PropsRegistro {
   alDeshacerSerie: () => void;
   alDolorAlto: () => void;
   pausada: boolean;
+}
+
+const MINUTOS_EXPRES = 30;
+
+/** Los ejercicios de un día de 30 minutos armado por el generador (respeta tus limitaciones); no guarda nada. */
+function Expres({ alElegir }: { alElegir: (ids: string[]) => void }) {
+  const { api } = useSesion();
+  const perfil = usePerfilEntreno();
+  const propuesta = useMutation({
+    mutationFn: ({ diasPorSemana, material }: PerfilEntreno) =>
+      api.vistaPreviaPlan({ diasPorSemana, material, minutosPorSesion: MINUTOS_EXPRES }),
+  });
+  if (propuesta.data) {
+    return (
+      <>
+        {propuesta.data.dias.map((d) => (
+          <Boton
+            key={d.dia}
+            variante="secundario"
+            etiqueta={`Usar el día ${d.dia}: ${d.ejercicios.map((e) => e.nombre).join(', ')}`}
+            onPress={() => alElegir(d.ejercicios.map((e) => e.idExterno))}
+          />
+        ))}
+      </>
+    );
+  }
+  return (
+    <>
+      {propuesta.isError ? <Aviso tipo="error" mensaje={mensajeDeError(propuesta.error)} /> : null}
+      <Boton
+        variante="secundario"
+        etiqueta="Proponme una exprés de 30 min"
+        deshabilitado={!perfil.data}
+        cargando={propuesta.isPending}
+        onPress={() => perfil.data && propuesta.mutate(perfil.data)}
+      />
+    </>
+  );
 }
 
 function Registro({ outbox, alGuardarSerie, alDeshacerSerie, alDolorAlto, pausada }: PropsRegistro) {
@@ -163,6 +203,7 @@ function Registro({ outbox, alGuardarSerie, alDeshacerSerie, alDolorAlto, pausad
   return (
     <>
       <Texto estilo="nota" tono="secundario">{NOTA_LIBRE}</Texto>
+      {ejercicios.length === 0 ? <Expres alElegir={setAnadidos} /> : null}
       {ejercicios.map((id) => {
         const hechas = series.filter((s) => s.ejercicio === id);
         return (

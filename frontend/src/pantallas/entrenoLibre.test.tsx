@@ -50,3 +50,15 @@ test('la sesión del plan no retoma un entreno libre como si fuera el día de ho
   await renderizar(<SesionEntreno />, api(), almacen);
   expect(await screen.findByText(HAY_ENTRENO_LIBRE)).toBeOnTheScreen();
 });
+
+test('la exprés de 30 minutos propone ejercicios con tus días y tu material', async () => {
+  const vistaPreviaPlan = jest.fn().mockResolvedValue({
+    dias: [{ dia: 1, segundos: 1700, ejercicios: [{ idExterno: 'press_banca', nombre: 'Press de banca', series: 3 }] }],
+    notas: [], holguras: [], descartes: [],
+  });
+  await renderizar(<EntrenoLibre />, apiFalsa({ biblioteca: jest.fn().mockResolvedValue([BANCA]), vistaPreviaPlan }), crearAlmacenMemoria());
+  await fireEvent.press(await screen.findByRole('button', { name: 'Proponme una exprés de 30 min' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Usar el día 1: Press de banca' }));
+  expect(vistaPreviaPlan).toHaveBeenCalledWith(expect.objectContaining({ minutosPorSesion: 30, diasPorSemana: 3 }));
+  expect(screen.getByRole('button', { name: /Serie 1 de Press de banca/ })).toBeOnTheScreen();
+});
