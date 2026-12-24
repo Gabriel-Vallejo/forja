@@ -44,6 +44,12 @@ export const esquemaDatosSesion = z.object({
 }) satisfies z.ZodType<Lectura<Esquemas['DatosSesion']>>;
 export type DatosSesion = z.infer<typeof esquemaDatosSesion>;
 
+const opcional = <T extends z.ZodType>(esquema: T) =>
+  esquema
+    .nullish()
+    .transform((v) => v ?? undefined)
+    .optional();
+
 const esquemaMusculo = z.object({
   grupo: z.enum([
     'pecho', 'hombros', 'brazos', 'triceps', 'antebrazos', 'abdomen', 'cuadriceps',
@@ -83,8 +89,8 @@ export const esquemaPlanActual = z.object({
     z.object({
       dia: z.number().int().positive(),
       nombre: z.string(),
-      /** Duración estimada por el solver; los planes guardados antes en el móvil no la traen. */
-      segundos: z.number().int().optional(),
+      /** Duración estimada por el solver; falta, o llega nula, en planes antiguos y en días con algún ejercicio retirado. */
+      segundos: opcional(z.number().int()),
       ejercicios: z.array(esquemaObjetivoEjercicio),
     }),
   ),
@@ -200,12 +206,6 @@ export const esquemaPlantillas = z.array(
 export type Plantilla = z.infer<typeof esquemaPlantillas>[number];
 
 // El backend manda `null` (o nada) en lo que no aplica; en la app es `undefined`.
-const opcional = <T extends z.ZodType>(esquema: T) =>
-  esquema
-    .nullish()
-    .transform((v) => v ?? undefined)
-    .optional();
-
 /** Los cinco tipos de consentimiento del backend (`TipoConsentimiento`); el código es el de la tabla. */
 export const TIPOS_CONSENTIMIENTO = ['fotos_cuerpo', 'medidas_salud', 'lesiones', 'limitaciones', 'suplementos'] as const;
 export type TipoConsentimiento = (typeof TIPOS_CONSENTIMIENTO)[number];

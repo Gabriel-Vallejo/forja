@@ -134,7 +134,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |
             adb install "$RUNNER_TEMP/forja.apk"
-            maestro test -e METRO=no -e CORREO="$CORREO" -e CONTRASENA="$CONTRASENA" --format junit --output maestro.xml frontend/.maestro/
+            maestro test -e METRO=no -e CORREO="$CORREO" -e CONTRASENA="$CONTRASENA" --format junit --output maestro.xml frontend/.maestro/ || { adb shell uiautomator dump /sdcard/u.xml; adb shell cat /sdcard/u.xml | grep -oE '(content-desc|text)="[^"]+"' | paste -sd' '; adb logcat -d | grep -E "ReactNativeJS" | tail -30; false; }
 
       - name: Guardar registros si falla
         if: failure()

@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
 import es.forja.entreno.plan.modelo.GrupoMuscular.MusculoEjercicio;
 
 /**
@@ -29,7 +31,7 @@ public record PlanActual(UUID uuid, Instant creadoEn, String estado, int diaDeHo
 
 	/** @param nombre «PIERNA», «TORSO», «PECHO», «ESPALDA» o «FULL BODY», deducido de los grupos primarios (ver {@link ReglasDia}) */
 	/** {@code segundos}: duración estimada; nula en planes antiguos o si se ha retirado algún ejercicio del día. */
-	public record DiaEntreno(int dia, String nombre, List<ObjetivoEjercicio> ejercicios, @Nullable Integer segundos) {
+	public record DiaEntreno(int dia, String nombre, List<ObjetivoEjercicio> ejercicios, @Nullable @JsonInclude(JsonInclude.Include.NON_NULL) Integer segundos) {
 		public DiaEntreno {
 			ejercicios = List.copyOf(ejercicios);
 		}

@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Sin publicar]
+- «Mi plan» vuelve a abrirse cuando tus limitaciones retiran algún ejercicio del plan: antes daba «no tiene el formato esperado».
+
 Versión de prueba 0.1.14 (APK privado) y backend `435b8a3`; sin release pública.
 
 - Con el hombro limitado ya no salen ejercicios colgados, en apoyo de brazos ni por encima de la cabeza que antes se colaban, y se completan otras zonas del catálogo (codo, muñeca, rodilla y cadera). Regenera tu plan.
