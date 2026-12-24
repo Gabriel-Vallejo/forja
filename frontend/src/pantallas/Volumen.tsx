@@ -6,12 +6,13 @@ import { ErrorApi } from '../api/errores';
 import type { SemanaDeVolumen } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { ConConsulta } from '../componentes/ConConsulta';
-import { CuerpoDoble } from '../componentes/CuerpoDoble';
+import { FiguraSesion } from '../componentes/FiguraSesion';
+import { FigurasDeMusculos } from '../componentes/FigurasDeMusculos';
+import { estiloTarjeta } from '../componentes/Tarjeta';
 import { aTexto } from '../componentes/Contador';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
 import { Seleccion } from '../componentes/Seleccion';
-import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
 import { fechaCorta } from '../plan/plan';
 import { musculosDeVolumen } from '../plan/volumenCuerpo';
@@ -47,6 +48,14 @@ function PorSemana({ semanas, elegida }: { semanas: readonly SemanaDeVolumen[]; 
   );
 }
 
+const ANCHO_MINIATURA = 52;
+
+/** La figura con ese músculo encendido; si no está en ella, nada. */
+function Miniatura({ musculo }: { musculo: string }) {
+  const musculos = musculosDeVolumen([{ musculo, ponderadas: 1 }]);
+  return musculos.length > 0 ? <FiguraSesion musculos={musculos} ancho={ANCHO_MINIATURA} /> : null;
+}
+
 function Semanas({ semanas }: { semanas: readonly SemanaDeVolumen[] }) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
@@ -67,7 +76,7 @@ function Semanas({ semanas }: { semanas: readonly SemanaDeVolumen[] }) {
       {musculos.length === 0 ? <Texto>{SIN_SERIES}</Texto> : null}
       {musculos.length > 0 ? (
         <View style={estilos.figura}>
-          <CuerpoDoble musculos={musculosDeVolumen(musculos)} ancho={ANCHO_FIGURA} />
+          <FigurasDeMusculos musculos={musculosDeVolumen(musculos)} ancho={ANCHO_FIGURA} />
           <Texto estilo="mini" tono="secundario" centrado>{LEYENDA_FIGURA}</Texto>
         </View>
       ) : null}
@@ -76,16 +85,19 @@ function Semanas({ semanas }: { semanas: readonly SemanaDeVolumen[] }) {
           key={m.musculo}
           accessible
           accessibilityLabel={`${m.nombre}: ${m.directas} series directas, ${m.indirectas} indirectas, ${aTexto(m.ponderadas)} ponderadas`}
-          style={estilos.fila}
+          style={estilos.musculo}
         >
-          <View style={estilos.cabecera}>
-            <Texto peso="700">{m.nombre}</Texto>
-            <Texto estilo="dataMedio">{aTexto(m.ponderadas)}</Texto>
+          <Miniatura musculo={m.musculo} />
+          <View style={estilos.datos}>
+            <View style={estilos.cabecera}>
+              <Texto peso="700">{m.nombre}</Texto>
+              <Texto estilo="dataMedio">{aTexto(m.ponderadas)}</Texto>
+            </View>
+            <View style={estilos.carril}>
+              <View style={[estilos.barra, { width: `${(m.ponderadas / tope) * 100}%` }]} />
+            </View>
+            <Texto estilo="mini" tono="secundario">{`${m.directas} directas · ${m.indirectas} indirectas`}</Texto>
           </View>
-          <View style={estilos.carril}>
-            <View style={[estilos.barra, { width: `${(m.ponderadas / tope) * 100}%` }]} />
-          </View>
-          <Texto estilo="mini" tono="secundario">{`${m.directas} directas · ${m.indirectas} indirectas`}</Texto>
         </View>
       ))}
       <Texto estilo="mini" tono="secundario">
@@ -114,6 +126,8 @@ export function Volumen() {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
+    musculo: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, padding: tema.space.s3 },
+    datos: { flex: 1, gap: tema.space.s1 },
     figura: { alignItems: 'center', gap: tema.space.s2 },
     fila: { ...estiloTarjeta(tema), gap: tema.space.s1, padding: tema.space.s35 },
     grafico: { flexDirection: 'row', alignItems: 'flex-end', gap: tema.space.s2 },

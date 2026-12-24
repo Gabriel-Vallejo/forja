@@ -10,7 +10,7 @@ import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { Boton } from '../componentes/Boton';
 import { Cabecera } from '../componentes/Cabecera';
 import { ConConsulta } from '../componentes/ConConsulta';
-import { CuerpoDoble } from '../componentes/CuerpoDoble';
+import { FigurasDeMusculos } from '../componentes/FigurasDeMusculos';
 import { EstadoVacio } from '../componentes/EstadoVacio';
 import { FotoEjercicio } from '../componentes/FotoEjercicio';
 import { Icono } from '../componentes/Icono';
@@ -29,7 +29,7 @@ export const SIN_RESULTADOS = 'Ningún ejercicio coincide. Quita algún filtro.'
 export const SIN_SERVIDOR = 'El servidor todavía no tiene la biblioteca: llegará cuando se actualice.';
 const POR_TANDA = 30;
 const ICONO_BUSCAR = 20;
-const ANCHO_MINIATURA = 48;
+const ANCHO_FIGURA = 110;
 const CHEVRON = 18;
 /** Los filtros rápidos: cada uno junta los músculos del catálogo de su zona. */
 const ZONAS_RAPIDAS: Readonly<Record<string, readonly string[]>> = {
@@ -74,7 +74,7 @@ function Fila({ e }: { e: EjercicioBiblioteca }) {
       {abierto ? (
         <>
           <View style={estilos.figura}>
-            <CuerpoDoble musculos={musculos} ancho={ANCHO_MINIATURA} hueco={tema.space.s4} />
+            <FigurasDeMusculos musculos={musculos} ancho={ANCHO_FIGURA} />
           </View>
           <Texto estilo="texto">{`Principal: ${lista(e.musculosPrimarios, nombreMusculo)}`}</Texto>
           {e.musculosSecundarios.length > 0 ? <Texto estilo="texto">{`Secundarios: ${lista(e.musculosSecundarios, nombreMusculo)}`}</Texto> : null}

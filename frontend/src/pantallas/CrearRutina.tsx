@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ErrorApi, mensajeDeError } from '../api/errores';
-import type { AjustesDePlan, Material, OpcionTipo, PerfilEntreno, TipoRutina, VistaPreviaPlan } from '../api/esquemas';
+import type { AjustesDePlan, Material, Musculo, OpcionTipo, PerfilEntreno, TipoRutina, VistaPreviaPlan } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { AvisoBloqueo } from '../componentes/AvisoBloqueo';
 import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
@@ -13,6 +13,7 @@ import { ConConsulta } from '../componentes/ConConsulta';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { FilaEnlace } from '../componentes/FilaEnlace';
 import { ALTO_FOTO, ANCHO_FOTO, FotoEjercicio } from '../componentes/FotoEjercicio';
+import { FiguraSesion } from '../componentes/FiguraSesion';
 import { Icono } from '../componentes/Icono';
 import { Segmentado } from '../componentes/Segmentado';
 import { Pantalla } from '../componentes/Pantalla';
@@ -22,6 +23,7 @@ import { Texto } from '../componentes/Texto';
 import { useBloqueoSalud } from '../limitaciones/consultas';
 import { DIAS_POSIBLES, MINUTOS_POSIBLES, resumenMaterial, useGuardarAjustes, useMateriales, usePerfilEntreno } from '../plan/ajustes';
 import { useGenerarPlan } from '../plan/generar';
+import { useMusculosDeCatalogo } from '../plan/musculosCatalogo';
 import { usePlanActual } from '../plan/plan';
 import { MAXIMO_ENFOQUE, MUSCULOS_ENFOCABLES } from '../plan/preferencias';
 import { FOTOS } from '../recursos';
@@ -38,6 +40,7 @@ const OPCIONES_MINUTOS = MINUTOS_POSIBLES.map((m) => ({ valor: String(m), etique
 function Vista({ vista }: { vista: VistaPreviaPlan }) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
+  const musculosDe = useMusculosDeCatalogo();
   const nombres = vista.dias.map((d) => `Día ${d.dia}`);
   const [elegido, setElegido] = useState(nombres[0]);
   const d = vista.dias[Math.max(0, nombres.indexOf(elegido ?? ''))];
@@ -53,9 +56,9 @@ function Vista({ vista }: { vista: VistaPreviaPlan }) {
           <Texto estilo="seccion" encabezado>{`Día ${d.dia} · ${Math.round(d.segundos / 60)} min`}</Texto>
           {d.ejercicios.map((e) => (
             <View key={e.idExterno} style={estilos.fila}>
-              {/* La vista previa no trae músculos: sin foto, un hueco con icono para que los nombres sigan alineados. */}
-              {FOTOS[e.idExterno] ? (
-                <FotoEjercicio id={e.idExterno} musculos={[]} />
+              {/* La vista previa no trae músculos: salen del catálogo; sin foto ni catálogo, un icono. */}
+              {FOTOS[e.idExterno] || musculosDe(e.idExterno).length > 0 ? (
+                <FotoEjercicio id={e.idExterno} musculos={musculosDe(e.idExterno)} />
               ) : (
                 <View style={estilos.sinFoto}>
                   <Icono nombre="entreno" color={tema.color.onSurfaceVariant} />
@@ -84,6 +87,29 @@ function Vista({ vista }: { vista: VistaPreviaPlan }) {
   );
 }
 
+const de = (...grupos: Musculo['grupo'][]): Musculo[] => grupos.map((grupo) => ({ grupo, rol: 'primario' }));
+/** Los bloques en que cada tipo parte el cuerpo, para reconocerlo de un vistazo. «Automático» no lleva. */
+const BLOQUES: Partial<Record<TipoRutina, Musculo[][]>> = {
+  TORSO_PIERNA: [de('pecho', 'hombros'), de('cuadriceps')],
+  ANTERIOR_POSTERIOR: [de('pecho', 'abdomen'), de('dorsal', 'trapecio')],
+  EMPUJE_TIRON_PIERNA: [de('pecho', 'hombros'), de('dorsal', 'trapecio'), de('cuadriceps')],
+  FULL_BODY: [de('pecho', 'hombros', 'abdomen'), de('cuadriceps')],
+};
+const ANCHO_BLOQUE = 48;
+
+function FigurasDeTipo({ tipo }: { tipo: TipoRutina }) {
+  const estilos = crearEstilos(useTheme());
+  const bloques = BLOQUES[tipo];
+  if (!bloques) return null;
+  return (
+    <View testID={`bloques-${tipo}`} style={estilos.bloques}>
+      {bloques.map((musculos, i) => (
+        <FiguraSesion key={i} musculos={musculos} ancho={ANCHO_BLOQUE} />
+      ))}
+    </View>
+  );
+}
+
 /** Cómo repartir la semana. Sin respuesta del servidor no sale nada y decide Forja, como hasta ahora. */
 function SelectorTipo({ tipos, elegido, alElegir }: { tipos: readonly OpcionTipo[]; elegido: TipoRutina; alElegir: (tipo: TipoRutina) => void }) {
   const estilos = crearEstilos(useTheme());
@@ -106,6 +132,7 @@ function SelectorTipo({ tipos, elegido, alElegir }: { tipos: readonly OpcionTipo
           >
             <Texto estilo="texto" peso="700" tono={t.cabe ? undefined : 'secundario'}>{t.nombre}</Texto>
             <Texto estilo="mini" tono="secundario">{t.descripcion}</Texto>
+            <FigurasDeTipo tipo={t.codigo} />
             {t.cabe && t.reparto.length > 0 ? <Texto estilo="dataMini" tono="secundario">{t.reparto.join(' · ')}</Texto> : null}
             {t.cabe ? null : <Texto estilo="mini" peso="700">{t.motivo}</Texto>}
           </Pressable>
@@ -251,6 +278,7 @@ export function CrearRutina() {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
+    bloques: { flexDirection: 'row', gap: tema.space.s2 },
     tipo: { gap: tema.space.s05, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.control, borderColor: tema.color.outline, backgroundColor: tema.color.surface },
     tipoElegido: { borderColor: tema.color.primary, backgroundColor: tema.color.primaryContainer },
     bloque: { ...estiloTarjeta(tema), gap: tema.space.s2, padding: tema.space.s35 },

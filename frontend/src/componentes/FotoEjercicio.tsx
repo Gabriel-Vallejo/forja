@@ -5,9 +5,10 @@ import { FOTOS } from '../recursos';
 import { type Theme, useTheme } from '../theme';
 import { FiguraSesion } from './FiguraSesion';
 
+/** Las fotos miden 96 px: a 56 dp se amplían menos del doble. La figura va entera dentro, sin recortar. */
 export const ANCHO_FOTO = 56;
-export const ALTO_FOTO = 72;
-const ANCHO_FIGURA = 84;
+export const ALTO_FOTO = 56;
+const ANCHO_FIGURA = 54;
 
 /** El hueco de la foto de un ejercicio; sin foto, la figura con los músculos que trabaja. */
 export function FotoEjercicio({ id, musculos }: { id: string; musculos: readonly Musculo[] }) {

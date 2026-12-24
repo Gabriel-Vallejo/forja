@@ -11,10 +11,14 @@ import { ConConsulta } from '../componentes/ConConsulta';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
 import { FichaOpcion } from '../componentes/Seleccion';
+import { FotoEjercicio } from '../componentes/FotoEjercicio';
+import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
 import { useMateriales, usePerfilEntreno } from '../plan/ajustes';
 import { AvisosGuardado } from '../plan/AvisosGuardado';
 import { useGuardarPlanManual } from '../plan/manual';
+import { useMusculosDeCatalogo } from '../plan/musculosCatalogo';
+import { FOTOS } from '../recursos';
 import { useSesion } from '../sesion/sesion';
 import { type Theme, useTheme } from '../theme';
 
@@ -25,6 +29,7 @@ function Detalle({ plantilla }: { plantilla: Plantilla }) {
   const router = useRouter();
   const estilos = crearEstilos(useTheme());
   const guardar = useGuardarPlanManual();
+  const musculosDe = useMusculosDeCatalogo();
   const usar = () =>
     guardar.mutate(
       {
@@ -46,12 +51,18 @@ function Detalle({ plantilla }: { plantilla: Plantilla }) {
       {plantilla.dias.map((d) => (
         <View key={d.dia} style={estilos.bloque}>
           <Texto estilo="seccion" encabezado>{`${d.nombre} · ${Math.round(d.segundos / 60)} min`}</Texto>
-          {d.ejercicios.map((e) => (
-            <View key={e.idExterno}>
-              <Texto peso="700">{e.nombre}</Texto>
-              <Texto estilo="nota" tono="secundario">{`${e.series} × ${e.repeticionesMin}-${e.repeticionesMax} · RIR ${e.rirObjetivo}`}</Texto>
-            </View>
-          ))}
+          {d.ejercicios.map((e) => {
+            const musculos = musculosDe(e.idExterno);
+            return (
+              <View key={e.idExterno} style={estilos.ejercicio}>
+                {FOTOS[e.idExterno] || musculos.length > 0 ? <FotoEjercicio id={e.idExterno} musculos={musculos} /> : null}
+                <View style={estilos.textos}>
+                  <Texto peso="700">{e.nombre}</Texto>
+                  <Texto estilo="nota" tono="secundario">{`${e.series} × ${e.repeticionesMin}-${e.repeticionesMax} · RIR ${e.rirObjetivo}`}</Texto>
+                </View>
+              </View>
+            );
+          })}
         </View>
       ))}
       {guardar.isError ? <Aviso tipo="error" mensaje={mensajeDeError(guardar.error)} /> : null}
@@ -76,7 +87,7 @@ const sitioDe = (material: readonly string[]): Sitio =>
   material.every((m) => m === 'peso_corporal') ? 'Peso corporal' : material.some((m) => m === 'barra' || m === 'maquina') ? 'En el gimnasio' : 'En casa';
 
 /** Las plantillas, con tu material o con el de otro sitio. */
-export function ListaPlantillas({ perfil }: { perfil: PerfilEntreno }) {
+export function ListaPlantillas({ perfil, conTitulo = true }: { perfil: PerfilEntreno; conTitulo?: boolean }) {
   const { api } = useSesion();
   const estilos = crearEstilos(useTheme());
   const materiales = useMateriales();
@@ -97,7 +108,7 @@ export function ListaPlantillas({ perfil }: { perfil: PerfilEntreno }) {
   return (
     <View style={estilos.lista}>
       <View style={estilos.titulo}>
-        <Texto estilo="seccion" encabezado>Plantillas</Texto>
+        {conTitulo ? <Texto estilo="seccion" encabezado>Plantillas</Texto> : null}
         <Texto estilo="mini" tono="secundario">Se adaptan a tu material</Texto>
       </View>
       <View accessibilityRole="radiogroup" accessibilityLabel="Dónde entrenas" style={estilos.sitios}>
@@ -143,7 +154,7 @@ export function Plantillas() {
     <Pantalla hueco="s4">
       <EncabezadoAtras titulo="Plantillas" />
       <ConConsulta consulta={perfil} cargando="Cargando tus ajustes…">
-        {(datos) => <ListaPlantillas perfil={datos} />}
+        {(datos) => <ListaPlantillas perfil={datos} conTitulo={false} />}
       </ConConsulta>
     </Pantalla>
   );
@@ -151,11 +162,12 @@ export function Plantillas() {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
-    bloque: { gap: tema.space.s2, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface, marginTop: tema.space.s2 },
+    bloque: { ...estiloTarjeta(tema), gap: tema.space.s2, padding: tema.space.s35, marginTop: tema.space.s2 },
+    ejercicio: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
     lista: { gap: tema.space.s2 },
     titulo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: tema.space.s2 },
     sitios: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
-    plantilla: { borderBottomWidth: tema.border.fino, borderBottomColor: tema.color.surfaceVariant },
+    plantilla: { ...estiloTarjeta(tema), paddingHorizontal: tema.space.s3, paddingVertical: tema.space.s15 },
     fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, minHeight: tema.hit.cta, paddingVertical: tema.space.s15 },
     dias: { width: tema.hit.cta, height: tema.hit.cta, borderRadius: tema.radius.mini, backgroundColor: tema.color.surfaceHigh, alignItems: 'center', justifyContent: 'center' },
     textos: { flex: 1, gap: tema.space.s05 },

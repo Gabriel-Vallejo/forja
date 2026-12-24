@@ -1,4 +1,5 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import type { Musculo } from '../api/esquemas';
 import { type Theme, useTheme } from '../theme';
@@ -10,19 +11,14 @@ import { Texto } from './Texto';
 
 /** Con la letra del sistema más grande que esto, el texto se queda con toda la tarjeta. */
 const LETRA_SIN_FIGURA = 1.3;
-/** Y con una tarjeta más estrecha que esta (pantallas de 320), tampoco cabe junto a «TORSO» y «≈ 60 min». */
-const ANCHO_MINIMO_CON_FIGURA = 328;
-const ANCHO_CUERPO = 194;
-/** Hueco de la figura, pegado al borde derecho de la tarjeta. */
-const ANCHO_HUECO = 170;
-/** Dónde cae el hombro derecho dentro de la imagen: se apoya en el borde de la tarjeta y el brazo sale por fuera. */
-const HASTA_EL_HOMBRO = 0.82;
-/** Lo que ocupa la columna de texto; la figura llena el resto y se mete un poco por su borde transparente. */
-const PARTE_TEXTO = 0.7;
-/** Con este alto la cabeza asoma por encima de la tarjeta y el botón corta la figura. */
-const ALTO_ARRIBA = 164;
+/** Columna de la figura: entera dentro de la tarjeta, sin pisar el texto. */
+const PARTE_FIGURA = 0.42;
+const FIGURA_MINIMA = 104;
+const FIGURA_MAXIMA = 150;
+/** Parte de abajo de la figura que se funde con la tarjeta, para que el corte de la imagen no sea una línea recta. */
+const FUNDIDO = 0.22;
 /** Ancho medio de una mayúscula en negrita, en partes del tamaño de letra. */
-const ANCHO_LETRA = 0.68;
+const ANCHO_LETRA = 0.74;
 const MINIMO_TITULO = 24;
 const INTERLINEADO_TITULO = 1.05;
 
@@ -54,43 +50,53 @@ interface PropsTarjetaSesion {
 export function TarjetaSesion({ etiqueta, titulo, datos, musculos = [], cuerpo = [], guia, alEmpezar, etiquetaEmpezar = 'Empezar sesión', nota, nombreAccesible, ancho }: PropsTarjetaSesion) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
-  const conFigura = useWindowDimensions().fontScale <= LETRA_SIN_FIGURA && ancho >= ANCHO_MINIMO_CON_FIGURA;
-  const hueco = (conFigura ? PARTE_TEXTO : 1) * (ancho - 2 * (tema.space.s35 + tema.border.fino));
+  const conFigura = useWindowDimensions().fontScale <= LETRA_SIN_FIGURA;
+  const dentro = ancho - 2 * (tema.space.s35 + tema.border.fino);
+  const anchoFigura = conFigura ? Math.round(Math.min(FIGURA_MAXIMA, Math.max(FIGURA_MINIMA, dentro * PARTE_FIGURA))) : 0;
+  const hueco = conFigura ? dentro - anchoFigura - tema.space.s2 : dentro;
   const tam = tamTitulo(titulo, hueco, tema.type.hero.size);
   return (
     <Tarjeta accessibilityLabel={nombreAccesible} estiloExtra={estilos.tarjeta}>
       <View style={estilos.arriba}>
-        {/* Detrás del texto: sobresale por arriba y el botón la corta por abajo. */}
-        {conFigura ? (
-          <View testID="figura-sesion" style={estilos.figura}>
-            <View style={estilos.cuerpo}>
-              <FiguraSesion musculos={cuerpo} guia={guia} ancho={ANCHO_CUERPO} />
-            </View>
-          </View>
-        ) : null}
-        <View style={[estilos.textos, !conFigura && estilos.textosEnteros]}>
+        <View style={estilos.textos}>
           <Texto estilo="etiqueta" tono="secundario">{etiqueta}</Texto>
           <Texto estilo="hero" estiloExtra={{ fontSize: tam, lineHeight: Math.round(tam * INTERLINEADO_TITULO) }}>{titulo}</Texto>
-          <Texto estilo="dataMini" tono="secundario" estiloExtra={estilos.datos} lineas={conFigura ? 1 : undefined} encoger={conFigura}>{datos}</Texto>
-          <Chips textos={musculos} compactos unaFila={hueco} />
-          {nota ? <Texto estilo="nota" color={tema.color.success}>{nota}</Texto> : null}
+          <Texto estilo="dataMini" tono="secundario">{datos}</Texto>
         </View>
+        {conFigura ? (
+          <View testID="figura-sesion" style={{ width: anchoFigura }}>
+            <FiguraSesion musculos={cuerpo} guia={guia} ancho={anchoFigura} />
+            <Fundido color={tema.mode === 'light' ? tema.color.surfaceLowest : tema.color.surface} />
+          </View>
+        ) : null}
       </View>
+      <Chips textos={musculos} compactos unaFila={dentro} />
+      {nota ? <Texto estilo="nota" color={tema.color.success}>{nota}</Texto> : null}
       <Boton etiqueta={etiquetaEmpezar} icono="play" grande bajo onPress={alEmpezar} />
     </Tarjeta>
+  );
+}
+
+function Fundido({ color }: { color: string }) {
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: `${FUNDIDO * 100}%` }}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id="fundido-figura" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={color} stopOpacity={0} />
+            <Stop offset="1" stopColor={color} stopOpacity={1} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#fundido-figura)" />
+      </Svg>
+    </View>
   );
 }
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     tarjeta: { padding: tema.space.s35, gap: tema.space.s25, borderRadius: tema.radius.hoja },
-    // Con este alto la figura se corta por la cadera.
-    arriba: { minHeight: ALTO_ARRIBA },
-    textos: { width: `${PARTE_TEXTO * 100}%`, gap: tema.space.s15 },
-    textosEnteros: { width: '100%' },
-    // Estrecha, para que la línea acabe antes de llegar al brazo.
-    datos: { fontSize: tema.type.micro.size, letterSpacing: -0.5 },
-    figura: { position: 'absolute', width: ANCHO_HUECO, right: -tema.space.s35, top: -(tema.space.s35 + tema.space.s6), bottom: -tema.space.s25, justifyContent: 'flex-end', overflow: 'hidden' },
-    cuerpo: { width: ANCHO_CUERPO, marginLeft: ANCHO_HUECO - ANCHO_CUERPO * HASTA_EL_HOMBRO },
+    arriba: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
+    textos: { flex: 1, gap: tema.space.s15 },
   });
 }

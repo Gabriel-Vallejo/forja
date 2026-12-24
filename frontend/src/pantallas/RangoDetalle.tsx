@@ -25,8 +25,9 @@ const PUNTAS_RAYOS = [
 ] as const;
 const OPACIDAD_RAYOS = 0.12;
 const RAYOS_ARRIBA = 60;
-const DIAMETRO = 250;
-const EMBLEMA = 190;
+const DIAMETRO = 176;
+/** El grande del catálogo mide unos 170 px: más de 115 dp se ve borroso. */
+const EMBLEMA = 128;
 const CURVA = { ancho: 358, alto: 110 };
 const GUIAS = [60, 120, 179, 238, 298];
 const CURVA_D = 'M2 100 C 70 100, 112 10, 179 10 S 288 100, 356 100';

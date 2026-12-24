@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- Títulos en Montserrat. Figuras de músculos en Plantillas, vista previa, Volumen, Biblioteca y tipos de rutina. En Hoy la figura va entera, sin pisar el texto. Emblemas y fotos no se amplían más del doble. La bienvenida estrena un dibujo propio.
 - Sesión en pantallas bajas: solo «Completar serie» queda fijo, y peso, repeticiones y RIR van justo bajo su serie.
 - Sesión: el pie se retira con el teclado abierto y tocar «kg» o «reps» abre el campo. Hoy a 320 de ancho, sin figura.
 - Sesión: «Anterior» y «Siguiente» quedan fijos abajo. Hoy: con la letra muy grande, la figura deja todo el sitio al texto.

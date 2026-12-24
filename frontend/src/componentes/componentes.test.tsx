@@ -4,7 +4,6 @@ import type { ReactElement } from 'react';
 import { Marco } from '../pruebas/renderizar';
 
 import { Cuerpo, destinoGiro } from './Cuerpo';
-import { CuerpoDoble } from './CuerpoDoble';
 import { grupoGuia } from '../plan/musculos';
 import { vistaDe } from './FiguraSesion';
 import { tamTitulo } from './TarjetaSesion';
@@ -102,14 +101,6 @@ describe('destinoGiro', () => {
   });
 });
 
-describe('CuerpoDoble', () => {
-  test('dibuja el frente y la espalda a la vez, cada uno con sus músculos', async () => {
-    await render(<CuerpoDoble ancho={50} musculos={[{ grupo: 'cuadriceps', rol: 'primario' }, { grupo: 'gluteos', rol: 'primario' }]} />);
-
-    expect(screen.getAllByTestId('grupo-cuadriceps-frente', { includeHiddenElements: true }).length).toBeGreaterThan(0);
-    expect(screen.getAllByTestId('grupo-gluteos-espalda', { includeHiddenElements: true }).length).toBeGreaterThan(0);
-  });
-});
 
 describe('Emblema', () => {
   test.each(TIPOS_RANGO.flatMap((tipo) => ([1, 2, 3] as Grado[]).map((grado) => [tipo, grado] as const)))(
@@ -153,9 +144,9 @@ describe('FiguraSesion', () => {
 });
 
 test('el nombre del día se encoge hasta que su palabra más larga cabe, sin pasarse ni quedarse minúsculo', () => {
-  expect(tamTitulo('TORSO', 169, 52)).toBe(49);
+  expect(tamTitulo('TORSO', 169, 52)).toBe(45);
   expect(tamTitulo('FULL BODY', 169, 52)).toBe(52);
-  expect(tamTitulo('EMPUJE', 120, 52)).toBe(29);
+  expect(tamTitulo('EMPUJE', 120, 52)).toBe(27);
   expect(tamTitulo('ANTERIOR', 80, 52)).toBe(24);
 });
 
