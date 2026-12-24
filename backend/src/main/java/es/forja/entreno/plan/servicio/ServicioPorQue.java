@@ -51,10 +51,12 @@ public class ServicioPorQue {
 	private final ConfiguracionRutina config;
 	private final JsonMapper json;
 	private final ServicioBloqueo bloqueo;
+	private final ServicioPlan servicioPlan;
 
 	public ServicioPorQue(PlanRepositorio planes, UsuarioRepositorio usuarios, ServicioRutina rutina,
 			ServicioRestricciones restricciones, ServicioMovilidad movilidad, ServicioProporciones proporciones,
-			PropiedadesRutina propiedades, JsonMapper json, ServicioBloqueo bloqueo) {
+			PropiedadesRutina propiedades, JsonMapper json, ServicioBloqueo bloqueo, ServicioPlan servicioPlan) {
+		this.servicioPlan = servicioPlan;
 		this.bloqueo = bloqueo;
 		this.planes = planes;
 		this.usuarios = usuarios;
@@ -82,7 +84,7 @@ public class ServicioPorQue {
 		EjercicioRutina ejercicio = catalogo.get(idExterno);
 		if (ejercicio == null) {
 			// Ya no es un curado del catálogo: no hay reglas con las que explicarlo.
-			return new PorQueEjercicio(idExterno, dia, List.of());
+			return new PorQueEjercicio(idExterno, dia, List.of(), List.of());
 		}
 		if (!FiltroRestricciones.cumple(ejercicio.candidato(), restricciones.paraLaRutina(usuario))) {
 			throw ErrorNegocio.conflicto("Con tus limitaciones de ahora este ejercicio no encaja en tu plan.",
@@ -101,7 +103,8 @@ public class ServicioPorQue {
 				(int) suyas.stream().map(f -> f.fila().dia()).distinct().count(), seriesPatronDia,
 				sustituye(usuario, idExterno, catalogo), movilidad.paraLaRutina(usuario),
 				proporciones.paraLaRutina(usuario));
-		return new PorQueEjercicio(idExterno, dia, ReglasExplicadas.porQue(config, contexto));
+		return new PorQueEjercicio(idExterno, dia, ReglasExplicadas.porQue(config, contexto),
+				servicioPlan.alternativas(cabecera, idExterno));
 	}
 
 	/**

@@ -41,6 +41,7 @@ import es.forja.entreno.plan.modelo.ResultadoProgresion;
 import es.forja.entreno.plan.modelo.SesionEjercicio;
 import es.forja.entreno.plan.modelo.TrazaGuardada;
 import es.forja.entreno.rutina.modelo.TipoRutina;
+import es.forja.entreno.rutina.modelo.PlanRutina.Alternativa;
 import es.forja.entreno.plan.modelo.VersionPlan;
 import es.forja.entreno.plan.modelo.VersionPlan.EjercicioVersion;
 import es.forja.entreno.plan.repositorio.PlanRepositorio;
@@ -228,7 +229,7 @@ public class ServicioPlan {
 		List<Integer> todosLosDias = todas.stream().map(f -> f.fila().dia()).distinct().toList();
 		int diaDeHoy = siguienteQueQueda(ReglasDia.diaDeHoy(todosLosDias,
 				historial.ultimoDiaDePlan(usuarioId, cabecera.id())), todosLosDias, porDia.keySet());
-		return new PlanActual(cabecera.uuid(), cabecera.creadoEn(), cabecera.estado(), diaDeHoy, dias, retirados, notas(cabecera), traza.tipo());
+		return new PlanActual(cabecera.uuid(), cabecera.creadoEn(), cabecera.estado(), diaDeHoy, dias, retirados, notasDelPlan(cabecera), traza.tipo());
 	}
 
 	/** El día que toca o, si se quedó vacío, el siguiente del ciclo que tiene ejercicios. */
@@ -271,6 +272,18 @@ public class ServicioPlan {
 					json.readValue(planes.traza(c.id()), TrazaGuardada.class), notas(c)));
 		}
 		return versiones;
+	}
+
+	private @Nullable NotasPlan notasDelPlan(CabeceraPlan cabecera) {
+		NotasPlan notas = notas(cabecera);
+		return notas == null ? null : notas.delPlan();
+	}
+
+	/** Lo que se comparó y descartó al generar ese plan para ese ejercicio; vacío si el plan no lo guardó. */
+	List<Alternativa> alternativas(CabeceraPlan cabecera, String idExterno) {
+		NotasPlan notas = notas(cabecera);
+		return notas == null ? List.of()
+				: notas.alternativas().stream().filter(a -> a.elegido().equals(idExterno)).toList();
 	}
 
 	private @Nullable NotasPlan notas(CabeceraPlan plan) {
