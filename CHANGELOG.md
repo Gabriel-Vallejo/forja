@@ -1,7 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
-- En la sesión, los pesos largos («102,5») ya no salen cortados: la cifra se ensancha y, si no cabe, encoge.
+- En la sesión, los pesos largos («102,5») ya no salen cortados: la cifra tiene sitio fijo y, si es muy larga, baja de tamaño. Con la letra del móvil al máximo ya no se parten palabras en «Perfil» ni en la barra de abajo.
 - Las pantallas principales, los rangos, Perfil y la racha siguen ahora las referencias de diseño. La pestaña central se llama «Forja».
 - Con el mismo diseño: crear rutina, plantillas, plan manual, biblioteca, historial, ajustes, privacidad, cribado, tests de movilidad y el estado sin rango.
 - En «Ajustes» puedes marcar qué días sueles entrenar; «Hoy» y «Mi plan» colocan la semana con ellos.

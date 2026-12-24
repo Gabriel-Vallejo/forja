@@ -19,6 +19,11 @@ name: Registrar una serie
 # La tecla ✓ del teclado numérico lo cierra. Sin hideKeyboard: a veces deja el teclado abierto tapando «Guardar
 # serie», y si ya está cerrado hace «atrás» y saca de la sesión.
 - pressKey: Enter
+# El peso escrito y las repeticiones están a la vista. No detecta un texto pintado fuera de su caja: eso se mira
+# en la captura.
+- assertVisible: "20"
+- copyTextFrom: "Repeticiones, .*serie 1"
+- assertTrue: ${/^[0-9]+$/.test(maestro.copiedText)}
 # Tras la ✓ el campo de la carga sigue enfocado y en Android se queda el gesto vertical: scrollUntilVisible desliza
 # desde el centro (encima de los campos) y no se mueve. Se desliza por el margen, como haría una persona.
 - repeat:

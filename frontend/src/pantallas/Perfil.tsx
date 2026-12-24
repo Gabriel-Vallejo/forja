@@ -27,6 +27,8 @@ import { type Theme, useTheme } from '../theme';
 const EMBLEMA = 64;
 const ICONO_BORRAR = 18;
 const ICONO_AVATAR = 34;
+/** Tres cifras en una fila: con la letra más grande, «sesiones» se partía. */
+const MAXIMO_LETRA_CIFRAS = 1.4;
 
 const RUTA_AJUSTES = '/ajustes-plan';
 const RUTA_DATOS = '/perfil-datos';
@@ -144,8 +146,8 @@ export function Perfil() {
         <View style={estilos.estadisticas}>
           {estadisticas.map((e, i) => (
             <View key={e.texto} style={[estilos.estadistica, i === 1 && estilos.central]}>
-              <Texto estilo="cifraPequena" color={e.acento ? tema.destaque.titulo : undefined}>{e.valor}</Texto>
-              <Texto estilo="mini" tono="secundario" estiloExtra={estilos.centrado}>{e.texto}</Texto>
+              <Texto estilo="cifraPequena" letraMaxima={MAXIMO_LETRA_CIFRAS} color={e.acento ? tema.destaque.titulo : undefined}>{e.valor}</Texto>
+              <Texto estilo="mini" tono="secundario" letraMaxima={MAXIMO_LETRA_CIFRAS} estiloExtra={estilos.centrado}>{e.texto}</Texto>
             </View>
           ))}
         </View>
@@ -202,6 +204,9 @@ function crearEstilos(tema: Theme) {
     grupo: { ...estiloTarjeta(tema) },
     opcion: {
       flexDirection: 'row',
+      // Si el valor no cabe junto a su nombre, baja entero a otra línea en vez de partirse.
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
       alignItems: 'center',
       gap: tema.space.s3,
       minHeight: tema.hit.min,

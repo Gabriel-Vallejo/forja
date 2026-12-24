@@ -16,6 +16,8 @@ interface PropsTexto {
   centrado?: boolean;
   encabezado?: boolean;
   lineas?: number;
+  /** Tope de la letra del sistema, solo donde una palabra no cabe en su columna. */
+  letraMaxima?: number;
   estiloExtra?: StyleProp<TextStyle>;
   children: ReactNode;
 }
@@ -29,6 +31,7 @@ export function Texto({
   centrado = false,
   encabezado = false,
   lineas,
+  letraMaxima,
   estiloExtra,
   children,
 }: PropsTexto) {
@@ -39,6 +42,7 @@ export function Texto({
     <Text
       accessibilityRole={encabezado ? 'header' : undefined}
       numberOfLines={lineas}
+      maxFontSizeMultiplier={letraMaxima}
       style={[
         texto(tema, estilo),
         peso ? letra(tema, familia, peso as never) : null,
