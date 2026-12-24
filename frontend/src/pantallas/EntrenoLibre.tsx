@@ -194,8 +194,7 @@ function Registro({ outbox, alGuardarSerie, alDeshacerSerie, alDolorAlto, pausad
     if (!sesion) return;
     setError(undefined);
     try {
-      // Con todo anulado no se puede descartar: se cierra y el servidor recibe las anulaciones.
-      if (descartar) await outbox.descartarSesion(sesion.uuid).catch(() => outbox.cerrarSesion(sesion.uuid));
+      if (descartar) await outbox.descartarEntrenoLibre(sesion.uuid);
       else await outbox.cerrarSesion(sesion.uuid);
       if (descartar) router.dismissTo('/hoy');
       else setTerminada(true);
