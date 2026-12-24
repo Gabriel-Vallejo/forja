@@ -16,11 +16,16 @@ name: Entreno libre
 - inputText: press
 - pressKey: Enter
 # Por su etiqueta «Añadir …»: «Press.*» a secas casa también con el «press» recién escrito en el buscador.
-# Los resultados salen bajo el buscador, fuera de pantalla en móviles pequeños.
-- scrollUntilVisible:
-    element: Añadir Press.*
-    direction: DOWN
-    timeout: 30000
+# Con el campo aún enfocado, el gesto de scrollUntilVisible sale del centro y no mueve la pantalla: se desliza por el
+# margen, como en sesion.yaml.
+- repeat:
+    while:
+      notVisible: Añadir Press.*
+    times: 8
+    commands:
+      - swipe:
+          start: 3%, 75%
+          end: 3%, 35%
 - tapOn:
     text: Añadir Press.*
     index: 0
