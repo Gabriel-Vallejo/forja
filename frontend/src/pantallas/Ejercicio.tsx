@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 
 import type { PlanActual, Razon } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
@@ -11,10 +11,11 @@ import { ConConsulta } from '../componentes/ConConsulta';
 import { CuerpoDoble } from '../componentes/CuerpoDoble';
 import { InsigniaNivel } from '../componentes/InsigniaNivel';
 import { Pantalla } from '../componentes/Pantalla';
+import { Segmentado } from '../componentes/Segmentado';
+import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
-import { cabeJuntoAlCuerpo } from '../plan/anchoFicha';
 import { etiquetaMusculo } from '../plan/musculos';
-import { NOMBRE_ESTADO, numeroDeOrden, prescripcion } from '../plan/plan';
+import { NOMBRE_ESTADO, numeroDeOrden, pesoCorporal, prescripcion } from '../plan/plan';
 import { textoDolorRepetido, useDolorRepetido } from '../plan/dolorRepetido';
 import { EXPLICACION_DISPONIBLE } from '../ia/disponible';
 import { Explicacion } from '../plan/Explicacion';
@@ -23,12 +24,12 @@ import { usePorQue } from '../plan/porQue';
 import { trozosFuente } from '../plan/referencias';
 import { Sustitutos } from '../plan/Sustitutos';
 import { useCargasSiguientes } from '../registro/sincronizacion';
-import { useUnidad } from '../unidades';
+import { formatoPeso, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
 import { ConPlan } from './ConPlan';
 
 // Frente y espalda lado a lado: así se ve cualquier músculo, también gemelos o espalda.
-const ANCHO_CUERPO = 56;
+const ANCHO_CUERPO = 104;
 
 const PESTANAS = ['Por qué', 'Cómo se hace', 'Historial'] as const;
 export const SIN_INSTRUCCIONES = 'Forja todavía no tiene instrucciones con licencia para este ejercicio, y no se las inventa.';
@@ -42,7 +43,6 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
   const router = useRouter();
   const tema = useTheme();
   const estilos = crearEstilos(tema);
-  const ventana = useWindowDimensions();
   const cargas = useCargasSiguientes(plan);
   useUnidad();
   const dolor = useDolorRepetido().get(idExterno);
@@ -51,34 +51,31 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
   const indice = ejercicios.findIndex((e) => e.idExterno === idExterno);
   const e = ejercicios[indice];
   if (!e) return <Aviso tipo="aviso" mensaje="Este ejercicio ya no está en tu plan." />;
-  // Lo que no es columna de texto: márgenes de pantalla y ficha, hueco y las dos figuras.
-  const ocupado = tema.space.s4 * 4 + tema.space.s3 + ANCHO_CUERPO * 2 + tema.space.s2;
-  const alLado = cabeJuntoAlCuerpo(e.nombre.toUpperCase(), ventana.width, ocupado, tema.type.ejercicio.size, ventana.fontScale);
+  const carga = cargas.get(e.idExterno) ?? e.cargaKg;
+  const casillas = [
+    { nombre: 'Series', valor: String(e.series) },
+    { nombre: 'Reps', valor: `${e.repeticionesMin}-${e.repeticionesMax}` },
+    { nombre: 'RIR', valor: String(e.rirObjetivo) },
+    { nombre: 'Carga', valor: pesoCorporal(e) ? 'tu peso' : carga === undefined ? 'elige' : formatoPeso(carga) },
+  ];
 
   return (
     <>
       <Texto estilo="etiquetaEstrecha" tono="secundario" centrado>{`Día ${dia} · ejercicio ${numeroDeOrden(indice)}`}</Texto>
-      <View style={[estilos.ficha, !alLado && estilos.fichaApilada]}>
-        <View style={alLado ? estilos.fichaTextos : estilos.fichaTextosApilados}>
-          <Texto estilo="ejercicio" encabezado>{e.nombre.toUpperCase()}</Texto>
-          <Texto estilo="data" tono="secundario">{prescripcion(e, cargas.get(e.idExterno))}</Texto>
-          <Chips textos={e.musculos.map(etiquetaMusculo)} />
-        </View>
-        <CuerpoDoble musculos={e.musculos} ancho={ANCHO_CUERPO} />
+      <Texto estilo="ejercicio" encabezado centrado>{e.nombre.toUpperCase()}</Texto>
+      <View style={estilos.ficha}>
+        <CuerpoDoble musculos={e.musculos} ancho={ANCHO_CUERPO} hueco={tema.space.s4} />
+        <Chips textos={e.musculos.map(etiquetaMusculo)} />
       </View>
-      <View accessibilityRole="tablist" accessibilityLabel="Ficha" style={estilos.pestanas}>
-        {PESTANAS.map((nombre) => (
-          <Pressable
-            key={nombre}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: pestana === nombre }}
-            onPress={() => setPestana(nombre)}
-            style={[estilos.pestana, pestana === nombre && estilos.pestanaActiva]}
-          >
-            <Texto estilo="nota" peso="700" tono={pestana === nombre ? 'principal' : 'secundario'}>{nombre}</Texto>
-          </Pressable>
+      <View style={estilos.casillas} accessible accessibilityLabel={prescripcion(e, cargas.get(e.idExterno))}>
+        {casillas.map((c) => (
+          <View key={c.nombre} style={estilos.casilla}>
+            <Texto estilo="mini" tono="secundario">{c.nombre}</Texto>
+            <Texto estilo="dataMedio" peso="700">{c.valor}</Texto>
+          </View>
         ))}
       </View>
+      <Segmentado etiqueta="Ficha" opciones={PESTANAS} valor={pestana} alElegir={setPestana} />
       {pestana === 'Cómo se hace' ? (
         <View style={estilos.tarjeta}>
           <Texto tono="secundario">{SIN_INSTRUCCIONES}</Texto>
@@ -214,27 +211,15 @@ export function Ejercicio({ dia, idExterno }: PropsEjercicio) {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
-    ficha: {
-      flexDirection: 'row',
-      gap: tema.space.s3,
-      padding: tema.space.s4,
-      borderRadius: tema.radius.md,
-      backgroundColor: tema.color.surface,
-      overflow: 'hidden',
-    },
-    fichaApilada: { flexDirection: 'column', alignItems: 'center' },
-    fichaTextos: { flex: 1, gap: tema.space.s2 },
-    fichaTextosApilados: { alignSelf: 'stretch', gap: tema.space.s2 },
+    ficha: { ...estiloTarjeta(tema), alignItems: 'center', gap: tema.space.s3, padding: tema.space.s4 },
+    casillas: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
+    casilla: { ...estiloTarjeta(tema), flexGrow: 1, alignItems: 'center', paddingVertical: tema.space.s2, paddingHorizontal: tema.space.s2 },
     tarjeta: {
       gap: tema.space.s25,
       paddingVertical: tema.space.s35,
       paddingHorizontal: tema.space.s4,
-      borderRadius: tema.radius.md,
-      backgroundColor: tema.color.surface,
+      ...estiloTarjeta(tema),
     },
-    pestanas: { flexDirection: 'row', borderBottomWidth: tema.border.fino, borderBottomColor: tema.color.surfaceVariant },
-    pestana: { flexGrow: 1, minHeight: tema.hit.icono, alignItems: 'center', justifyContent: 'center', borderBottomWidth: tema.border.foco, borderBottomColor: 'transparent' },
-    pestanaActiva: { borderBottomColor: tema.color.primary },
     cabecera: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     razon: { gap: tema.space.s1 },
     pie: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },

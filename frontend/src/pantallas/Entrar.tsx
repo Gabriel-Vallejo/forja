@@ -6,7 +6,9 @@ import { mensajeDeError } from '../api/errores';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { CampoTexto } from '../componentes/CampoTexto';
+import { MarcaAcceso } from '../componentes/MarcaAcceso';
 import { Pantalla } from '../componentes/Pantalla';
+import { TituloPantalla } from '../componentes/TituloPantalla';
 import { useSesion } from '../sesion/sesion';
 
 export function Entrar() {
@@ -20,7 +22,9 @@ export function Entrar() {
   });
 
   return (
-    <Pantalla titulo="Entra en Forja">
+    <Pantalla hueco="s4">
+      <MarcaAcceso />
+      <TituloPantalla titulo="Entra en Forja" kanji="入" />
       {aviso ? <Aviso tipo="info" mensaje={aviso} /> : null}
       <CampoTexto
         etiqueta="Correo"

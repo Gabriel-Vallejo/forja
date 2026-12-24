@@ -32,3 +32,8 @@ test('Mi plan dice la duración estimada del día si el servidor la manda', asyn
   await renderizar(<MiPlan />, apiFalsa({ planActual: jest.fn().mockResolvedValue(conTiempo) }));
   expect(await screen.findByText(/≈ 56 min \(estimación\)$/)).toBeOnTheScreen();
 });
+
+test('la ficha enseña a la vista series, repeticiones, RIR y carga', async () => {
+  await renderizar(<Ejercicio dia={1} idExterno="press_banca" />, apiFalsa({ planActual: jest.fn().mockResolvedValue(PLAN) }));
+  for (const texto of ['Series', '4', 'Reps', '6-10', 'RIR', '2', 'Carga', '80 kg']) expect(await screen.findByText(texto)).toBeOnTheScreen();
+});

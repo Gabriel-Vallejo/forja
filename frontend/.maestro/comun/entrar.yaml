@@ -12,5 +12,5 @@ appId: io.github.gabrielvallejo.forja
 - hideKeyboard
 - tapOn: Entrar
 - extendedWaitUntil:
-    visible: Tu semana
+    visible: "(Empezar|Continuar) sesión"
     timeout: 30000

@@ -68,7 +68,7 @@ function crearEstilos(tema: Theme) {
     base: {
       minHeight: tema.hit.min,
       minWidth: tema.hit.min,
-      borderRadius: tema.radius.sm,
+      borderRadius: tema.radius.mini,
       paddingHorizontal: tema.space.s4,
       flexDirection: 'row',
       gap: tema.space.s2,
@@ -78,7 +78,7 @@ function crearEstilos(tema: Theme) {
     grande: { minHeight: tema.hit.cta },
     principal: { backgroundColor: tema.color.primary },
     principalPulsado: { backgroundColor: tema.color.secondary },
-    secundario: { borderWidth: tema.border.control, borderColor: tema.color.onSurfaceVariant },
+    secundario: { borderWidth: tema.border.control, borderColor: tema.color.outline, backgroundColor: tema.color.surface },
     secundarioPulsado: { backgroundColor: tema.color.surfaceHigh },
     texto: {},
     textoPulsado: { backgroundColor: tema.color.surfaceHigh },

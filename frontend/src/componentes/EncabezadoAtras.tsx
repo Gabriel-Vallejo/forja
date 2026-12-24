@@ -1,15 +1,25 @@
 import { useRouter } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
+import { type Theme, useTheme } from '../theme';
 import { BotonIcono } from './BotonIcono';
 import { Texto } from './Texto';
 
-/** Botón de volver y título de pantalla, para las pantallas de segundo nivel. */
+/** Volver y título en la misma línea, como en las referencias, para las pantallas de segundo nivel. */
 export function EncabezadoAtras({ titulo }: { titulo: string }) {
   const router = useRouter();
+  const estilos = crearEstilos(useTheme());
   return (
-    <>
+    <View style={estilos.fila}>
       <BotonIcono icono="atras" etiqueta="Volver" onPress={() => router.back()} />
-      <Texto estilo="pantalla" encabezado>{titulo}</Texto>
-    </>
+      <Texto estilo="pantalla" encabezado estiloExtra={estilos.titulo}>{titulo}</Texto>
+    </View>
   );
+}
+
+function crearEstilos(tema: Theme) {
+  return StyleSheet.create({
+    fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
+    titulo: { flex: 1 },
+  });
 }

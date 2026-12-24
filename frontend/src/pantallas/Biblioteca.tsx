@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ErrorApi } from '../api/errores';
 import type { EjercicioBiblioteca } from '../api/esquemas';
@@ -8,26 +8,33 @@ import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { CampoTexto } from '../componentes/CampoTexto';
 import { ConConsulta } from '../componentes/ConConsulta';
+import { CuerpoDoble } from '../componentes/CuerpoDoble';
 import { EstadoVacio } from '../componentes/EstadoVacio';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
+import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
-import { FichaOpcion, opcionesFila } from '../componentes/Seleccion';
+import { estiloTarjeta } from '../componentes/Tarjeta';
+import { FichaOpcion } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
 import { NOMBRE_MATERIAL, NOMBRE_MUSCULO, nombreMaterial, nombreMusculo, sinTildes } from '../plan/nombresCatalogo';
 import { Sustitutos } from '../plan/Sustitutos';
+import { musculosDeVolumen } from '../plan/volumenCuerpo';
 import { useSesion } from '../sesion/sesion';
 import { type Theme, useTheme } from '../theme';
 
 export const SIN_RESULTADOS = 'Ningún ejercicio coincide. Quita algún filtro.';
 export const SIN_SERVIDOR = 'El servidor todavía no tiene la biblioteca: llegará cuando se actualice.';
 const POR_TANDA = 30;
+const ICONO_ABRIR = 18;
+const ANCHO_MINIATURA = 24;
 const UN_DIA_MS = 24 * 60 * 60 * 1000;
 const NO_ENCONTRADO = 404;
 
 const lista = (codigos: readonly string[], nombre: (c: string) => string) => codigos.map(nombre).join(', ');
 
 function Fila({ e }: { e: EjercicioBiblioteca }) {
-  const estilos = crearEstilos(useTheme());
+  const tema = useTheme();
+  const estilos = crearEstilos(tema);
   const [abierto, setAbierto] = useState(false);
   return (
     <View style={estilos.tarjeta}>
@@ -38,8 +45,14 @@ function Fila({ e }: { e: EjercicioBiblioteca }) {
         onPress={() => setAbierto(!abierto)}
         style={estilos.cabecera}
       >
-        <Texto estilo="body" peso="700">{e.nombre}</Texto>
-        <Texto estilo="mini" tono="secundario">{`${lista(e.musculosPrimarios, nombreMusculo)} · ${lista(e.material, nombreMaterial)}`}</Texto>
+        <View style={estilos.icono}>
+          <CuerpoDoble musculos={musculosDeVolumen(e.musculosPrimarios.map((musculo) => ({ musculo, ponderadas: 1 })))} ancho={ANCHO_MINIATURA} hueco={0} />
+        </View>
+        <View style={estilos.textos}>
+          <Texto estilo="body" peso="700">{e.nombre}</Texto>
+          <Texto estilo="mini" tono="secundario">{`${lista(e.musculosPrimarios, nombreMusculo)} · ${lista(e.material, nombreMaterial)}`}</Texto>
+        </View>
+        <Icono nombre={abierto ? 'menos' : 'mas'} tam={ICONO_ABRIR} color={tema.color.onSurfaceVariant} />
       </Pressable>
       {abierto ? (
         <>
@@ -57,11 +70,19 @@ function Fila({ e }: { e: EjercicioBiblioteca }) {
 function Filtro({ titulo, opciones, valor, alCambiar }: { titulo: string; opciones: Readonly<Record<string, string>>; valor: string | undefined; alCambiar: (v: string | undefined) => void }) {
   const estilos = crearEstilos(useTheme());
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={titulo} style={estilos.fichas}>
+    // Una línea por filtro que se desliza: con todas las fichas envueltas, la lista quedaba fuera de la pantalla.
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      accessibilityRole="radiogroup"
+      accessibilityLabel={titulo}
+      style={estilos.deBordeABorde}
+      contentContainerStyle={estilos.fichas}
+    >
       {Object.entries(opciones).map(([codigo, nombre]) => (
         <FichaOpcion key={codigo} etiqueta={nombre} rol="radio" marcada={valor === codigo} alPulsar={() => alCambiar(valor === codigo ? undefined : codigo)} />
       ))}
-    </View>
+    </ScrollView>
   );
 }
 
@@ -121,8 +142,11 @@ export function Biblioteca() {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
-    fichas: opcionesFila(tema),
-    tarjeta: { gap: tema.space.s2, paddingHorizontal: tema.space.s35, paddingVertical: tema.space.s2, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
-    cabecera: { minHeight: tema.hit.min, justifyContent: 'center', gap: tema.space.s05 },
+    deBordeABorde: { marginHorizontal: -tema.space.s4 },
+    fichas: { gap: tema.space.s2, paddingHorizontal: tema.space.s4 },
+    tarjeta: { ...estiloTarjeta(tema), gap: tema.space.s2, paddingHorizontal: tema.space.s3, paddingVertical: tema.space.s2 },
+    cabecera: { flexDirection: 'row', minHeight: tema.hit.min, alignItems: 'center', gap: tema.space.s3 },
+    icono: { width: tema.hit.cta, height: tema.hit.cta, borderRadius: tema.radius.mini, backgroundColor: tema.color.surfaceHigh, alignItems: 'center', justifyContent: 'center' },
+    textos: { flex: 1, gap: tema.space.s05 },
   });
 }
