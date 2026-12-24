@@ -8,7 +8,9 @@ import { FiguraSesion } from './FiguraSesion';
 import { Tarjeta } from './Tarjeta';
 import { Texto } from './Texto';
 
-const ANCHO_CUERPO = 128;
+const ANCHO_CUERPO = 190;
+/** Lo que asoma: el torso entero; los brazos se recortan por los lados para no pisar el texto. */
+const ANCHO_HUECO = 112;
 /** Lo que ocupa la columna de texto; la figura llena el resto y se mete un poco por su borde transparente. */
 const PARTE_TEXTO = 0.7;
 /** Ancho medio de una mayúscula en negrita, en partes del tamaño de letra. */
@@ -49,7 +51,9 @@ export function TarjetaSesion({ etiqueta, titulo, datos, musculos = [], cuerpo =
       <View style={estilos.arriba}>
         {/* Detrás del texto: sobresale por arriba y el botón la corta por abajo. */}
         <View style={estilos.figura}>
-          <FiguraSesion musculos={cuerpo} ancho={ANCHO_CUERPO} />
+          <View style={estilos.cuerpo}>
+            <FiguraSesion musculos={cuerpo} ancho={ANCHO_CUERPO} />
+          </View>
         </View>
         <View style={estilos.textos}>
           <Texto estilo="etiqueta" tono="secundario">{etiqueta}</Texto>
@@ -67,9 +71,11 @@ export function TarjetaSesion({ etiqueta, titulo, datos, musculos = [], cuerpo =
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     tarjeta: { padding: tema.space.s35, gap: tema.space.s25, borderRadius: tema.radius.hoja },
-    arriba: {},
+    // Con este alto la figura se corta por la cadera.
+    arriba: { minHeight: ANCHO_CUERPO - tema.space.s4 },
     textos: { width: `${PARTE_TEXTO * 100}%`, gap: tema.space.s15 },
     datos: { fontSize: tema.type.etiqueta.size },
-    figura: { position: 'absolute', right: -tema.space.s35, top: -(tema.space.s35 + tema.space.s3), bottom: -tema.space.s2, overflow: 'hidden' },
+    figura: { position: 'absolute', width: ANCHO_HUECO, right: -tema.space.s35, top: -(tema.space.s35 + tema.space.s3), bottom: -tema.space.s2, overflow: 'hidden' },
+    cuerpo: { width: ANCHO_CUERPO, marginLeft: (ANCHO_HUECO - ANCHO_CUERPO) / 2 },
   });
 }
