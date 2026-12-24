@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ErrorApi, mensajeDeError } from '../api/errores';
 import type { Musculo, PerfilEntreno, Plantilla } from '../api/esquemas';
+import { enFila } from '../componentes/filaQueEnvuelve';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { ConConsulta } from '../componentes/ConConsulta';
@@ -127,8 +128,8 @@ export function ListaPlantillas({ perfil, conTitulo = true }: { perfil: PerfilEn
   return (
     <View style={estilos.lista}>
       <View style={estilos.titulo}>
-        {conTitulo ? <Texto estilo="seccion" encabezado>Plantillas</Texto> : null}
-        <Texto estilo="mini" tono="secundario">Se adaptan a tu material</Texto>
+        {conTitulo ? <Texto estiloExtra={enFila.crece} estilo="seccion" encabezado>Plantillas</Texto> : null}
+        <Texto estiloExtra={enFila.alFinal} estilo="mini" tono="secundario">Se adaptan a tu material</Texto>
       </View>
       <View accessibilityRole="radiogroup" accessibilityLabel="Dónde entrenas" style={estilos.sitios}>
         {SITIOS.map((x) => (

@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { ResumenProgreso } from '../api/esquemas';
+import { enFila } from '../componentes/filaQueEnvuelve';
 import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { BotonIcono } from '../componentes/BotonIcono';
 import { ConConsulta } from '../componentes/ConConsulta';
@@ -83,8 +84,8 @@ function Contenido({ resumen }: { resumen: ResumenProgreso }) {
       </View>
       <View style={estilos.mapa} accessibilityLabel="Últimas 12 semanas">
         <View style={estilos.entre}>
-          <Texto estilo="body" peso="700">Últimas 12 semanas</Texto>
-          <Texto estilo="dataMini" tono="secundario">{periodo}</Texto>
+          <Texto estiloExtra={enFila.crece} estilo="body" peso="700">Últimas 12 semanas</Texto>
+          <Texto estiloExtra={enFila.alFinal} estilo="dataMini" tono="secundario">{periodo}</Texto>
         </View>
         <View style={estilos.rejilla}>
           <View style={estilos.columnaDias}>

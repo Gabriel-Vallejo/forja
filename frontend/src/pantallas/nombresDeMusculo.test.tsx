@@ -34,3 +34,18 @@ test.each([
   const fila = await screen.findByLabelText('Isquiotibiales: 1 series ponderadas');
   expect(StyleSheet.flatten(fila.props.style).flexWrap).toBe(envuelve);
 });
+
+test.each([
+  [1, 'column', undefined],
+  [2, 'row', '100%'],
+])('con la letra a %s las semanas van en %s y el rótulo del resumen mide %s', async (fontScale, direccion, ancho) => {
+  Dimensions.set({ window: { ...ventana, width: 320, fontScale } });
+  const semanas = [{ ...SEMANAS[0]!, lunes: '2026-12-14' }, SEMANAS[0]!];
+  const api = apiFalsa({ volumen: jest.fn().mockResolvedValue(semanas) });
+  const volumen = await renderizar(<Volumen />, api);
+  const semana = await screen.findByLabelText(/^Semana del 14 dic/);
+  expect(StyleSheet.flatten(semana.props.style).flexDirection ?? 'column').toBe(direccion);
+  await volumen.unmount();
+  await renderizar(<Progreso />, api);
+  expect(StyleSheet.flatten((await screen.findByText(/^Volumen · semana/)).props.style).width).toBe(ancho);
+});
