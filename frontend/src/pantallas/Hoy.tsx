@@ -12,7 +12,7 @@ import { TarjetaSesion } from '../componentes/TarjetaSesion';
 import { Texto } from '../componentes/Texto';
 import { useResumenProgreso } from '../progreso/resumen';
 import { gruposPrincipales, musculosDelDia } from '../plan/musculos';
-import { diaDeLaSemana, diasDesdeHoy, seriesDe } from '../plan/plan';
+import { diaDeLaSemana, diasDesdeHoy, kilos, seriesDe } from '../plan/plan';
 import { useSincronizacion } from '../registro/sincronizacion';
 import { type Theme, useTheme } from '../theme';
 import { ConPlanParaEntrenar } from './ConPlanParaEntrenar';
@@ -115,6 +115,21 @@ function Semana({ plan }: { plan: PlanActual }) {
   );
 }
 
+/** El primer ejercicio de hoy al que el historial ya permite subir la carga; sin historial no se propone nada. */
+function ProximoObjetivo({ plan }: { plan: PlanActual }) {
+  const estilos = crearEstilos(useTheme());
+  const [hoy] = diasDesdeHoy(plan);
+  const e = hoy?.ejercicios.find((x) => x.estado === 'subir_carga' && !x.primeraSesion && x.cargaKg !== undefined);
+  if (!e || e.cargaKg === undefined) return null;
+  return (
+    <View style={estilos.tarjetaDato}>
+      <Texto estilo="etiquetaEstrecha" tono="secundario">Próximo objetivo</Texto>
+      <Texto estilo="body" peso="700">{`${e.nombre} a ${kilos(e.cargaKg)} kg`}</Texto>
+      <Texto estilo="nota" tono="secundario">{e.motivo}</Texto>
+    </View>
+  );
+}
+
 export function Hoy() {
   const router = useRouter();
   const resumen = useResumenProgreso();
@@ -130,7 +145,21 @@ export function Hoy() {
           <Texto estilo="texto" tono="secundario">Ver plan ›</Texto>
         </Pressable>
       </View>
-      <ConPlanParaEntrenar>{(plan) => <Semana plan={plan} />}</ConPlanParaEntrenar>
+      <ConPlanParaEntrenar>
+        {(plan) => (
+          <>
+            <Semana plan={plan} />
+            <ProximoObjetivo plan={plan} />
+          </>
+        )}
+      </ConPlanParaEntrenar>
+      {resumen.data ? (
+        <View style={estilos.tarjetaDato}>
+          <Texto estilo="etiquetaEstrecha" tono="secundario">Racha semanal</Texto>
+          <Texto estilo="body" peso="700">{plural(resumen.data.semanasDeRacha, 'semana', 'semanas')}</Texto>
+          <Texto estilo="nota" tono="secundario">{`${resumen.data.hechosEstaSemana} de ${resumen.data.objetivoSemanal} entrenos esta semana. Los días de descanso no rompen la racha.`}</Texto>
+        </View>
+      ) : null}
       <EstadoRegistro />
       <View style={estilos.otras}>
         <Texto estilo="body" peso="700" encabezado>¿Otra forma de entrenar?</Texto>
@@ -161,6 +190,7 @@ export function Hoy() {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
+    tarjetaDato: { gap: tema.space.s1, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
     porEnviar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
     titulo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     enlace: { minHeight: tema.hit.icono, justifyContent: 'center' },
