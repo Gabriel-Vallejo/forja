@@ -1,6 +1,6 @@
 # Auditoría integral del generador (diciembre de 2026)
 
-Fecha de consulta de fuentes y de las mediciones: 2026-12-23. Código medido: `d646bab`; lectura de la app y del registro de series: `f358edc`. Seguimiento del 2026-12-24 sobre `61fd943` en la [sección 13](#13-seguimiento-qué-ha-cambiado-en-main).
+Fecha de consulta de fuentes y de las mediciones: 2026-12-23. Código medido: `d646bab`; lectura de la app y del registro de series: `f358edc`. Seguimiento del 2026-12-24 en las secciones [13](#13-seguimiento-qué-ha-cambiado-en-main) (`61fd943`) y [14](#14-medición-final-12ff5ba) (`12ff5ba`).
 
 Qué debe cambiar en el generador y en la pantalla de Progreso, con qué respaldo, y qué no debe convertirse en regla todavía. No repite lo que ya está en [referencias.md](../referencias.md), [mejoras-generador.md](mejoras-generador.md), [entrenamiento.md](entrenamiento.md), [anatomia-biomecanica.md](anatomia-biomecanica.md) y [estandares-fuerza.md](estandares-fuerza.md): lo enlaza y añade lo nuevo.
 
@@ -147,21 +147,25 @@ Se mantiene CP-SAT con reglas deterministas. Ningún LLM elige ejercicios ni ser
 
 ## 11. Matriz de decisiones
 
-Estado revisado en `61fd943` (2026-12-24). «Propuesta» significa que no está en `main`; sus tests son los que hacen falta, no tests que ya existan.
+Estado revisado en `12ff5ba` (2026-12-24). «Propuesta» significa que no está en `main`; sus tests son los que hacen falta, no tests que ya existan.
 
 | Mejora | Decisión y por qué | Evidencia | Tests | Estado |
 |---|---|---|---|---|
 | Sustituto con primario común | Sí: sin él cambia el estímulo | Heurística, coherente con Kassiano 2022 | `eval/generador/sustituciones.csv` y `MatrizGeneradorTest` | En `main` (PR 37) |
 | No castigar músculos sin meta | Sí: el castigo era un efecto del modelo | Medición propia | Una serie de un músculo sin meta no resta; el tope de 20 se respeta | En `main` (PR 47), con un coste de 3 a la serie sin ningún músculo con meta |
 | Familia repetida, blanda | Sí: baja de 24 a 2-4 | Moderada (Kassiano 2022) + heurística | Con alternativa equivalente no se repite; sin ella, hay plan | En `main` (PR 49), con peso 60 |
-| Core con incentivo y tope | Sí, sin mínimo | Limitada (Takai 2017) + heurística | No desplaza un mínimo alcanzable en un caso óptimo; no aparece por obligación | En `main` (PR 47), en una segunda resolución y hasta 4 series |
+| Core con incentivo y tope | Sí, sin mínimo | Limitada (Takai 2017) + heurística | No desplaza un mínimo alcanzable en un caso óptimo; no aparece por obligación | En `main` (PR 47), en una segunda resolución; desde el PR 73, 4 series como tope de los ejercicios de core |
 | Peso muerto limitado por familia | Sí: por ejercicio no bastaba, alternaba variantes | Medición propia + heurística | `BasicosPesadosTest` | En `main` (PR 56): 2 días, no seguidos, uno por sesión |
 | Pocas flexiones si hay carga | Sí, blanda | Medición propia + heurística | Con barra, mancuernas o máquinas no salen por defecto | En `main` (PR 56) |
-| Repartir la bisagra con carga entre familias | Probar como preferencia blanda | Heurística | Con rodilla limitada, no todos los días si hay alternativa | Propuesta |
-| Descansos por tipo | Sí, en un cambio aparte | Moderada (Singer 2024, Schoenfeld 2016) | Duración recalculada fuera igual a la mostrada; ninguna sesión supera el tiempo | Propuesta |
-| Aproximación en la duración | Sí, marcada como heurística; medir la versión solo para básicos | Limitada (Enes 2025, Iversen 2021) | Se cuenta una vez por patrón y día | Propuesta |
-| Avisar del volumen que no cabe | Sí: es la salida honesta | Sólida para el volumen; la medición es propia | Cada mínimo incumplido sale como holgura con su cifra | Ya hay holguras; revisar el texto al cambiar los tiempos |
-| Tipos de sesión de 2 a 6 días | Sí como preferencia, no como regla científica | Sólida (Ramos-Campo 2024) | Quitar la preferencia no hace inviable el plan | Propuesta |
+| Repartir la bisagra con carga entre familias | Sí, como tope conjunto | Medición propia + heurística | Con rodilla limitada, 2 días como mucho y no seguidos | En `main` (PR 59) |
+| Zona de hombro en lo que va por encima de la cabeza, colgado o en apoyo | Sí: «evitar» no lo quitaba | Coherencia del catálogo; criterio propio | `test_regiones.py`; ningún ejercicio por encima de la cabeza sin esa zona | En `main` (PR 70 y 73) |
+| Curl sin tirones, 2 días como mucho | Sí, y el plan lo dice | Heurística | Sin espalda disponible, el curl no la sustituye | En `main` (PR 59) |
+| Enfocar sin perder series | Sí | Regla de producto | `EnfoqueTest`; al ajustar, una serie más si cabe | En `main` (PR 65 y 73) |
+| Más variedad sin cambiar los básicos | Sí: permite comparar cargas | Regla de producto + heurística | `VariedadTest` | En `main` (PR 66) |
+| Descansos por tipo | Sí, en un cambio aparte | Moderada (Singer 2024, Schoenfeld 2016) | Duración recalculada fuera igual a la mostrada; ninguna sesión supera el tiempo | En `main` solo como aviso (PR 63); el solver no los usa |
+| Aproximación en la duración | Sí, marcada como heurística; medir la versión solo para básicos | Limitada (Enes 2025, Iversen 2021) | Se cuenta una vez por básico pesado y día | En `main` solo como aviso (PR 63) |
+| Avisar del volumen que no cabe | Sí: es la salida honesta | Sólida para el volumen; la medición es propia | Cada mínimo incumplido sale como holgura con su cifra | En `main`: holguras y aviso de duración (PR 63) |
+| Tipos de sesión de 2 a 6 días | Sí como preferencia, no como regla científica | Sólida (Ramos-Campo 2024) | Quitar la preferencia no hace inviable el plan | En `main` desde 4 días (PR 62), sin perder mínimos; la separación es parcial |
 | Peso 0,5 a las indirectas | Mantener | Sólida (Pelland 2026) | `unEjercicioConDosPrimariosReparteSusSeries` y los de volumen existentes | En `main` |
 | Directas e indirectas visibles | Sí | Sólida (Pelland 2026) | Total = directas + 0,5 × indirectas | En `main` para lo entrenado (PR 39 y 45); en el plan, propuesta |
 | Tope de 11 por sesión | Mantener como heurística | Limitada (Remmert 2025) | `GeneradorTopesTest` | En `main` |
@@ -169,7 +173,7 @@ Estado revisado en `61fd943` (2026-12-24). «Propuesta» significa que no está 
 | Máximo de 12 en la calculadora | Sí: igual que el servidor | Moderada (Reynolds 2006) | La calculadora no admite 13 | En `main` (PR 48) |
 | Global sin «top X %» | Sí: no es un percentil | Aritmética | El texto no lleva percentil | En `main` (PR 50) |
 | Emblema neutro sin estándar | Sí: evita un rango aparente | Regla de producto | Un músculo sin tabla no usa Hierro | En `main` (PR 48): sin rango no se enseña emblema |
-| Verificador independiente | Sí | Guía técnica (CP-SAT Primer) | Un plan alterado a mano se rechaza | [verificar_planes.py](experimentos/verificar_planes.py) para investigar; en el CI, propuesta |
+| Verificador independiente | Sí | Guía técnica (CP-SAT Primer) | Un plan alterado a mano se rechaza | [verificar_planes.py](experimentos/verificar_planes.py) para investigar y `ValidadorPlanRealTest` en el CI (PR 67) |
 | Subir el límite del solver | No: mucho coste y poca mejora | Medición propia | La matriz conserva 1,0 | Descartada |
 | Mínimo de core | No: sin dosis conocida | Sin evidencia encontrada | No aplica | Descartada |
 
@@ -210,7 +214,7 @@ Medido el 2026-12-24 con un programa aparte: 228 planes, las 30 configuraciones 
 
 - **Qué se consiguió.** Core presente sin mínimo obligatorio, familias casi sin repetir y los mismos mínimos.
 - **Qué falló por el camino.** Los pasos 1 a 4 empeoraban el peso muerto con limitaciones y metían flexiones con el gimnasio completo. La matriz de 30 sin limitaciones no enseñaba lo primero. El PR 56 lo arregla y cuesta 12,5 series bajo mínimo repartidas en 118 planes.
-- **Reglas de Forja.** Los 228 planes respetan tiempo, topes y material según el verificador, y ninguno sale relajado. Un repaso aparte por zonas y patrones no encontró ejercicios contrarios a «evitar», «sin carga axial» ni «por encima de la cabeza».
+- **Reglas de Forja.** Los 228 planes respetan tiempo, topes y material según el verificador, y ninguno sale relajado. Un repaso aparte por zonas y patrones no encontró ejercicios contrarios a «evitar», «sin carga axial» ni «por encima de la cabeza». **Corrección:** ese repaso se fiaba de las zonas del catálogo y no vio que con el hombro en «evitar» salían ejercicios por encima de la cabeza (sección 14).
 - **Óptimos.** Hay menos demostrados que al empezar. La mayoría de los planes son factibles, no los mejores posibles.
 
 **Lo que sigue pendiente**
@@ -221,3 +225,44 @@ Medido el 2026-12-24 con un programa aparte: 228 planes, las 30 configuraciones 
 - En casa faltan 770,5 series en 64 planes con una limitación, casi igual que al principio: es el material, no la búsqueda.
 
 **Límites:** planes simulados, sin personas ni validación sanitaria. Las diferencias de unas pocas series pueden ser búsqueda sin terminar.
+
+## 14. Medición final: `12ff5ba`
+
+Medido el 2026-12-24, con el mismo programa y el catálogo de ese commit: 496 planes. A los grupos de la sección 13 se suman enfoque (78), enfoque sobre un plan ya hecho (44), «más variedad» (10) y rodilla y hombro con otros días (128). La comparación con todos los cortes está en [planes-diciembre.csv](experimentos/planes-diciembre.csv).
+
+**Las 30 configuraciones sin limitaciones**
+
+| | Línea base `d646bab` | `61fd943` | `52aa308` | Final `12ff5ba` |
+|---|---|---|---|---|
+| Óptimos demostrados | 7 | 4 | 5 | 6 |
+| Series bajo mínimo | 174 | 172 | 175 | 174 |
+| Músculos bajo mínimo | 55 | 52 | 52 | 53 |
+| Frecuencias incumplidas | 50 | 43 | 43 | 43 |
+| Básicos ausentes | 18 | 17 | 17 | 17 |
+| Series de core (planes) | 4 (2) | 76 (19) | 104 (19) | 74 (20) |
+| Planes con más de 4 series de core | 0 | 3 | 6 | 0 |
+| Familias repetidas en el día | 24 | 1 | 1 | 1 |
+| Ejercicios fuera de su día (4 días o más) | 220 de 399 | 203 de 393 | 146 de 393 | 148 de 380 |
+| Series totales | 2.188 | 2.243 | 2.246 | 2.250 |
+| Planes que se pasan >10 min | 21 | 21 | 22 | 21 |
+
+**Con limitaciones**
+
+- **Fallo encontrado y corregido.** Con el hombro en «evitar», los 12 planes medidos en `61fd943` y en `52aa308` llevaban ejercicios por encima de la cabeza, porque el catálogo no les ponía la zona. Pasaba desde la línea base. En `12ff5ba`, ninguno de los 326 planes con limitaciones lleva un ejercicio contrario a la suya según el catálogo.
+- **Coste.** Con el hombro en «evitar» faltan de 3,5 a 5 series más en el gimnasio y de 9 a 10 en casa. En casa, con 5 o 6 días, algún día queda con menos de 3 ejercicios (4 planes) y el plan lo avisa.
+- **Bisagra con carga.** Tres días o más: 0 planes. En días seguidos o dos en una sesión: 0.
+
+**Funciones nuevas**
+
+- **Enfoque.** Ningún músculo pierde series frente al plan sin enfocar. En 34 de 108 casos tampoco gana, 32 de ellos en casa. Sobre un plan ya hecho gana al menos una serie en 43 de 44; el que falta ya estaba en el tope de 20.
+- **«Más variedad».** En el gimnasio siguen 44 de 51 básicos y cambian 22 de 29 accesorios.
+- **Aviso de duración.** Las cifras coinciden con el cálculo aparte en los 496 planes.
+
+**Lo que sigue pendiente**
+
+- **La separación de torso y pierna es parcial.** De los 84 días medidos con 4 días o más, solo 12 son puros. No se debe presentar como «torso y pierna».
+- **La duración no cambia, solo se avisa.** 21 de 30 planes se pasan más de 10 minutos con los supuestos de la sección 5.
+- **La cifra «sin enfocar» de la nota** sale de una búsqueda previa y en 27 de 108 casos no coincide con el plan que saldría sin enfoque.
+- **Tiempo.** 3,6 s de media por plan sin limitaciones y 6,1 s con enfoque, con 4 planes en paralelo; el máximo fue 10,4 s con «más variedad», que aquí incluye generar también el plan anterior.
+
+**Límites:** los de la sección 13. Son planes simulados; que respeten las zonas del catálogo no significa que un ejercicio sea adecuado para una persona concreta.
