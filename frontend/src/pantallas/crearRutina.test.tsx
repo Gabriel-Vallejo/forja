@@ -20,9 +20,8 @@ const conVista = (cambios = {}) => apiFalsa({ vistaPreviaPlan: jest.fn().mockRes
 test('enseña la vista previa sin guardar nada y aplica con los mismos ajustes', async () => {
   const api = conVista();
   await renderizar(<CrearRutina />, api);
-  await fireEvent.press(await screen.findByRole('button', { name: 'Generar mi plan' }));
   await fireEvent.press(await screen.findByRole('radio', { name: '4' }));
-  await fireEvent.press(screen.getByRole('button', { name: 'Ver vista previa' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Generar rutina' }));
 
   expect(await screen.findByText('Press de banca')).toBeOnTheScreen();
   expect(screen.getByText('Día 1 · 55 min')).toBeOnTheScreen();
@@ -42,10 +41,10 @@ test('enseña la vista previa sin guardar nada y aplica con los mismos ajustes',
 
 test('cambiar un ajuste descarta la vista previa', async () => {
   await renderizar(<CrearRutina />, conVista());
-  await fireEvent.press(await screen.findByRole('button', { name: 'Generar mi plan' }));
-  await fireEvent.press(await screen.findByRole('button', { name: 'Ver vista previa' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Generar rutina' }));
   await screen.findByText('Press de banca');
-  await fireEvent.press(screen.getByRole('radio', { name: '2' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+  await fireEvent.press(await screen.findByRole('radio', { name: '2' }));
   expect(screen.queryByText('Press de banca')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Aplicar plan' })).toBeNull();
 });
@@ -53,25 +52,34 @@ test('cambiar un ajuste descarta la vista previa', async () => {
 test('si el servidor todavía no tiene la vista previa, lo dice', async () => {
   const vistaPreviaPlan = jest.fn().mockRejectedValue(new ErrorApi(404, 'No encontrado'));
   await renderizar(<CrearRutina />, conVista({ vistaPreviaPlan }));
-  await fireEvent.press(await screen.findByRole('button', { name: 'Generar mi plan' }));
-  await fireEvent.press(await screen.findByRole('button', { name: 'Ver vista previa' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Generar rutina' }));
   expect(await screen.findByText(SIN_SERVIDOR)).toBeOnTheScreen();
 });
 
 test('los músculos prioritarios van en la vista previa y al generar, como mucho dos, y no en el perfil', async () => {
   const api = conVista();
   await renderizar(<CrearRutina />, api);
-  await fireEvent.press(await screen.findByRole('button', { name: 'Generar mi plan' }));
   for (const nombre of ['Pecho', 'Glúteos', 'Bíceps']) await fireEvent.press(await screen.findByRole('checkbox', { name: nombre }));
   expect(screen.getByRole('checkbox', { name: 'Bíceps' })).not.toBeChecked();
 
-  await fireEvent.press(screen.getByRole('button', { name: 'Ver vista previa' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Generar rutina' }));
   const conPrioritarios = expect.objectContaining({ prioritarios: ['pecho', 'gluteos'] });
   await waitFor(() => expect(api.vistaPreviaPlan).toHaveBeenCalledWith(conPrioritarios));
 
   await fireEvent.press(await screen.findByRole('button', { name: 'Aplicar plan' }));
   await waitFor(() => expect(api.generarPlan).toHaveBeenCalledWith(conPrioritarios));
   expect(api.guardarPerfilEntreno).toHaveBeenCalledWith(expect.not.objectContaining({ prioritarios: expect.anything() }));
+});
+
+test('las tres formas de crearla: plantillas aquí mismo y «Desde cero» abre el plan a mano', async () => {
+  await renderizar(<CrearRutina />, conVista());
+
+  await fireEvent.press(screen.getByRole('tab', { name: 'Plantillas' }));
+  expect(await screen.findByText('Se adaptan a tu material')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Generar rutina' })).toBeNull();
+
+  await fireEvent.press(screen.getByRole('tab', { name: 'Desde cero' }));
+  expect(mockRouter.push).toHaveBeenCalledWith('/plan-manual');
 });
 
 const TIPOS = [
@@ -83,20 +91,18 @@ const TIPOS = [
 test('deja elegir el tipo de rutina y lo manda; el que no cabe dice por qué', async () => {
   const api = conVista({ tiposRutina: jest.fn().mockResolvedValue(TIPOS) });
   await renderizar(<CrearRutina />, api);
-  await fireEvent.press(await screen.findByRole('button', { name: 'Generar mi plan' }));
   await fireEvent.press(await screen.findByRole('radio', { name: 'Torso y pierna' }));
   expect(screen.getByRole('radio', { name: 'Cuerpo entero' })).toBeDisabled();
   expect(screen.getByText('No cabe con 6 días.')).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('button', { name: 'Ver vista previa' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Generar rutina' }));
   await waitFor(() => expect(api.vistaPreviaPlan).toHaveBeenCalledWith(expect.objectContaining({ tipo: 'TORSO_PIERNA' })));
 });
 
 test('parte del tipo del plan actual, y volver a «Lo decide Forja» manda AUTO', async () => {
   const api = conVista({ tiposRutina: jest.fn().mockResolvedValue(TIPOS), planActual: jest.fn().mockResolvedValue({ tipo: 'TORSO_PIERNA', dias: [] }) });
   await renderizar(<CrearRutina />, api);
-  await fireEvent.press(await screen.findByRole('button', { name: 'Generar mi plan' }));
   await waitFor(() => expect(screen.getByRole('radio', { name: 'Torso y pierna' })).toBeSelected());
   await fireEvent.press(screen.getByRole('radio', { name: 'Lo decide Forja' }));
-  await fireEvent.press(screen.getByRole('button', { name: 'Ver vista previa' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Generar rutina' }));
   await waitFor(() => expect(api.vistaPreviaPlan).toHaveBeenCalledWith(expect.objectContaining({ tipo: 'AUTO' })));
 });

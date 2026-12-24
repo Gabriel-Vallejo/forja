@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- «Crear rutina» se ordena en «Forja la arma», «Plantillas» y «Desde cero», y la vista previa enseña un día cada vez con «Cancelar» y «Aplicar plan».
 - La sesión cambia: todas las series en una tabla, peso y repeticiones lado a lado, el descanso encima de «Completar serie» y «Pausar y salir» arriba. Arrastrar empezando sobre el peso ya desplaza la pantalla.
 - Emblemas de rango nuevos (yunque, mancuerna, cascos, espada, tridente, cristal, estrella y Forjado) y pantalla de rangos con una tarjeta por rango.
 - «Hoy» y «Mi plan» estrenan el diseño nuevo: semana de lunes a domingo, tarjeta del día con la figura, racha y próximo objetivo al pie, y cada ejercicio en su tarjeta.

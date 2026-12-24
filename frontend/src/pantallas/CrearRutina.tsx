@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ErrorApi, mensajeDeError } from '../api/errores';
 import type { AjustesDePlan, Material, OpcionTipo, PerfilEntreno, TipoRutina, VistaPreviaPlan } from '../api/esquemas';
@@ -11,6 +11,9 @@ import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { Boton } from '../componentes/Boton';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
+import { FilaEnlace } from '../componentes/FilaEnlace';
+import { FotoEjercicio } from '../componentes/FotoEjercicio';
+import { Segmentado } from '../componentes/Segmentado';
 import { Pantalla } from '../componentes/Pantalla';
 import { FichaOpcion, Seleccion } from '../componentes/Seleccion';
 import { estiloTarjeta } from '../componentes/Tarjeta';
@@ -20,37 +23,43 @@ import { DIAS_POSIBLES, MINUTOS_POSIBLES, resumenMaterial, useGuardarAjustes, us
 import { useGenerarPlan } from '../plan/generar';
 import { usePlanActual } from '../plan/plan';
 import { MAXIMO_ENFOQUE, MUSCULOS_ENFOCABLES } from '../plan/preferencias';
+import { FOTOS } from '../recursos';
 import { useSesion } from '../sesion/sesion';
 import { ListaPlantillas } from './Plantillas';
 import { type Theme, useTheme } from '../theme';
 
 export const SIN_SERVIDOR = 'El servidor todavía no ofrece la vista previa. Puedes generar tu plan desde Entreno.';
 
-const TAM_MARCA = 110;
 const OPCIONES_DIAS = DIAS_POSIBLES.map((d) => ({ valor: String(d), etiqueta: String(d) }));
 const OPCIONES_MINUTOS = MINUTOS_POSIBLES.map((m) => ({ valor: String(m), etiqueta: `${m} min` }));
 
+/** La vista previa: lo que avisa el generador, un día cada vez y lo que ha quitado o cambiado. */
 function Vista({ vista }: { vista: VistaPreviaPlan }) {
   const estilos = crearEstilos(useTheme());
-  const cambios = vista.descartes.filter((d) => d.tipo === 'restriccion' || d.tipo === 'sustitucion');
+  const nombres = vista.dias.map((d) => `Día ${d.dia}`);
+  const [elegido, setElegido] = useState(nombres[0]);
+  const d = vista.dias[Math.max(0, nombres.indexOf(elegido ?? ''))];
+  const cambios = vista.descartes.filter((c) => c.tipo === 'restriccion' || c.tipo === 'sustitucion');
   return (
     <>
       {[...vista.notas, ...vista.holguras.map((h) => h.mensaje)].map((mensaje) => (
         <Aviso key={mensaje} tipo="info" mensaje={mensaje} />
       ))}
-      {vista.dias.map((d) => (
-        <View key={d.dia} style={estilos.bloque}>
+      {nombres.length > 1 ? <Segmentado etiqueta="Días del plan" opciones={nombres} valor={elegido ?? ''} alElegir={setElegido} /> : null}
+      {d ? (
+        <View style={estilos.bloque}>
           <Texto estilo="seccion" encabezado>{`Día ${d.dia} · ${Math.round(d.segundos / 60)} min`}</Texto>
           {d.ejercicios.map((e) => (
             <View key={e.idExterno} style={estilos.fila}>
+              {FOTOS[e.idExterno] ? <FotoEjercicio id={e.idExterno} musculos={[]} /> : null}
               <View style={estilos.nombre}>
                 <Texto peso="700">{e.nombre}</Texto>
+                <Texto estilo="dataMini" tono="secundario">{`${e.series} ${e.series === 1 ? 'serie' : 'series'}`}</Texto>
               </View>
-              <Texto estilo="nota" tono="secundario">{`${e.series} ${e.series === 1 ? 'serie' : 'series'}`}</Texto>
             </View>
           ))}
         </View>
-      ))}
+      ) : null}
       {cambios.length > 0 ? (
         <View style={estilos.bloque}>
           <Texto estilo="seccion" encabezado>Retirados o cambiados</Texto>
@@ -146,12 +155,30 @@ function Formulario({ perfil, materiales }: { perfil: PerfilEntreno; materiales:
     previa.error instanceof ErrorApi && previa.error.estado === 404 ? SIN_SERVIDOR : previa.isError ? mensajeDeError(previa.error) : null;
   const falloAplicar = guardar.error ?? generar.error;
 
+  if (previa.data) {
+    return (
+      <>
+        <Texto estilo="subtitulo" encabezado>Vista previa de tu plan</Texto>
+        <Vista vista={previa.data} />
+        {bloqueado ? <AvisoBloqueo nivel={bloqueo.data?.nivel} /> : null}
+        <Texto estilo="nota" tono="secundario">Al aplicar, este plan sustituye al que tengas.</Texto>
+        {falloAplicar ? <Aviso tipo="error" mensaje={mensajeDeError(falloAplicar)} /> : null}
+        <View style={estilos.botones}>
+          <View style={estilos.boton}>
+            <Boton variante="secundario" etiqueta="Cancelar" deshabilitado={guardar.isPending || generar.isPending} onPress={olvidarVista} />
+          </View>
+          <View style={estilos.boton}>
+            <Boton etiqueta="Aplicar plan" etiquetaCargando="Aplicando…" deshabilitado={bloqueado} cargando={guardar.isPending || generar.isPending} onPress={aplicar} />
+          </View>
+        </View>
+      </>
+    );
+  }
   return (
     <>
       <Seleccion etiqueta="Días por semana" opciones={OPCIONES_DIAS} valor={dias} alCambiar={cambiar(setDias)} />
       <Seleccion etiqueta="Minutos por sesión" opciones={OPCIONES_MINUTOS} valor={minutos} alCambiar={cambiar(setMinutos)} />
-      <Texto estilo="nota" tono="secundario">{`Material: ${resumenMaterial(perfil)}.`}</Texto>
-      <Boton variante="texto" etiqueta="Cambiar el material" onPress={() => router.push('/ajustes-plan')} />
+      <FilaEnlace icono="entreno" etiqueta="Lugar y material" detalle={resumenMaterial(perfil)} alPulsar={() => router.push('/ajustes-plan')} />
       <SelectorTipo
         tipos={tipos.data ?? []}
         elegido={tipoValido ?? 'AUTO'}
@@ -171,83 +198,44 @@ function Formulario({ perfil, materiales }: { perfil: PerfilEntreno; materiales:
           ))}
         </View>
       </View>
+      <FilaEnlace icono="escudo" etiqueta="Limitaciones" detalle="Lo que marques se tiene en cuenta al armar el plan." alPulsar={() => router.push('/limitaciones')} />
       {bloqueado ? <AvisoBloqueo nivel={bloqueo.data?.nivel} /> : null}
       {falloPrevia ? <Aviso tipo="error" mensaje={falloPrevia} /> : null}
-      {previa.data ? (
-        <>
-          <Vista vista={previa.data} />
-          <Texto estilo="nota" tono="secundario">Al aplicar, este plan sustituye al que tengas.</Texto>
-          {falloAplicar ? <Aviso tipo="error" mensaje={mensajeDeError(falloAplicar)} /> : null}
-          <Boton
-            etiqueta="Aplicar plan"
-            etiquetaCargando="Aplicando…"
-            deshabilitado={bloqueado}
-            cargando={guardar.isPending || generar.isPending}
-            onPress={aplicar}
-          />
-        </>
-      ) : (
-        <Boton
-          etiqueta="Ver vista previa"
-          deshabilitado={bloqueado || material.length === 0}
-          cargando={previa.isPending}
-          onPress={() => previa.mutate(delPlan)}
-        />
-      )}
+      <Boton
+        etiqueta="Generar rutina"
+        deshabilitado={bloqueado || material.length === 0}
+        cargando={previa.isPending}
+        onPress={() => previa.mutate(delPlan)}
+      />
     </>
   );
 }
 
-/** Lo que hay al entrar: Forja la arma, una plantilla o desde cero. */
-function Portada({ perfil, alArmar }: { perfil: ReturnType<typeof usePerfilEntreno>; alArmar: () => void }) {
-  const router = useRouter();
-  const tema = useTheme();
-  const estilos = crearEstilos(tema);
-  return (
-    <>
-      <View style={estilos.recomendado}>
-        <Text accessibilityElementsHidden importantForAccessibility="no" style={estilos.marcaDeAgua}>鍛</Text>
-        <Texto estilo="etiqueta" color={tema.color.primary}>Recomendado</Texto>
-        <Texto estilo="subtitulo" encabezado>Que Forja la arme por ti</Texto>
-        <Texto estilo="nota" tono="secundario">Con tus días, minutos, material y limitaciones. Cada ejercicio, con su porqué.</Texto>
-        <View style={estilos.accion}>
-          <Boton etiqueta="Generar mi plan" onPress={alArmar} />
-        </View>
-      </View>
-      <ConConsulta consulta={perfil} cargando="Cargando tus ajustes…">
-        {(datos) => <ListaPlantillas perfil={datos} />}
-      </ConConsulta>
-      <Pressable accessibilityRole="button" accessibilityLabel="Desde cero. Eliges tú; Forja te avisa si te pasas de series" onPress={() => router.push('/plan-manual')} style={estilos.desdeCero}>
-        <Texto estilo="subtitulo">+</Texto>
-        <View style={estilos.nombre}>
-          <Texto estilo="body" peso="700">Desde cero</Texto>
-          <Texto estilo="mini" tono="secundario">Eliges tú; Forja te avisa si te pasas de series</Texto>
-        </View>
-        <Texto estilo="texto" tono="secundario">›</Texto>
-      </Pressable>
-    </>
-  );
-}
+const PESTANAS = ['Forja la arma', 'Plantillas', 'Desde cero'] as const;
 
-/** Crear rutina: la portada y, si eliges que la arme Forja, sus ajustes y la vista previa antes de aplicarla. */
+/** Crear rutina: que la arme Forja (con vista previa antes de aplicarla), una plantilla o desde cero. */
 export function CrearRutina() {
+  const router = useRouter();
   const perfil = usePerfilEntreno();
   const materiales = useMateriales();
-  const [armando, setArmando] = useState(false);
+  const [pestana, setPestana] = useState<(typeof PESTANAS)[number]>('Forja la arma');
+  // «Desde cero» no es una vista de aquí: abre el plan a mano.
+  const elegir = (p: (typeof PESTANAS)[number]) => (p === 'Desde cero' ? router.push('/plan-manual') : setPestana(p));
   return (
-    <Pantalla hueco="s25" bordes={armando ? undefined : ['top', 'left', 'right']} barra={armando ? undefined : <BarraDeVuelta activo="entreno" />}>
-      <EncabezadoAtras titulo="Crear rutina" alVolver={armando ? () => setArmando(false) : undefined} />
-      {armando ? (
-        <ConConsulta consulta={perfil} cargando="Cargando tus ajustes…">
-          {(datos) => (
+    <Pantalla hueco="s25" bordes={['top', 'left', 'right']} barra={<BarraDeVuelta activo="entreno" />}>
+      <EncabezadoAtras titulo="Crear rutina" />
+      <Segmentado etiqueta="Cómo crearla" opciones={PESTANAS} valor={pestana} alElegir={elegir} />
+      <ConConsulta consulta={perfil} cargando="Cargando tus ajustes…">
+        {(datos) =>
+          pestana === 'Plantillas' ? (
+            <ListaPlantillas perfil={datos} />
+          ) : (
             <ConConsulta consulta={materiales} cargando="Cargando el material…">
               {(lista) => <Formulario perfil={datos} materiales={lista} />}
             </ConConsulta>
-          )}
-        </ConConsulta>
-      ) : (
-        <Portada perfil={perfil} alArmar={() => setArmando(true)} />
-      )}
+          )
+        }
+      </ConConsulta>
     </Pantalla>
   );
 }
@@ -256,14 +244,12 @@ function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     tipo: { gap: tema.space.s05, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.control, borderColor: tema.color.outline, backgroundColor: tema.color.surface },
     tipoElegido: { borderColor: tema.color.primary, backgroundColor: tema.color.primaryContainer },
-    recomendado: { gap: tema.space.s2, padding: tema.space.s4, overflow: 'hidden', borderRadius: tema.radius.md, borderWidth: tema.border.control, borderColor: tema.color.primary, backgroundColor: tema.color.surface },
-    marcaDeAgua: { position: 'absolute', right: 0, bottom: -tema.space.s4, fontFamily: tema.font.kanji, fontSize: TAM_MARCA, color: tema.color.primaryContainer },
-    accion: { alignSelf: 'flex-start' },
-    desdeCero: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.control, borderStyle: 'dashed', borderColor: tema.color.outline },
     bloque: { ...estiloTarjeta(tema), gap: tema.space.s2, padding: tema.space.s35 },
     fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
     nombre: { flex: 1 },
     grupo: { gap: tema.space.s2 },
+    botones: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
+    boton: { flexGrow: 1 },
     fichas: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
   });
 }
