@@ -7,6 +7,8 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+import es.forja.entreno.rutina.modelo.TipoRutina;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import es.forja.entreno.plan.modelo.GrupoMuscular.MusculoEjercicio;
 
@@ -20,10 +22,11 @@ import es.forja.entreno.plan.modelo.GrupoMuscular.MusculoEjercicio;
  *            sustituyen y no salen en {@code dias} (ADR 0010 §3.1); vacío si no hay ninguno
  * @param notas lo que se contó al generarlo; nulo si no hubo nada, en planes a mano o antiguos, o si desde entonces se
  *            editó o borró una limitación
+ * @param tipo la forma de la semana que se eligió al generarlo
  * @param version cuántos planes lleva guardados la cuenta: este es el último
  */
 public record PlanActual(UUID uuid, Instant creadoEn, String estado, int diaDeHoy, List<DiaEntreno> dias,
-		List<String> retirados, @Nullable NotasPlan notas, int version) {
+		List<String> retirados, @Nullable NotasPlan notas, TipoRutina tipo, int version) {
 
 	public PlanActual {
 		dias = List.copyOf(dias);

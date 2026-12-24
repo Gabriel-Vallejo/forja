@@ -1238,6 +1238,12 @@
       },
       "NotasPlan" : {
         "properties" : {
+          "alternativas" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Alternativa"
+            },
+            "type" : "array"
+          },
           "avisos" : {
             "items" : {
               "type" : "string"
@@ -1251,7 +1257,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "avisos", "cambios" ],
+        "required" : [ "alternativas", "avisos", "cambios" ],
         "type" : "object"
       },
       "NuevoProducto" : {
@@ -1513,6 +1519,10 @@
             },
             "type" : "array"
           },
+          "tipo" : {
+            "enum" : [ "AUTO", "TORSO_PIERNA", "ANTERIOR_POSTERIOR", "EMPUJE_TIRON_PIERNA", "FULL_BODY" ],
+            "type" : "string"
+          },
           "uuid" : {
             "format" : "uuid",
             "type" : "string"
@@ -1522,7 +1532,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "creadoEn", "diaDeHoy", "dias", "estado", "notas", "retirados", "uuid", "version" ],
+        "required" : [ "creadoEn", "diaDeHoy", "dias", "estado", "notas", "retirados", "tipo", "uuid", "version" ],
         "type" : "object"
       },
       "PlanGenerado" : {
@@ -1705,6 +1715,12 @@
       },
       "PorQueEjercicio" : {
         "properties" : {
+          "alternativas" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Alternativa"
+            },
+            "type" : "array"
+          },
           "dia" : {
             "format" : "int32",
             "type" : "integer"
@@ -1719,7 +1735,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "dia", "idExterno", "porQue" ],
+        "required" : [ "alternativas", "dia", "idExterno", "porQue" ],
         "type" : "object"
       },
       "Precio" : {
@@ -4631,6 +4647,14 @@
         "parameters" : [ {
           "in" : "query",
           "name" : "dias",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "minutos",
           "required" : false,
           "schema" : {
             "format" : "int32",

@@ -117,6 +117,54 @@ class RutinasApiTest extends SoporteLimitaciones {
 	}
 
 	@Test
+	void sinMandarTipoSeConservaElDelPlanYAutoLoQuita() throws Exception {
+		Cliente cliente = cuentaConSesion("Pixel");
+		Map<String, Object> cuerpo = cuerpo(4, 60);
+		cuerpo.put("tipo", "TORSO_PIERNA");
+		enviarAutenticado(RUTA, cliente, cuerpo).andExpect(status().isOk());
+		assertThat(tipoDelPlanActual(cliente)).isEqualTo("TORSO_PIERNA");
+
+		enviarAutenticado(RUTA, cliente, cuerpo(4, 45)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.tipo").value("TORSO_PIERNA"));
+
+		cuerpo.put("tipo", "AUTO");
+		enviarAutenticado(RUTA, cliente, cuerpo).andExpect(status().isOk())
+				.andExpect(jsonPath("$.tipo").value("AUTO"));
+		assertThat(tipoDelPlanActual(cliente)).isEqualTo("AUTO");
+	}
+
+	private String tipoDelPlanActual(Cliente cliente) throws Exception {
+		return cuerpoDe(consultar("/api/v1/planes/actual", cliente).andExpect(status().isOk())).get("tipo").asString();
+	}
+
+	@Test
+	void elPorQueDeUnEjercicioEnsenaLaAlternativaQueSeDescartoAlGenerar() throws Exception {
+		Cliente cliente = cuentaConSesion("Pixel");
+		JsonNode generado = cuerpoDe(enviarAutenticado(RUTA, cliente, cuerpo(3, 60)).andExpect(status().isOk()));
+		JsonNode alternativa = generado.get("alternativas").get(0);
+		String elegido = alternativa.get("elegido").asString();
+
+		JsonNode actual = cuerpoDe(consultar("/api/v1/planes/actual", cliente).andExpect(status().isOk()));
+		assertThat(actual.path("notas").has("alternativas")).isFalse();
+		int dia = 0;
+		for (JsonNode d : actual.get("dias")) {
+			for (JsonNode e : d.get("ejercicios")) {
+				dia = dia == 0 && elegido.equals(e.get("idExterno").asString()) ? d.get("dia").asInt() : dia;
+			}
+		}
+		String ruta = "/api/v1/planes/actual/ejercicios/" + dia + "/" + elegido + "/por-que";
+
+		JsonNode porQue = cuerpoDe(consultar(ruta, cliente).andExpect(status().isOk()));
+		assertThat(porQue.get("alternativas").get(0).get("mensaje")).isEqualTo(alternativa.get("mensaje"));
+		assertThat(porQue.get("alternativas").get(0).get("nombreAlternativa"))
+				.isEqualTo(alternativa.get("nombreAlternativa"));
+
+		// Un plan sin ese dato (anterior a esto) no lo devuelve ni lo recalcula.
+		jdbc.sql("UPDATE plan_version SET notas = NULL").update();
+		assertThat(cuerpoDe(consultar(ruta, cliente).andExpect(status().isOk())).has("alternativas")).isFalse();
+	}
+
+	@Test
 	void losTiposDicenCualesCabenConLosDiasPedidos() throws Exception {
 		Cliente cliente = cuentaConSesion("Pixel");
 

@@ -42,6 +42,7 @@ import es.forja.entreno.rutina.modelo.PlanRutina;
 import es.forja.entreno.rutina.modelo.PlanRutina.VolumenMusculo;
 import es.forja.entreno.rutina.modelo.Preferencias;
 import es.forja.entreno.rutina.modelo.SolicitudRutina;
+import es.forja.entreno.rutina.modelo.TipoRutina;
 import es.forja.entreno.rutina.servicio.PropiedadesRutina;
 import es.forja.entreno.rutina.servicio.ServicioRutina;
 import tools.jackson.databind.json.JsonMapper;
@@ -100,8 +101,10 @@ public class ServicioAjustes {
 	/** Las guardadas, listas para el generador: con «más variedad», los ejercicios del último plan pierden puntos. */
 	public Preferencias paraGenerar(UUID usuario) {
 		long usuarioId = idDe(usuario);
+		Optional<CabeceraPlan> ultimo = planes.ultimo(usuarioId);
 		return paraElGenerador(preferencias.de(usuarioId).aCodigos(),
-				planes.ultimo(usuarioId).map(c -> planes.ejercicios(c.id())).orElse(List.of()), Partida.NINGUNA);
+				ultimo.map(c -> planes.ejercicios(c.id())).orElse(List.of()), Partida.NINGUNA,
+				ultimo.map(this::tipoDe).orElse(TipoRutina.AUTO));
 	}
 
 	/** Resuelve con el ajuste y enseña qué cambia; no guarda nada. */
@@ -147,9 +150,8 @@ public class ServicioAjustes {
 				ajustes.diasPorSemana());
 		validar(nuevas);
 		SolicitudRutina solicitud = new SolicitudRutina(ajustes.diasPorSemana(), ajustes.minutosPorSesion(),
-				ajustes.material(), List.of(), List.of(), null,
-				json.readValue(planes.traza(cabecera.id()), TrazaGuardada.class).tipo());
-		PlanRutina plan = rutina.generar(usuario, solicitud, paraElGenerador(nuevas, filas, partida(ajuste, filas)));
+				ajustes.material(), List.of(), List.of(), null);
+		PlanRutina plan = rutina.generar(usuario, solicitud, paraElGenerador(nuevas, filas, partida(ajuste, filas), tipoDe(cabecera)));
 		if (Ajuste.MAS.equals(ajuste.tipo()) || Ajuste.MENOS.equals(ajuste.tipo())) {
 			exigirSeries(ajuste, nuevas.series().get(ajuste.idExterno()), plan, cabecera, filas);
 		}
@@ -244,10 +246,15 @@ public class ServicioAjustes {
 		}
 	}
 
-	private Preferencias paraElGenerador(PreferenciasPlan p, List<FilaLeida> planAnterior, Partida partida) {
+	private TipoRutina tipoDe(CabeceraPlan cabecera) {
+		return json.readValue(planes.traza(cabecera.id()), TrazaGuardada.class).tipo();
+	}
+
+	private Preferencias paraElGenerador(PreferenciasPlan p, List<FilaLeida> planAnterior, Partida partida,
+			TipoRutina tipoAnterior) {
 		Set<String> evitar = p.variedad() ? planAnterior.stream().map(FilaLeida::idExterno).collect(Collectors.toSet())
 				: Set.of();
-		return new Preferencias(Set.copyOf(p.exclusiones()), p.prioritarios(), p.series(), evitar, partida);
+		return new Preferencias(Set.copyOf(p.exclusiones()), p.prioritarios(), p.series(), evitar, partida, tipoAnterior);
 	}
 
 	/**

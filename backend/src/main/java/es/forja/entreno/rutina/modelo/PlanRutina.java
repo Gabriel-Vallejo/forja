@@ -42,6 +42,11 @@ public record PlanRutina(String estado, String resumen, long objetivo, List<DiaP
 	}
 
 	/** @param segundos duración estimada con los tiempos de la configuración */
+	public PlanRutina conNotas(List<String> otras) {
+		return new PlanRutina(estado, resumen, objetivo, dias, volumen, holguras, contribuciones, alternativas, descartes,
+				otras, tipo);
+	}
+
 	public record DiaPlan(int dia, int segundos, List<EjercicioPlan> ejercicios) {
 		public DiaPlan {
 			ejercicios = List.copyOf(ejercicios);
