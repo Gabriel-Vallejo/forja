@@ -16,7 +16,7 @@ import { Pantalla } from '../componentes/Pantalla';
 import { estiloTarjeta } from '../componentes/Tarjeta';
 import { FichaOpcion } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
-import { NOMBRE_MATERIAL, NOMBRE_MUSCULO, nombreMaterial, nombreMusculo, sinTildes } from '../plan/nombresCatalogo';
+import { coincideNombre, NOMBRE_MATERIAL, NOMBRE_MUSCULO, nombreMaterial, nombreMusculo, sinTildes } from '../plan/nombresCatalogo';
 import { Sustitutos } from '../plan/Sustitutos';
 import { musculosDeVolumen } from '../plan/volumenCuerpo';
 import { useSesion } from '../sesion/sesion';
@@ -98,7 +98,7 @@ function Contenido({ ejercicios }: { ejercicios: readonly EjercicioBiblioteca[] 
   const buscado = sinTildes(busqueda.trim());
   const filtrados = ejercicios.filter(
     (e) =>
-      sinTildes(e.nombre).includes(buscado) &&
+      coincideNombre(e, buscado) &&
       (!musculo || e.musculosPrimarios.includes(musculo)) &&
       (!material || e.material.includes(material)),
   );

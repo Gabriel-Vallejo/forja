@@ -13,6 +13,7 @@ import { estiloTarjeta, Tarjeta } from '../componentes/Tarjeta';
 import { TarjetaSesion } from '../componentes/TarjetaSesion';
 import { Texto } from '../componentes/Texto';
 import { TituloPantalla } from '../componentes/TituloPantalla';
+import { useDiasHechos } from '../progreso/historial';
 import { useResumenProgreso } from '../progreso/resumen';
 import { gruposPrincipales, musculosDelDia } from '../plan/musculos';
 import { diaDeLaSemana, diasDesdeHoy, seriesDe } from '../plan/plan';
@@ -23,7 +24,8 @@ import { ConPlanParaEntrenar } from './ConPlanParaEntrenar';
 
 const ICONO_ACCESO = 24;
 const ANCHO_CUERPO_DIA = 32;
-const LADO_CASILLA = 18;
+const DIAS_CORTOS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const DIAS_LARGOS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 const OTRAS_FORMAS = [
@@ -113,19 +115,22 @@ function SesionDeHoy({ plan }: { plan: PlanActual }) {
 
 /** Los días que vienen detrás del de hoy, en el orden del ciclo. */
 function Semana({ plan }: { plan: PlanActual }) {
-  const estilos = crearEstilos(useTheme());
+  const tema = useTheme();
+  const estilos = crearEstilos(tema);
+  const hechos = useDiasHechos(plan.uuid);
   const despues = diasDesdeHoy(plan).slice(1);
   if (despues.length === 0) return null;
   return (
     <View style={estilos.otras}>
       <Texto estilo="seccion" encabezado>Tu semana</Texto>
       {despues.map((d) => (
-        <Tarjeta key={d.dia} accessible accessibilityLabel={`Después · Día ${d.dia}: ${d.nombre}`} estiloExtra={estilos.dia}>
+        <Tarjeta key={d.dia} accessible accessibilityLabel={`Después · Día ${d.dia}: ${d.nombre}${hechos.has(d.dia) ? ', hecho esta semana' : ''}`} estiloExtra={estilos.dia}>
           <View style={estilos.textos}>
             <Texto estilo="mini" tono="secundario">{`Después · Día ${d.dia}`}</Texto>
             <Texto estilo="destacado">{d.nombre}</Texto>
             <Texto estilo="dataMini" tono="secundario">{datosDe(d)}</Texto>
             <Texto estilo="mini" tono="secundario">{gruposPrincipales(d).join(' · ')}</Texto>
+            {hechos.has(d.dia) ? <Texto estilo="mini" color={tema.color.success}>✓ Hecho esta semana</Texto> : null}
           </View>
           <CuerpoDoble musculos={musculosDelDia(d)} ancho={ANCHO_CUERPO_DIA} />
         </Tarjeta>
@@ -149,8 +154,8 @@ function ProximoObjetivo({ plan }: { plan: PlanActual }) {
   );
 }
 
-/** Racha en semanas y el objetivo de entrenos de esta, con una casilla por entreno. */
-function Racha({ semanas, hechos, objetivo }: { semanas: number; hechos: number; objetivo: number }) {
+/** Racha en semanas, los días entrenados de esta (de lunes a domingo) y cuántos entrenos van. */
+function Racha({ semanas, hechos, objetivo, dias }: { semanas: number; hechos: number; objetivo: number; dias: readonly boolean[] }) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   return (
@@ -160,9 +165,16 @@ function Racha({ semanas, hechos, objetivo }: { semanas: number; hechos: number;
         <Icono nombre="fuego" color={tema.color.primary} />
         <Texto estilo="cifraPequena">{plural(semanas, 'semana', 'semanas')}</Texto>
       </View>
-      <View style={estilos.casillas} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {Array.from({ length: objetivo }, (_, i) => (
-          <View key={i} style={[estilos.casilla, i < hechos && estilos.casillaHecha]} />
+      <View
+        style={estilos.casillas}
+        accessible
+        accessibilityLabel={`Esta semana has entrenado: ${DIAS_LARGOS.filter((_, i) => dias[i]).join(', ') || 'ningún día todavía'}`}
+      >
+        {DIAS_CORTOS.map((letra, i) => (
+          <View key={letra} style={estilos.diaSemana}>
+            <View style={[estilos.casilla, dias[i] && estilos.casillaHecha]} />
+            <Texto estilo="micro" tono="secundario">{letra}</Texto>
+          </View>
         ))}
       </View>
       <Texto estilo="nota" tono="secundario">{`${hechos} de ${objetivo} entrenos esta semana. Los días de descanso no rompen la racha.`}</Texto>
@@ -201,7 +213,7 @@ export function Hoy() {
           <>
             <SesionDeHoy plan={plan} />
             {resumen.data ? (
-              <Racha semanas={resumen.data.semanasDeRacha} hechos={resumen.data.hechosEstaSemana} objetivo={resumen.data.objetivoSemanal} />
+              <Racha semanas={resumen.data.semanasDeRacha} hechos={resumen.data.hechosEstaSemana} objetivo={resumen.data.objetivoSemanal} dias={resumen.data.ultimasSemanas.at(-1)?.dias ?? []} />
             ) : null}
             <ProximoObjetivo plan={plan} />
             <Semana plan={plan} />
@@ -239,8 +251,9 @@ function crearEstilos(tema: Theme) {
     dia: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
     textos: { flex: 1, gap: tema.space.s05 },
     racha: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
-    casillas: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s15 },
-    casilla: { width: LADO_CASILLA, height: LADO_CASILLA, borderRadius: tema.radius.xs, borderWidth: tema.border.control, borderColor: tema.color.outline },
+    casillas: { flexDirection: 'row', gap: tema.space.s15 },
+    diaSemana: { flex: 1, alignItems: 'center', gap: tema.space.s05 },
+    casilla: { alignSelf: 'stretch', height: tema.space.s5, borderRadius: tema.radius.xs, borderWidth: tema.border.control, borderColor: tema.color.outline },
     casillaHecha: { backgroundColor: tema.color.primary, borderColor: tema.color.primary },
     rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
     acceso: { ...estiloTarjeta(tema), flexGrow: 1, flexBasis: '45%', minHeight: tema.hit.confirm, padding: tema.space.s35, gap: tema.space.s15 },

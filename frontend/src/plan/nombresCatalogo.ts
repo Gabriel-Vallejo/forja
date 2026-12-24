@@ -39,5 +39,9 @@ export const NOMBRE_MATERIAL: Readonly<Record<string, string>> = {
 /** Para buscar sin tildes ni mayúsculas. */
 export const sinTildes = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
+/** Si `buscado` (ya sin tildes) sale en el nombre en español o en el original del catálogo. */
+export const coincideNombre = (e: { nombre: string; nombreOriginal?: string | null }, buscado: string) =>
+  [e.nombre, e.nombreOriginal ?? ''].some((n) => sinTildes(n).includes(buscado));
+
 export const nombreMusculo = (codigo: string) => NOMBRE_MUSCULO[codigo] ?? codigo;
 export const nombreMaterial = (codigo: string) => NOMBRE_MATERIAL[codigo] ?? codigo;

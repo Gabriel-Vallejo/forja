@@ -16,7 +16,7 @@ import { Seleccion } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
 import { AvisosGuardado } from '../plan/AvisosGuardado';
 import { useGuardarPlanManual } from '../plan/manual';
-import { sinTildes } from '../plan/nombresCatalogo';
+import { coincideNombre, sinTildes } from '../plan/nombresCatalogo';
 import { useSesion } from '../sesion/sesion';
 import { type Theme, useTheme } from '../theme';
 
@@ -56,7 +56,7 @@ function Editor({ ejercicios }: { ejercicios: readonly EjercicioBiblioteca[] }) 
   const texto = sinTildes(busqueda.trim());
   const resultados = texto
     ? ejercicios
-        .filter((e) => e.planificable && sinTildes(e.nombre).includes(texto) && !filas.some((f) => f.idExterno === e.idExterno))
+        .filter((e) => e.planificable && coincideNombre(e, texto) && !filas.some((f) => f.idExterno === e.idExterno))
         .slice(0, MAX_RESULTADOS)
     : [];
   const completo = dias.every((d) => d.length > 0 && d.every(filaValida));
