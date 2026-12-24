@@ -100,7 +100,9 @@ function Plan({ plan }: { plan: PlanActual }) {
         <>
           <View style={estilos.cabeceraLista}>
             <Texto estilo="body" peso="700">{`${dia.ejercicios.length} ejercicios`}</Texto>
-            <Texto estilo="data" tono="secundario">{`${seriesDe(dia)} series`}</Texto>
+            <Texto estilo="data" tono="secundario">
+              {dia.segundos ? `${seriesDe(dia)} series · ≈ ${Math.round(dia.segundos / 60)} min (estimación)` : `${seriesDe(dia)} series`}
+            </Texto>
           </View>
           <View accessibilityRole="list" style={estilos.lista}>
             {dia.ejercicios.map((e, i) => (

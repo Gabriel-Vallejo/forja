@@ -24,6 +24,7 @@ import { type Theme, useTheme } from '../theme';
 import { ConOutbox } from './ConOutbox';
 import { ConPlanParaEntrenar } from './ConPlanParaEntrenar';
 import { DOLOR_ALTO, FilaSerie, type ValoresIniciales, type ValoresSerie } from './FilaSerie';
+import { BotonGuardarSerie, type BotonSerie, PieDeSerie } from './PieDeSerie';
 
 const CLAVE_DESCANSO = ['sesion', 'descanso'] as const;
 export const HAY_ENTRENO_LIBRE = 'Tienes un entreno libre a medias. Termínalo o descártalo antes de empezar la sesión del plan.';
@@ -459,7 +460,6 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
         {ejercicios.length > 0 ? (
           <Texto estilo="dataMedio">{`${hechas} de ${previstas} series · ${completados} de ${ejercicios.length} ejercicios`}</Texto>
         ) : null}
-        <Texto estilo="nota" tono="secundario">Cada serie se guarda en el móvil al momento, con o sin conexión.</Texto>
       </View>
       {ejercicios.length === 0 ? <Aviso tipo="aviso" mensaje="Este día ya no está en tu plan." /> : null}
       {actual ? (
@@ -524,6 +524,7 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
             <Boton variante="secundario" etiqueta="Terminar sesión" onPress={() => setFinal(series.length > 0 ? 'terminar' : 'descartar')} />
             {/* La sesión ya está en el móvil: al volver, desde Hoy, sigue donde estaba. */}
             <Boton variante="texto" etiqueta="Pausar y salir" onPress={() => router.back()} />
+            <Texto estilo="nota" tono="secundario" centrado>Cada serie se guarda en el móvil al momento, con o sin conexión.</Texto>
           </>
         )}
       </View>
@@ -570,16 +571,19 @@ export function SesionEntreno() {
   const [confirmando, setConfirmando] = useState(false);
   // La serie que provocó el aviso de dolor alto (si se deshace, el aviso se va con ella).
   const [dolorAlto, setDolorAlto] = useState<string | null>(null);
+  const [botonSerie, setBotonSerie] = useState<BotonSerie | null>(null);
   const pie =
-    dolorAlto !== null || restanteMs !== null ? (
+    dolorAlto !== null || restanteMs !== null || botonSerie !== null ? (
       <>
         {dolorAlto !== null ? <AvisoDolorAlto alCerrar={() => setDolorAlto(null)} /> : null}
         {restanteMs === null ? null : <PanelDescanso descanso={descanso} restanteMs={restanteMs} />}
+        {botonSerie === null ? null : <BotonGuardarSerie {...botonSerie} />}
       </>
     ) : undefined;
   return (
     <Pantalla hueco="s4" seguirFinal={confirmando} pie={pie}>
       <EncabezadoAtras titulo="Sesión de hoy" />
+      <PieDeSerie.Provider value={setBotonSerie}>
       <ConOutbox>
         {(outbox) => <ConPlanParaEntrenar>{(plan) => <SesionDelDia outbox={outbox} plan={plan} alGuardarSerie={descanso.empezar} alDeshacerSerie={(serie) => {
                   descanso.saltar();
@@ -590,6 +594,7 @@ export function SesionEntreno() {
                 alDolorAlto={setDolorAlto}
               />}</ConPlanParaEntrenar>}
       </ConOutbox>
+      </PieDeSerie.Provider>
     </Pantalla>
   );
 }
