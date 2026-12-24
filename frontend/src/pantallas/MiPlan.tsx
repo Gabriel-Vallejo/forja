@@ -18,6 +18,7 @@ import {
   seriesDe,
 } from '../plan/plan';
 import { AjustarPlan } from '../plan/AjustarPlan';
+import { CambiosPlan } from '../plan/CambiosPlan';
 import { textoDolorRepetido, useDolorRepetido } from '../plan/dolorRepetido';
 import { RegenerarPlan } from '../plan/RegenerarPlan';
 import { useCargasSiguientes } from '../registro/sincronizacion';
@@ -87,6 +88,7 @@ function Plan({ plan }: { plan: PlanActual }) {
 {pestanas}
         </View>
       )}
+      <CambiosPlan uuid={plan.uuid} />
       {plan.retirados?.length ? (
         <Aviso tipo="aviso" mensaje={`Con tus limitaciones de ahora no salen: ${plan.retirados.join(', ')}.`} />
       ) : null}

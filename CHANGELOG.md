@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Sin publicar]
+- La sesión enseña un ejercicio cada vez, con barra de avance para saltar entre ellos, y el descanso sigue aunque salgas de la pantalla.
+- Al generar el plan ves qué ejercicios salen o cambian por tus limitaciones, con el motivo.
+- En la sesión ves cuántas series y ejercicios llevas.
 - Con una sola repetición, tu máximo estimado es justo lo que has levantado: antes salía un 3,3 % de más.
 - El servidor cuenta las series hechas por músculo y semana, separando las directas de las indirectas.
 - El servidor también enseña el plan antes de guardarlo, propone sustitutos, acepta un plan armado a mano y estima cuánto dura cada día.
