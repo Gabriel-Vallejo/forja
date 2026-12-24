@@ -6,7 +6,9 @@ import { Texto } from '../src/componentes/Texto';
 
 const VISTAS = [
   ['Forja IA', '/ia'],
-  ['Nutrición', '/dieta'],
+  ['Nutrición', '/nutricion'],
+  ['Nutrición: cesta', '/dieta'],
+  ['Suplementos', '/suplementos'],
   ['Visión: proporciones', '/proporciones'],
   ['Escáner de suplementos', '/escaner'],
   ['Visión: tomar la foto', '/vision-foto'],
