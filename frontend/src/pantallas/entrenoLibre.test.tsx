@@ -57,7 +57,9 @@ test('la exprés de 30 minutos propone ejercicios con tus días y tu material', 
     notas: [], holguras: [], descartes: [],
   });
   await renderizar(<EntrenoLibre />, apiFalsa({ biblioteca: jest.fn().mockResolvedValue([BANCA]), vistaPreviaPlan }), crearAlmacenMemoria());
-  await fireEvent.press(await screen.findByRole('button', { name: 'Proponme una exprés de 30 min' }));
+  const pedir = await screen.findByRole('button', { name: 'Proponme una exprés de 30 min' });
+  await waitFor(() => expect(pedir).toBeEnabled());
+  await fireEvent.press(pedir);
   await fireEvent.press(await screen.findByRole('button', { name: 'Usar el día 1: Press de banca' }));
   expect(vistaPreviaPlan).toHaveBeenCalledWith(expect.objectContaining({ minutosPorSesion: 30, diasPorSemana: 3 }));
   expect(screen.getByRole('button', { name: /Serie 1 de Press de banca/ })).toBeOnTheScreen();
