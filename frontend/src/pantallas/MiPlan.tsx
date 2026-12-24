@@ -44,7 +44,7 @@ const DIAS_A_LO_ANCHO = 3;
 /** La fila dice por qué está el ejercicio, con su nivel; sin razones (o sin red), qué toca. */
 function Fila({ plan, dia, e, indice, cargaSiguiente, dolor }: { plan: string; dia: number; e: ObjetivoEjercicio; indice: number; cargaSiguiente: number | undefined; dolor: DolorRepetido | undefined }) {
   const router = useRouter();
-  const razon = usePorQue(plan, dia, e.idExterno).data?.[0];
+  const razon = usePorQue(plan, dia, e.idExterno).data?.porQue[0];
   return (
     <FilaEjercicio
       id={e.idExterno}

@@ -14,9 +14,9 @@ name: Vista previa de un ajuste
     element: "01"
     direction: DOWN
 - tapOn: "01"
-# Con la figura grande y las casillas, «Por qué» queda bajo la pantalla en móviles pequeños: se baja hasta él.
+# Con la figura grande, los músculos quedan bajo la pantalla en móviles pequeños: se baja hasta ellos.
 - scrollUntilVisible:
-    element: Por qué este ejercicio
+    element: Músculos implicados
     direction: DOWN
     timeout: 30000
 - scrollUntilVisible:

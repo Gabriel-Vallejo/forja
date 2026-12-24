@@ -166,7 +166,7 @@ describe('Detalle de ejercicio', () => {
   test('enseña el ejercicio del plan con lo que toca y «Empezar» lleva a la sesión', async () => {
     await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPlan());
 
-    expect(await screen.findByRole('header', { name: 'REMO EN MÁQUINA' })).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'Remo en máquina' })).toBeOnTheScreen();
     expect(screen.getByText('Día 1 · ejercicio 02')).toBeOnTheScreen();
     expect(screen.getByText('4 × 6-10 · RIR 2 · 60 kg')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Empezar' }));
@@ -194,7 +194,7 @@ describe('Detalle de ejercicio', () => {
     });
     await renderizar(<Ejercicio dia={1} idExterno="remo" />, api);
 
-    expect(await screen.findByRole('header', { name: 'REMO EN MÁQUINA' })).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'Remo en máquina' })).toBeOnTheScreen();
     expect(screen.queryByText(/Te ha dolido/)).toBeNull();
   });
 
@@ -215,15 +215,17 @@ describe('Por qué este ejercicio', () => {
   ];
 
   test('no ofrece «Explícamelo» mientras esté apagada', async () => {
-    await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(jest.fn().mockResolvedValue(razones)));
+    await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(jest.fn().mockResolvedValue({ porQue: razones })));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Por qué' }));
 
     expect(await screen.findByText('Carga el músculo estirado.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Explícamelo' })).toBeNull();
   });
 
   test('pide las razones de ese día y ejercicio y enseña texto, fuente y nivel con su leyenda', async () => {
-    const porQue = jest.fn().mockResolvedValue(razones);
+    const porQue = jest.fn().mockResolvedValue({ porQue: razones });
     await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(porQue));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Por qué' }));
 
     expect(await screen.findByText('Carga el músculo estirado.')).toBeOnTheScreen();
     expect(porQue).toHaveBeenCalledWith(1, 'remo');
@@ -238,7 +240,8 @@ describe('Por qué este ejercicio', () => {
 
   test('la cita y su insignia abren el artículo; una heurística no es enlace', async () => {
     const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-    await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(jest.fn().mockResolvedValue(razones)));
+    await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(jest.fn().mockResolvedValue({ porQue: razones })));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Por qué' }));
 
     await fireEvent.press(await screen.findByRole('link', { name: 'Maeo 2021' }));
     await fireEvent.press(screen.getByRole('link', { name: 'Nivel B: evidencia B de la fuente' }));
@@ -252,8 +255,9 @@ describe('Por qué este ejercicio', () => {
   });
 
   test('sin razones lo dice', async () => {
-    const porQue = jest.fn().mockResolvedValue([]);
+    const porQue = jest.fn().mockResolvedValue({ porQue: [] });
     await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(porQue));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Por qué' }));
 
     expect(await screen.findByText('No hay razones guardadas para este ejercicio.')).toBeOnTheScreen();
   });
@@ -262,17 +266,28 @@ describe('Por qué este ejercicio', () => {
     const porQue = jest
       .fn()
       .mockRejectedValueOnce(new ErrorApi(500, 'Algo ha fallado.'))
-      .mockResolvedValue(razones);
+      .mockResolvedValue({ porQue: razones });
     await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(porQue));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Por qué' }));
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Reintentar' }));
 
     expect(await screen.findByText('Carga el músculo estirado.')).toBeOnTheScreen();
   });
 
+  test('en planes nuevos dice frente a qué se eligió', async () => {
+    const alternativas = [{ elegido: 'remo', alternativa: 'jalon', nombreAlternativa: 'Jalón al pecho', diferencia: 3, mensaje: 'El remo suma más en tu reparto.' }];
+    await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(jest.fn().mockResolvedValue({ porQue: razones, alternativas })));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Por qué' }));
+
+    expect(await screen.findByText('Frente a Jalón al pecho')).toBeOnTheScreen();
+    expect(screen.getByText('El remo suma más en tu reparto.')).toBeOnTheScreen();
+  });
+
   test('mientras carga lo dice', async () => {
     const porQue = jest.fn().mockReturnValue(new Promise(() => undefined));
     await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(porQue));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Por qué' }));
 
     expect(await screen.findByText('Buscando por qué…')).toBeOnTheScreen();
   });

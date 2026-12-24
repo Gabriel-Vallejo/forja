@@ -122,8 +122,13 @@ export const esquemaPorQue = z.object({
   idExterno: z.string(),
   dia: z.number().int().positive(),
   porQue: z.array(z.object({ codigo: z.string(), texto: z.string(), fuente: z.string(), nivel: z.enum(NIVELES) })),
+  /** Lo que se descartó frente a este ejercicio; solo en planes nuevos. */
+  alternativas: z
+    .array(z.object({ elegido: z.string(), alternativa: z.string(), nombreAlternativa: z.string(), diferencia: z.number().nullable(), mensaje: z.string() }))
+    .optional(),
 }) satisfies z.ZodType<Lectura<Esquemas['PorQueEjercicio']>>;
 export type Razon = z.infer<typeof esquemaPorQue>['porQue'][number];
+export type PorQue = Pick<z.infer<typeof esquemaPorQue>, 'porQue' | 'alternativas'>;
 
 // El plan se vuelve a leer de /planes/actual; de generar solo se usan los descartes y las notas, que no se guardan.
 export const esquemaPlanGenerado = z.object({

@@ -70,7 +70,7 @@ import {
   esquemaRestriccion,
   esquemaRestricciones,
   type PlanActual,
-  type Razon,
+  type PorQue,
   type Plataforma,
   type CuestionarioCribado,
   type ResultadoBanderas,
@@ -136,7 +136,7 @@ export interface ApiForja {
   cerrarSesion(): Promise<void>;
   planActual(): Promise<PlanActual | null>;
   /** «Por qué este ejercicio» en ese día del plan actual; no se guarda en el móvil (puede citar limitaciones). */
-  porQue(dia: number, idExterno: string): Promise<Razon[]>;
+  porQue(dia: number, idExterno: string): Promise<PorQue>;
   /** Ejercicios que han dolido en 2 de sus 3 últimas sesiones (RF-27); vacío sin consentimiento de limitaciones. */
   dolorRepetido(): Promise<DolorRepetido[]>;
   /** Racha y cifras del perfil, con los días en la zona horaria de este móvil. */
@@ -334,7 +334,8 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
       }),
     async porQue(dia, idExterno) {
       const ruta = `/api/v1/planes/actual/ejercicios/${dia}/${encodeURIComponent(idExterno)}/por-que`;
-      return (await cliente.pedir({ ruta, esquema: esquemaPorQue })).porQue;
+      const { porQue, alternativas } = await cliente.pedir({ ruta, esquema: esquemaPorQue });
+      return { porQue, alternativas };
     },
     async generarPlan(ajustes) {
       const { diasPorSemana, minutosPorSesion, material } = ajustes ?? (await leerPerfilEntreno());
