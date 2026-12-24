@@ -19,7 +19,7 @@ class PlanActualApiTest extends SoporteSesiones {
 
 	private static final Set<String> GRUPOS = Set.of("pecho", "hombros", "brazos", "triceps", "antebrazos",
 			"abdomen", "cuadriceps", "aductores", "gemelos", "trapecio", "dorsal", "lumbar", "gluteos", "isquios");
-	private static final Set<String> NOMBRES = Set.of("PIERNA", "TORSO", "FULL BODY");
+	private static final Set<String> NOMBRES = Set.of("PIERNA", "TORSO", "FULL BODY", "PECHO", "ESPALDA");
 
 	private static List<JsonNode> ejercicios(JsonNode plan) {
 		List<JsonNode> todos = new ArrayList<>();

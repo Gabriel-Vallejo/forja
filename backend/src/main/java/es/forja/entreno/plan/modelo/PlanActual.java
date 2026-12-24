@@ -29,7 +29,7 @@ public record PlanActual(UUID uuid, Instant creadoEn, String estado, int diaDeHo
 		retirados = List.copyOf(retirados);
 	}
 
-	/** @param nombre «PIERNA», «TORSO» o «FULL BODY», deducido de los grupos primarios (ver {@link ReglasDia}) */
+	/** @param nombre «PIERNA», «TORSO», «PECHO», «ESPALDA» o «FULL BODY», deducido de los grupos primarios (ver {@link ReglasDia}) */
 	/** {@code segundos}: duración estimada; nula en planes antiguos o si se ha retirado algún ejercicio del día. */
 	public record DiaEntreno(int dia, String nombre, List<ObjetivoEjercicio> ejercicios, @Nullable @JsonInclude(JsonInclude.Include.NON_NULL) Integer segundos) {
 		public DiaEntreno {

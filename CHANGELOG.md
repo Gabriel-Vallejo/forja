@@ -2,6 +2,18 @@
 
 ## [Sin publicar]
 - «Mi plan» vuelve a abrirse cuando tus limitaciones retiran algún ejercicio del plan: antes daba «no tiene el formato esperado».
+- En la zona de rangos el toque responde sin redibujar todas las figuras, salen todos los grupos musculares y la pantalla baja hasta el panel del que tocas.
+- En «Perfil», las cifras de arriba quedan centradas y la fila del escáner no se parte.
+
+Versión de prueba 0.1.14 (APK privado) y backend `435b8a3`; sin release pública.
+
+- Con el hombro limitado ya no salen ejercicios colgados, en apoyo de brazos ni por encima de la cabeza que antes se colaban, y se completan otras zonas del catálogo (codo, muñeca, rodilla y cadera). Regenera tu plan.
+- El plan incluye más core sin usarlo de relleno (hasta 4 series salvo que lo enfoques) y apenas repite familias de ejercicio en el mismo día.
+- Peso muerto pesado sin días seguidos ni dos en la misma sesión, también con limitaciones.
+- Con cuatro días o más, el plan tiende a separar torso y pierna, aunque no siempre lo consigue.
+- «Enfocar» nunca quita series al músculo elegido y dice si no ha podido añadir ninguna.
+- «Más variedad» cambia los accesorios y conserva los básicos.
+- El plan avisa cuando su duración estimada pasa de tus minutos.
 - «Descartar entreno» en el entreno libre borra las series; antes cerraba la sesión y la enviaba al historial.
 - La app tiene un diseño nuevo en todas sus pantallas.
 - Hoy marca los días entrenados de lunes a domingo y los días del plan ya hechos; en «Marcas» hay una línea de tu 1RM estimado.
