@@ -55,9 +55,6 @@ export const EMBLEMA_FORJADO = imagen(require('../assets/originales/emblemas/for
 export const PORTADA = imagen(require('../assets/originales/marca/yunque.webp'));
 export const RETRATO = imagen(require('../assets/originales/marca/retrato.webp'));
 
-// Recortes provisionales de las referencias anteriores: quedan hasta que estos ejercicios tengan ilustración.
-const fondos = imagen(require('../assets/aportados/ejercicios/Dips.jpg'));
-
 /** Imagen por identificador del catálogo: solo donde es ese ejercicio exacto. */
 export const FOTOS: Readonly<Record<string, ImageSourcePropType>> = {
   'Barbell_Bench_Press_-_Medium_Grip': imagen(require('../assets/originales/ejercicios/Barbell_Bench_Press_-_Medium_Grip.webp')),
@@ -65,12 +62,6 @@ export const FOTOS: Readonly<Record<string, ImageSourcePropType>> = {
   Barbell_Squat: imagen(require('../assets/originales/ejercicios/Barbell_Squat.webp')),
   Standing_Military_Press: imagen(require('../assets/originales/ejercicios/Standing_Military_Press.webp')),
   Pullups: imagen(require('../assets/originales/ejercicios/Pullups.webp')),
-  Dumbbell_Bench_Press: imagen(require('../assets/aportados/ejercicios/Dumbbell_Bench_Press.jpg')),
-  Leverage_Iso_Row: imagen(require('../assets/aportados/ejercicios/Leverage_Iso_Row.jpg')),
-  'Dips_-_Chest_Version': fondos,
-  'Dips_-_Triceps_Version': fondos,
-  Face_Pull: imagen(require('../assets/aportados/ejercicios/Face_Pull.jpg')),
-  Incline_Dumbbell_Curl: imagen(require('../assets/aportados/ejercicios/Incline_Dumbbell_Curl.jpg')),
 };
 
 /** Las dos caras de la figura, en gris, en el lienzo de `cuerpoTrazados` (1056 × 2112). */
