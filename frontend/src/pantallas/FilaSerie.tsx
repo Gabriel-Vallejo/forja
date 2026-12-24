@@ -18,7 +18,9 @@ const MAX_PESO_KG = 1000;
 /** Salto habitual de discos en libras. */
 const PASO_LIBRAS = 5;
 const MAX_REPETICIONES = 100;
-const MAX_RIR = 10;
+/** Fichas de RIR: 0 a 3 y «4 o más», que a efectos de carga ya es lo mismo. */
+const RIR_TOPE = 4;
+const NIVELES_RIR = [0, 1, 2, 3, RIR_TOPE];
 const MAX_DOLOR = 10;
 const NIVELES_DOLOR = Array.from({ length: MAX_DOLOR + 1 }, (_, i) => i);
 /** RPE de 6 a 10 en medios puntos: por debajo de 6 no es una serie de trabajo. */
@@ -125,16 +127,25 @@ export function FilaSerie({ objetivo, titulo, inicial, etiquetaGuardar, alGuarda
           min={0}
           max={MAX_REPETICIONES}
         />
-        <Contador
-          etiqueta="RIR"
-          contexto={contexto}
-          pista={sinObjetivo ? undefined : `objetivo ${objetivo.rirObjetivo}`}
-          valor={rir}
-          alCambiar={setRir}
-          paso={1}
-          min={0}
-          max={MAX_RIR}
-        />
+      </View>
+      <View accessibilityRole="radiogroup" accessibilityLabel={`RIR, ${contexto}`} style={estilos.dolor}>
+        <Texto estilo="etiquetaEstrecha" tono="secundario">RIR</Texto>
+        <Texto estilo="mini" tono="secundario">
+          {sinObjetivo ? 'Repeticiones que te quedaban' : `Repeticiones que te quedaban · objetivo ${objetivo.rirObjetivo}`}
+        </Texto>
+        <View style={estilos.opciones}>
+          {NIVELES_RIR.map((n) => (
+            <FichaOpcion
+              key={n}
+              etiqueta={n === RIR_TOPE ? `${n}+` : String(n)}
+              etiquetaAccesible={`RIR ${n === RIR_TOPE ? `${n} o más` : n}, ${contexto}`}
+              rol="radio"
+              // Una serie ya guardada con más de 4 se ve como «4+» y no cambia mientras no se toque.
+              marcada={Math.min(aNumero(rir), RIR_TOPE) === n}
+              alPulsar={() => setRir(String(n))}
+            />
+          ))}
+        </View>
       </View>
       <View style={estilos.opciones}>
         <FichaOpcion etiqueta="Calentamiento" rol="checkbox" marcada={calentamiento} alPulsar={() => setCalentamiento((c) => !c)} />

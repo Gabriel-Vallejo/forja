@@ -2,16 +2,19 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Vibration, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 
 import type { ObjetivoEjercicio, PlanActual } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
+import { BotonIcono } from '../componentes/BotonIcono';
+import { Chips } from '../componentes/Chips';
 import { Confirmacion } from '../componentes/Confirmacion';
 import { aTexto } from '../componentes/Contador';
-import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
+import { etiquetaMusculo } from '../plan/musculos';
 import { pesoCorporal, prescripcion } from '../plan/plan';
 import type { SerieLocal, SesionLocal } from '../registro/almacen';
 import { useAjustesApp } from '../plan/ajustesApp';
@@ -155,8 +158,9 @@ export function BloqueEjercicio(props: PropsBloque) {
 
   return (
     <View style={estilos.bloque}>
-      <View>
-        <Texto estilo="seccion" encabezado>{e.nombre}</Texto>
+      <View style={estilos.nombre}>
+        <Texto estilo="ejercicio" encabezado>{e.nombre}</Texto>
+        <Chips textos={e.musculos.map(etiquetaMusculo)} />
         {libre ? null : <Texto estilo="data" tono="secundario">{prescripcion(e, carga)}</Texto>}
         {anterior ? <Texto estilo="nota" tono="secundario">{anterior}</Texto> : null}
       </View>
@@ -532,12 +536,43 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
   );
 }
 
+const LADO_ANILLO = 56;
+const GROSOR_ANILLO = 6;
+
+function AnilloDescanso({ fraccion }: { fraccion: number }) {
+  const tema = useTheme();
+  const radio = (LADO_ANILLO - GROSOR_ANILLO) / 2;
+  const vuelta = 2 * Math.PI * radio;
+  const centro = LADO_ANILLO / 2;
+  return (
+    <Svg width={LADO_ANILLO} height={LADO_ANILLO} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Circle cx={centro} cy={centro} r={radio} stroke={tema.color.surfaceVariant} strokeWidth={GROSOR_ANILLO} fill="none" />
+      <Circle
+        cx={centro}
+        cy={centro}
+        r={radio}
+        stroke={tema.color.primary}
+        strokeWidth={GROSOR_ANILLO}
+        strokeLinecap="round"
+        strokeDasharray={`${vuelta} ${vuelta}`}
+        strokeDashoffset={vuelta * (1 - Math.min(1, Math.max(0, fraccion)))}
+        transform={`rotate(-90 ${centro} ${centro})`}
+        fill="none"
+      />
+    </Svg>
+  );
+}
+
 export function PanelDescanso({ descanso, restanteMs }: { descanso: Descanso; restanteMs: number }) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const total = Math.ceil(restanteMs / 1000);
+  // El anillo se llena con lo mayor visto: al sumar 30 s vuelve a empezar desde arriba.
+  const [maximo, setMaximo] = useState(restanteMs);
+  if (restanteMs > maximo) setMaximo(restanteMs);
   return (
     <View style={estilos.descanso}>
+      <AnilloDescanso fraccion={restanteMs / maximo} />
       <View accessible accessibilityRole="timer" accessibilityLabel={`Descanso: quedan ${Math.floor(total / 60)} min ${total % 60} s`} style={estilos.reloj}>
         <Texto estilo="etiquetaEstrecha" tono="secundario">Descanso</Texto>
         <Texto estilo="cifraMedia">{formatoDescanso(restanteMs)}</Texto>
@@ -566,6 +601,8 @@ export function useDescansoDeSesion(): Descanso {
 
 /** Sesión en curso del día de hoy (RF-21 a RF-25): registro de series sin conexión. */
 export function SesionEntreno() {
+  const router = useRouter();
+  const estilos = crearEstilos(useTheme());
   const descanso = useDescansoDeSesion();
   const { restanteMs } = descanso;
   const [confirmando, setConfirmando] = useState(false);
@@ -582,7 +619,11 @@ export function SesionEntreno() {
     ) : undefined;
   return (
     <Pantalla hueco="s4" seguirFinal={confirmando} pie={pie}>
-      <EncabezadoAtras titulo="Sesión de hoy" />
+      <View style={estilos.cabecera}>
+        <BotonIcono icono="cerrar" etiqueta="Salir de la sesión" onPress={() => router.back()} />
+        <Texto estilo="seccion" encabezado centrado estiloExtra={estilos.titulo}>Sesión de hoy</Texto>
+        <View style={estilos.hueco} />
+      </View>
       <PieDeSerie.Provider value={setBotonSerie}>
       <ConOutbox>
         {(outbox) => <ConPlanParaEntrenar>{(plan) => <SesionDelDia outbox={outbox} plan={plan} alGuardarSerie={descanso.empezar} alDeshacerSerie={(serie) => {
@@ -601,6 +642,10 @@ export function SesionEntreno() {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
+    cabecera: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
+    titulo: { flex: 1 },
+    hueco: { width: tema.hit.icono },
+    nombre: { gap: tema.space.s15 },
     bloque: { gap: tema.space.s2, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
     hecha: { gap: tema.space.s1, padding: tema.space.s25, borderRadius: tema.radius.sm, backgroundColor: tema.color.surfaceHigh },
     hechaDatos: { gap: tema.space.s05 },
