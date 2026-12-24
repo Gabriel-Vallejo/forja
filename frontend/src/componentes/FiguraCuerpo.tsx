@@ -1,14 +1,14 @@
 import { memo } from 'react';
-import { Ellipse, G, Path } from 'react-native-svg';
+import { G, Path } from 'react-native-svg';
 
 import { useTheme } from '../theme';
-import { CABEZA, type Cara, CUELLO, ESPEJO, type Grupo } from './cuerpoTrazados';
+import type { Cara, Grupo } from './cuerpoTrazados';
 
-const LINEA = 1.8;
-const LINEA_SELECCION = 3.5;
-const LINEA_DETALLE = 1.4;
-const LINEA_CABEZA = 2;
-const MITADES = ['', ESPEJO] as const;
+/** En unidades del lienzo (1056 de ancho). */
+const LINEA = 4;
+const LINEA_SELECCION = 12;
+/** Deja ver las líneas del dibujo bajo el color. */
+const OPACIDAD_COLOR = 0.62;
 
 export type ColoresCuerpo = Partial<Record<Grupo, string>>;
 
@@ -24,44 +24,33 @@ interface PropsFiguraCuerpo {
 const SIN_COLORES: ColoresCuerpo = {};
 
 /**
- * Una cara del cuerpo como grupo SVG en el lienzo de 300 × 600: se puede meter en cualquier `<Svg>`. Memorizada: son
- * decenas de trazados y en el móvil redibujarlos todos a cada toque se nota.
+ * Las zonas musculares de una cara, para poner sobre su figura gris (lienzo de 1056 × 2112). Un grupo sin color queda
+ * transparente, pero se puede tocar. Memorizada: redibujarlas todas a cada toque se nota en el móvil.
  */
 export const FiguraCuerpo = memo(function FiguraCuerpo({ cara, colores = SIN_COLORES, seleccion = '', alTocar, lado }: PropsFiguraCuerpo) {
   const tema = useTheme();
-  const { piel, trazo, trazoSeleccion, sinColor } = tema.cuerpo;
-  const rodilla = cara.rodilla;
+  const { trazo, trazoSeleccion, sinColor } = tema.cuerpo;
 
   return (
-    <G>
-      {MITADES.map((transformacion, mitad) => (
-        <G key={mitad} transform={transformacion || undefined} strokeLinejoin="round">
-          {cara.piel.map((d) => (
-            <Path key={d} d={d} fill={piel} stroke={trazo} strokeWidth={LINEA} />
-          ))}
-          {rodilla.tipo === 'elipse' ? (
-            <Ellipse cx={rodilla.cx} cy={rodilla.cy} rx={rodilla.rx} ry={rodilla.ry} fill="none" stroke={trazo} strokeWidth={LINEA_DETALLE} />
-          ) : (
-            <Path d={rodilla.d} fill="none" stroke={trazo} strokeWidth={LINEA_DETALLE} strokeLinecap="round" />
-          )}
-          {cara.grupos.map(({ grupo, d }) => {
-            const elegido = grupo === seleccion;
-            return (
-              <Path
-                key={grupo}
-                testID={`grupo-${grupo}-${lado}`}
-                d={d}
-                fill={colores[grupo] ?? sinColor}
-                stroke={elegido ? trazoSeleccion : trazo}
-                strokeWidth={elegido ? LINEA_SELECCION : LINEA}
-                onPress={alTocar ? () => alTocar(grupo) : undefined}
-              />
-            );
-          })}
-        </G>
-      ))}
-      <Path d={CABEZA} fill={piel} stroke={trazo} strokeWidth={LINEA_CABEZA} />
-      <Path d={CUELLO} stroke={trazo} strokeWidth={LINEA_CABEZA} strokeLinecap="round" />
+    <G strokeLinejoin="round">
+      {cara.grupos.map(({ grupo, d }) => {
+        const elegido = grupo === seleccion;
+        const color = colores[grupo];
+        const pintado = color !== undefined && color !== sinColor;
+        return (
+          <Path
+            key={grupo}
+            testID={`grupo-${grupo}-${lado}`}
+            d={d}
+            fill={color ?? sinColor}
+            fillOpacity={pintado ? OPACIDAD_COLOR : 0}
+            stroke={elegido ? trazoSeleccion : trazo}
+            strokeWidth={elegido ? LINEA_SELECCION : LINEA}
+            strokeOpacity={elegido ? 1 : pintado ? 0.5 : 0}
+            onPress={alTocar ? () => alTocar(grupo) : undefined}
+          />
+        );
+      })}
     </G>
   );
 });

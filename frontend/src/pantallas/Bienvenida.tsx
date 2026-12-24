@@ -1,19 +1,21 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Boton } from '../componentes/Boton';
-import { DibujoForja } from '../componentes/DibujoForja';
+import { Cabecera } from '../componentes/Cabecera';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
+import { PORTADA } from '../recursos';
 import { type Theme, useTheme } from '../theme';
 
 /** Parte del alto que ocupa el dibujo: con el texto y los dos botones cabe sin desplazar. */
 const PARTE_DIBUJO = 0.6;
 
-/** La primera pantalla sin sesión: el dibujo del yunque con la marca y por dónde se entra. */
+/** La primera pantalla sin sesión: la ilustración del yunque con la marca y por dónde se entra. */
 export function Bienvenida() {
   const router = useRouter();
-  const estilos = crearEstilos(useTheme());
+  const tema = useTheme();
+  const estilos = crearEstilos(tema);
   const { height } = useWindowDimensions();
   const pie = (
     <>
@@ -24,7 +26,16 @@ export function Bienvenida() {
   return (
     <Pantalla hueco="s2" pie={pie}>
       <View style={estilos.dibujo}>
-        <DibujoForja alto={Math.round(height * PARTE_DIBUJO)} />
+        <Image
+          source={PORTADA}
+          accessibilityRole="image"
+          accessibilityLabel="Forja"
+          resizeMode="cover"
+          style={{ width: '100%', height: Math.round(height * PARTE_DIBUJO) }}
+        />
+        <View style={estilos.marca} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Cabecera />
+        </View>
       </View>
       <View style={estilos.saludo}>
         <Texto estilo="pantalla" encabezado centrado>Bienvenido a Forja</Texto>
@@ -38,6 +49,8 @@ function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     // A sangre: se come el margen de la pantalla por arriba y por los lados.
     dibujo: { alignSelf: 'stretch', marginTop: -tema.space.s4, marginHorizontal: -tema.space.s4 },
+    // Sombra para que la marca se lea sobre el cielo de la ilustración.
+    marca: { position: 'absolute', left: 0, bottom: 0, paddingVertical: tema.space.s2, paddingHorizontal: tema.space.s4, borderTopRightRadius: tema.radius.md, backgroundColor: tema.color.background, opacity: 0.86 },
     saludo: { gap: tema.space.s2 },
   });
 }

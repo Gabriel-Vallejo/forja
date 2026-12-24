@@ -1,11 +1,10 @@
 // Tablero «09 · Nutrición»: todo inventado, para revisar el diseño. La función sigue apagada.
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { BarraDeVuelta } from '../src/componentes/BarraDeVuelta';
 import { EncabezadoForja } from '../src/componentes/EncabezadoForja';
-import { Icono } from '../src/componentes/Icono';
 import { Pantalla } from '../src/componentes/Pantalla';
 import { Segmentado } from '../src/componentes/Segmentado';
 import { estiloTarjeta } from '../src/componentes/Tarjeta';
@@ -22,9 +21,9 @@ const MACROS = [
   { nombre: 'Grasas', llevas: 42, total: 60, color: 'warning' },
 ] as const;
 const COMIDAS = [
-  { nombre: 'Desayuno', detalle: '512 kcal · 42 g prot.' },
-  { nombre: 'Comida', detalle: '678 kcal · 41 g prot.' },
-  { nombre: 'Cena', detalle: '295 kcal · 29 g prot.' },
+  { nombre: 'Desayuno', detalle: '512 kcal · 42 g prot.', imagen: require('../assets/originales/comidas/tostada-huevo-aguacate.webp') },
+  { nombre: 'Comida', detalle: '678 kcal · 41 g prot.', imagen: require('../assets/originales/comidas/pollo-arroz-verduras.webp') },
+  { nombre: 'Cena', detalle: '295 kcal · 29 g prot.', imagen: require('../assets/originales/comidas/salmon-quinoa.webp') },
 ];
 
 export default function Nutricion() {
@@ -63,7 +62,7 @@ export default function Nutricion() {
       <Texto estilo="seccion" encabezado>Comidas de hoy</Texto>
       {COMIDAS.map((c) => (
         <View key={c.nombre} style={estilos.fila}>
-          <Icono nombre="fuego" color={tema.color.primary} />
+          <Image source={c.imagen} style={estilos.plato} />
           <View style={estilos.textos}>
             <Texto peso="700">{c.nombre}</Texto>
             <Texto estilo="dataMini" tono="secundario">{c.detalle}</Texto>
@@ -84,6 +83,7 @@ function crearEstilos(tema: Theme) {
     carril: { height: tema.space.s15, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant, overflow: 'hidden' },
     avance: { height: tema.space.s15 },
     fila: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, padding: tema.space.s35 },
+    plato: { width: tema.hit.icono + tema.space.s3, height: tema.hit.icono + tema.space.s3, borderRadius: tema.radius.sm },
     textos: { flex: 1, gap: tema.space.s05 },
   });
 }

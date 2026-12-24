@@ -115,7 +115,7 @@ Las licencias de esta tabla son las que publican sus proyectos; no las he compro
 
 ## Imágenes de la app
 
-Las 57 imágenes de `frontend/assets/aportados/` (33 emblemas, 5 fotos y 19 figuras y capas) las aportó Gabriel como generadas con IA. **Su licencia no está acreditada** y la licencia MIT del repositorio no las cubre. Son recortes provisionales. Recomendación: no dar por apta para la distribución pública definitiva ninguna sin derechos verificados (herramienta, fecha, términos de uso y quién los concede). El detalle y las sustituciones pendientes, en [`PROCEDENCIA.md`](../../frontend/assets/aportados/PROCEDENCIA.md).
+Las imágenes de `frontend/assets/originales/` (emblemas, anatomía, ejercicios, marca, comidas y suplementos), las 6 fotos que quedan en `frontend/assets/aportados/ejercicios/` y los iconos derivados de ellas las aportó Gabriel como generadas con IA. **Su licencia no está acreditada** y la licencia MIT del repositorio no las cubre. Recomendación: no dar por apta para la distribución pública definitiva ninguna sin derechos verificados (herramienta, fecha, términos de uso y quién los concede). El detalle, en la [`PROCEDENCIA.md` de los originales](../../frontend/assets/originales/PROCEDENCIA.md) y la [de los recortes](../../frontend/assets/aportados/PROCEDENCIA.md).
 
 El repositorio es público, así que las imágenes ya son visibles en la rama del PR.
 

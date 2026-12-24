@@ -5,7 +5,7 @@ import { FOTOS } from '../recursos';
 import { type Theme, useTheme } from '../theme';
 import { FiguraSesion } from './FiguraSesion';
 
-/** Las fotos miden 96 px: a 56 dp se amplían menos del doble. La figura va entera dentro, sin recortar. */
+/** La figura va entera dentro, sin recortar. */
 export const ANCHO_FOTO = 56;
 export const ALTO_FOTO = 56;
 const ANCHO_FIGURA = 54;

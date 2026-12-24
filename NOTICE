@@ -9,10 +9,12 @@ docs/legal/avisos-terceros.txt; la app los enseña en «Datos y licencias».
 
 Imágenes sin licencia acreditada
 --------------------------------
-Las imágenes de frontend/assets/aportados/ (emblemas, fotos de ejercicio y
-figuras anatómicas) NO están cubiertas por la licencia MIT y Forja no concede
-ningún permiso sobre ellas. Las aportó Gabriel Vallejo García como generadas con
-IA; su licencia no está acreditada. Son provisionales: ver PROCEDENCIA.md en esa
+Las imágenes de frontend/assets/originales/ (emblemas, anatomía, ejercicios,
+marca, comidas y suplementos) y de frontend/assets/aportados/ (fotos de
+ejercicio), así como los iconos de la app derivados de ellas (frontend/assets/ y
+frontend/src-tauri/icons/), NO están cubiertas por la licencia MIT y Forja no
+concede ningún permiso sobre ellas. Las aportó Gabriel Vallejo García como
+generadas con IA; su licencia no está acreditada: ver PROCEDENCIA.md en cada
 carpeta.
 
 Datos incluidos en este repositorio

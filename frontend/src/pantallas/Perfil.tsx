@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { BotonIcono } from '../componentes/BotonIcono';
 import { Emblema } from '../componentes/Emblema';
@@ -22,13 +22,13 @@ import { useResumenMedidas } from '../perfil/consultas';
 import { useResumenPrivacidad } from '../privacidad/consultas';
 import { resumenDiasYMinutos, resumenMaterial, usePerfilEntreno } from '../plan/ajustes';
 import { nombreRangoMayusculas } from '../rango/rango';
+import { RETRATO } from '../recursos';
 import { CerrarSesion } from '../sesion/CerrarSesion';
 import { type Theme, useTheme } from '../theme';
 
 const EMBLEMA = 64;
 const ICONO_FILA = 20;
 const ICONO_BORRAR = 18;
-const ICONO_AVATAR = 34;
 /** Tres cifras en una fila: con la letra más grande, «sesiones» se partía. */
 const MAXIMO_LETRA_CIFRAS = 1.4;
 
@@ -137,19 +137,14 @@ export function Perfil() {
       </Tinta>
       <View style={estilos.tarjeta}>
         <View style={estilos.fila}>
-          {g ? (
-            <Emblema tipo={g.tipo} grado={g.grado} tam={EMBLEMA} />
-          ) : (
-            <View style={estilos.avatar}>
-              <Icono nombre="perfil" tam={ICONO_AVATAR} color={tema.color.onSurfaceVariant} />
-            </View>
-          )}
+          <Image source={RETRATO} style={estilos.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
           <View style={estilos.textos}>
             <Texto estilo="pantalla" encabezado>Tu perfil</Texto>
             <Texto estilo="texto" peso="700" color={g ? tema.rango[g.tipo].texto : tema.color.onSurfaceVariant}>
               {g ? nombreRangoMayusculas(g.tipo, g.grado) : 'Sin rango todavía'}
             </Texto>
           </View>
+          {g ? <Emblema tipo={g.tipo} grado={g.grado} tam={EMBLEMA} /> : null}
         </View>
         <View style={estilos.estadisticas}>
           {estadisticas.map((e, i) => (
@@ -202,7 +197,7 @@ function crearEstilos(tema: Theme) {
       borderColor: tema.rango.acero.borde,
     },
     fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s35 },
-    avatar: { width: EMBLEMA, height: EMBLEMA, borderRadius: EMBLEMA / 2, borderWidth: tema.border.foco, borderColor: tema.color.primary, backgroundColor: tema.color.surfaceHigh, alignItems: 'center', justifyContent: 'center' },
+    avatar: { width: EMBLEMA, height: EMBLEMA, borderRadius: EMBLEMA / 2, borderWidth: tema.border.foco, borderColor: tema.color.primary, backgroundColor: tema.color.surfaceHigh },
     textos: { gap: tema.space.s075 },
     estadisticas: { flexDirection: 'row' },
     estadistica: { flex: 1, alignItems: 'center', gap: tema.space.s05, paddingHorizontal: tema.space.s1 },
