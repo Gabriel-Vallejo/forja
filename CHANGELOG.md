@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- Todos los ejercicios del catálogo tienen nombre en español (traducción propia, sin revisar por un entrenador); el servidor da también el original para poder buscar por los dos.
 - El plan actual recuerda los avisos de cuando se generó y los ejercicios que tus limitaciones cambiaron. Van cifrados y se borran si editas o borras una limitación o retiras el permiso.
 - Al volver o caerse la red con la sesión abierta, la pantalla ya no se reinicia ni empieza una sesión vacía tras «Sesión terminada».
 - El servidor da la fecha en la que registraste cada limitación.

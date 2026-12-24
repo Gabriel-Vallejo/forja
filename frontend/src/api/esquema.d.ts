@@ -1135,6 +1135,7 @@ export interface components {
             musculosSecundarios: string[];
             nivel: string;
             nombre: string;
+            nombreOriginal: string;
             patron: string;
             planificable: boolean;
             regiones: string[];

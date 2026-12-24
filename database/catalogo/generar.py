@@ -21,6 +21,7 @@ from modelo import PESO_PRIMARIO, PESO_SECUNDARIO, Ejercicio
 
 AQUI = Path(__file__).parent
 CURADO = AQUI / "curado.yaml"
+NOMBRES = AQUI / "nombres_es.tsv"
 SALIDA = AQUI.parent.parent / "backend/src/main/resources/db/migration/R__catalogo_semilla.sql"
 
 OBLIGATORIAS = ("nombre_es", "patron", "mecanica", "familia_sustitucion", "implemento",
@@ -104,8 +105,23 @@ def fusionar(derivado: Ejercicio, curado: Mapping[str, Any]) -> Ejercicio:
     return dataclasses.replace(derivado, **cambios)
 
 
+def cargar_nombres(ruta: Path = NOMBRES) -> dict[str, str]:
+    """Nombre en español de los no curados: una línea «id<TAB>nombre»."""
+    nombres: dict[str, str] = {}
+    for linea in ruta.read_text(encoding="utf-8").splitlines():
+        if not linea or linea.startswith("#"):
+            continue
+        id_, _, nombre = linea.partition("\t")
+        if not nombre.strip() or id_ in nombres:
+            raise ValueError(f"nombres_es: línea repetida o sin nombre: {id_}")
+        nombres[id_] = nombre.strip()
+    return nombres
+
+
 def catalogo(
-    registros: Iterable[Mapping[str, Any]], curados: Mapping[str, Mapping[str, Any]]
+    registros: Iterable[Mapping[str, Any]],
+    curados: Mapping[str, Mapping[str, Any]],
+    nombres: Mapping[str, str] | None = None,
 ) -> list[Ejercicio]:
     """Todos los ejercicios etiquetados, ordenados por id. Un id curado inexistente es un error."""
     por_id = {r["id"]: derivar(r) for r in registros}
@@ -114,6 +130,10 @@ def catalogo(
         raise ValueError(f"ids curados que no existen en la fuente: {sobrantes}")
     for id_, entrada in curados.items():
         por_id[id_] = fusionar(por_id[id_], entrada)
+    for id_, nombre in (nombres or {}).items():
+        if id_ not in por_id or id_ in curados:
+            raise ValueError(f"nombres_es: {id_} no existe en la fuente o ya está en curado.yaml")
+        por_id[id_] = dataclasses.replace(por_id[id_], nombre_es=nombre)
     return [por_id[id_] for id_ in sorted(por_id)]
 
 
@@ -224,7 +244,7 @@ def main(salida: Path = SALIDA) -> None:
     fuente = json.loads(descargar.FUENTE.read_text(encoding="utf-8"))
     registros = json.loads(descargar.asegurar().read_text(encoding="utf-8"))
     curados, faltan = cargar_curado()
-    ejercicios = catalogo(registros, curados)
+    ejercicios = catalogo(registros, curados, cargar_nombres())
     salida.parent.mkdir(parents=True, exist_ok=True)
     propios = cargar_propios()
     salida.write_text(sql(ejercicios, fuente, propios), encoding="utf-8", newline="\n")

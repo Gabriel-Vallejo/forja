@@ -1,6 +1,7 @@
 import dataclasses
 import re
-from collections import defaultdict
+import unicodedata
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -240,3 +241,31 @@ def test_la_bulgara_es_ficha_propia_y_sale_con_su_fuente() -> None:
     texto = generar.sql(_ejercicios(), FUENTE, propios)
     assert "'forja', 'MIT', NULL" in texto
     assert "WHERE e.fuente = 'forja';" in texto
+
+
+def _sin_tildes(texto: str) -> str:
+    return "".join(
+        c for c in unicodedata.normalize("NFD", texto.lower()) if not unicodedata.combining(c)
+    )
+
+
+def test_ningun_ejercicio_publicado_se_queda_sin_nombre_en_espanol_ni_se_repite(
+    registros: list[dict[str, Any]], curado: tuple[dict[str, dict[str, Any]], list[str]]
+) -> None:
+    cat = (
+        generar.catalogo(registros, curado[0], generar.cargar_nombres()) + generar.cargar_propios()
+    )
+
+    assert [e.id_externo for e in cat if not e.nombre_es] == []
+    repetidos = [
+        n for n, veces in Counter(_sin_tildes(e.nombre_es or "") for e in cat).items() if veces > 1
+    ]
+    assert repetidos == []
+
+
+def test_un_nombre_de_un_id_que_no_toca_es_un_error(
+    registros: list[dict[str, Any]], curado: tuple[dict[str, dict[str, Any]], list[str]]
+) -> None:
+    for id_ in ("No_Existe", "Barbell_Squat"):
+        with pytest.raises(ValueError, match="nombres_es"):
+            generar.catalogo(registros, curado[0], {id_: "Otro nombre"})
