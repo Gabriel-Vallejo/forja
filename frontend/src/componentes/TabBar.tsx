@@ -46,6 +46,7 @@ export function TabBar({ activo, alElegir }: PropsTabBar) {
             onPress={() => alElegir(id)}
             style={estilos.pestana}
           >
+            {elegida ? <View style={estilos.marcador} /> : null}
             {id === 'ajustar' ? <View style={estilos.circuloCentral}>{icono}</View> : icono}
             <Text style={[estilos.etiqueta, elegida && estilos.etiquetaElegida, { color: colorTexto }]}>{etiqueta}</Text>
           </Pressable>
@@ -73,6 +74,8 @@ function crearEstilos(tema: Theme) {
       justifyContent: 'center',
       gap: tema.space.s05,
     },
+    // La raya carmesí sobre la pestaña elegida, pegada al borde de la barra.
+    marcador: { position: 'absolute', top: -tema.space.s15, left: tema.space.s2, right: tema.space.s2, height: tema.border.marca, backgroundColor: tema.color.primary },
     circuloCentral: {
       width: CIRCULO_CENTRAL,
       height: CIRCULO_CENTRAL,

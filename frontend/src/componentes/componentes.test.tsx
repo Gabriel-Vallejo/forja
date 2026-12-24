@@ -6,6 +6,7 @@ import { Marco } from '../pruebas/renderizar';
 import { Cuerpo, destinoGiro } from './Cuerpo';
 import { CuerpoDoble } from './CuerpoDoble';
 import { caraDelDia } from './FiguraSesion';
+import { tamTitulo } from './TarjetaSesion';
 import { Emblema, etiquetaEmblema, type Grado, TIPOS_RANGO } from './Emblema';
 import { TabBar } from './TabBar';
 
@@ -145,4 +146,11 @@ describe('FiguraSesion', () => {
     expect(caraDelDia([{ grupo: 'dorsal', rol: 'primario' }, { grupo: 'gluteos', rol: 'primario' }, { grupo: 'pecho', rol: 'secundario' }])).toBe('espalda');
     expect(caraDelDia([])).toBe('frente');
   });
+});
+
+test('el nombre del día se encoge hasta que su palabra más larga cabe, sin pasarse ni quedarse minúsculo', () => {
+  expect(tamTitulo('TORSO', 169, 52)).toBe(49);
+  expect(tamTitulo('FULL BODY', 169, 52)).toBe(52);
+  expect(tamTitulo('EMPUJE', 120, 52)).toBe(29);
+  expect(tamTitulo('ANTERIOR', 80, 52)).toBe(24);
 });

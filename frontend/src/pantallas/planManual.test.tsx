@@ -73,10 +73,12 @@ describe('plantillas', () => {
   });
 });
 
-test('Hoy lleva a las tres formas de cambiar de rutina', async () => {
+test('Hoy lleva a las otras formas de entrenar', async () => {
   await renderizar(<Hoy />, apiFalsa());
   await fireEvent.press(await screen.findByRole('button', { name: /^Plantillas\./ }));
   expect(mockRouter.push).toHaveBeenLastCalledWith('/plantillas');
-  await fireEvent.press(screen.getByRole('button', { name: /^Desde cero\./ }));
-  expect(mockRouter.push).toHaveBeenLastCalledWith('/plan-manual');
+  await fireEvent.press(screen.getByRole('button', { name: /^Sesión exprés de 30 min\./ }));
+  expect(mockRouter.push).toHaveBeenLastCalledWith('/entreno-libre');
+  await fireEvent.press(screen.getByRole('button', { name: /^Entreno libre\./ }));
+  expect(mockRouter.push).toHaveBeenLastCalledWith('/entreno-libre');
 });

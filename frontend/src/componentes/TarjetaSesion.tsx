@@ -5,59 +5,77 @@ import { type Theme, useTheme } from '../theme';
 import { Boton } from './Boton';
 import { Chips } from './Chips';
 import { FiguraSesion } from './FiguraSesion';
-import { Icono, type NombreIcono } from './Icono';
 import { Tarjeta } from './Tarjeta';
 import { Texto } from './Texto';
 
-const ANCHO_CUERPO = 108;
-const ICONO_DATO = 14;
+const ANCHO_CUERPO = 100;
+/** Ancho medio de una mayúscula en negrita, en partes del tamaño de letra. */
+const ANCHO_LETRA = 0.68;
+const MINIMO_TITULO = 24;
+const INTERLINEADO_TITULO = 1.05;
 
-interface PropsTarjetaSesion {
-  etiqueta: string;
-  titulo: string;
-  datos: readonly { icono: NombreIcono; texto: string }[];
-  musculos?: readonly string[];
-  /** Músculos que se resaltan en el cuerpo (frente y espalda). */
-  cuerpo?: readonly Musculo[];
-  alEmpezar: () => void;
-  /** «Continuar sesión» si ya hay una en curso. */
-  etiquetaEmpezar?: string;
+/** El nombre del día, tan grande como deje su palabra más larga: así no se parte por la mitad. */
+export function tamTitulo(titulo: string, hueco: number, maximo: number): number {
+  const larga = Math.max(1, ...titulo.split(/\s+/).map((p) => p.length));
+  return Math.max(MINIMO_TITULO, Math.min(maximo, Math.floor(hueco / (larga * ANCHO_LETRA))));
 }
 
-/** La sesión de hoy: día, nombre y datos a la izquierda, la figura a la derecha y la acción debajo. */
-export function TarjetaSesion({ etiqueta, titulo, datos, musculos = [], cuerpo = [], alEmpezar, etiquetaEmpezar = 'Empezar sesión' }: PropsTarjetaSesion) {
+interface PropsTarjetaSesion {
+  /** La pastilla de arriba: «HOY · LUNES» o «Después». */
+  insignia: string;
+  etiqueta: string;
+  titulo: string;
+  datos: string;
+  musculos?: readonly string[];
+  /** Músculos que se resaltan en el cuerpo. */
+  cuerpo?: readonly Musculo[];
+  /** Sin él la tarjeta solo informa (los días que vienen). */
+  alEmpezar?: () => void;
+  /** «Continuar sesión» si ya hay una en curso. */
+  etiquetaEmpezar?: string;
+  /** Línea de cierre, p. ej. que el día ya está hecho. */
+  nota?: string;
+  nombreAccesible: string;
+  ancho: number;
+}
+
+/** La tarjeta de un día de «Tu semana»: insignia, nombre en grande, la figura a la derecha y la acción debajo. */
+export function TarjetaSesion({ insignia, etiqueta, titulo, datos, musculos = [], cuerpo = [], alEmpezar, etiquetaEmpezar = 'Empezar sesión', nota, nombreAccesible, ancho }: PropsTarjetaSesion) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
+  const hueco = ancho - 2 * (tema.space.s4 + tema.border.fino) - tema.space.s2 - ANCHO_CUERPO;
+  const tam = tamTitulo(titulo, hueco, tema.type.hero.size);
   return (
-    <Tarjeta accessibilityLabel={`${etiqueta}: ${titulo}`} estiloExtra={estilos.tarjeta}>
+    <Tarjeta accessible={!alEmpezar} accessibilityLabel={nombreAccesible} estiloExtra={[estilos.tarjeta, { width: ancho }]}>
       <View style={estilos.arriba}>
         <View style={estilos.textos}>
-          <Texto estilo="etiqueta" tono="secundario">{etiqueta}</Texto>
-          <Texto estilo="titular">{titulo}</Texto>
-          <View style={estilos.datos}>
-            {datos.map((d) => (
-              <View key={d.texto} style={estilos.dato}>
-                <Icono nombre={d.icono} tam={ICONO_DATO} color={tema.color.onSurfaceVariant} />
-                <Texto estilo="dataMini" tono="secundario">{d.texto}</Texto>
-              </View>
-            ))}
+          <View style={estilos.insignia}>
+            <Texto estilo="etiquetaEstrecha">{insignia}</Texto>
           </View>
-          <Chips textos={musculos} />
+          <View>
+            <Texto estilo="etiqueta" tono="secundario">{etiqueta}</Texto>
+            <Texto estilo="hero" estiloExtra={{ fontSize: tam, lineHeight: Math.round(tam * INTERLINEADO_TITULO) }}>{titulo}</Texto>
+          </View>
         </View>
         <FiguraSesion musculos={cuerpo} ancho={ANCHO_CUERPO} />
       </View>
-      <Boton etiqueta={etiquetaEmpezar} icono="play" grande onPress={alEmpezar} />
+      <Texto estilo="dataMini" tono="secundario">{datos}</Texto>
+      <Chips textos={musculos} />
+      <View style={estilos.pie}>
+        {nota ? <Texto estilo="nota" color={tema.color.success}>{nota}</Texto> : null}
+        {alEmpezar ? <Boton etiqueta={etiquetaEmpezar} icono="play" grande onPress={alEmpezar} /> : null}
+      </View>
     </Tarjeta>
   );
 }
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
-    tarjeta: { padding: tema.space.s4, gap: tema.space.s4 },
-    // En 320 px el cuerpo baja de línea antes que aplastar el nombre del día.
-    arriba: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tema.space.s3 },
-    datos: { gap: tema.space.s1 },
-    dato: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s1 },
-    textos: { flexGrow: 1, flexShrink: 1, flexBasis: 120, gap: tema.space.s2 },
+    tarjeta: { padding: tema.space.s4, gap: tema.space.s3, borderRadius: tema.radius.hoja },
+    arriba: { flexDirection: 'row', gap: tema.space.s2 },
+    textos: { flex: 1, justifyContent: 'space-between', gap: tema.space.s3 },
+    insignia: { alignSelf: 'flex-start', paddingHorizontal: tema.space.s25, paddingVertical: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surfaceHighest },
+    // Con tarjetas de distinta altura, el botón queda abajo.
+    pie: { flexGrow: 1, justifyContent: 'flex-end', gap: tema.space.s2 },
   });
 }

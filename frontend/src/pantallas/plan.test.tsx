@@ -27,8 +27,7 @@ describe('Hoy', () => {
     await renderizar(<Hoy />, conPlan());
 
     expect(await screen.findByText('Día 1 de 2')).toBeOnTheScreen();
-    expect(screen.getByText('3 ejercicios')).toBeOnTheScreen();
-    expect(screen.getByText('12 series')).toBeOnTheScreen();
+    expect(screen.getByText(/^3 ejercicios · .*12 series$/)).toBeOnTheScreen();
     expect(screen.getByText('TORSO')).toBeOnTheScreen();
     expect(screen.getByLabelText('Después · Día 2: PIERNA')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Empezar sesión' }));
@@ -46,13 +45,13 @@ describe('Hoy', () => {
     expect(fill('grupo-abdomen-frente')).toBe(processColor(dark.cuerpo.neutro));
   });
 
-  test('los días siguientes también enseñan su cuerpo y sus datos', async () => {
+  test('los días siguientes también enseñan su tarjeta con sus datos, sin botón de empezar', async () => {
     await renderizar(<Hoy />, conPlan());
 
     await screen.findByText('Día 1 de 2');
-    // La sesión de hoy lleva una figura grande; los días siguientes, frente y espalda.
-    expect(screen.getAllByTestId('cuerpo-doble', { includeHiddenElements: true })).toHaveLength(1);
+    expect(screen.getByText(/^Hoy · /)).toBeOnTheScreen();
     expect(screen.getAllByText(/\d+ ejercicios?/)).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /sesión$/ })).toHaveLength(1);
   });
 
   test('la racha de la cabecera es la real y ya no lleva aviso de ejemplo', async () => {
