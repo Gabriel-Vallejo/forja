@@ -24,5 +24,5 @@ name: Pausar y retomar la sesión
     direction: DOWN
 - tapOn: Sí, descartar
 - extendedWaitUntil:
-    visible: Tu semana
+    visible: "(Empezar|Continuar) sesión"
     timeout: 30000
