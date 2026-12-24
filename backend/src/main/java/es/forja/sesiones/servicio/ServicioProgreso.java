@@ -1,9 +1,15 @@
 package es.forja.sesiones.servicio;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
+import es.forja.sesiones.repositorio.SesionRepositorio.SerieMusculo;
+import es.forja.sesiones.modelo.VolumenSemana;
+import java.util.stream.IntStream;
+import java.util.stream.Collectors;
+import java.util.TreeMap;
+import java.time.temporal.TemporalAdjusters;
+import java.time.DayOfWeek;
 import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -34,6 +40,8 @@ import es.forja.sesiones.repositorio.SesionRepositorio;
 @Service
 public class ServicioProgreso {
 
+	private static final int SEMANAS_DE_VOLUMEN = 8;
+
 	/** Como en la progresión: por encima, Epley no es fiable. */
 	private static final int REPETICIONES_MAXIMAS_E1RM = 12;
 
@@ -63,6 +71,34 @@ public class ServicioProgreso {
 		return ResumenProgreso.de(hechas, perfiles.obtener(usuario).diasPorSemana(), LocalDate.now(reloj.withZone(zonaId)));
 	}
 
+	/** Las últimas {@code SEMANAS_DE_VOLUMEN} semanas, de la más antigua a la actual. */
+	public List<VolumenSemana> volumen(UUID usuario, String zona) {
+		ZoneId zonaId = zona(zona);
+		long usuarioId = usuarios.porUuid(usuario)
+				.orElseThrow(() -> ErrorNegocio.noAutenticado("La sesión ya no es válida.")).id();
+		LocalDate primera = lunesDe(LocalDate.now(reloj.withZone(zonaId))).minusWeeks(SEMANAS_DE_VOLUMEN - 1L);
+		Map<LocalDate, Map<String, List<SerieMusculo>>> porSemana = sesiones
+				.seriesPorMusculo(usuarioId, primera.atStartOfDay(zonaId).toInstant()).stream()
+				.collect(Collectors.groupingBy(f -> lunesDe(LocalDate.ofInstant(f.realizadaEn(), zonaId)),
+						Collectors.groupingBy(SerieMusculo::musculo, TreeMap::new, Collectors.toList())));
+		return IntStream.range(0, SEMANAS_DE_VOLUMEN).mapToObj(primera::plusWeeks)
+				.map(lunes -> new VolumenSemana(lunes,
+						porSemana.getOrDefault(lunes, Map.of()).values().stream().map(ServicioProgreso::musculo)
+								.toList()))
+				.toList();
+	}
+
+	private static VolumenSemana.Musculo musculo(List<SerieMusculo> series) {
+		int directas = (int) series.stream().filter(SerieMusculo::directa).count();
+		int indirectas = series.size() - directas;
+		return new VolumenSemana.Musculo(series.get(0).musculo(), series.get(0).nombre(), directas, indirectas,
+				directas + indirectas / 2.0);
+	}
+
+	private static LocalDate lunesDe(LocalDate dia) {
+		return dia.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+	}
+
 	/** Los ejercicios con tabla de OpenPowerlifting (RF-30): la sentadilla, la banca y el peso muerto con barra. */
 	private static final Map<String, String> LEVANTAMIENTOS = Map.of("Barbell_Squat", "sentadilla",
 			"Barbell_Full_Squat", "sentadilla", "Barbell_Bench_Press_-_Medium_Grip", "banca", "Barbell_Deadlift",
@@ -70,8 +106,6 @@ public class ServicioProgreso {
 			"fondo_lastre", "Dips_-_Triceps_Version", "fondo_lastre");
 	/** De OpenStreetlifting (datos CC0): su estándar es el lastre añadido; aquí también cuentan las series sin lastre. */
 	private static final Set<String> CON_LASTRE = Set.of("dominada_lastre", "fondo_lastre");
-	private static final int DIVISOR_EPLEY = 30;
-	private static final int DECIMALES = 2;
 
 	/** La mejor serie de cada ejercicio hecho, por e1RM; sin sesiones, la lista vacía (y la app, «sin rango»). */
 	public List<MarcaEjercicio> marcas(UUID usuario) {
@@ -105,8 +139,7 @@ public class ServicioProgreso {
 			return Optional.empty();
 		}
 		BigDecimal total = pesoCorporal.add(s.pesoKg());
-		return Optional.of(total.multiply(BigDecimal.valueOf(DIVISOR_EPLEY + s.repeticiones()))
-				.divide(BigDecimal.valueOf(DIVISOR_EPLEY), DECIMALES, RoundingMode.HALF_UP).subtract(pesoCorporal));
+		return Optional.of(E1rm.epley(total, s.repeticiones()).subtract(pesoCorporal));
 	}
 
 	/** El peso de las medidas, solo con su consentimiento; sin él, los lastres se comparan sin contar el cuerpo. */

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
+import es.forja.cuenta.modelo.AjustesApp;
 import es.forja.cuenta.servicio.ServicioCuenta.DatosCuenta;
 import es.forja.dieta.modelo.ProductoGuardado;
 import es.forja.entreno.movilidad.modelo.Movilidad;
@@ -37,7 +38,7 @@ public record DatosExportados(int formato, Instant generadoEn, DatosCuenta cuent
 		@Nullable MedidasPerfil medidas, PerfilEntreno perfilEntreno, @Nullable Movilidad movilidad,
 		List<RespuestaRestriccion> limitaciones, List<BloqueoActivo> bloqueos, PreferenciasGuardadas preferenciasPlan,
 		List<VersionPlan> planes, List<SesionVista> sesiones, @Nullable ProporcionesGuardadas proporciones,
-		List<ProductoExportado> productosDieta) {
+		List<ProductoExportado> productosDieta, AjustesApp ajustesApp) {
 
 	public DatosExportados {
 		dispositivos = List.copyOf(dispositivos);

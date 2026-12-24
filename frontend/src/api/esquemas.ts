@@ -207,6 +207,7 @@ const seccionesExportadas = {
   planes: z.array(z.unknown()),
   sesiones: z.array(z.unknown()),
   productosDieta: z.array(z.unknown()),
+  ajustesApp: z.looseObject({}),
 } satisfies Record<keyof Esquemas['DatosExportados'], z.ZodType>;
 export const esquemaDatosExportados = z.looseObject(seccionesExportadas);
 export type DatosExportados = z.infer<typeof esquemaDatosExportados>;

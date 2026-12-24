@@ -18,7 +18,7 @@ import es.forja.entreno.rutina.solver.ReglasExplicadas;
  * términos de movilidad y de palancas también se quitan: delatan el tramo de cada test y de cada proporción.
  */
 public record TrazaGuardada(long objetivo, List<VolumenMusculo> volumen, List<ContribucionEjercicio> contribuciones,
-		List<Descarte> descartes) {
+		List<Descarte> descartes, Map<Integer, Integer> segundosPorDia) {
 
 	private static final List<String> DESCARTES_SIN_SALUD = List.of("material", "exclusion");
 	private static final List<String> TERMINOS_DE_SALUD = List.of(ReglasExplicadas.MOVILIDAD,
@@ -27,7 +27,8 @@ public record TrazaGuardada(long objetivo, List<VolumenMusculo> volumen, List<Co
 	public static TrazaGuardada de(PlanRutina plan) {
 		return new TrazaGuardada(plan.objetivo(), plan.volumen(),
 				plan.contribuciones().stream().map(TrazaGuardada::sinMovilidad).toList(), plan.descartes().stream()
-						.filter(d -> DESCARTES_SIN_SALUD.contains(d.tipo())).toList());
+						.filter(d -> DESCARTES_SIN_SALUD.contains(d.tipo())).toList(),
+				plan.dias().stream().collect(Collectors.toMap(PlanRutina.DiaPlan::dia, PlanRutina.DiaPlan::segundos)));
 	}
 
 	private static ContribucionEjercicio sinMovilidad(ContribucionEjercicio c) {

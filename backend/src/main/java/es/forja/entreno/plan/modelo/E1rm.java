@@ -19,9 +19,15 @@ public final class E1rm {
 		if (serie.repeticiones() < 1 || serie.repeticiones() > maximoRepeticiones || serie.pesoKg().signum() <= 0) {
 			return Optional.empty();
 		}
+		return Optional.of(epley(serie.pesoKg(), serie.repeticiones()));
+	}
+
+	/** Epley, salvo con una repetición: ahí el máximo es lo levantado y la fórmula le sumaría un 3,3 %. */
+	public static BigDecimal epley(BigDecimal pesoKg, int repeticiones) {
 		// peso × (30 + repeticiones) / 30: se redondea una sola vez, al final.
-		return Optional.of(serie.pesoKg().multiply(BigDecimal.valueOf(DIVISOR_EPLEY + serie.repeticiones()))
-				.divide(BigDecimal.valueOf(DIVISOR_EPLEY), DECIMALES, RoundingMode.HALF_UP));
+		int factor = repeticiones == 1 ? DIVISOR_EPLEY : DIVISOR_EPLEY + repeticiones;
+		return pesoKg.multiply(BigDecimal.valueOf(factor))
+				.divide(BigDecimal.valueOf(DIVISOR_EPLEY), DECIMALES, RoundingMode.HALF_UP);
 	}
 
 	/**
