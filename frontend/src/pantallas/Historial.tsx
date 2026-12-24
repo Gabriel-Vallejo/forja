@@ -9,6 +9,7 @@ import { Boton } from '../componentes/Boton';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
+import { sesionesRecientes } from '../progreso/sesionesRecientes';
 import { fechaCorta, kilos, usePlanActual } from '../plan/plan';
 import { useSesion } from '../sesion/sesion';
 import { type Theme, useTheme } from '../theme';
@@ -78,12 +79,9 @@ export function Historial() {
   const nombre = useNombres();
   const consulta = useInfiniteQuery({
     queryKey: CLAVE_HISTORIAL,
-    queryFn: ({ pageParam }) => api.sesiones(pageParam),
-    initialPageParam: 0,
-    getNextPageParam: (ultima, paginas) => {
-      const leidas = paginas.reduce((n, p) => n + p.sesiones.length, 0);
-      return ultima.sesiones.length > 0 && leidas < ultima.total ? paginas.length : undefined;
-    },
+    queryFn: ({ pageParam }) => sesionesRecientes(api, pageParam),
+    initialPageParam: undefined as number | undefined,
+    getNextPageParam: (ultima) => (ultima.pagina > 0 ? ultima.pagina - 1 : undefined),
   });
   const sesiones = consulta.data?.pages.flatMap((p) => p.sesiones);
 

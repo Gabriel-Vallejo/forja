@@ -351,3 +351,13 @@ describe('Cambios del plan recién generado', () => {
     expect(screen.queryByText('Cambios al generar')).toBeNull();
   });
 });
+
+test('la ficha del ejercicio propone sustitutos cuando los pides', async () => {
+  const sustitutos = jest.fn().mockResolvedValue([{ idExterno: 'otro', nombre: 'Remo en polea' }]);
+  await renderizar(<Ejercicio dia={1} idExterno="remo" />, apiFalsa({ planActual: jest.fn().mockResolvedValue(planDePrueba()), sustitutos }));
+  await screen.findByText('Sustitutos');
+  expect(sustitutos).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver sustitutos' }));
+  expect(await screen.findByText('Remo en polea')).toBeOnTheScreen();
+  expect(sustitutos).toHaveBeenCalledWith('remo');
+});

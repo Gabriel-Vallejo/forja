@@ -243,9 +243,11 @@ export const esquemaResumenProgreso = z.object({
 }) satisfies z.ZodType<Lectura<Esquemas['ResumenProgreso']>>;
 export type ResumenProgreso = z.infer<typeof esquemaResumenProgreso>;
 
-/** Una página de sesiones enviadas (`GET /sesiones`), de la más reciente a la más antigua. */
+/** Una página de sesiones enviadas (`GET /sesiones`), de la más antigua a la más reciente. */
 export const esquemaPaginaSesiones = z.object({
   total: z.number().int(),
+  pagina: z.number().int(),
+  tamano: z.number().int().positive(),
   sesiones: z.array(
     z.object({
       uuid: z.uuid(),

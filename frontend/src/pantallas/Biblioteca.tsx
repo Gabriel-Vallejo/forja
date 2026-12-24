@@ -13,6 +13,7 @@ import { Pantalla } from '../componentes/Pantalla';
 import { FichaOpcion, opcionesFila } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
 import { NOMBRE_MATERIAL, NOMBRE_MUSCULO, nombreMaterial, nombreMusculo, sinTildes } from '../plan/nombresCatalogo';
+import { Sustitutos } from '../plan/Sustitutos';
 import { useSesion } from '../sesion/sesion';
 import { type Theme, useTheme } from '../theme';
 
@@ -23,28 +24,6 @@ const UN_DIA_MS = 24 * 60 * 60 * 1000;
 const NO_ENCONTRADO = 404;
 
 const lista = (codigos: readonly string[], nombre: (c: string) => string) => codigos.map(nombre).join(', ');
-
-function Sustitutos({ idExterno }: { idExterno: string }) {
-  const { api } = useSesion();
-  const [pedidos, setPedidos] = useState(false);
-  const consulta = useQuery({ queryKey: ['catalogo', 'sustitutos', idExterno], queryFn: () => api.sustitutos(idExterno), enabled: pedidos });
-  if (!pedidos) return <Boton variante="secundario" etiqueta="Ver sustitutos" onPress={() => setPedidos(true)} />;
-  return (
-    <ConConsulta consulta={consulta} cargando="Buscando sustitutos…">
-      {(sustitutos) =>
-        sustitutos.length === 0 ? (
-          <Texto estilo="nota" tono="secundario">No hay sustitutos para este ejercicio.</Texto>
-        ) : (
-          <>
-            {sustitutos.map((s) => (
-              <Texto key={s.idExterno} estilo="texto">{s.nombre}</Texto>
-            ))}
-          </>
-        )
-      }
-    </ConConsulta>
-  );
-}
 
 function Fila({ e }: { e: EjercicioBiblioteca }) {
   const estilos = crearEstilos(useTheme());

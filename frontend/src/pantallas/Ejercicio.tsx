@@ -19,6 +19,7 @@ import { EXPLICACION_DISPONIBLE } from '../ia/disponible';
 import { Explicacion } from '../plan/Explicacion';
 import { usePorQue } from '../plan/porQue';
 import { trozosFuente } from '../plan/referencias';
+import { Sustitutos } from '../plan/Sustitutos';
 import { useCargasSiguientes } from '../registro/sincronizacion';
 import { type Theme, useTheme } from '../theme';
 import { ConPlan } from './ConPlan';
@@ -81,6 +82,10 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
       ) : null}
       <PorQue plan={plan.uuid} dia={dia} idExterno={idExterno} />
       <Boton etiqueta="Empezar" onPress={() => router.push('/sesion')} />
+      <View style={estilos.tarjeta} accessibilityLabel="Sustitutos">
+        <Texto estilo="etiquetaEstrecha" tono="secundario">Sustitutos</Texto>
+        <Sustitutos idExterno={idExterno} />
+      </View>
       <Ajustar idExterno={idExterno} />
     </>
   );

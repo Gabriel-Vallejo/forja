@@ -66,7 +66,7 @@ function Panel({ grupo, musculos }: { grupo: Grupo; musculos: Rangos['musculos']
     <View accessibilityLiveRegion="polite" accessibilityLabel={`Rango de ${mus.nombre}`} style={[estilos.panel, { borderTopColor: paleta.base }]}>
       <View style={estilos.asa} />
       <View style={estilos.panelCabecera}>
-        <Emblema tipo={tipoEmblema(mus.tipo)} grado={mus.grado} tam={EMBLEMA_PANEL} />
+        {mus.tipo === 'sin' ? null : <Emblema tipo={tipoEmblema(mus.tipo)} grado={mus.grado} tam={EMBLEMA_PANEL} />}
         <View style={estilos.flex}>
           <Texto estilo="subtitulo" encabezado>{mus.nombre}</Texto>
           <Texto estilo="body" peso="700" color={paleta.texto}>{nombreRangoMayusculas(mus.tipo, mus.grado)}</Texto>
@@ -80,7 +80,7 @@ function Panel({ grupo, musculos }: { grupo: Grupo; musculos: Rangos['musculos']
       <View accessibilityRole="list">
         {mus.ejercicios.map((e, i) => (
           <View key={e.nombre} style={[estilos.ejercicio, i > 0 && estilos.separado]}>
-            <Emblema tipo={tipoEmblema(e.tipo)} grado={e.tipo === 'sin' ? 1 : e.grado} tam={EMBLEMA_FILA} />
+            {e.tipo === 'sin' ? null : <Emblema tipo={tipoEmblema(e.tipo)} grado={e.grado} tam={EMBLEMA_FILA} />}
             <View style={estilos.flex}>
               <Texto estilo="texto" peso="700">{e.nombre}</Texto>
               <Texto estilo="dataMini" tono="secundario">{e.serie}</Texto>

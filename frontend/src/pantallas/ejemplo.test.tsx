@@ -3,7 +3,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { ErrorApi } from '../api/errores';
 import { apiFalsa } from '../pruebas/dobles';
 import { renderizar } from '../pruebas/renderizar';
-import { Calculadora } from './Calculadora';
+import { AVISO_MUCHAS_REPETICIONES, Calculadora } from './Calculadora';
 import { Escala } from './Escala';
 import { ForjaIA, LLEGA } from './ForjaIA';
 import { Progreso } from './Progreso';
@@ -173,6 +173,17 @@ describe('Calculadora', () => {
     await elegirBanca();
 
     expect(screen.getByText('e1RM ≈ 102 kg · Epley')).toBeOnTheScreen();
+  });
+
+  test('las repeticiones llegan hasta 12 y desde 11 avisa de que afina menos', async () => {
+    await elegirBanca();
+    const reps = screen.getByRole('adjustable', { name: 'Repeticiones' });
+    expect(screen.queryByText(AVISO_MUCHAS_REPETICIONES)).toBeNull();
+
+    for (let i = 0; i < 20; i++) await fireEvent(reps, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+
+    expect(reps.props.accessibilityValue).toMatchObject({ text: '12 repeticiones' });
+    expect(screen.getByText(AVISO_MUCHAS_REPETICIONES)).toBeOnTheScreen();
   });
 
   test('mover las reglas recalcula el e1RM', async () => {
