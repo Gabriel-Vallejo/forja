@@ -12,7 +12,7 @@ name: Ver una plantilla
     visible: Adaptadas a .*
     timeout: 60000
 - tapOn:
-    text: .*(Full|Torso|Empuje).*
+    text: (Cuerpo completo|Torso y pierna|Empuje.*|Fuerza e hipertrofia)
     index: 0
 - scrollUntilVisible:
     element: Usar esta plantilla
