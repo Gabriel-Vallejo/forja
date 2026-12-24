@@ -31,7 +31,7 @@ Los pesos se guardan y se envían siempre en kg; la libra solo cambia lo que se 
 
 Los recordatorios no están: la librería de avisos mete Firebase y servicios de Google, que la política de licencias no admite.
 
-La ficha de cada ejercicio tiene «Por qué», «Cómo se hace» (sin instrucciones: el catálogo no las trae) e «Historial» (tus últimas sesiones enviadas). En la sesión, «Guardar serie» va fijo abajo.
+La ficha de cada ejercicio tiene «Por qué», «Cómo se hace» (pasos redactados por Forja, sin revisar por un entrenador, en los ejercicios que entran en planes) e «Historial» (tus últimas sesiones enviadas). En la sesión, «Guardar serie» va fijo abajo.
 
 ## Sin conexión
 
