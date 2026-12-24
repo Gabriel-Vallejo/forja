@@ -134,7 +134,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |
             adb install "$RUNNER_TEMP/forja.apk"
-            maestro test -e METRO=no -e CORREO="$CORREO" -e CONTRASENA="$CONTRASENA" --format junit --output maestro.xml frontend/.maestro/entreno-libre.yaml || { adb shell uiautomator dump /sdcard/u.xml; adb shell cat /sdcard/u.xml | grep -oE '(class|text|content-desc|bounds|focused="true)="?[^"]*"' | paste -sd' ' | sed 's/class=/\nclass=/g'; false; }
+            maestro test -e METRO=no -e CORREO="$CORREO" -e CONTRASENA="$CONTRASENA" --format junit --output maestro.xml frontend/.maestro/
 
       - name: Guardar registros si falla
         if: failure()

@@ -64,6 +64,8 @@ name: Entreno libre
     element: Sí, descartar
     direction: DOWN
 - tapOn: Sí, descartar
-- extendedWaitUntil:
-    visible: "(Empezar|Continuar) sesión"
+# Hoy sigue bajado donde se quedó (en «Entreno libre»): la tarjeta de la sesión está arriba.
+- scrollUntilVisible:
+    element: "(Empezar|Continuar) sesión"
+    direction: UP
     timeout: 30000
