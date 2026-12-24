@@ -84,6 +84,7 @@ export function Contador({ etiqueta, contexto, valor, alCambiar, paso, min, max,
       selectionColor={tema.color.primary}
       style={[
         estilos.campo,
+        !grande && !compacto && estilos.campoElastico,
         compacto && estilos.campoCompacto,
         grande && estilos.campoGrande,
         grande && { fontSize: tamano.size, lineHeight: tamano.line },
@@ -138,13 +139,15 @@ function crearEstilos(tema: Theme) {
     contenedor: { gap: tema.space.s1, flex: 1, minWidth: tema.hit.min * 3 + tema.space.s1 * 2 },
     contenedorCompacto: { minWidth: tema.hit.icono * 2 + tema.space.s1, justifyContent: 'flex-end' },
     pasoCompacto: { width: undefined, flex: 1 },
-    campoCompacto: { flex: 0, alignSelf: 'stretch' },
+    // Solo fuera de la sesión: con `flex` positivo Yoga toma base 0 y, sin crecer, el campo grande medía 0.
+    campoElastico: { flex: 1 },
+    campoCompacto: { alignSelf: 'stretch' },
     cabecera: { gap: tema.space.s05 },
     contenedorGrande: { gap: tema.space.s1 },
     cifra: { flex: 1, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: tema.space.s1 },
     pasoGrande: { width: tema.hit.cta, minHeight: tema.hit.cta, borderRadius: tema.hit.cta / 2, borderWidth: 0, backgroundColor: tema.color.surfaceHighest },
     // Sin relleno propio: el de Android se comía la primera cifra.
-    campoGrande: { ...texto(tema, 'cifra'), width: ANCHO_CIFRA, flexGrow: 0, flexShrink: 1, flexBasis: 'auto', minWidth: 0, minHeight: tema.hit.cta, paddingHorizontal: 0, backgroundColor: 'transparent', textAlign: 'right' },
+    campoGrande: { ...texto(tema, 'cifra'), width: ANCHO_CIFRA, flexShrink: 1, minWidth: 0, minHeight: tema.hit.cta, paddingHorizontal: 0, backgroundColor: 'transparent', textAlign: 'right' },
     fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s1 },
     paso: {
       width: tema.hit.min,
@@ -159,7 +162,6 @@ function crearEstilos(tema: Theme) {
     tope: { opacity: tema.opacity.deshabilitado },
     campo: {
       ...texto(tema, 'cifraPequena'),
-      flex: 1,
       minWidth: tema.hit.min,
       minHeight: tema.hit.min,
       textAlign: 'center',
