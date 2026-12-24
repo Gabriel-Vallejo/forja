@@ -19,12 +19,17 @@ name: Registrar una serie
 # La tecla ✓ del teclado numérico lo cierra. Sin hideKeyboard: a veces deja el teclado abierto tapando «Guardar
 # serie», y si ya está cerrado hace «atrás» y saca de la sesión.
 - pressKey: Enter
-- scrollUntilVisible:
-    element: Calentamiento
-    direction: DOWN
-- tapOn: Calentamiento
 # Tras la ✓ el campo de la carga sigue enfocado y en Android se queda el gesto vertical: scrollUntilVisible desliza
 # desde el centro (encima de los campos) y no se mueve. Se desliza por el margen, como haría una persona.
+- repeat:
+    while:
+      notVisible: Calentamiento
+    times: 8
+    commands:
+      - swipe:
+          start: 3%, 75%
+          end: 3%, 35%
+- tapOn: Calentamiento
 - repeat:
     while:
       notVisible: Guardar serie.*

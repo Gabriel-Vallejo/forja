@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
@@ -24,6 +25,7 @@ import { usePorQue } from '../plan/porQue';
 import { trozosFuente } from '../plan/referencias';
 import { Sustitutos } from '../plan/Sustitutos';
 import { useCargasSiguientes } from '../registro/sincronizacion';
+import { useSesion } from '../sesion/sesion';
 import { formatoPeso, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
 import { ConPlan } from './ConPlan';
@@ -32,7 +34,38 @@ import { ConPlan } from './ConPlan';
 const ANCHO_CUERPO = 104;
 
 const PESTANAS = ['Por qué', 'Cómo se hace', 'Historial'] as const;
-export const SIN_INSTRUCCIONES = 'Forja todavía no tiene instrucciones con licencia para este ejercicio, y no se las inventa.';
+export const SIN_INSTRUCCIONES = 'Forja todavía no tiene instrucciones para este ejercicio.';
+export const AVISO_INSTRUCCIONES = 'Redactado por Forja, sin revisar por un entrenador.';
+
+/** Los pasos del ejercicio, que vienen con la biblioteca. */
+function Instrucciones({ idExterno }: { idExterno: string }) {
+  const { api } = useSesion();
+  const estilos = crearEstilos(useTheme());
+  const biblioteca = useQuery({ queryKey: ['catalogo', 'ejercicios'], queryFn: () => api.biblioteca() });
+  return (
+    <ConConsulta consulta={biblioteca} cargando="Cargando los pasos…">
+      {(ejercicios) => {
+        const pasos = ejercicios.find((x) => x.idExterno === idExterno)?.instrucciones ?? [];
+        if (pasos.length === 0) return <Texto tono="secundario">{SIN_INSTRUCCIONES}</Texto>;
+        return (
+          <>
+            <View accessibilityRole="list" style={estilos.razon}>
+              {pasos.map((paso, i) => (
+                <View key={paso} style={estilos.paso}>
+                  <Texto estilo="dataMedio" tono="secundario">{String(i + 1)}</Texto>
+                  <View style={estilos.fuente}>
+                    <Texto>{paso}</Texto>
+                  </View>
+                </View>
+              ))}
+            </View>
+            <Texto estilo="mini" tono="secundario">{AVISO_INSTRUCCIONES}</Texto>
+          </>
+        );
+      }}
+    </ConConsulta>
+  );
+}
 
 interface PropsEjercicio {
   dia: number;
@@ -78,7 +111,7 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
       <Segmentado etiqueta="Ficha" opciones={PESTANAS} valor={pestana} alElegir={setPestana} />
       {pestana === 'Cómo se hace' ? (
         <View style={estilos.tarjeta}>
-          <Texto tono="secundario">{SIN_INSTRUCCIONES}</Texto>
+          <Instrucciones idExterno={idExterno} />
         </View>
       ) : null}
       {pestana === 'Historial' ? (
@@ -222,6 +255,7 @@ function crearEstilos(tema: Theme) {
     },
     cabecera: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     razon: { gap: tema.space.s1 },
+    paso: { flexDirection: 'row', gap: tema.space.s2 },
     pie: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     fuente: { flexShrink: 1 },
     enlace: { color: tema.color.onBackground, textDecorationLine: 'underline' },
