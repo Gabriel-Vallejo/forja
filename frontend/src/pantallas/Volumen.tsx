@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { ErrorApi } from '../api/errores';
 import type { SemanaDeVolumen } from '../api/esquemas';
+import { anchoDeNombres } from '../componentes/anchoPalabra';
 import { Aviso } from '../componentes/Aviso';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { FiguraSesion } from '../componentes/FiguraSesion';
@@ -49,6 +50,8 @@ function PorSemana({ semanas, elegida }: { semanas: readonly SemanaDeVolumen[]; 
 }
 
 const ANCHO_MINIATURA = 52;
+// Márgenes de pantalla, relleno y borde de la tarjeta, miniatura y hueco.
+const MARCO_FILA = 58 + ANCHO_MINIATURA + 12;
 
 /** La figura con ese músculo encendido; si no está en ella, nada. */
 function Miniatura({ musculo }: { musculo: string }) {
@@ -59,11 +62,14 @@ function Miniatura({ musculo }: { musculo: string }) {
 function Semanas({ semanas }: { semanas: readonly SemanaDeVolumen[] }) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
+  const { width, fontScale } = useWindowDimensions();
   const ordenadas = [...semanas].sort((a, b) => a.lunes.localeCompare(b.lunes));
   const [elegida, setElegida] = useState<string>();
   const semana = ordenadas.find((s) => s.lunes === elegida) ?? ordenadas.at(-1);
   const musculos = [...(semana?.musculos ?? [])].sort((a, b) => b.ponderadas - a.ponderadas);
   const tope = Math.max(1, ...musculos.map((m) => m.ponderadas));
+  // Si una palabra no cabe junto a la figura, la figura va encima y el nombre tiene todo el ancho.
+  const apilar = anchoDeNombres(musculos.map((m) => m.nombre), tema.type.body.size * fontScale) > width - MARCO_FILA;
   return (
     <>
       <Seleccion
@@ -85,10 +91,10 @@ function Semanas({ semanas }: { semanas: readonly SemanaDeVolumen[] }) {
           key={m.musculo}
           accessible
           accessibilityLabel={`${m.nombre}: ${m.directas} series directas, ${m.indirectas} indirectas, ${aTexto(m.ponderadas)} ponderadas`}
-          style={estilos.musculo}
+          style={[estilos.musculo, apilar && estilos.musculoApilado]}
         >
           <Miniatura musculo={m.musculo} />
-          <View style={estilos.datos}>
+          <View style={apilar ? estilos.datosApilados : estilos.datos}>
             <View style={estilos.cabecera}>
               <Texto peso="700">{m.nombre}</Texto>
               <Texto estilo="dataMedio">{aTexto(m.ponderadas)}</Texto>
@@ -128,6 +134,8 @@ function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     musculo: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, padding: tema.space.s3 },
     datos: { flex: 1, gap: tema.space.s1 },
+    musculoApilado: { flexDirection: 'column' },
+    datosApilados: { alignSelf: 'stretch', gap: tema.space.s1 },
     figura: { alignItems: 'center', gap: tema.space.s2 },
     fila: { ...estiloTarjeta(tema), gap: tema.space.s1, padding: tema.space.s35 },
     grafico: { flexDirection: 'row', alignItems: 'flex-end', gap: tema.space.s2 },
