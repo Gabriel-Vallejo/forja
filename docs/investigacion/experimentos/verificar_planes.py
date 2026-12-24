@@ -2,7 +2,8 @@
 
 Uso: python3 verificar_planes.py catalogo-generador.tsv volcado.tsv [otro.tsv] [> resumen.csv]
 El volcado lo escribe codigo/VolcadoPlanes.java.txt. Los planes son sintéticos. Las infracciones de topes salen por stderr
-y hacen que el programa termine con error, igual que los ejercicios contrarios a la limitación del caso.
+y hacen que el programa termine con error, igual que los ejercicios contrarios a la limitación del caso
+y los días que no respetan el tipo de rutina elegido.
 """
 import csv
 import sys
@@ -17,6 +18,12 @@ BASICOS = {"sentadilla", "bisagra", "empuje_horizontal", "empuje_vertical", "tra
 CASA = {"mancuerna", "peso_corporal"}
 PIERNA = {"sentadilla", "bisagra", "zancada", "aislamiento_pierna"}
 TORSO = {"empuje_horizontal", "empuje_vertical", "traccion_horizontal", "traccion_vertical", "aislamiento_brazo"}
+EMPUJE = {"empuje_horizontal", "empuje_vertical"}
+TIRON = {"traccion_horizontal", "traccion_vertical"}
+BRAZO_EMPUJE = {"triceps", "deltoides_anterior", "deltoides_lateral", "pecho"}
+BRAZO_TIRON = {"biceps", "antebrazos", "deltoides_posterior", "trapecio", "dorsales", "espalda_media"}
+CICLOS = {"TORSO_PIERNA": ["torso", "pierna"], "ANTERIOR_POSTERIOR": ["anterior", "posterior"],
+          "EMPUJE_TIRON_PIERNA": ["empuje", "tiron", "pierna"]}
 RELAJADA = "no hay ejercicios compatibles para llenar"
 
 
@@ -45,7 +52,7 @@ def volcado(ruta):
 def incumple(e, caso):
     """El ejercicio va contra la limitación del caso: por zona o patrón, o por la marca «por encima de la cabeza»."""
     partes = caso.split("|")
-    if partes[0] not in ("lim", "art"):
+    if partes[0].split("@")[0] not in ("lim", "art"):
         return False
     que, tipo = partes[3].split("/")
     clase, codigo = que.split(":")
@@ -66,6 +73,32 @@ def fuera_de_reparto(cat, plan, dias):
         cuentan += sum(p in PIERNA | TORSO for p in patrones)
         fuera += sum(p in (PIERNA if d % 2 else TORSO) for p in patrones)
     return fuera, cuentan
+
+
+def bloques(e):
+    """A qué bloques de un tipo de rutina pertenece el ejercicio; vacío si entra cualquier día."""
+    p, brazo = e["patron"], e["pri"] if e["patron"] == "aislamiento_brazo" else set()
+    empuje, tiron = p in EMPUJE or bool(brazo & BRAZO_EMPUJE), p in TIRON or bool(brazo & BRAZO_TIRON)
+    delante = p == "aislamiento_pierna" and bool(e["pri"] & {"cuadriceps", "aductores"})
+    es = {"torso": p in TORSO, "pierna": p in PIERNA, "empuje": empuje, "tiron": tiron,
+          "anterior": p in ("sentadilla", "zancada") or empuje or delante,
+          "posterior": p == "bisagra" or tiron or (p == "aislamiento_pierna" and not delante)}
+    return {b for b, si in es.items() if si}
+
+
+def incumple_tipo(cat, caso, plan):
+    """Días que no respetan el tipo elegido, que va en el grupo del caso: «base@TORSO_PIERNA|gim|4x60»."""
+    tipo = caso.split("|")[0].partition("@")[2]
+    mal = []
+    for d, ejercicios in plan["dias"].items():
+        suyos = [b for i, _ in ejercicios if (b := bloques(cat[i]))]
+        if tipo in CICLOS:
+            toca = CICLOS[tipo][(d - 1) % len(CICLOS[tipo])]
+            if not suyos or any(toca not in b for b in suyos):
+                mal.append(f"d{d} no es de {toca}")
+        elif tipo == "FULL_BODY" and not {"torso", "pierna"} <= set().union(*suyos):
+            mal.append(f"d{d} sin torso o sin pierna")
+    return mal
 
 
 def medir(cat, caso, plan):
@@ -149,13 +182,17 @@ def medir(cat, caso, plan):
     m["optimo"] = plan["estado"] == "OPTIMAL"
     m["con_core"] = m["core"] > 0
     m["pasa_10"] = m["real_max"] > 10
+    tipo = incumple_tipo(cat, caso, plan)
+    m["dias_contra_tipo"] = len(tipo)
+    duros += tipo
     m["relajado"] = RELAJADA in plan["notas"]
     return m, duros
 
 
 CAMPOS = ["optimo", "relajado", "series", "bajo", "faltan", "frecuencia", "basicos", "core", "con_core", "familias", "sin_directas", "pasa_10",
           "muerto_3_dias", "muerto_seguido", "bisagra_a_diario", "con_flexiones", "ejercicio_3_dias",
-          "bisagra_3_dias", "core_mas_de_4", "fuera_de_reparto", "en_reparto", "contra_limitacion"]
+          "bisagra_3_dias", "core_mas_de_4", "fuera_de_reparto", "en_reparto", "contra_limitacion",
+          "dias_contra_tipo"]
 
 
 def main():

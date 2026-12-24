@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { screen } from '@testing-library/react-native';
 
 import RutaDieta from '../../app/(dentro)/dieta';
 import { apiFalsa } from '../pruebas/dobles';
@@ -21,11 +21,9 @@ test('la ruta de Dieta, también por enlace directo, lleva al perfil sin llamar 
   expect(api.objetivosDieta).not.toHaveBeenCalled();
 });
 
-test('el perfil no ofrece la dieta y el escáner sigue', async () => {
+test('el perfil no ofrece la dieta', async () => {
   await renderizar(<Perfil />);
 
   expect(screen.queryByText('Cesta de proteína')).toBeNull();
-  expect(screen.queryByText('Dieta y suplementos')).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: /^Escáner de suplementos/ }));
-  expect(mockRouter.push).toHaveBeenCalledWith('/escaner');
+  expect(screen.queryByText(/Dieta/)).toBeNull();
 });

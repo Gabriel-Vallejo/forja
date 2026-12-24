@@ -1,6 +1,6 @@
 # Auditoría integral del generador (diciembre de 2026)
 
-Fecha de consulta de fuentes y de las mediciones: 2026-12-23. Código medido: `d646bab`; lectura de la app y del registro de series: `f358edc`. Seguimiento del 2026-12-24 en las secciones [13](#13-seguimiento-qué-ha-cambiado-en-main) (`61fd943`) y [14](#14-medición-final-12ff5ba) (`12ff5ba`).
+Fecha de consulta de fuentes y de las mediciones: 2026-12-23. Código medido: `d646bab`; lectura de la app y del registro de series: `f358edc`. Seguimiento del 2026-12-24 en las secciones [13](#13-seguimiento-qué-ha-cambiado-en-main) (`61fd943`), [14](#14-medición-final-12ff5ba) (`12ff5ba`) y [15](#15-elegir-el-tipo-de-rutina-ed4d5c9) (`ed4d5c9`).
 
 Qué debe cambiar en el generador y en la pantalla de Progreso, con qué respaldo, y qué no debe convertirse en regla todavía. No repite lo que ya está en [referencias.md](../referencias.md), [mejoras-generador.md](mejoras-generador.md), [entrenamiento.md](entrenamiento.md), [anatomia-biomecanica.md](anatomia-biomecanica.md) y [estandares-fuerza.md](estandares-fuerza.md): lo enlaza y añade lo nuevo.
 
@@ -166,6 +166,7 @@ Estado revisado en `12ff5ba` (2026-12-24). «Propuesta» significa que no está 
 | Aproximación en la duración | Sí, marcada como heurística; medir la versión solo para básicos | Limitada (Enes 2025, Iversen 2021) | Se cuenta una vez por básico pesado y día | En `main` solo como aviso (PR 63) |
 | Avisar del volumen que no cabe | Sí: es la salida honesta | Sólida para el volumen; la medición es propia | Cada mínimo incumplido sale como holgura con su cifra | En `main`: holguras y aviso de duración (PR 63) |
 | Tipos de sesión de 2 a 6 días | Sí como preferencia, no como regla científica | Sólida (Ramos-Campo 2024) | Quitar la preferencia no hace inviable el plan | En `main` desde 4 días (PR 62), sin perder mínimos; la separación es parcial |
+| Dejar elegir el tipo de rutina | Sí, como preferencia de la persona, no como «el mejor» | Sólida en que, a igual volumen, no se distinguen; el reparto en bloques es convención | Cada día respeta su bloque; AUTO no cambia | En `main` (PR 82), con tres fallos abiertos (sección 15) |
 | Peso 0,5 a las indirectas | Mantener | Sólida (Pelland 2026) | `unEjercicioConDosPrimariosReparteSusSeries` y los de volumen existentes | En `main` |
 | Directas e indirectas visibles | Sí | Sólida (Pelland 2026) | Total = directas + 0,5 × indirectas | En `main` para lo entrenado (PR 39 y 45); en el plan, propuesta |
 | Tope de 11 por sesión | Mantener como heurística | Limitada (Remmert 2025) | `GeneradorTopesTest` | En `main` |
@@ -266,3 +267,29 @@ Medido el 2026-12-24, con el mismo programa y el catálogo de ese commit: 496 pl
 - **Tiempo.** 3,6 s de media por plan sin limitaciones y 6,1 s con enfoque, con 4 planes en paralelo; el máximo fue 10,4 s con «más variedad», que aquí incluye generar también el plan anterior.
 
 **Límites:** los de la sección 13. Son planes simulados; que respeten las zonas del catálogo no significa que un ejercicio sea adecuado para una persona concreta.
+
+## 15. Elegir el tipo de rutina: `ed4d5c9`
+
+Medido el 2026-12-24. El PR 82 deja elegir entre torso y pierna, anterior y posterior, empuje/tirón/pierna y full body, o que decida Forja. Son 690 casos: 138 por tipo, con 2 a 6 días, 45, 60 y 90 min, gimnasio y casa, limitaciones de rodilla y hombro, y enfoque. Resultados en [planes-tipos-ed4d5c9.csv](experimentos/planes-tipos-ed4d5c9.csv).
+
+- **«Que elija Forja» no cambia.** Los 496 planes de la sección 14 salen idénticos.
+- **Los bloques se respetan.** Ningún ejercicio está fuera de su bloque según una clasificación escrita aparte. Tampoco hay infracciones de tiempo, topes, material ni limitación.
+- **«No cabe» sale en 26 casos.** Seis son empuje/tirón/pierna con 2 días. Los otros 20 son limitaciones de hombro.
+
+**Lo que cuesta elegir.** Series bajo mínimo sumando 45, 60 y 90 min, sin limitaciones:
+
+| | Gimnasio, 3 días | Gimnasio, 4 días | Casa, 3 días | Casa, 4 días |
+|---|---|---|---|---|
+| Que elija Forja | 9,5 | 0 | 28 | 4 |
+| Full body | 9,5 | 0 | 25 | 5 |
+| Torso y pierna | 19 | 6 | 75 | 30 |
+| Anterior y posterior | 25 | 0 | 73,5 | 7 |
+| Empuje, tirón y pierna | 43 | 18,5 | 114 | 99,5 |
+
+Con 6 días en el gimnasio, ningún tipo se queda bajo mínimo. No significa que un tipo sea mejor: los mínimos son los de Forja, y con pocos días un bloque que solo sale una vez choca con el tope de 6 series directas por músculo y día.
+
+**Fallos encontrados, pasados al desarrollo del generador**
+
+1. En casa, con el hombro en «evitar» o con rango limitado, «full body» deja 14 días sin torso o sin pierna en 6 planes, aunque promete las dos cosas.
+2. «Anterior y posterior» en casa con 6 días y el hombro limitado falla al generar, pero la comprobación previa dice que cabe (2 casos).
+3. Cuando el déficit viene del tipo elegido, el aviso culpa a los días y los minutos. Ocurre en 220 de los 352 planes con bloques.
