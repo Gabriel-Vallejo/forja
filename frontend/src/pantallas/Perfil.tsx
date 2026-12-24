@@ -150,7 +150,7 @@ export function Perfil() {
           {estadisticas.map((e, i) => (
             <View key={e.texto} style={[estilos.estadistica, i === 1 && estilos.central]}>
               <Texto estilo="cifraPequena" color={e.acento ? tema.destaque.titulo : undefined}>{e.valor}</Texto>
-              <Texto estilo="mini" tono="secundario">{e.texto}</Texto>
+              <Texto estilo="mini" tono="secundario" estiloExtra={estilos.centrado}>{e.texto}</Texto>
             </View>
           ))}
         </View>
@@ -160,7 +160,7 @@ export function Perfil() {
         titulo={DIETA_DISPONIBLE ? 'Dieta y suplementos' : 'Suplementos'}
         opciones={[
           ...(DIETA_DISPONIBLE ? [{ icono: 'casa', etiqueta: 'Cesta de proteína', valor: 'La más barata', ruta: '/dieta' } as const] : []),
-          { icono: 'camara', etiqueta: 'Escáner de suplementos', valor: 'Ingredientes', ruta: '/escaner' },
+          { icono: 'camara', etiqueta: 'Escáner de suplementos', valor: '', ruta: '/escaner' },
         ]}
       />
       <Grupo
@@ -205,7 +205,9 @@ function crearEstilos(tema: Theme) {
     avatar: { width: EMBLEMA, height: EMBLEMA, borderRadius: EMBLEMA / 2, borderWidth: tema.border.foco, borderColor: tema.color.primary, backgroundColor: tema.color.surfaceHigh, alignItems: 'center', justifyContent: 'center' },
     textos: { gap: tema.space.s075 },
     estadisticas: { flexDirection: 'row' },
-    estadistica: { flex: 1, alignItems: 'center', gap: tema.space.s05 },
+    estadistica: { flex: 1, alignItems: 'center', gap: tema.space.s05, paddingHorizontal: tema.space.s1 },
+    // Con dos líneas («semanas de racha»), cada una centrada en su columna.
+    centrado: { textAlign: 'center' },
     central: { borderLeftWidth: tema.border.fino, borderRightWidth: tema.border.fino, borderColor: tema.rango.acero.borde },
     grupo: { ...estiloTarjeta(tema) },
     opcion: {
@@ -214,6 +216,8 @@ function crearEstilos(tema: Theme) {
       gap: tema.space.s3,
       minHeight: tema.hit.min,
       paddingHorizontal: tema.space.s35,
+      // Con letra grande las filas ocupan dos líneas: que no toquen el borde.
+      paddingVertical: tema.space.s2,
     },
     // Con valores largos («1 de 5 · 4 dispositivos») los dos textos se reparten la fila en vez de salirse.
     encoge: { flexShrink: 1 },

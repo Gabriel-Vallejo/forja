@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { type ComponentRef, type ReactNode, useMemo, useRef } from 'react';
+import { type ComponentRef, type ReactNode, type RefObject, useMemo, useRef } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { type Edge, SafeAreaView } from 'react-native-safe-area-context';
 
@@ -19,14 +19,17 @@ interface PropsPantalla {
   pie?: ReactNode;
   /** Baja al final cada vez que crece el contenido: para una confirmación que se abre abajo del todo. */
   seguirFinal?: boolean;
+  /** Para quien necesite desplazar la pantalla. */
+  refDesplazable?: RefObject<ComponentRef<typeof ScrollView> | null>;
   children: ReactNode;
 }
 
 const TODOS: readonly Edge[] = ['top', 'bottom', 'left', 'right'];
 
 /** Pantalla con zona segura, fondo del tema y desplazamiento para textos grandes. */
-export function Pantalla({ titulo, hueco = 's6', fija = false, bordes = TODOS, fondo, pie, seguirFinal = false, children }: PropsPantalla) {
-  const desplazable = useRef<ComponentRef<typeof ScrollView>>(null);
+export function Pantalla({ titulo, hueco = 's6', fija = false, bordes = TODOS, fondo, pie, seguirFinal = false, refDesplazable, children }: PropsPantalla) {
+  const propio = useRef<ComponentRef<typeof ScrollView>>(null);
+  const desplazable = refDesplazable ?? propio;
   const tema = useTheme();
   const estilos = useMemo(() => crearEstilos(tema), [tema]);
   const separacion = { gap: tema.space[hueco] };
