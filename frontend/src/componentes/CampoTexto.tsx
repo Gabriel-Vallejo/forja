@@ -4,7 +4,7 @@ import { StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-na
 import { letra, texto, type Theme, useTheme } from '../theme';
 
 interface PropsCampoTexto
-  extends Pick<TextInputProps, 'secureTextEntry' | 'keyboardType' | 'autoComplete' | 'textContentType' | 'multiline' | 'maxLength'> {
+  extends Pick<TextInputProps, 'secureTextEntry' | 'keyboardType' | 'autoComplete' | 'textContentType' | 'multiline' | 'maxLength' | 'autoFocus'> {
   etiqueta: string;
   valor: string;
   alCambiar: (valor: string) => void;

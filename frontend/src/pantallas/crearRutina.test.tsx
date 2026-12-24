@@ -20,6 +20,7 @@ const conVista = (cambios = {}) => apiFalsa({ vistaPreviaPlan: jest.fn().mockRes
 test('enseña la vista previa sin guardar nada y aplica con los mismos ajustes', async () => {
   const api = conVista();
   await renderizar(<CrearRutina />, api);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Generar mi plan' }));
   await fireEvent.press(await screen.findByRole('radio', { name: '4' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Ver vista previa' }));
 
@@ -41,6 +42,7 @@ test('enseña la vista previa sin guardar nada y aplica con los mismos ajustes',
 
 test('cambiar un ajuste descarta la vista previa', async () => {
   await renderizar(<CrearRutina />, conVista());
+  await fireEvent.press(await screen.findByRole('button', { name: 'Generar mi plan' }));
   await fireEvent.press(await screen.findByRole('button', { name: 'Ver vista previa' }));
   await screen.findByText('Press de banca');
   await fireEvent.press(screen.getByRole('radio', { name: '2' }));
@@ -51,6 +53,7 @@ test('cambiar un ajuste descarta la vista previa', async () => {
 test('si el servidor todavía no tiene la vista previa, lo dice', async () => {
   const vistaPreviaPlan = jest.fn().mockRejectedValue(new ErrorApi(404, 'No encontrado'));
   await renderizar(<CrearRutina />, conVista({ vistaPreviaPlan }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Generar mi plan' }));
   await fireEvent.press(await screen.findByRole('button', { name: 'Ver vista previa' }));
   expect(await screen.findByText(SIN_SERVIDOR)).toBeOnTheScreen();
 });
@@ -58,6 +61,7 @@ test('si el servidor todavía no tiene la vista previa, lo dice', async () => {
 test('los músculos prioritarios van en la vista previa y al generar, como mucho dos, y no en el perfil', async () => {
   const api = conVista();
   await renderizar(<CrearRutina />, api);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Generar mi plan' }));
   for (const nombre of ['Pecho', 'Glúteos', 'Bíceps']) await fireEvent.press(await screen.findByRole('checkbox', { name: nombre }));
   expect(screen.getByRole('checkbox', { name: 'Bíceps' })).not.toBeChecked();
 

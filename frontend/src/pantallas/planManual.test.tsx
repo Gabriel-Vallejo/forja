@@ -21,7 +21,8 @@ describe('plan desde cero', () => {
   test('añade ejercicios planificables y guarda el plan', async () => {
     const api = apiFalsa({ biblioteca: biblioteca() });
     await renderizar(<PlanManual />, api);
-    await fireEvent.changeText(await screen.findByLabelText('Añadir ejercicio'), 'press');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Añadir ejercicio desde biblioteca' }));
+    await fireEvent.changeText(screen.getByLabelText('Añadir ejercicio'), 'press');
     expect(screen.queryByRole('button', { name: 'Añadir Press raro' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Añadir Press de banca' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Subir series, Press de banca' }));
@@ -39,6 +40,7 @@ describe('plan desde cero', () => {
     const guardarPlanManual = jest.fn().mockResolvedValue({ uuid: 'u', avisos: ['Pecho: 3 series a la semana, por debajo de 10.'] });
     await renderizar(<PlanManual />, apiFalsa({ biblioteca: biblioteca(), guardarPlanManual }));
     expect(await screen.findByRole('button', { name: 'Guardar plan' })).toBeDisabled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Añadir ejercicio desde biblioteca' }));
     await fireEvent.changeText(screen.getByLabelText('Añadir ejercicio'), 'banca');
     await fireEvent.press(screen.getByRole('button', { name: 'Añadir Press de banca' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar plan' }));

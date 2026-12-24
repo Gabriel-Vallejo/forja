@@ -9,7 +9,7 @@ name: Ver una plantilla
     direction: DOWN
 - tapOn: Plantillas\..*
 - extendedWaitUntil:
-    visible: Adaptadas a .*
+    visible: Se adaptan a tu material
     timeout: 60000
 - tapOn:
     text: (Cuerpo completo|Torso y pierna|Empuje.*|Fuerza e hipertrofia)

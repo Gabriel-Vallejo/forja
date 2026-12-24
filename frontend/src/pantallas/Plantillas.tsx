@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ErrorApi, mensajeDeError } from '../api/errores';
 import type { PerfilEntreno, Plantilla } from '../api/esquemas';
@@ -9,10 +9,10 @@ import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
-import { FilaEnlace } from '../componentes/FilaEnlace';
 import { Pantalla } from '../componentes/Pantalla';
+import { FichaOpcion } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
-import { frasePerfil, usePerfilEntreno } from '../plan/ajustes';
+import { useMateriales, usePerfilEntreno } from '../plan/ajustes';
 import { AvisosGuardado } from '../plan/AvisosGuardado';
 import { useGuardarPlanManual } from '../plan/manual';
 import { useSesion } from '../sesion/sesion';
@@ -67,35 +67,73 @@ function Detalle({ plantilla }: { plantilla: Plantilla }) {
   );
 }
 
-function Lista({ perfil }: { perfil: PerfilEntreno }) {
+type Sitio = 'En el gimnasio' | 'En casa' | 'Peso corporal';
+const SITIOS: readonly Sitio[] = ['En el gimnasio', 'En casa', 'Peso corporal'];
+const EN_CASA = ['mancuerna', 'banda', 'kettlebell', 'peso_corporal'];
+
+/** El sitio que mejor describe tu material guardado. */
+const sitioDe = (material: readonly string[]): Sitio =>
+  material.every((m) => m === 'peso_corporal') ? 'Peso corporal' : material.some((m) => m === 'barra' || m === 'maquina') ? 'En el gimnasio' : 'En casa';
+
+/** Las plantillas, con tu material o con el de otro sitio. */
+export function ListaPlantillas({ perfil }: { perfil: PerfilEntreno }) {
   const { api } = useSesion();
-  const { diasPorSemana, minutosPorSesion, material } = perfil;
+  const estilos = crearEstilos(useTheme());
+  const materiales = useMateriales();
+  const tuyo = sitioDe(perfil.material);
+  const [sitio, setSitio] = useState<Sitio>(tuyo);
+  const todos = materiales.data?.map((m) => m.codigo) ?? [];
+  const delSitio = { 'En el gimnasio': todos, 'En casa': todos.filter((m) => EN_CASA.includes(m)), 'Peso corporal': ['peso_corporal'] } as const;
+  // El tuyo es lo que tienes guardado; los demás, el material típico de ese sitio.
+  const material = sitio === tuyo ? perfil.material : [...delSitio[sitio]];
+  const { diasPorSemana, minutosPorSesion } = perfil;
   const consulta = useQuery({
     queryKey: ['plan', 'plantillas', diasPorSemana, minutosPorSesion, material],
     queryFn: () => api.plantillas({ diasPorSemana, minutosPorSesion, material }),
+    enabled: material.length > 0,
   });
   const [elegida, setElegida] = useState<string>();
   if (consulta.error instanceof ErrorApi && consulta.error.estado === 404) return <Aviso tipo="info" mensaje={SIN_SERVIDOR} />;
   return (
-    <ConConsulta consulta={consulta} cargando="Cargando plantillas…">
-      {(plantillas) => (
-        <>
-          <Texto estilo="nota" tono="secundario">{`Adaptadas a ${frasePerfil(perfil)}. El reparto y las series son heurísticas de entrenadores, no ciencia.`}</Texto>
-          {plantillas.length === 0 ? <Texto>{SIN_PLANTILLAS}</Texto> : null}
-          {plantillas.map((p) => (
-            <View key={p.codigo}>
-              <FilaEnlace
-                etiqueta={p.nombre}
-                detalle={p.descripcion}
-                desplegada={elegida === p.codigo}
-                alPulsar={() => setElegida(elegida === p.codigo ? undefined : p.codigo)}
-              />
-              {elegida === p.codigo ? <Detalle plantilla={p} /> : null}
-            </View>
-          ))}
-        </>
-      )}
-    </ConConsulta>
+    <View style={estilos.lista}>
+      <View style={estilos.titulo}>
+        <Texto estilo="seccion" encabezado>Plantillas</Texto>
+        <Texto estilo="mini" tono="secundario">Se adaptan a tu material</Texto>
+      </View>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Dónde entrenas" style={estilos.sitios}>
+        {SITIOS.map((x) => (
+          <FichaOpcion key={x} etiqueta={x} rol="radio" marcada={sitio === x} compacta alPulsar={() => setSitio(x)} />
+        ))}
+      </View>
+      <ConConsulta consulta={consulta} cargando="Cargando plantillas…">
+        {(plantillas) => (
+          <>
+            {plantillas.length === 0 ? <Texto>{SIN_PLANTILLAS}</Texto> : null}
+            {plantillas.map((p) => {
+              const minutos = Math.round(p.dias.reduce((t, d) => t + d.segundos, 0) / Math.max(1, p.dias.length) / 60);
+              const abierta = elegida === p.codigo;
+              return (
+                <View key={p.codigo} style={estilos.plantilla}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={p.nombre} accessibilityHint={p.descripcion} accessibilityState={{ expanded: abierta }} onPress={() => setElegida(abierta ? undefined : p.codigo)} style={estilos.fila}>
+                    <View style={estilos.dias}>
+                      <Texto estilo="cifraPequena">{p.dias.length}</Texto>
+                      <Texto estilo="micro" tono="secundario">{p.dias.length === 1 ? 'día' : 'días'}</Texto>
+                    </View>
+                    <View style={estilos.textos}>
+                      <Texto estilo="body" peso="700">{p.nombre}</Texto>
+                      <Texto estilo="dataMini" tono="secundario">{`${minutos} min · ${p.descripcion}`}</Texto>
+                    </View>
+                    <Texto estilo="texto" tono="secundario">›</Texto>
+                  </Pressable>
+                  {abierta ? <Detalle plantilla={p} /> : null}
+                </View>
+              );
+            })}
+          </>
+        )}
+      </ConConsulta>
+      <Texto estilo="mini" tono="secundario">El reparto y las series son heurísticas de entrenadores, no ciencia.</Texto>
+    </View>
   );
 }
 
@@ -105,7 +143,7 @@ export function Plantillas() {
     <Pantalla hueco="s4">
       <EncabezadoAtras titulo="Plantillas" />
       <ConConsulta consulta={perfil} cargando="Cargando tus ajustes…">
-        {(datos) => <Lista perfil={datos} />}
+        {(datos) => <ListaPlantillas perfil={datos} />}
       </ConConsulta>
     </Pantalla>
   );
@@ -114,5 +152,12 @@ export function Plantillas() {
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     bloque: { gap: tema.space.s2, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface, marginTop: tema.space.s2 },
+    lista: { gap: tema.space.s2 },
+    titulo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: tema.space.s2 },
+    sitios: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
+    plantilla: { borderBottomWidth: tema.border.fino, borderBottomColor: tema.color.surfaceVariant },
+    fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, minHeight: tema.hit.cta, paddingVertical: tema.space.s15 },
+    dias: { width: tema.hit.cta, height: tema.hit.cta, borderRadius: tema.radius.mini, backgroundColor: tema.color.surfaceHigh, alignItems: 'center', justifyContent: 'center' },
+    textos: { flex: 1, gap: tema.space.s05 },
   });
 }

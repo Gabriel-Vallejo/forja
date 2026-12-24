@@ -30,10 +30,14 @@ interface PropsFichaOpcion {
   discreta?: boolean;
   /** Borde discontinuo: algo que todavía no has marcado. */
   discontinua?: boolean;
+  /** Forma de píldora, como los filtros de la biblioteca. */
+  pildora?: boolean;
+  /** Ficha baja y ajustada a su texto, en fila. */
+  compacta?: boolean;
 }
 
 /** Ficha pulsable de una opción: objetivo táctil mínimo del tema y estado con borde y peso, no solo con color. */
-export function FichaOpcion({ etiqueta, rol, marcada, alPulsar, etiquetaAccesible = etiqueta, discreta = false, discontinua = false }: PropsFichaOpcion) {
+export function FichaOpcion({ etiqueta, rol, marcada, alPulsar, etiquetaAccesible = etiqueta, discreta = false, discontinua = false, pildora = false, compacta = false }: PropsFichaOpcion) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   return (
@@ -42,10 +46,12 @@ export function FichaOpcion({ etiqueta, rol, marcada, alPulsar, etiquetaAccesibl
       accessibilityLabel={etiquetaAccesible}
       accessibilityState={{ selected: marcada, checked: marcada }}
       onPress={alPulsar}
-      style={[estilos.opcion, discreta && estilos.discreta, discontinua && !marcada && estilos.discontinua, marcada && estilos.elegida]}
+      // La píldora es más baja que el mínimo: el toque llega a 44 por fuera.
+      hitSlop={pildora || compacta ? tema.space.s15 : undefined}
+      style={[estilos.opcion, pildora && estilos.pildora, compacta && estilos.compacta, discreta && estilos.discreta, discontinua && !marcada && estilos.discontinua, marcada && estilos.elegida]}
     >
       <Texto
-        estilo={discreta ? 'mini' : 'texto'}
+        estilo={discreta ? 'mini' : pildora || compacta ? 'nota' : 'texto'}
         peso={marcada ? '700' : '400'}
         color={discreta && !marcada ? tema.color.onSurfaceVariant : tema.color.onBackground}
       >
@@ -106,6 +112,8 @@ function crearEstilos(tema: Theme) {
       backgroundColor: tema.color.surface,
     },
     discreta: { borderColor: 'transparent', backgroundColor: 'transparent', paddingHorizontal: tema.space.s2 },
+    pildora: { flexGrow: 0, minHeight: tema.space.s6 + tema.space.s2, minWidth: 0, paddingHorizontal: tema.space.s3, borderRadius: tema.radius.xl },
+    compacta: { flexGrow: 0, minHeight: tema.space.s6 + tema.space.s2, minWidth: 0, paddingHorizontal: tema.space.s3, borderRadius: tema.radius.sm },
     discontinua: { borderStyle: 'dashed' },
     elegida: { borderColor: tema.color.primary, backgroundColor: tema.color.primaryContainer },
   });
