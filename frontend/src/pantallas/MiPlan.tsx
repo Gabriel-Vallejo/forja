@@ -21,6 +21,7 @@ import {
   seriesDe,
 } from '../plan/plan';
 import { AjustarPlan } from '../plan/AjustarPlan';
+import { useDiasHechos } from '../progreso/historial';
 import { CambiosPlan } from '../plan/CambiosPlan';
 import { textoDolorRepetido, useDolorRepetido } from '../plan/dolorRepetido';
 import { RegenerarPlan } from '../plan/RegenerarPlan';
@@ -44,6 +45,7 @@ function Plan({ plan }: { plan: PlanActual }) {
   useUnidad();
   const dolor = useDolorRepetido();
   const [elegido, setElegido] = useState(plan.diaDeHoy);
+  const hechos = useDiasHechos(plan.uuid);
   const dia = plan.dias.find((d) => d.dia === elegido) ?? plan.dias[0];
   const optimo = plan.estado === 'optimo';
 
@@ -54,13 +56,13 @@ function Plan({ plan }: { plan: PlanActual }) {
       <Pressable
         key={d.dia}
         accessibilityRole="tab"
-        accessibilityLabel={`Día ${d.dia}, ${d.nombre}${hoy ? ', hoy' : ''}`}
+        accessibilityLabel={`Día ${d.dia}, ${d.nombre}${hoy ? ', hoy' : ''}${hechos.has(d.dia) ? ', hecho esta semana' : ''}`}
         accessibilityState={{ selected: sel }}
         onPress={() => setElegido(d.dia)}
         style={[estilos.dia, sel && estilos.diaElegido]}
       >
         <View style={estilos.diaTextos}>
-          <Texto estilo="mini" tono="secundario">{`Día ${d.dia}`}</Texto>
+          <Texto estilo="mini" tono="secundario">{hechos.has(d.dia) ? `Día ${d.dia} · ✓ hecho` : `Día ${d.dia}`}</Texto>
           <Texto estilo="destacado" tono={sel ? 'principal' : 'secundario'}>{d.nombre}</Texto>
         </View>
         {hoy ? (
