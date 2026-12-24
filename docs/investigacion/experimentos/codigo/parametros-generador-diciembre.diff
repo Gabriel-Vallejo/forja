@@ -1,0 +1,99 @@
+diff --git a/backend/src/main/java/es/forja/entreno/rutina/modelo/EjercicioRutina.java b/backend/src/main/java/es/forja/entreno/rutina/modelo/EjercicioRutina.java
+index 7ed7c1a..1372198 100644
+--- a/backend/src/main/java/es/forja/entreno/rutina/modelo/EjercicioRutina.java
++++ b/backend/src/main/java/es/forja/entreno/rutina/modelo/EjercicioRutina.java
+@@ -33,7 +33,7 @@ public record EjercicioRutina(EjercicioCandidato candidato, boolean aptoFuerza,
+ 
+ 	/** Trabajo y descanso de una serie: la unilateral se hace con cada lado; el descanso no se duplica. */
+ 	public int segundosPorSerie(ConfiguracionRutina.Tiempos t) {
+-		return t.segundosPorSerieConDescanso() + (unilateral ? t.segundosPorSerie() : 0);
++		return t.segundosPorSerieConDescanso() + (Boolean.getBoolean("exp.descanso") ? (basicoPesado() ? 90 : compuesto ? 30 : 0) : 0) + (unilateral ? t.segundosPorSerie() : 0);
+ 	}
+ 
+ 	public String idExterno() {
+diff --git a/backend/src/main/java/es/forja/entreno/rutina/solver/ModeloRutina.java b/backend/src/main/java/es/forja/entreno/rutina/solver/ModeloRutina.java
+index df7342c..92b54e9 100644
+--- a/backend/src/main/java/es/forja/entreno/rutina/solver/ModeloRutina.java
++++ b/backend/src/main/java/es/forja/entreno/rutina/solver/ModeloRutina.java
+@@ -111,10 +111,29 @@ final class ModeloRutina {
+ 		seriesFijadas();
+ 		partida(patrones);
+ 		frecuenciaMaxima();
++		experimento();
+ 		objetivoPrincipal = objetivo(movilidad).build();
+ 		cp.maximize(objetivoPrincipal);
+ 	}
+ 
++	private final java.util.List<IntVar> repetidas = new java.util.ArrayList<>();
++	private void experimento() {
++		if (System.getProperty("exp.familia") == null) return;
++		Map<String, java.util.List<Integer>> fam = new TreeMap<>();
++		for (int e = 0; e < ejercicios.size(); e++) {
++			String f = ejercicios.get(e).candidato().familiaSustitucion();
++			if (f != null) fam.computeIfAbsent(f, k -> new java.util.ArrayList<>()).add(e);
++		}
++		for (int d = 0; d < dias; d++) for (var en : fam.entrySet()) {
++			if (en.getValue().size() < 2) continue;
++			LinearExprBuilder n = LinearExpr.newBuilder();
++			for (int e : en.getValue()) n.add(esta[e][d]);
++			IntVar x = cp.newIntVar(0, 4, "rep_" + en.getKey() + d);
++			cp.addGreaterOrEqual(LinearExpr.newBuilder().add(x).add(1), n);
++			repetidas.add(x);
++		}
++	}
++
+ 	/**
+ 	 * Convierte este modelo (recién construido con la misma entrada) en la fase 2 del desempate por proporciones (ADR
+ 	 * 0010 §2): mismas duras, objetivo principal como mucho {@code tolerancia} por debajo del de la fase 1, series dobles
+@@ -285,8 +304,13 @@ final class ModeloRutina {
+ 			LinearExprBuilder cuantos = LinearExpr.newBuilder();
+ 			Map<Patron, LinearExprBuilder> porPatron = new TreeMap<>();
+ 			Map<Patron, LinearExprBuilder> seriesPorPatron = new TreeMap<>();
++			Map<Patron, BoolVar> aprox = new TreeMap<>();
+ 			for (int e = 0; e < ejercicios.size(); e++) {
+ 				Patron patron = ejercicios.get(e).patron();
++				if (Boolean.getBoolean("exp.aprox") && ejercicios.get(e).compuesto() && !SIN_TOPE_DE_SERIES_POR_DIA.contains(patron)) {
++					BoolVar a = aprox.computeIfAbsent(patron, k -> cp.newBoolVar("aprox_" + k));
++					cp.addImplication(esta[e][d], a);
++				}
+ 				duracion.addTerm(series[e][d], ejercicios.get(e).segundosPorSerie(t))
+ 						.addTerm(esta[e][d], t.segundosDeTransicion());
+ 				cuantos.add(esta[e][d]);
+@@ -295,6 +319,7 @@ final class ModeloRutina {
+ 					seriesPorPatron.computeIfAbsent(patron, p -> LinearExpr.newBuilder()).add(series[e][d]);
+ 				}
+ 			}
++			aprox.values().forEach(a -> duracion.addTerm(a, Integer.getInteger("exp.aproxSeg", 180)));
+ 			cp.addLessOrEqual(duracion, (long) entrada.minutos() * SEGUNDOS_POR_MINUTO);
+ 			cp.addLessOrEqual(seriesDelDia(d), config.sesion().seriesMaximasPorSesion());
+ 			for (String m : musculos()) {
+@@ -507,7 +532,15 @@ final class ModeloRutina {
+ 			objetivo.addTerm(exceso[e], -p.variedad());
+ 		}
+ 		hastaObjetivo.values().forEach(h -> objetivo.addTerm(h, p.serieHastaObjetivo()));
+-		sobreObjetivo.values().forEach(s -> objetivo.addTerm(s, -p.serieSobreObjetivo()));
++		sobreObjetivo.forEach((m, s) -> { if (!Boolean.getBoolean("exp.sinMeta") || config.volumen().musculosConMinimo().contains(m)) objetivo.addTerm(s, -p.serieSobreObjetivo()); });
++		repetidas.forEach(x -> objetivo.addTerm(x, -Integer.getInteger("exp.familia")));
++		if (Integer.getInteger("exp.core", 0) > 0) {
++			IntVar c = cp.newIntVar(0, Integer.getInteger("exp.core"), "core");
++			LinearExprBuilder s = LinearExpr.newBuilder();
++			for (int e = 0; e < ejercicios.size(); e++) if (ejercicios.get(e).patron() == Patron.CORE) s.addSum(series[e]);
++			cp.addLessOrEqual(c, s);
++			objetivo.addTerm(c, Integer.getInteger("exp.corePeso", 20));
++		}
+ 		holguraVolumen.values().forEach(h -> objetivo.addTerm(h, -p.holguraVolumen()));
+ 		holguraFrecuencia.values().forEach(h -> objetivo.addTerm(h, -p.holguraFrecuencia()));
+ 		faltaBasico.values().forEach(f -> objetivo.addTerm(f, -p.holguraBasicos()));
+diff --git a/backend/src/main/java/es/forja/entreno/rutina/solver/Resolutor.java b/backend/src/main/java/es/forja/entreno/rutina/solver/Resolutor.java
+index 8cd8347..e73ab29 100644
+--- a/backend/src/main/java/es/forja/entreno/rutina/solver/Resolutor.java
++++ b/backend/src/main/java/es/forja/entreno/rutina/solver/Resolutor.java
+@@ -49,6 +49,8 @@ final class Resolutor {
+ 	/** @param tiempoDeterminista el del plan o el de las alternativas, los dos de la configuración */
+ 	static Resultado resolver(ModeloRutina modelo, ConfiguracionRutina.Solver parametros, double tiempoDeterminista) {
+ 		CpSolver solver = new CpSolver();
++		if (System.getProperty("exp.lin") != null) solver.getParameters().setLinearizationLevel(Integer.getInteger("exp.lin"));
++		if (System.getProperty("exp.branch") != null) solver.getParameters().setSearchBranching(com.google.ortools.sat.SatParameters.SearchBranching.valueOf(System.getProperty("exp.branch")));
+ 		solver.getParameters().setMaxDeterministicTime(tiempoDeterminista)
+ 				.setNumWorkers(parametros.workers()).setRandomSeed(parametros.semilla()).setRandomizeSearch(false)
+ 				.setInterleaveSearch(parametros.workers() > 1).setLinearizationLevel(LINEALIZACION_COMPLETA);

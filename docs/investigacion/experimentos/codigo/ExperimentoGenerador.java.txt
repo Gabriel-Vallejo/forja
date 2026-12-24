@@ -1,0 +1,72 @@
+package es.forja.entreno.rutina.solver;
+
+import java.util.*;
+import java.util.stream.*;
+import es.forja.entreno.rutina.modelo.*;
+import es.forja.restricciones.filtro.*;
+import es.forja.restricciones.modelo.*;
+
+class ExpMain {
+	static CatalogoRutina leer() {
+		try {
+			Map<String, String> nombres = new TreeMap<>();
+			List<EjercicioRutina> l = new ArrayList<>();
+			for (String linea : java.nio.file.Files.readAllLines(java.nio.file.Path.of("/tmp/catalogo.tsv"))) {
+				String[] c = linea.split("\t", -1);
+				Map<String, Integer> m = new LinkedHashMap<>();
+				for (String x : c[16].split(",")) if (!x.isEmpty()) m.put(x, 1);
+				for (String x : c[15].split(",")) if (!x.isEmpty()) m.put(x, 2);
+				m.keySet().forEach(k -> nombres.put(k, k));
+				Set<Region> r = new HashSet<>();
+				for (String x : c[3].split(",")) if (!x.isEmpty()) r.add(Region.desdeCodigo(x));
+				var cand = new EjercicioCandidato(c[0], c[1], Patron.desdeCodigo(c[2]), r, c[4].equals("True"), c[5].equals("True"),
+						Agarre.valueOf(c[6].toUpperCase()), c[7].equals("True"), c[8], RangoMovimiento.valueOf(c[9].toUpperCase()), c[10], true);
+				l.add(new EjercicioRutina(cand, c[11].equals("True"), c[12].equals("compuesto"), c[13].equals("True"), c[10], m, c[14].equals("unilateral")));
+			}
+			return new CatalogoRutina(l, nombres);
+		} catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+	}
+
+
+	static final Set<String> GIM = Set.of("barra","mancuerna","maquina","polea","peso_corporal","kettlebell","banda","barra_ez","balon_medicinal","fitball","rodillo","otro");
+	static final Set<String> CASA = Set.of("mancuerna","peso_corporal");
+	final CatalogoRutina cat = leer();
+	final Map<String, EjercicioRutina> id = cat.ejercicios().stream().collect(Collectors.toMap(EjercicioRutina::idExterno, e -> e));
+	static final Set<String> INF = Set.of("cuadriceps","aductores","isquiotibiales","gluteos","abductores","gemelos");
+	static final Set<String> NEU = Set.of("abdominales","lumbares");
+
+	PlanRutina gen(int d, int m, Set<String> mat, List<String> prio, Set<String> evitar, EntradaRutina.Partida p) {
+		return new GeneradorRutina(ConfiguracionDePrueba.estandar()).generar(cat, new EntradaRutina(d, m, mat, Set.of(), prio, 2, List.of(), Map.of(), Map.of(), evitar, p));
+	}
+	PlanRutina gen(int d, int m, Set<String> mat) { return gen(d, m, mat, List.of(), Set.of(), EntradaRutina.Partida.NINGUNA); }
+
+
+	double real(PlanRutina.DiaPlan d) {
+		double s=0; Set<Object> v=new HashSet<>();
+		for (var e : d.ejercicios()) { var x=id.get(e.idExterno()); int desc=x.basicoPesado()?180:x.compuesto()?120:90;
+			s+=e.series()*(40*(x.unilateral()?2:1)+desc)+120; if (x.compuesto()&&!ModeloRutina.SIN_TOPE_DE_SERIES_POR_DIA.contains(x.patron())&&v.add(x.patron())) s+=180; }
+		return s/60;
+	}
+	public static void main(String[] a) { new ExpMain().correr(a[0]); }
+	void correr(String n) {
+		int opt=0,bajo=0,frec=0,bas=0,series=0,core=0,fam=0,mas=0,dias=0,relaj=0,conCore=0; double falta=0,min=0,ms=0; Map<String,Double> vol=new TreeMap<>();
+		var base=ConfiguracionDePrueba.conTiempo(Double.parseDouble(System.getProperty("exp.det","1.0")), 0.01);
+		for (var mat : List.of(GIM, CASA)) for (int d=2;d<=6;d++) for (int m : new int[]{45,60,90}) {
+			long t0=System.nanoTime();
+			var p=new GeneradorRutina(base).generar(cat, new EntradaRutina(d,m,mat,Set.of(),List.of(),2,List.of(),Map.of(),Map.of(),Set.of(),EntradaRutina.Partida.NINGUNA));
+			ms+=(System.nanoTime()-t0)/1e6;
+			if (p.estado().equals("OPTIMAL")) opt++; if (!p.notas().isEmpty()) relaj++;
+			int c=0; double b=0; int f=0, sr=0; double mr=0;
+			for (var dd:p.dias()) { dias++; sr+=dd.ejercicios().stream().mapToInt(e->e.series()).sum(); min+=dd.segundos()/60.0;
+				for (var e:dd.ejercicios()) if (id.get(e.idExterno()).patron()==Patron.CORE) c+=e.series();
+				var fs=dd.ejercicios().stream().map(e->id.get(e.idExterno()).candidato().familiaSustitucion()).filter(Objects::nonNull).toList(); f+=fs.size()-new HashSet<>(fs).size(); mr=Math.max(mr,real(dd)); }
+			for (var h:p.holguras()) if (h.tipo().equals("volumen")) bajo++; else if (h.tipo().equals("frecuencia")) frec++; else bas++;
+			for (var v:p.volumen()) { vol.merge(v.musculo(), v.series(), Double::sum); if (v.minimo()!=null && v.series()<v.minimo()) falta+=v.minimo()-v.series(); }
+			series+=sr; core+=c; if (c>0) conCore++; fam+=f; if (mr>m+10) mas++;
+			System.out.println("FILA;"+n+";"+(mat==GIM?"gim":"casa")+";"+d+";"+m+";"+p.estado()+";"+sr+";core="+c+";fam="+f+";maxReal="+Math.round(mr));
+			if (d==3&&m==60) p.dias().forEach(x->System.out.println("PLAN;"+n+";"+(mat==GIM?"gim":"casa")+";"+x.ejercicios().stream().map(e->e.idExterno()+"x"+e.series()).collect(Collectors.joining(", "))));
+		}
+		System.out.println("RES;"+n+";opt="+opt+";relaj="+relaj+";bajoMin="+bajo+";faltan="+falta+";frec="+frec+";bas="+bas+";series="+series+";core="+core+";planesCore="+conCore+";fam="+fam+";planes>10min="+mas+";minMedia="+Math.round(min/dias*10)/10.0+";ms="+Math.round(ms/30));
+		System.out.println("VOL;"+n+";"+vol.entrySet().stream().map(e->e.getKey()+"="+Math.round(e.getValue()/30*10)/10.0).collect(Collectors.joining(" ")));
+	}
+}

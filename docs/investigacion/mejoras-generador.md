@@ -444,6 +444,8 @@ El orden es primero el impacto (cuánto mejora la rutina o la promesa de la app)
 
 ## 8. Qué está hecho (2026-12-22)
 
+**Actualización del 2026-12-23:** las filas 1 y 5 ya no están pendientes. Desde el PR 6, las sentadillas, prensas y hip thrust no cuentan isquios como secundario (ver [seguimiento.md](seguimiento.md)), y si el salto de carga no cabe se mantiene el peso y se pide una repetición más. La fila 3 sigue pendiente. El estado vigente y las decisiones nuevas están en la [auditoría integral](auditoria-integral-generador-2026.md).
+
 Contrastado con el código y `curado.yaml`, sin volver a comprobar las citas. Nada de lo pendiente está aprobado: aplicarlo es decisión de Gabriel.
 
 | # | Mejora | Estado en el código |

@@ -1,0 +1,178 @@
+# Auditoría integral del generador (diciembre de 2026)
+
+Fecha de consulta de fuentes y de las mediciones: 2026-12-23. Código medido: `d646bab`; lectura de la app y del registro de series: `f358edc`.
+
+Qué debe cambiar en el generador y en la pantalla de Progreso, con qué respaldo, y qué no debe convertirse en regla todavía. No repite lo que ya está en [referencias.md](../referencias.md), [mejoras-generador.md](mejoras-generador.md), [entrenamiento.md](entrenamiento.md), [anatomia-biomecanica.md](anatomia-biomecanica.md) y [estandares-fuerza.md](estandares-fuerza.md): lo enlaza y añade lo nuevo.
+
+## 1. Conclusiones
+
+1. **El core falta por cómo puntúa el modelo, no por falta de sitio.** Los músculos sin meta tienen objetivo 0, así que cada serie doble resta 3 puntos. Hay 4 series de core en 30 planes.
+2. **Quitar ese castigo, penalizar la familia repetida y dar un incentivo pequeño al core** pasa de 4 a 97 series de core y de 24 a 4 familias repetidas en el mismo día. Con el límite actual, las series bajo mínimo suben de 174 a 190; con cuatro veces más búsqueda quedan en 169,5 frente a 168. El coste en volumen es sobre todo búsqueda sin terminar.
+3. **La duración que se promete es corta.** Con descansos por tipo de ejercicio y series de aproximación, 21 de 30 planes se pasan más de 10 minutos. Al meter esos tiempos en el modelo se cumple el horario, pero las series bajo mínimo suben de 174 a 396. No es un fallo del solver: ese volumen no cabe.
+4. **No hay base para imponer una partida concreta.** Con el volumen igualado, cuerpo entero y partida no se distinguen.
+5. **El rango es una comparación de un levantamiento con competidores**, no una medida del músculo. Un error del 5 % en el 1RM estimado mueve la marca unos tres escalones de 25.
+
+## 2. Cómo leer los niveles
+
+| Etiqueta | Qué significa aquí | Equivalencia en el repo |
+|---|---|---|
+| **Sólida** | Metaanálisis o revisión sistemática que responde a lo que se decide | A |
+| **Moderada** | Ensayo que compara justo lo que se decide, u observacional grande | B |
+| **Limitada** | Muestras pequeñas, población distinta, preprint o evidencia indirecta | C, D |
+| **Heurística** | Práctica de entrenadores o propuesta propia. Se dice así en la app | H, P |
+
+Un estudio aislado nunca pasa por sí solo a ser regla. Casi todas las cifras salen de resúmenes o de un lector automático de la página, no de una lectura completa del artículo; la columna «Leído» lo dice.
+
+## 3. Fuentes nuevas
+
+| Fuente | Qué aporta | Leído | Calidad |
+|---|---|---|---|
+| Ramos-Campo DJ et al. (2024). *J Strength Cond Res* 38(7):1330-1340. [doi:10.1519/JSC.0000000000004774](https://doi.org/10.1519/JSC.0000000000004774) | 14 estudios, 392 personas. Partida menos cuerpo entero, con volumen igualado: banca 1,19 kg (IC 95 %: -1,28 a 3,65); tren inferior 2,47 (-2,11 a 7,05); masa magra -0,07 (-1,59 a 1,44) | Resumen | Sólida |
+| Evangelista AL et al. (2021). *Einstein* 19:eAO5781. [doi:10.31744/einstein_journal/2021AO5781](https://doi.org/10.31744/einstein_journal/2021AO5781) | 67 hombres sin experiencia, 8 semanas, 16 series por músculo: sin diferencias entre partida y cuerpo entero. Hubo 19 abandonos | PMC | Limitada |
+| Remmert JF et al. (2025). [SportRxiv 537](https://sportrxiv.org/index.php/server/preprint/view/537) | Punto sin ventaja detectable: unas 11 series fraccionales por sesión en hipertrofia y unas 2 directas en fuerza. Los autores piden cautela por falta de datos en volúmenes altos | Resumen | Limitada (preprint) |
+| Schoenfeld BJ et al. (2019). *Sports* 7(7):177. [doi:10.3390/sports7070177](https://doi.org/10.3390/sports7070177) | Los compuestos pueden valer menos que los aislamientos para brazos y piernas, pero la evidencia es mixta. Aconsejaba contar 1:1 hasta tener más datos | PMC | Limitada (revisión narrativa) |
+| Kassiano W et al. (2022). *J Strength Cond Res* 36(6):1753-1762. [doi:10.1519/JSC.0000000000004258](https://doi.org/10.1519/JSC.0000000000004258) | 8 estudios, 241 hombres jóvenes. Variar con criterio puede ayudar; estímulos redundantes o cambios demasiado frecuentes pueden estorbar | Resumen | Sólida en método, muestra estrecha |
+| Pedrosa GF et al. (2026). *Sports Med Int Open* 10:a27337605. [doi:10.1055/a-2733-7605](https://doi.org/10.1055/a-2733-7605) | Importa la longitud a la que el músculo recibe tensión. Los autores hablan de «prueba de concepto» | Página de la revista | Limitada (revisión no sistemática) |
+| Takai Y et al. (2017). *Sports Med Int Open* 1(4):E147-E154. [doi:10.1055/s-0043-115377](https://doi.org/10.1055/s-0043-115377) | 28 futbolistas, 10 semanas, 2 días. El recto abdominal creció en el grupo de rodillos y no en el de planchas y flexiones | PMC | Limitada |
+| Resonancia tras Pilates (2012). *Med Sci Sports Exerc* 44(8):1589-1594. [doi:10.1249/MSS.0b013e31824fb6ae](https://doi.org/10.1249/MSS.0b013e31824fb6ae) | 9 mujeres, unos 9 meses: recto abdominal +21 %. El resumen no menciona grupo de control | Resumen | Limitada |
+| Frecuencia de encogimientos (2015). *J Sports Med Phys Fitness* 55(4):280-289. [PubMed 25853876](https://pubmed.ncbi.nlm.nih.gov/25853876/) | 118 estudiantes, 6 semanas: 1, 2 y 3 días mejoran la resistencia abdominal sin diferencias entre ellos. No mide músculo | Resumen | Limitada |
+| Iversen VM et al. (2021). *Sports Med* 51(10):2079-2095. [doi:10.1007/s40279-021-01490-1](https://doi.org/10.1007/s40279-021-01490-1) | Con poco tiempo: al menos 4 series por músculo y semana, y priorizar compuestos. Con más tiempo, 10 o más | PMC | Limitada (revisión narrativa) |
+| Enes A et al. (2025). [SportRxiv 559](https://sportrxiv.org/index.php/server/preprint/view/559) | 29 entrenados: con cargas de 10RM, 1 o 2 series de aproximación rinden parecido a ninguna. No estudia seguridad ni cargas mayores | Resumen | Limitada (preprint) |
+| Nuzzo JL et al. (2024). *Sports Med* 54(2):303-321. [doi:10.1007/s40279-023-01937-7](https://doi.org/10.1007/s40279-023-01937-7) | 269 estudios. Las repeticiones a un mismo porcentaje varían entre personas (desviación de unas 2,5 al 80 %) y entre ejercicios (al 80 %, unas 9 en banca y 13 en prensa) | PMC | Sólida |
+| Reynolds JM et al. (2006). *J Strength Cond Res* 20(3):584-592. [PDF](https://www.unm.edu/~rrobergs/478RMStrengthPrediction.pdf) | 70 personas. En banca, el error típico pasa de 3,0 kg con 5RM a 5,4 con 10RM y 7,4 con 20RM. Aconseja no usar más de 10 repeticiones | PDF | Moderada |
+| Sigvaldsen E et al. (2023). *PLoS ONE* 18(7):e0288649. [doi:10.1371/journal.pone.0288649](https://doi.org/10.1371/journal.pone.0288649) | 28 personas. Estimar la banca por repeticiones al fallo falla 7,2 kg de media, con series de 4 a 50 repeticiones | PMC | Limitada |
+| Grgic J et al. (2020). *Sports Med Open* 6:31. [doi:10.1186/s40798-020-00260-z](https://doi.org/10.1186/s40798-020-00260-z) | 32 estudios, 1.595 personas. Incluso el 1RM medido varía entre pruebas: coeficiente de variación mediano del 4,2 % (0,5-12,1 %) | PMC | Sólida |
+| Marzagao T (2026). [arXiv 2603.17495](https://arxiv.org/pdf/2603.17495) | Propone otra fórmula con datos de Fitbod. No se comparó con 1RM medidos y el autor trabaja en la empresa | PDF | Limitada: no se usa |
+| Melkonian V (2019). *Am J Oper Res* 9:1-14. [doi:10.4236/ajor.2019.91001](https://doi.org/10.4236/ajor.2019.91001) | Programación entera para ordenar un circuito con límites por músculo. Un solo ejemplo, sin comparar con otros métodos | Página de la revista | Limitada |
+| Herold JL, Sommer A (2021). *Sports Eng* 24:1. [doi:10.1007/s12283-020-00337-8](https://doi.org/10.1007/s12283-020-00337-8) | Control óptimo de sesiones isométricas, solo simulado | Página de la revista | Limitada: no aplicable |
+| Krupke D. [CP-SAT Primer](https://d-krupke.github.io/cpsat-primer/coding_patterns.html), patrones y [parámetros](https://d-krupke.github.io/cpsat-primer/parameters.html) | Objetivos por fases, pista con la solución anterior, comprobar las soluciones fuera del solver y no comparar ejercicios sueltos en las regresiones | Página | Guía técnica, no artículo |
+
+**No verificado:** Rosa A et al. (2022), metaanálisis de aislamientos frente a compuestos ([doi:10.1519/ssc.0000000000000720](https://doi.org/10.1519/ssc.0000000000000720)). Solo se pudo ver la ficha, así que no apoya ninguna conclusión de este documento.
+
+## 4. Hallazgos por tema
+
+| Tema | Qué se sabe | Fuerza | Qué hace Forja hoy | Qué implica |
+|---|---|---|---|---|
+| Volumen semanal | Más series dan más músculo, con rendimientos decrecientes; 10 o más es una referencia razonable (Pelland 2026, ACSM 2026) | Sólida | Mínimo 10, objetivo 14, máximo 20 | Se mantiene. El máximo de 20 es heurística, no un límite recuperable |
+| Volumen por sesión | Unas 11 fraccionales sin ventaja detectable por encima | Limitada | Tope de 11 fraccionales y 6 directas | Se mantiene |
+| Frecuencia | Con volumen igualado, no cambia la hipertrofia; ayuda a la fuerza | Sólida | Holgura si un músculo sale menos de 2 días | Se mantiene blanda y como heurística |
+| Directas e indirectas | Contar 0,5 las indirectas es lo que mejor ajusta (Pelland 2026). No dice que dos indirectas equivalgan a una directa en una persona | Sólida para el ajuste | Primario 1, secundario 0,5 | Se mantiene; hay que enseñarlas por separado |
+| Multi y monoarticulares | Evidencia mixta en brazos; en isquios, la sentadilla aporta poco (Kubo 2019, Plotkin 2023) | Moderada | Isquios ya no cuenta como secundario de sentadillas | Se mantiene |
+| Longitud muscular | Señal favorable a trabajar en posición larga, desigual según el músculo | Limitada a moderada | Peso pequeño, con fuente por ejercicio | No subir el peso |
+| Biomecánica y patrones | Los patrones son una forma de organizar, no una dosis demostrada | Heurística | Holgura por cada patrón básico que falta | Se mantiene blanda |
+| Core | Crece con trabajo directo exigente. **No se ha encontrado una dosis semanal** | Limitada | Casi ausente | Incentivo blando con tope; ni mínimo ni obligación por sesión |
+| Estabilizadores | No se ha encontrado un ensayo que justifique contarlos como series | Sin evidencia encontrada | No se cuentan | No inventar un valor |
+| Descansos | Descansar más de un minuto da una ventaja pequeña; los largos ayudan a mantener repeticiones ([mejoras-generador.md](mejoras-generador.md)) | Moderada | 90 s para todo | Descanso por tipo |
+| Aproximación | Con cargas moderadas puede no mejorar el rendimiento | Limitada | No se cuenta | Contar un tiempo, marcado como heurística |
+| RIR | Acercarse al fallo favorece la hipertrofia y no tanto la fuerza; la gente estima el RIR con error ([mejoras-generador.md](mejoras-generador.md)) | Sólida | RIR 2 en compuestos y 1 en aislamientos | Se mantiene |
+| Progresión | Subir carga o repeticiones funciona parecido (Plotkin 2022) | Moderada | Doble progresión | Se mantiene |
+| Variación | Con criterio puede ayudar; al azar o demasiada, no | Moderada | Variedad entre planes a petición | Mantener los básicos y evitar familias repetidas el mismo día |
+| Descargas | Una semana sin entrenar no mejora la hipertrofia (Coleman 2024) | Moderada | Solo por estancamiento | Se mantiene |
+| Equipamiento, casa y gimnasio | Máquina y peso libre dan hipertrofia parecida ([ADR 0007](../adr/0007-motor-de-seleccion-de-ejercicios.md)) | Sólida | Filtro por material | Si en casa falta un estímulo, decirlo; no fingir equivalencias |
+| Rutinas de 2 a 6 días | Partida y cuerpo entero no se distinguen con el mismo volumen | Sólida | Lo decide el solver | Tipos de sesión como preferencia de organización |
+
+## 5. Qué se ha medido en Forja
+
+30 configuraciones (gimnasio y casa, de 2 a 6 días, 45, 60 y 90 minutos), sin limitaciones, con el catálogo de 66 ejercicios. La primera fila reproduce la línea base de `eval/generador`. Todas las variantes están en [generador-diciembre.csv](experimentos/generador-diciembre.csv).
+
+| Variante | Óptimos | Series bajo mínimo | Series totales | Series de core (planes) | Familias repetidas en el día | Planes que se pasan >10 min |
+|---|---|---|---|---|---|---|
+| Como está | 7 | 174 | 2.188 | 4 (2) | 24 | 21 |
+| Como está, límite 4 | 10 | 168 | 2.200 | 5 (2) | 19 | 21 |
+| Sin castigo a músculos sin meta | 5 | 172 | 2.279 | 43 (8) | 31 | 21 |
+| Solo familia repetida, 100 | 5 | 183 | 2.191 | 6 (2) | 2 | 20 |
+| **Conjunto propuesto:** sin castigo + familia 100 + core 20 hasta 6 series | 5 | 190 | 2.282 | 97 (15) | 4 | 24 |
+| Conjunto, límite 4 | 10 | 169,5 | 2.306 | 90 (14) | 1 | 23 |
+| Solo descansos por tipo | 4 | 293,5 | 2.029 | 0 (0) | 21 | 12 |
+| Conjunto + descansos + aproximación | 4 | 396 | 1.980 | 55 (8) | 2 | 0 |
+| Lo mismo, límite 4 | 5 | 381,5 | 1.996 | 75 (9) | 2 | 0 |
+
+- **«Se pasan»** se calcula fuera del solver: 40 s por serie y por lado; 180 s de descanso en básicos pesados, 120 s en otros compuestos y 90 s en aislamientos; 120 s de transición; y 180 s la primera vez que aparece cada patrón compuesto en el día. Son supuestos, no tiempos cronometrados.
+- **Efecto secundario del conjunto:** antebrazos sube de 5,3 a 9,0 series de media y deltoides anterior de 9,9 a 13,0. Siguen bajo el tope de 20, pero hay que vigilarlo.
+- **Ajustes de búsqueda:** `linearization_level` 0 y 2 y `PSEUDO_COST_SEARCH` dieron las mismas cifras. `PORTFOLIO_WITH_QUICK_RESTART_SEARCH` empeoró mucho (454,5 series bajo mínimo) y `LP_SEARCH` dejó una configuración sin plan. No hay atajo por ahí.
+
+**Límites de la medición:** la mayoría de los planes son `FEASIBLE`, así que diferencias de unas pocas series pueden ser búsqueda sin terminar. Son planes, no personas: nada de esto mide resultados de entrenamiento. No se midieron limitaciones, prioridades ni ajustes de un plan existente, y las alternativas se recortaron para ir más rápido.
+
+## 6. Reglas que conviene implementar
+
+1. **Músculos sin meta:** el castigo por serie sobre el objetivo se aplica solo a músculos con meta. El tope duro de 20 sigue para todos.
+2. **Familia repetida el mismo día:** penalización blanda. Si no hay alternativa, se permite.
+3. **Core:** incentivo pequeño con tope semanal, por debajo de cualquier mínimo o frecuencia. Los valores probados (20 puntos, 6 series) son heurística.
+4. **Tiempo:** descanso por tipo y aproximación dentro de la duración, en un cambio aparte y avisando de lo que no cabe.
+5. **Series directas, indirectas y total ponderado** por separado en la respuesta y en la app.
+6. **1RM estimado:** con 1 repetición, el propio peso; la calculadora, con el mismo máximo de 12 repeticiones que el servidor.
+7. **Comprobación independiente:** un verificador que no use las variables del solver y recalcule duración, topes, material, exclusiones y volumen de cada plan.
+
+## 7. Reglas que no deben implementarse todavía
+
+- Un mínimo semanal de core, core en todas las sesiones o excluir las planchas por Takai 2017.
+- Una partida obligatoria según los días, presentada como ciencia.
+- Bajar los mínimos de volumen para que los planes cortos «cumplan». Se enseña lo que falta.
+- Valores distintos de 0,5 por ejercicio o músculo: no hay datos para fijarlos.
+- Más peso a la posición estirada.
+- Subir el límite de tiempo del solver. Con cuatro veces más se pasa solo de 7 a 10 óptimos.
+- Percentiles por músculo, o rangos para ejercicios sin tabla.
+- Cambiar Epley por la fórmula de Marzagao.
+
+## 8. Progreso: rangos y 1RM estimado
+
+- **Qué es el rango.** El percentil de un levantamiento frente a competidores del mismo sexo y franja de peso (OpenPowerlifting y OpenStreetlifting). No representa a la gente de gimnasio ni mide el músculo.
+- **Qué es de Forja.** Los nombres, de Hierro a Forjado, y sus cortes. El rango global es la media de percentiles de levantamientos y poblaciones distintas: es un índice propio y no debe llevar «top X %».
+- **Cuánto aguanta.** En las 45 tablas de sentadilla, banca y peso muerto, ir de un error de -5 % a +5 % en el 1RM cubre 3 escalones de 25 de mediana; de -10 % a +10 %, 6 ([sensibilidad_rango.py](experimentos/sensibilidad_rango.py)). Un cambio de un grado no demuestra una mejora.
+- **Fallo encontrado.** Con 1 repetición, Epley da un 3,3 % más de lo levantado, y eso cambia el escalón en el 67 % de las marcas entre los percentiles 10 y 90.
+- **Calculadora.** Admite 30 repeticiones, donde Epley duplica el peso. El servidor ya corta en 12.
+- **Sin estándar.** El ejercicio se queda sin rango. Hoy un músculo sin rango enseña el emblema de Hierro I, y eso parece un rango.
+- **Volumen.** Directas, indirectas y total ponderado son tres cifras. El 0,5 es una convención que ajusta bien en grupos, no una equivalencia.
+
+## 9. Arquitectura propuesta
+
+Se mantiene CP-SAT con reglas deterministas. Ningún LLM elige ejercicios ni series.
+
+1. **Filtro previo:** material, limitaciones y ejercicios retirados. Duro.
+2. **Modelo:** duros la duración, los topes y las exclusiones; blandos, con holgura visible, los mínimos, la frecuencia y los básicos; preferencias pequeñas la familia, el core y la organización por días.
+3. **Prioridad entre objetivos:** hoy es una suma ponderada. Si los pesos siguen creciendo, conviene pasar a fases: primero las holguras y luego las preferencias, con la primera solución como pista. El desempate por proporciones ya trabaja así. El coste es una resolución más, así que hay que medirlo antes.
+4. **Límite determinista:** semilla fija, un worker y tiempo determinista. Dos ejecuciones con la misma configuración dieron las mismas cifras.
+5. **Estado honesto:** `FEASIBLE` es «un plan que cumple»; solo `OPTIMAL` es «el mejor según estas reglas».
+6. **Sustituciones:** exigir un primario común, y dentro de eso preferir la misma familia. Ya en `main` (PR 37).
+7. **Verificador fuera del solver** y regresión por métricas, no por ejercicios concretos: varios planes pueden valer lo mismo.
+
+## 10. Riesgos y contradicciones
+
+- **Volumen contra tiempo.** Diez series por músculo no caben en 2 días de 45 minutos con descansos realistas. Alguna promesa tiene que ceder, y debe verse cuál.
+- **Schoenfeld 2019 aconsejaba contar 1:1 y Pelland 2026 respalda 0,5.** Se sigue a Pelland por ser posterior y tener más datos; el desacuerdo se dice.
+- **Aproximación.** Enes 2025 no ve ventaja con 10RM, y el modelo le reserva 180 s. Contarla solo en básicos pesados es una alternativa sin medir.
+- **Poblaciones.** Predominan hombres jóvenes; la extrapolación a otras personas es incierta.
+- **Más core puede quitar sitio a otras cosas** en planes `FEASIBLE`: hay que vigilar los mínimos en cada cambio.
+- **Finalidad.** Nada de esto permite hablar de lesiones, tratamiento o prevención.
+
+## 11. Matriz de decisiones
+
+«Propuesta» significa que no está en `main` en `f358edc`. Los tests de las propuestas son los que hacen falta, no tests que ya existan.
+
+| Mejora | Decisión y por qué | Evidencia | Tests | Estado |
+|---|---|---|---|---|
+| Sustituto con primario común | Sí: sin él cambia el estímulo | Heurística, coherente con Kassiano 2022 | `eval/generador/sustituciones.csv` y `MatrizGeneradorTest` | En `main` (PR 37) |
+| No castigar músculos sin meta | Sí: el castigo era un efecto del modelo | Medición propia | Una serie de un músculo sin meta no resta; el tope de 20 se respeta | Propuesta |
+| Familia repetida, blanda | Sí: baja de 24 a 2-4 | Moderada (Kassiano 2022) + heurística | Con alternativa equivalente no se repite; sin ella, hay plan | Propuesta |
+| Core con incentivo y tope | Sí, sin mínimo | Limitada (Takai 2017) + heurística | No desplaza un mínimo alcanzable en un caso óptimo; no aparece por obligación | Propuesta |
+| Descansos por tipo | Sí, en un cambio aparte | Moderada (Singer 2024, Schoenfeld 2016) | Duración recalculada fuera igual a la mostrada; ninguna sesión supera el tiempo | Propuesta |
+| Aproximación en la duración | Sí, marcada como heurística; medir la versión solo para básicos | Limitada (Enes 2025, Iversen 2021) | Se cuenta una vez por patrón y día | Propuesta |
+| Avisar del volumen que no cabe | Sí: es la salida honesta | Sólida para el volumen; la medición es propia | Cada mínimo incumplido sale como holgura con su cifra | Ya hay holguras; revisar el texto al cambiar los tiempos |
+| Tipos de sesión de 2 a 6 días | Sí como preferencia, no como regla científica | Sólida (Ramos-Campo 2024) | Quitar la preferencia no hace inviable el plan | Propuesta |
+| Peso 0,5 a las indirectas | Mantener | Sólida (Pelland 2026) | `unEjercicioConDosPrimariosReparteSusSeries` y los de volumen existentes | En `main` |
+| Directas e indirectas visibles | Sí | Sólida (Pelland 2026) | Total = directas + 0,5 × indirectas | Propuesta |
+| Tope de 11 por sesión | Mantener como heurística | Limitada (Remmert 2025) | `GeneradorTopesTest` | En `main` |
+| 1 repetición = su peso | Sí: es una igualdad, no una estimación | Definición de 1RM | 100 × 1 = 100; 100 × 2 = 106,67; lastre 20 con 80 kg × 1 = 20 | Propuesta |
+| Máximo de 12 en la calculadora | Sí: igual que el servidor | Moderada (Reynolds 2006) | La calculadora no admite 13 | Propuesta |
+| Global sin «top X %» | Sí: no es un percentil | Aritmética | El texto no lleva percentil | Propuesta |
+| Emblema neutro sin estándar | Sí: evita un rango aparente | Regla de producto | Un músculo sin tabla no usa Hierro | Propuesta |
+| Verificador independiente | Sí | Guía técnica (CP-SAT Primer) | Un plan alterado a mano se rechaza | Propuesta |
+| Subir el límite del solver | No: mucho coste y poca mejora | Medición propia | La matriz conserva 1,0 | Descartada |
+| Mínimo de core | No: sin dosis conocida | Sin evidencia encontrada | No aplica | Descartada |
+
+## 12. Decisiones tomadas
+
+- **Orden:** músculos sin meta, familias y core primero; el tiempo, después y separado. Si se mezclan, la bajada de volumen por el tiempo taparía el efecto de lo demás.
+- **Los pesos 20, 6 y 100** son puntos de partida medidos en 30 planes, no óptimos. Core 40 y familia 50 dieron resultados parecidos.
+- **La línea base no se toca.** Cada cambio se compara con ella aunque alguna métrica empeore, y se explica.
+- **Traspaso:** los bloques del generador, de la app y del 1RM se han enviado a sus responsables el 2026-12-23. Este documento no cambia código de producto.

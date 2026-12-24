@@ -1,0 +1,18 @@
+variante;cambios;optimos;musculos_bajo_minimo;series_bajo_minimo;frecuencias;basicos_ausentes;series;series_core;planes_con_core;familias_repetidas;planes_mas_10_min
+base;como está;7;55;174,0;36;18;2188;4;2;24;21
+base_det4;como está, límite determinista 4;10;49;168,0;35;17;2200;5;2;19;21
+sinmeta;castigo solo a músculos con meta;5;52;172,0;34;17;2279;43;8;31;21
+fam_solo;familia repetida 100;5;62;183,0;33;16;2191;6;2;2;20
+sinmeta_fam;castigo solo a músculos con meta + familia 100;4;54;184,0;32;17;2250;34;4;2;23
+core6p20;castigo solo a músculos con meta + familia 100 + core 20 hasta 6;5;55;190,0;36;18;2282;97;15;4;24
+core6p40;castigo solo a músculos con meta + familia 100 + core 40 hasta 6;5;53;173,0;35;17;2304;114;17;1;22
+core6p20_fam50;castigo solo a músculos con meta + familia 50 + core 20 hasta 6;6;58;180,5;36;17;2281;81;14;2;23
+todo_det4;castigo solo a músculos con meta + familia 100 + core 20 hasta 6, límite 4;10;51;169,5;31;17;2306;90;14;1;23
+descanso;descansos 180/120/90 s;4;85;293,5;45;18;2029;0;0;21;12
+aprox;castigo solo a músculos con meta + familia 100 + core 20 hasta 6 + aproximación 180 s;3;79;285,5;59;23;2122;72;15;3;11
+descanso_aprox;castigo solo a músculos con meta + familia 100 + core 20 hasta 6 + descansos + aproximación;4;112;396,0;68;32;1980;55;8;2;0
+realista_det4;castigo solo a músculos con meta + familia 100 + core 20 hasta 6 + descansos + aproximación, límite 4;5;109;381,5;56;29;1996;75;9;2;0
+lin0;castigo solo a músculos con meta + familia 100 + core 20 hasta 6, linearization_level 0;5;55;190,0;36;18;2282;97;15;4;24
+lin2;castigo solo a músculos con meta + familia 100 + core 20 hasta 6, linearization_level 2;5;55;190,0;36;18;2282;97;15;4;24
+cl;castigo solo a músculos con meta + familia 100 + core 20 hasta 6, PSEUDO_COST_SEARCH;5;55;190,0;36;18;2282;97;15;4;24
+pseudo;castigo solo a músculos con meta + familia 100 + core 20 hasta 6, PORTFOLIO_WITH_QUICK_RESTART_SEARCH;2;106;454,5;74;27;2111;161;20;28;23
