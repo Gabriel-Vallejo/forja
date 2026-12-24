@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Sin publicar]
+- En Progreso, «Historial» enseña tus sesiones enviadas con sus series.
+- En Progreso, «Marcas» enseña la mejor serie de cada ejercicio y su 1RM estimado.
 - La sesión enseña un ejercicio cada vez, con barra de avance para saltar entre ellos, y el descanso sigue aunque salgas de la pantalla.
 - Al generar el plan ves qué ejercicios salen o cambian por tus limitaciones, con el motivo.
 - En la sesión ves cuántas series y ejercicios llevas.

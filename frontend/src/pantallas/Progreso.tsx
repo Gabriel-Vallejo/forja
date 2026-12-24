@@ -32,7 +32,8 @@ function Pestanas() {
   const estilos = crearEstilos(tema);
   const otras = [
     { etiqueta: 'Calculadora', ir: () => router.push('/calculadora') },
-    { etiqueta: 'Marcas', ir: () => router.push({ pathname: '/proximamente', params: { titulo: 'Marcas' } }) },
+    { etiqueta: 'Marcas', ir: () => router.push('/marcas') },
+    { etiqueta: 'Historial', ir: () => router.push('/historial') },
   ];
   return (
     <View accessibilityRole="tablist" accessibilityLabel="Vista" style={estilos.pestanas}>
