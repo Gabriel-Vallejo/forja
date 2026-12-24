@@ -57,6 +57,12 @@ export const calidadPlan = (estado: string) =>
 
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 export const diaDeLaSemana = (fecha: Date) => DIAS[fecha.getDay()] ?? '';
+const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+/** «Lunes, 22 de diciembre». */
+export const fechaLarga = (fecha: Date) => {
+  const dia = diaDeLaSemana(fecha);
+  return `${dia.charAt(0).toUpperCase()}${dia.slice(1)}, ${fecha.getDate()} de ${MESES_LARGOS[fecha.getMonth()] ?? ''}`;
+};
 
 const dosCifras = (n: number) => String(n).padStart(2, '0');
 export const numeroDeOrden = (indice: number) => dosCifras(indice + 1);

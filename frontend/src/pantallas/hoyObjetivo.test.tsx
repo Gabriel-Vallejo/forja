@@ -16,7 +16,7 @@ const conEstado = (estado: 'subir_carga' | 'acumulando') => {
 test('cuenta la racha por semanas y propone el objetivo que el historial respalda', async () => {
   await renderizar(<Hoy />, conEstado('subir_carga'));
   expect(await screen.findByText('Próximo objetivo')).toBeOnTheScreen();
-  expect(await screen.findByText('Press de banca a 82,5 kg')).toBeOnTheScreen();
+  expect(await screen.findByText('Press de banca · 82,5 kg')).toBeOnTheScreen();
 });
 
 test('sin historial que lo respalde no propone nada', async () => {

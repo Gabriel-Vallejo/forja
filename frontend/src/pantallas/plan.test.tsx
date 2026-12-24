@@ -29,7 +29,6 @@ describe('Hoy', () => {
     expect(await screen.findByText('Día 1 de 2')).toBeOnTheScreen();
     expect(screen.getByText(/^3 ejercicios · .*12 series$/)).toBeOnTheScreen();
     expect(screen.getByText('TORSO')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Después · Día 2: PIERNA')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Empezar sesión' }));
 
     expect(mockRouter.push).toHaveBeenCalledWith('/sesion');
@@ -39,22 +38,21 @@ describe('Hoy', () => {
     await renderizar(<Hoy />, conPlan(false, 2));
 
     expect(await screen.findByText('Día 2 de 2')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Después · Día 1: TORSO')).toBeOnTheScreen();
     expect(screen.getByText('Cuádriceps')).toBeOnTheScreen();
     expect(fill('grupo-cuadriceps-frente')).toBe(processColor(dark.color.primary));
     expect(fill('grupo-abdomen-frente')).toBe(processColor(dark.cuerpo.neutro));
   });
 
-  test('los días siguientes también enseñan su tarjeta con sus datos, sin botón de empezar', async () => {
+  test('solo sale la tarjeta de hoy, con la semana de lunes a domingo', async () => {
     await renderizar(<Hoy />, conPlan());
 
     await screen.findByText('Día 1 de 2');
-    expect(screen.getByText(/^Hoy · /)).toBeOnTheScreen();
-    expect(screen.getAllByText(/\d+ ejercicios?/)).toHaveLength(2);
+    expect(screen.getAllByText(/\d+ ejercicios?/)).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: /sesión$/ })).toHaveLength(1);
+    expect(screen.getAllByLabelText(/^(Lun|Mar|Mié|Jue|Vie|Sáb|Dom): /)).toHaveLength(7);
   });
 
-  test('la racha de la cabecera es la real y ya no lleva aviso de ejemplo', async () => {
+  test('la racha del pie es la real y ya no lleva aviso de ejemplo', async () => {
     await renderizar(<Hoy />, conPlan());
 
     expect(await screen.findByLabelText('Racha de 4 semanas')).toBeOnTheScreen();

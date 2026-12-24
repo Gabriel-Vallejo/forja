@@ -37,6 +37,39 @@ export function useDiasDeSemanaHechos(plan: string): Map<number, string> {
   return diasDeSemanaHechos(data ?? [], plan, new Date());
 }
 
+export type EstadoDeDia = 'hecho' | 'hoy' | 'nada';
+
+export interface DiaDeLaTira {
+  abreviatura: string;
+  estado: EstadoDeDia;
+  hoy: boolean;
+}
+
+const TIRA = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+/** La tira de lunes a domingo de Hoy: entrenado, hoy o nada. Sin resumen (cargando o sin red) solo se sabe qué día es hoy. */
+export function tiraDeLaSemana(semanas: readonly { lunes: string; dias: readonly boolean[] }[], ahora: Date): DiaDeLaTira[] {
+  const lunes = lunesDe(ahora);
+  const dos = (n: number) => String(n).padStart(2, '0');
+  const clave = `${lunes.getFullYear()}-${dos(lunes.getMonth() + 1)}-${dos(lunes.getDate())}`;
+  const actual = semanas.find((s) => s.lunes === clave);
+  const hoy = (ahora.getDay() + DIAS_SEMANA - 1) % DIAS_SEMANA;
+  return TIRA.map((abreviatura, i) => ({
+    abreviatura,
+    estado: actual?.dias[i] ? 'hecho' : i === hoy ? 'hoy' : 'nada',
+    hoy: i === hoy,
+  }));
+}
+
+/** El peso de la última serie de trabajo de un ejercicio (las sesiones vienen de la más reciente a la más antigua). */
+export function ultimaCarga(sesiones: readonly Sesion[], ejercicio: string): number | undefined {
+  for (const s of sesiones) {
+    const pesos = seriesVigentes(s.series).filter((x) => x.ejercicio === ejercicio && !x.calentamiento && x.pesoKg > 0).map((x) => x.pesoKg);
+    if (pesos.length > 0) return Math.max(...pesos);
+  }
+  return undefined;
+}
+
 /** «Semana 2»: en qué semana (de lunes a domingo) va el plan desde que se generó. */
 export function semanaDelPlan(creadoEn: string, ahora: Date): number {
   const dias = (lunesDe(ahora).getTime() - lunesDe(new Date(creadoEn)).getTime()) / (24 * 60 * 60 * 1000);

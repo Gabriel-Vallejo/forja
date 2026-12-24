@@ -8,7 +8,9 @@ import { FiguraSesion } from './FiguraSesion';
 import { Tarjeta } from './Tarjeta';
 import { Texto } from './Texto';
 
-const ANCHO_CUERPO = 100;
+const ANCHO_CUERPO = 136;
+/** La figura se recorta por los muslos: grande el torso, sin alargar la tarjeta. */
+const ALTO_CUERPO = 176;
 /** Ancho medio de una mayúscula en negrita, en partes del tamaño de letra. */
 const ANCHO_LETRA = 0.68;
 const MINIMO_TITULO = 24;
@@ -21,16 +23,13 @@ export function tamTitulo(titulo: string, hueco: number, maximo: number): number
 }
 
 interface PropsTarjetaSesion {
-  /** La pastilla de arriba: «HOY · LUNES» o «Después». */
-  insignia: string;
   etiqueta: string;
   titulo: string;
   datos: string;
   musculos?: readonly string[];
   /** Músculos que se resaltan en el cuerpo. */
   cuerpo?: readonly Musculo[];
-  /** Sin él la tarjeta solo informa (los días que vienen). */
-  alEmpezar?: () => void;
+  alEmpezar: () => void;
   /** «Continuar sesión» si ya hay una en curso. */
   etiquetaEmpezar?: string;
   /** Línea de cierre, p. ej. que el día ya está hecho. */
@@ -39,32 +38,27 @@ interface PropsTarjetaSesion {
   ancho: number;
 }
 
-/** La tarjeta de un día de «Tu semana»: insignia, nombre en grande, la figura a la derecha y la acción debajo. */
-export function TarjetaSesion({ insignia, etiqueta, titulo, datos, musculos = [], cuerpo = [], alEmpezar, etiquetaEmpezar = 'Empezar sesión', nota, nombreAccesible, ancho }: PropsTarjetaSesion) {
+/** La tarjeta del día en Hoy: nombre en grande, la figura a la derecha, los músculos y el botón. */
+export function TarjetaSesion({ etiqueta, titulo, datos, musculos = [], cuerpo = [], alEmpezar, etiquetaEmpezar = 'Empezar sesión', nota, nombreAccesible, ancho }: PropsTarjetaSesion) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const hueco = ancho - 2 * (tema.space.s4 + tema.border.fino) - tema.space.s2 - ANCHO_CUERPO;
   const tam = tamTitulo(titulo, hueco, tema.type.hero.size);
   return (
-    <Tarjeta accessible={!alEmpezar} accessibilityLabel={nombreAccesible} estiloExtra={[estilos.tarjeta, { width: ancho }]}>
+    <Tarjeta accessibilityLabel={nombreAccesible} estiloExtra={estilos.tarjeta}>
       <View style={estilos.arriba}>
         <View style={estilos.textos}>
-          <View style={estilos.insignia}>
-            <Texto estilo="etiquetaEstrecha">{insignia}</Texto>
-          </View>
-          <View>
-            <Texto estilo="etiqueta" tono="secundario">{etiqueta}</Texto>
-            <Texto estilo="hero" estiloExtra={{ fontSize: tam, lineHeight: Math.round(tam * INTERLINEADO_TITULO) }}>{titulo}</Texto>
-          </View>
+          <Texto estilo="etiqueta" tono="secundario">{etiqueta}</Texto>
+          <Texto estilo="hero" estiloExtra={{ fontSize: tam, lineHeight: Math.round(tam * INTERLINEADO_TITULO) }}>{titulo}</Texto>
         </View>
-        <FiguraSesion musculos={cuerpo} ancho={ANCHO_CUERPO} />
+        <View style={estilos.figura}>
+          <FiguraSesion musculos={cuerpo} ancho={ANCHO_CUERPO} />
+        </View>
       </View>
       <Texto estilo="dataMini" tono="secundario">{datos}</Texto>
       <Chips textos={musculos} />
-      <View style={estilos.pie}>
-        {nota ? <Texto estilo="nota" color={tema.color.success}>{nota}</Texto> : null}
-        {alEmpezar ? <Boton etiqueta={etiquetaEmpezar} icono="play" grande onPress={alEmpezar} /> : null}
-      </View>
+      {nota ? <Texto estilo="nota" color={tema.color.success}>{nota}</Texto> : null}
+      <Boton etiqueta={etiquetaEmpezar} icono="play" grande onPress={alEmpezar} />
     </Tarjeta>
   );
 }
@@ -72,10 +66,8 @@ export function TarjetaSesion({ insignia, etiqueta, titulo, datos, musculos = []
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     tarjeta: { padding: tema.space.s35, gap: tema.space.s25, borderRadius: tema.radius.hoja },
-    arriba: { flexDirection: 'row', gap: tema.space.s2 },
-    textos: { flex: 1, justifyContent: 'space-between', gap: tema.space.s3 },
-    insignia: { alignSelf: 'flex-start', paddingHorizontal: tema.space.s25, paddingVertical: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surfaceHighest },
-    // Con tarjetas de distinta altura, el botón queda abajo.
-    pie: { flexGrow: 1, justifyContent: 'flex-end', gap: tema.space.s2 },
+    arriba: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
+    textos: { flex: 1, gap: tema.space.s2 },
+    figura: { height: ALTO_CUERPO, overflow: 'hidden' },
   });
 }

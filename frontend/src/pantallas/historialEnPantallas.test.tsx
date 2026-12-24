@@ -15,14 +15,14 @@ const sesion = (realizadaEn: string, diaPlan: number, pesoKg: number) => ({
 });
 const paginas = (...sesiones: ReturnType<typeof sesion>[]) => jest.fn().mockResolvedValue({ total: sesiones.length, pagina: 0, tamano: 50, sesiones });
 
-test('Hoy marca los días del plan ya hechos esta semana', async () => {
+test('Hoy dice que el día de hoy ya está hecho esta semana', async () => {
   const api = apiFalsa({
     planActual: jest.fn().mockResolvedValue(planDePrueba()),
     resumenProgreso: jest.fn().mockResolvedValue(resumenDePrueba({ ultimasSemanas: [{ lunes: '2026-12-21', dias: [true, false, true, false, false, false, false] }] })),
-    sesiones: paginas(sesion(new Date().toISOString(), 2, 80)),
+    sesiones: paginas(sesion(new Date().toISOString(), 1, 80)),
   });
   await renderizar(<Hoy />, api, crearAlmacenMemoria());
-  expect(await screen.findByLabelText('Después · Día 2: PIERNA, hecho esta semana')).toBeOnTheScreen();
+  expect(await screen.findByLabelText('Hoy · Día 1: TORSO, hecho esta semana')).toBeOnTheScreen();
 });
 
 test('Marcas dibuja la evolución del 1RM estimado cuando hay dos sesiones', async () => {

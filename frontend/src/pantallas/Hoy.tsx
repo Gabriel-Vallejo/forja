@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import type { PlanActual } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
@@ -8,31 +8,30 @@ import { Boton } from '../componentes/Boton';
 import { Cabecera } from '../componentes/Cabecera';
 import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
-import { estiloTarjeta, Tarjeta } from '../componentes/Tarjeta';
+import { estiloTarjeta } from '../componentes/Tarjeta';
 import { TarjetaSesion } from '../componentes/TarjetaSesion';
 import { Texto } from '../componentes/Texto';
-import { useAjustesApp } from '../plan/ajustesApp';
-import { diasPrevistos, useDiasDeSemanaHechos } from '../progreso/historial';
+import { TiraSemana } from '../componentes/TiraSemana';
+import { tiraDeLaSemana, ultimaCarga, useDiasDeSemanaHechos } from '../progreso/historial';
+import { useUltimasSesiones } from '../progreso/ultimasSesiones';
 import { useResumenProgreso } from '../progreso/resumen';
 import { gruposPrincipales, musculosDelDia } from '../plan/musculos';
-import { diaDeLaSemana, diasDesdeHoy, seriesDe } from '../plan/plan';
+import { diasDesdeHoy, fechaLarga, seriesDe, usePlanActual } from '../plan/plan';
 import { useSincronizacion } from '../registro/sincronizacion';
 import { formatoPeso, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
 import { ConPlanParaEntrenar } from './ConPlanParaEntrenar';
 
-const ICONO_ACCESO = 22;
+const ICONO_ACCESO = 26;
+const ICONO_PIE = 24;
 const CHEVRON = 18;
-/** Lo que asoma de la tarjeta siguiente: avisa de que se puede deslizar. */
-const ASOMA = 32;
 
 const OTRAS_FORMAS = [
-  { icono: 'plantillas', titulo: 'Plantillas', detalle: 'Full body, torso-pierna, empuje-tracción-pierna', ruta: '/plantillas' },
-  { icono: 'ajustar', titulo: 'Sesión exprés de 30 min', detalle: 'Forja la arma con tus días y tu material', ruta: '/entreno-libre' },
+  { icono: 'capas', titulo: 'Plantillas', detalle: 'Full body, torso-pierna, empuje-tracción-pierna', ruta: '/plantillas' },
+  { icono: 'rayo', titulo: 'Sesión exprés de 30 min', detalle: 'Forja la arma con tus días y tu material', ruta: '/entreno-libre' },
   { icono: 'mas', titulo: 'Entreno libre', detalle: 'Añade ejercicios sobre la marcha', ruta: '/entreno-libre' },
 ] as const;
 
-const LADO_ICONO = 40;
 const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
 
 /** Si hay una sesión en curso en el móvil; se relee al volver a Hoy y tras cada envío. */
@@ -85,115 +84,127 @@ function EstadoRegistro() {
 }
 
 const datosDe = (d: PlanActual['dias'][number]) =>
-  [plural(d.ejercicios.length, 'ejercicio', 'ejercicios'), ...(d.segundos ? [`≈ ${Math.round(d.segundos / 60)} min`] : []), `${seriesDe(d)} series`].join(' · ');
+  [plural(d.ejercicios.length, 'ejercicio', 'ejercicios'), `${seriesDe(d)} series`, ...(d.segundos ? [`≈ ${Math.round(d.segundos / 60)} min`] : [])].join(' · ');
 
-/** La sesión de hoy y, deslizando, los días que vienen detrás en el orden del ciclo. */
-function Semana({ plan }: { plan: PlanActual }) {
+/** La sesión de hoy; los días que vienen se ven en «Ver plan». */
+function SesionDeHoy({ plan }: { plan: PlanActual }) {
   const router = useRouter();
   const tema = useTheme();
-  const estilos = crearEstilos(tema);
   const enCurso = useHaySesionEnCurso();
   const hechos = useDiasDeSemanaHechos(plan.uuid);
   const { width } = useWindowDimensions();
-  const ancho = width - tema.space.s4 * 2 - ASOMA;
-  const dias = diasDesdeHoy(plan);
-  const preferidos = useAjustesApp().data?.diasPreferidos ?? [];
-  const previstos = diasPrevistos(dias.map((d) => d.dia), new Set(hechos.keys()), preferidos, new Date());
+  const [d] = diasDesdeHoy(plan);
+  if (!d) return null;
+  const hecho = hechos.has(d.dia);
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      decelerationRate="fast"
-      snapToInterval={ancho + tema.space.s3}
-      style={estilos.carrusel}
-      contentContainerStyle={estilos.tarjetas}
-    >
-      {dias.map((d, i) => {
-        const esHoy = i === 0;
-        const hecho = hechos.has(d.dia);
-        return (
-          <TarjetaSesion
-            key={d.dia}
-            ancho={ancho}
-            insignia={esHoy ? `Hoy · ${diaDeLaSemana(new Date())}` : hecho ? `Hecho · ${hechos.get(d.dia)}` : (previstos.get(d.dia) ?? 'Después')}
-            etiqueta={`Día ${d.dia} de ${plan.dias.length}`}
-            titulo={d.nombre}
-            datos={datosDe(d)}
-            musculos={gruposPrincipales(d)}
-            cuerpo={musculosDelDia(d)}
-            alEmpezar={esHoy ? () => router.push('/sesion') : undefined}
-            etiquetaEmpezar={enCurso ? 'Continuar sesión' : 'Empezar sesión'}
-            nota={hecho ? '✓ Hecho esta semana' : undefined}
-            nombreAccesible={`${esHoy ? 'Hoy' : 'Después'} · Día ${d.dia}: ${d.nombre}${hecho ? ', hecho esta semana' : ''}`}
-          />
-        );
-      })}
-    </ScrollView>
+    <TarjetaSesion
+      ancho={width - tema.space.s4 * 2}
+      etiqueta={`Día ${d.dia} de ${plan.dias.length}`}
+      titulo={d.nombre}
+      datos={datosDe(d)}
+      musculos={gruposPrincipales(d)}
+      cuerpo={musculosDelDia(d)}
+      alEmpezar={() => router.push('/sesion')}
+      etiquetaEmpezar={enCurso ? 'Continuar sesión' : 'Empezar sesión'}
+      nota={hecho ? '✓ Hecho esta semana' : undefined}
+      nombreAccesible={`Hoy · Día ${d.dia}: ${d.nombre}${hecho ? ', hecho esta semana' : ''}`}
+    />
   );
 }
 
-/** El primer ejercicio de hoy al que el historial ya permite subir la carga; sin historial no se propone nada. */
-function ProximoObjetivo({ plan }: { plan: PlanActual }) {
-  const [hoy] = diasDesdeHoy(plan);
+/** Racha y, si el historial ya permite subir una carga hoy, el próximo objetivo. */
+function AlPie({ plan }: { plan: PlanActual | undefined }) {
+  const router = useRouter();
+  const tema = useTheme();
+  const estilos = crearEstilos(tema);
+  const semanas = useResumenProgreso().data?.semanasDeRacha;
+  const sesiones = useUltimasSesiones().data;
   useUnidad();
+  const [hoy] = plan ? diasDesdeHoy(plan) : [];
   const e = hoy?.ejercicios.find((x) => x.estado === 'subir_carga' && !x.primeraSesion && x.cargaKg !== undefined);
-  if (!e || e.cargaKg === undefined) return null;
+  const objetivo = e?.cargaKg;
+  const actual = e ? ultimaCarga(sesiones ?? [], e.idExterno) : undefined;
+  if (semanas === undefined && objetivo === undefined) return null;
   return (
-    <Tarjeta>
-      <Texto estilo="etiquetaEstrecha" tono="secundario">Próximo objetivo</Texto>
-      <Texto estilo="destacado">{`${e.nombre} a ${formatoPeso(e.cargaKg)}`}</Texto>
-      <Texto estilo="nota" tono="secundario">{e.motivo}</Texto>
-    </Tarjeta>
+    <View style={estilos.pie}>
+      {semanas === undefined ? null : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Racha de ${semanas} semanas`}
+          onPress={() => router.push('/racha')}
+          style={({ pressed }) => [estilos.dato, estilos.racha, pressed && estilos.pulsada]}
+        >
+          <Icono nombre="fuego" tam={ICONO_PIE} color={tema.color.primary} />
+          <View style={estilos.textos}>
+            <Texto estilo="mini" tono="secundario">Racha</Texto>
+            <Texto peso="700">{plural(semanas, 'semana', 'semanas')}</Texto>
+          </View>
+        </Pressable>
+      )}
+      {e && objetivo !== undefined ? (
+        <View style={[estilos.dato, estilos.objetivo]}>
+          <Icono nombre="diana" tam={ICONO_PIE} color={tema.color.primary} />
+          <View style={estilos.textos}>
+            <Texto estilo="mini" tono="secundario">Próximo objetivo</Texto>
+            <Texto estilo="nota" peso="700">{`${e.nombre} · ${formatoPeso(objetivo)}`}</Texto>
+            {actual !== undefined ? (
+              <>
+                <View style={estilos.carril} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  <View style={[estilos.avance, { width: `${Math.min(100, Math.round((actual / objetivo) * 100))}%` }]} />
+                </View>
+                <Texto estilo="dataMini" tono="secundario">{`${formatoPeso(actual)} de ${formatoPeso(objetivo)}`}</Texto>
+              </>
+            ) : null}
+          </View>
+        </View>
+      ) : null}
+    </View>
   );
 }
 
 export function Hoy() {
   const router = useRouter();
   const resumen = useResumenProgreso();
+  const plan = usePlanActual().data;
   const tema = useTheme();
   const estilos = crearEstilos(tema);
+  const ahora = new Date();
 
   return (
     <Pantalla bordes={['top']} hueco="s25">
-      <Cabecera racha={resumen.data?.semanasDeRacha} alPulsarRacha={() => router.push('/racha')} />
-      <View style={estilos.titulo}>
-        <Texto estilo="pantalla" encabezado>Tu semana</Texto>
-        <Pressable accessibilityRole="link" onPress={() => router.navigate('/entreno')} style={estilos.enlace}>
-          <Texto estilo="texto" tono="secundario">Ver plan ›</Texto>
-        </Pressable>
+      <Cabecera />
+      <View>
+        <Texto estilo="nota" tono="secundario">{fechaLarga(ahora)}</Texto>
+        <View style={estilos.titulo}>
+          <Texto estilo="pantalla" encabezado>Tu semana</Texto>
+          <Pressable accessibilityRole="link" onPress={() => router.navigate('/entreno')} style={estilos.enlace}>
+            <Texto estilo="texto" tono="secundario">Ver plan ›</Texto>
+          </Pressable>
+        </View>
       </View>
-      <ConPlanParaEntrenar>
-        {(plan) => (
-          <>
-            <Semana plan={plan} />
-            <ProximoObjetivo plan={plan} />
-          </>
-        )}
-      </ConPlanParaEntrenar>
+      <TiraSemana dias={tiraDeLaSemana(resumen.data?.ultimasSemanas ?? [], ahora)} />
+      <ConPlanParaEntrenar>{(p) => <SesionDeHoy plan={p} />}</ConPlanParaEntrenar>
       <EstadoRegistro />
       <View style={estilos.otras}>
         <Texto estilo="seccion" encabezado>¿Otra forma de entrenar hoy?</Texto>
-        <View style={estilos.lista}>
-          {OTRAS_FORMAS.map((f, i) => (
-            <Pressable
-              key={f.titulo}
-              accessibilityRole="button"
-              accessibilityLabel={`${f.titulo}. ${f.detalle}`}
-              onPress={() => router.push(f.ruta)}
-              style={({ pressed }) => [estilos.acceso, i > 0 && estilos.separada, pressed && estilos.pulsada]}
-            >
-              <View style={estilos.icono}>
-                <Icono nombre={f.icono} tam={ICONO_ACCESO} />
-              </View>
-              <View style={estilos.textos}>
-                <Texto peso="700">{f.titulo}</Texto>
-                <Texto estilo="mini" tono="secundario">{f.detalle}</Texto>
-              </View>
-              <Icono nombre="chevron" tam={CHEVRON} color={tema.color.onSurfaceVariant} />
-            </Pressable>
-          ))}
-        </View>
+        {OTRAS_FORMAS.map((f) => (
+          <Pressable
+            key={f.titulo}
+            accessibilityRole="button"
+            accessibilityLabel={`${f.titulo}. ${f.detalle}`}
+            onPress={() => router.push(f.ruta)}
+            style={({ pressed }) => [estilos.acceso, pressed && estilos.pulsada]}
+          >
+            <Icono nombre={f.icono} tam={ICONO_ACCESO} />
+            <View style={estilos.textos}>
+              <Texto peso="700">{f.titulo}</Texto>
+              <Texto estilo="mini" tono="secundario">{f.detalle}</Texto>
+            </View>
+            <Icono nombre="chevron" tam={CHEVRON} color={tema.color.onSurfaceVariant} />
+          </Pressable>
+        ))}
       </View>
+      <AlPie plan={plan ?? undefined} />
     </Pantalla>
   );
 }
@@ -201,17 +212,17 @@ export function Hoy() {
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     porEnviar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
-    titulo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2, marginVertical: -tema.space.s1 },
+    titulo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
     enlace: { minHeight: tema.hit.icono, justifyContent: 'center' },
-    // El carrusel llega a los bordes de la pantalla para que la tarjeta siguiente asome.
-    carrusel: { marginHorizontal: -tema.space.s4 },
-    tarjetas: { paddingHorizontal: tema.space.s4, gap: tema.space.s3 },
     otras: { gap: tema.space.s2 },
-    lista: { ...estiloTarjeta(tema), overflow: 'hidden' },
-    acceso: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, minHeight: tema.hit.confirm, paddingHorizontal: tema.space.s35, paddingVertical: tema.space.s15 },
-    separada: { borderTopWidth: tema.border.fino, borderTopColor: tema.color.surfaceVariant },
+    acceso: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s4, minHeight: tema.hit.confirm, paddingHorizontal: tema.space.s45, paddingVertical: tema.space.s15 },
     pulsada: { backgroundColor: tema.color.surfaceHigh },
-    icono: { width: LADO_ICONO, height: LADO_ICONO, borderRadius: tema.radius.mini, backgroundColor: tema.color.surfaceHigh, alignItems: 'center', justifyContent: 'center' },
     textos: { flex: 1, gap: tema.space.s05 },
+    pie: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
+    dato: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s25, padding: tema.space.s3 },
+    racha: { flexGrow: 1, flexBasis: '35%' },
+    objetivo: { flexGrow: 2, flexBasis: '55%' },
+    carril: { height: tema.space.s1, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant, overflow: 'hidden' },
+    avance: { height: tema.space.s1, backgroundColor: tema.color.primary },
   });
 }
