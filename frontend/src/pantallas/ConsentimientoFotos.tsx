@@ -1,12 +1,11 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
 
 import { mensajeDeError } from '../api/errores';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
+import { PuntosConsentimiento } from '../componentes/PuntosConsentimiento';
 import { Texto } from '../componentes/Texto';
 import { useDarConsentimientoFotos } from '../proporciones/consultas';
-import { type Theme, useTheme } from '../theme';
 
 // v1 (2026-12-04). Pendiente de que la asesoría lo vea antes de activar la foto en producción.
 export const PUNTOS_FOTOS = [
@@ -27,25 +26,14 @@ export const PUNTOS_FOTOS = [
 
 export function PideConsentimientoFotos() {
   const router = useRouter();
-  const tema = useTheme();
-  const estilos = crearEstilos(tema);
   const dar = useDarConsentimientoFotos();
   return (
     <>
-      <Texto estilo="heading" encabezado>Tus proporciones, solo si tú quieres</Texto>
-      {PUNTOS_FOTOS.map((p) => (
-        <View key={p.titulo} style={estilos.punto}>
-          <Texto peso="700">{p.titulo}</Texto>
-          <Texto tono="secundario">{p.texto}</Texto>
-        </View>
-      ))}
+      <Texto estilo="seccion" encabezado>Tus proporciones, solo si tú quieres</Texto>
+      <PuntosConsentimiento puntos={PUNTOS_FOTOS} />
       {dar.isError ? <Aviso tipo="error" mensaje={mensajeDeError(dar.error)} /> : null}
-      <Boton etiqueta="Acepto" etiquetaCargando="Guardando…" cargando={dar.isPending} onPress={() => dar.mutate()} />
+      <Boton grande etiqueta="Acepto" etiquetaCargando="Guardando…" cargando={dar.isPending} onPress={() => dar.mutate()} />
       <Boton variante="secundario" etiqueta="Ahora no" deshabilitado={dar.isPending} onPress={() => router.back()} />
     </>
   );
-}
-
-function crearEstilos(tema: Theme) {
-  return StyleSheet.create({ punto: { gap: tema.space.s1 } });
 }

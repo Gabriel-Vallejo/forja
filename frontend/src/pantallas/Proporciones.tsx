@@ -6,7 +6,8 @@ import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { Confirmacion } from '../componentes/Confirmacion';
-import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
+import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
+import { EncabezadoForja } from '../componentes/EncabezadoForja';
 import { Pantalla } from '../componentes/Pantalla';
 import { Seleccion } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
@@ -89,8 +90,8 @@ function Contenido() {
 export function Proporciones() {
   const consentimiento = useConsentimientoFotos();
   return (
-    <Pantalla hueco="s4">
-      <EncabezadoAtras titulo="Proporciones" />
+    <Pantalla hueco="s25" bordes={['top', 'left', 'right']} barra={<BarraDeVuelta activo="perfil" />}>
+      <EncabezadoForja titulo="Proporciones" />
       <ConConsulta consulta={consentimiento}>{(dado) => (dado ? <Contenido /> : <PideConsentimientoFotos />)}</ConConsulta>
     </Pantalla>
   );

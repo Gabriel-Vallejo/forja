@@ -11,7 +11,10 @@ import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { Confirmacion } from '../componentes/Confirmacion';
-import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
+import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
+import { EncabezadoForja } from '../componentes/EncabezadoForja';
+import { PuntosConsentimiento } from '../componentes/PuntosConsentimiento';
+import { VisorEtiqueta } from '../componentes/VisorEtiqueta';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
 import type { Foto } from '../proporciones/foto';
@@ -38,20 +41,14 @@ export const PUNTOS_SUPLEMENTOS = [
 
 function PideConsentimiento() {
   const router = useRouter();
-  const tema = useTheme();
-  const estilos = crearEstilos(tema);
   const dar = useDarConsentimientoSuplementos();
   return (
     <>
-      <Texto estilo="heading" encabezado>Antes de escanear</Texto>
-      {PUNTOS_SUPLEMENTOS.map((p) => (
-        <View key={p.titulo} style={estilos.punto}>
-          <Texto peso="700">{p.titulo}</Texto>
-          <Texto tono="secundario">{p.texto}</Texto>
-        </View>
-      ))}
+      <Texto estilo="seccion" encabezado>Antes de escanear</Texto>
+      <Texto estilo="mini" tono="secundario">Tú decides si usarlo: lee qué pasa antes de dar permiso.</Texto>
+      <PuntosConsentimiento puntos={PUNTOS_SUPLEMENTOS} />
       {dar.isError ? <Aviso tipo="error" mensaje={mensajeDeError(dar.error)} /> : null}
-      <Boton etiqueta="Acepto" etiquetaCargando="Guardando…" cargando={dar.isPending} onPress={() => dar.mutate()} />
+      <Boton grande etiqueta="Acepto" etiquetaCargando="Guardando…" cargando={dar.isPending} onPress={() => dar.mutate()} />
       <Boton variante="secundario" etiqueta="Ahora no" deshabilitado={dar.isPending} onPress={() => router.back()} />
     </>
   );
@@ -134,11 +131,12 @@ function Lector() {
 
   return (
     <>
-      <Texto tono="secundario">Haz una foto a la lista de ingredientes del envase.</Texto>
+      <Texto estilo="etiquetaEstrecha" tono="secundario">Lee la lista de ingredientes</Texto>
       {abierta ? (
         <Camara alDisparar={disparada} alCerrar={() => setAbierta(false)} />
       ) : (
         <>
+          <VisorEtiqueta titulo="Haz una foto a la lista de ingredientes del envase." detalle="Que se lea entera y sin brillos." />
           {Platform.OS === 'web' ? null : <Boton etiqueta="Hacer la foto" deshabilitado={escanear.isPending} onPress={() => void abrir()} />}
           <Boton variante="secundario" etiqueta="Subir foto" etiquetaCargando="Leyendo la etiqueta…" cargando={escanear.isPending} onPress={() => void subir()} />
         </>
@@ -165,8 +163,8 @@ function Lector() {
 export function Escaner() {
   const consentimiento = useConsentimientoSuplementos();
   return (
-    <Pantalla hueco="s4">
-      <EncabezadoAtras titulo="Escáner de suplementos" />
+    <Pantalla hueco="s25" bordes={['top', 'left', 'right']} barra={<BarraDeVuelta activo="perfil" />}>
+      <EncabezadoForja titulo="Escáner de suplementos" />
       <ConConsulta consulta={consentimiento}>{(dado) => (dado ? <Lector /> : <PideConsentimiento />)}</ConConsulta>
     </Pantalla>
   );
