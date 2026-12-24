@@ -14,6 +14,12 @@ const OPCIONES_DESCANSO = [60, 90, 120, 150, 180, 240, 300].map((s) => ({ valor:
 
 const OPCIONES_UNIDAD = [{ valor: 'kg', etiqueta: 'Kilos (kg)' }, { valor: 'lb', etiqueta: 'Libras (lb)' }];
 
+const OPCIONES_TEMA = [
+  { valor: 'oscuro', etiqueta: 'Oscuro' },
+  { valor: 'claro', etiqueta: 'Claro' },
+  { valor: 'sistema', etiqueta: 'Como el móvil' },
+];
+
 export function AjustesApp() {
   const consulta = useAjustesApp();
   const guardar = useGuardarAjustesApp();
@@ -32,6 +38,12 @@ export function AjustesApp() {
                 opciones={OPCIONES_DESCANSO}
                 valor={String(guardar.isPending ? guardar.variables.descansoSegundos : (ajustes.descansoSegundos ?? DESCANSO_MS / 1000))}
                 alCambiar={(v) => v && guardar.mutate({ ...ajustes, descansoSegundos: Number(v) })}
+              />
+              <Seleccion
+                etiqueta="Tema"
+                opciones={OPCIONES_TEMA}
+                valor={guardar.isPending ? guardar.variables.tema : ajustes.tema}
+                alCambiar={(v) => v && guardar.mutate({ ...ajustes, tema: v })}
               />
               <Seleccion
                 etiqueta="Unidad de peso"
