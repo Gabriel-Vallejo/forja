@@ -15,6 +15,7 @@ import { Pantalla } from '../componentes/Pantalla';
 import { Segmentado } from '../componentes/Segmentado';
 import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
+import { DibujoEjercicio } from '../plan/DibujoEjercicio';
 import { etiquetaMusculo } from '../plan/musculos';
 import { NOMBRE_ESTADO, numeroDeOrden, pesoCorporal, prescripcion } from '../plan/plan';
 import { textoDolorRepetido, useDolorRepetido } from '../plan/dolorRepetido';
@@ -31,6 +32,7 @@ import { type Theme, useTheme } from '../theme';
 import { ConPlan } from './ConPlan';
 
 // Frente y espalda lado a lado: así se ve cualquier músculo, también gemelos o espalda.
+const ANCHO_DIBUJO = 200;
 const ANCHO_CUERPO = 104;
 
 const PESTANAS = ['Por qué', 'Cómo se hace', 'Historial'] as const;
@@ -97,6 +99,7 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
       <Texto estilo="etiquetaEstrecha" tono="secundario" centrado>{`Día ${dia} · ejercicio ${numeroDeOrden(indice)}`}</Texto>
       <Texto estilo="ejercicio" encabezado centrado>{e.nombre.toUpperCase()}</Texto>
       <View style={estilos.ficha}>
+        <DibujoEjercicio idExterno={e.idExterno} ancho={ANCHO_DIBUJO} />
         <CuerpoDoble musculos={e.musculos} ancho={ANCHO_CUERPO} hueco={tema.space.s4} />
         <Chips textos={e.musculos.map(etiquetaMusculo)} />
       </View>

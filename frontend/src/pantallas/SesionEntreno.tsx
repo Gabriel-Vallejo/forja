@@ -14,6 +14,7 @@ import { aTexto } from '../componentes/Contador';
 import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
+import { DibujoEjercicio } from '../plan/DibujoEjercicio';
 import { etiquetaMusculo } from '../plan/musculos';
 import { pesoCorporal, prescripcion } from '../plan/plan';
 import type { SerieLocal, SesionLocal } from '../registro/almacen';
@@ -31,6 +32,7 @@ import { BotonGuardarSerie, type BotonSerie, PieDeSerie } from './PieDeSerie';
 
 const CLAVE_DESCANSO = ['sesion', 'descanso'] as const;
 export const HAY_ENTRENO_LIBRE = 'Tienes un entreno libre a medias. Termínalo o descártalo antes de empezar la sesión del plan.';
+const ANCHO_DIBUJO = 120;
 const ICONO_HECHA = 14;
 /** Lo que dura «Deshacer» tras guardar una serie (§5.3). */
 export const DESHACER_MS = 5000;
@@ -160,6 +162,9 @@ export function BloqueEjercicio(props: PropsBloque) {
     <View style={estilos.bloque}>
       <View style={estilos.nombre}>
         <Texto estilo="ejercicio" encabezado>{e.nombre}</Texto>
+        <View style={estilos.dibujo}>
+          <DibujoEjercicio idExterno={e.idExterno} ancho={ANCHO_DIBUJO} />
+        </View>
         <Chips textos={e.musculos.map(etiquetaMusculo)} />
         {libre ? null : <Texto estilo="data" tono="secundario">{prescripcion(e, carga)}</Texto>}
         {anterior ? <Texto estilo="nota" tono="secundario">{anterior}</Texto> : null}
@@ -646,6 +651,7 @@ function crearEstilos(tema: Theme) {
     titulo: { flex: 1 },
     hueco: { width: tema.hit.icono },
     nombre: { gap: tema.space.s15 },
+    dibujo: { alignItems: 'center' },
     bloque: { gap: tema.space.s2, padding: tema.space.s2, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
     hecha: { gap: tema.space.s1, padding: tema.space.s25, borderRadius: tema.radius.sm, backgroundColor: tema.color.surfaceHigh },
     hechaDatos: { gap: tema.space.s05 },
