@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- Dieta, Proporciones y el escáner usan las tarjetas y la cabecera nuevas.
 - «Progreso» enseña en el resumen la gráfica del 1RM estimado de tus ejercicios con más sesiones.
 - Entreno, Progreso, Perfil y las pantallas de segundo nivel llevan tinta roja con ramas tras el título (dibujo propio); Hoy y Mi plan, no.
 - La bienvenida estrena el dibujo del yunque a sangre, con los botones al pie.

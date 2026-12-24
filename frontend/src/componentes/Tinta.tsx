@@ -50,12 +50,12 @@ export function Tinta({ children }: { children: ReactNode }) {
               <Circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} opacity={o} />
             ))}
           </G>
-          <G stroke={tinta} strokeLinecap="round" fill="none" opacity={0.45}>
+          <G stroke={tinta} strokeLinecap="round" fill="none" opacity={0.35}>
             {RAMAS.map(([d, grosor]) => (
               <Path key={d} d={d} strokeWidth={grosor} />
             ))}
           </G>
-          <G fill={tinta} opacity={0.65}>
+          <G fill={tinta} opacity={0.5}>
             {FLORES.map(([cx, cy, r]) => (
               <Circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} />
             ))}

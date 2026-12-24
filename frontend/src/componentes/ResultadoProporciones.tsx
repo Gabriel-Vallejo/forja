@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { type AnalisisPose, TRAMOS_PROPORCION } from '../api/esquemas';
 import { DEFINICIONES, esVigente, HEURISTICA_PALANCAS } from '../proporciones/textos';
 import { type Theme, useTheme } from '../theme';
+import { estiloTarjeta } from './Tarjeta';
 import { Texto } from './Texto';
 
 type Medida = AnalisisPose['proporciones'][number];
@@ -41,7 +42,7 @@ export function ResultadoProporciones({ medidas }: { medidas: readonly Medida[] 
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
-    tarjeta: { gap: tema.space.s25, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
+    tarjeta: { ...estiloTarjeta(tema), gap: tema.space.s25, padding: tema.space.s35 },
     tramos: { flexDirection: 'row', gap: tema.space.s1 },
     columna: { flex: 1, gap: tema.space.s1 },
     barra: { height: tema.space.s15, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant },

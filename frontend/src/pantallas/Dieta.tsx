@@ -11,6 +11,7 @@ import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { EncabezadoForja } from '../componentes/EncabezadoForja';
 import { Pantalla } from '../componentes/Pantalla';
 import { Seleccion } from '../componentes/Seleccion';
+import { estiloTarjeta, Tarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
 import { useBorrarProducto, useCesta, useCrearProducto, useObjetivosDieta, useProductos } from '../dieta/consultas';
 import { CAMPOS_OBJETIVOS, CAMPOS_PRODUCTO, CARBOHIDRATOS_DIARIOS, euros, leer, leerCampos, PROTEINA_DIARIA } from '../dieta/formulario';
@@ -53,7 +54,7 @@ function Objetivos({ alCalcular }: { alCalcular: (proteina: number) => void }) {
   };
 
   return (
-    <View style={estilos.seccion}>
+    <Tarjeta>
       <Texto estilo="etiquetaEstrecha" tono="secundario">Tus objetivos · no se guardan</Texto>
       <Texto estilo="seccion" encabezado>Calcula tu rango diario</Texto>
       <Texto estilo="mini" tono="secundario">Estimación, no pauta médica.</Texto>
@@ -79,7 +80,7 @@ function Objetivos({ alCalcular }: { alCalcular: (proteina: number) => void }) {
           </Texto>
         </View>
       ) : null}
-    </View>
+    </Tarjeta>
   );
 }
 
@@ -196,7 +197,7 @@ function CestaBarata({ proteina, alCambiarProteina }: { proteina: string; alCamb
   };
 
   return (
-    <View style={estilos.seccion}>
+    <Tarjeta destacada>
       <Texto estilo="etiquetaEstrecha" tono="secundario">Cesta semanal más barata</Texto>
       <Texto estilo="seccion" encabezado>Define tus mínimos y topes</Texto>
       <View style={estilos.pareja}>
@@ -217,7 +218,7 @@ function CestaBarata({ proteina, alCambiarProteina }: { proteina: string; alCamb
       {cesta.isError ? <Aviso tipo="error" mensaje={mensajeDeError(cesta.error)} /> : null}
       <Boton grande etiqueta="Calcular cesta" etiquetaCargando="Calculando…" cargando={cesta.isPending} onPress={enviar} />
       {cesta.data ? <Resultado cesta={cesta.data} /> : null}
-    </View>
+    </Tarjeta>
   );
 }
 
@@ -243,10 +244,10 @@ export function Dieta() {
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     seccion: { gap: tema.space.s25 },
-    formulario: { gap: tema.space.s3, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
+    formulario: { ...estiloTarjeta(tema), gap: tema.space.s3, padding: tema.space.s35 },
     pareja: { flexDirection: 'row', gap: tema.space.s3 },
-    resultado: { gap: tema.space.s2, padding: tema.space.s4, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
-    fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, minHeight: tema.hit.cta, paddingHorizontal: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
+    resultado: { ...estiloTarjeta(tema), gap: tema.space.s2, padding: tema.space.s4 },
+    fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, minHeight: tema.hit.cta, paddingHorizontal: tema.space.s35, ...estiloTarjeta(tema) },
     textos: { flex: 1, gap: tema.space.s05 },
   });
 }

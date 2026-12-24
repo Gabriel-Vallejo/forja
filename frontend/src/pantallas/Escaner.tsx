@@ -16,6 +16,7 @@ import { EncabezadoForja } from '../componentes/EncabezadoForja';
 import { PuntosConsentimiento } from '../componentes/PuntosConsentimiento';
 import { VisorEtiqueta } from '../componentes/VisorEtiqueta';
 import { Pantalla } from '../componentes/Pantalla';
+import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
 import type { Foto } from '../proporciones/foto';
 import {
@@ -173,7 +174,7 @@ export function Escaner() {
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     punto: { gap: tema.space.s1 },
-    ficha: { gap: tema.space.s3, padding: tema.space.s4, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
+    ficha: { ...estiloTarjeta(tema), gap: tema.space.s3, padding: tema.space.s4 },
     visor: { aspectRatio: 3 / 4, overflow: 'hidden', borderRadius: tema.radius.md },
   });
 }
