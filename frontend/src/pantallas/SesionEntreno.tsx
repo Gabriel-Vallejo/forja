@@ -486,6 +486,8 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
                 accessibilityLabel={`Ejercicio ${i + 1}: ${e.nombre}, ${hechasDe(e)} de ${e.series} series`}
                 accessibilityState={{ selected: i === posicion }}
                 onPress={() => irA(i)}
+                // La barra es fina; el toque llega a 44 con el margen de fuera.
+                hitSlop={{ top: tema.space.s35, bottom: tema.space.s35 }}
                 style={estilos.paso}
               >
                 <View style={[estilos.barra, hechasDe(e) >= e.series && estilos.barraHecha, i === posicion && estilos.barraActual]} />
@@ -698,7 +700,7 @@ function crearEstilos(tema: Theme) {
     bloque: { gap: tema.space.s2 },
     hecha: { gap: tema.space.s1, paddingHorizontal: tema.space.s3, borderRadius: tema.radius.sm, backgroundColor: tema.color.surface },
     filaHecha: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
-    hechaDatos: { flex: 1, minHeight: tema.hit.min, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tema.space.s2 },
+    hechaDatos: { flex: 1, minHeight: tema.hit.min, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', gap: tema.space.s2 },
     rotuloHecha: { flex: 1 },
     marca: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s1 },
     acciones: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
@@ -706,7 +708,7 @@ function crearEstilos(tema: Theme) {
     pulsada: { backgroundColor: tema.color.surfaceHigh },
     final: { gap: tema.space.s2 },
     pasos: { flexDirection: 'row', gap: tema.space.s1 },
-    paso: { flex: 1, minHeight: tema.hit.icono, justifyContent: 'center' },
+    paso: { flex: 1, paddingVertical: tema.space.s2 },
     barra: { height: tema.space.s15, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant },
     barraHecha: { backgroundColor: tema.color.success },
     barraActual: { backgroundColor: tema.color.primary },

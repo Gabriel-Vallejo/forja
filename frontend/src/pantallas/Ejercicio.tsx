@@ -40,6 +40,7 @@ const ANCHO_CUERPO = 112;
 /** La figura se corta por la cintura: asoma el torso, como en la referencia. */
 const ALTO_TORSO = 112;
 const CHEVRON = 18;
+const EMBLEMA = 40;
 const ANCHO_MUSCULO = 88;
 
 const PESTANAS = ['Por qué', 'Cómo se hace', 'Historial'] as const;
@@ -100,9 +101,9 @@ function RangoDelEjercicio({ nombre }: { nombre: string }) {
       onPress={() => router.navigate('/progreso')}
       style={[estilos.rango, { backgroundColor: color.fondo, borderColor: color.borde }]}
     >
-      <Emblema tipo={tipo} grado={marca.grado} />
-      <View style={estilos.fuente}>
-        <Texto peso="700" color={color.texto}>{titulo}</Texto>
+      <Emblema tipo={tipo} grado={marca.grado} tam={EMBLEMA} />
+      <View style={estilos.rotulo}>
+        <Texto estilo="texto" peso="700" color={color.texto}>{titulo}</Texto>
         <Texto estilo="dataMini" tono="secundario">{detalle}</Texto>
       </View>
       <Icono nombre="chevron" tam={CHEVRON} color={color.texto} />
@@ -326,7 +327,7 @@ export function Ejercicio({ dia, idExterno }: PropsEjercicio) {
       <View style={estilos.encabezado}>
         <BotonIcono icono="atras" etiqueta="Volver" onPress={() => router.back()} />
         {esta ? (
-          <Texto estilo="etiquetaEstrecha" tono="secundario" centrado estiloExtra={estilos.fuente}>{`Día ${dia} · ejercicio ${numeroDeOrden(indice)}`}</Texto>
+          <Texto estilo="etiquetaEstrecha" tono="secundario" centrado estiloExtra={estilos.rotulo}>{`Día ${dia} · ejercicio ${numeroDeOrden(indice)}`}</Texto>
         ) : null}
         {/* Del ancho del botón de volver, para que el rótulo quede centrado. */}
         <View style={estilos.contrapeso} />
@@ -340,10 +341,11 @@ function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     encabezado: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     contrapeso: { width: tema.hit.icono },
+    rotulo: { flex: 1 },
     torso: { height: ALTO_TORSO, overflow: 'hidden' },
     ficha: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, padding: tema.space.s4, borderRadius: tema.radius.hoja },
     fichaTextos: { flex: 1, gap: tema.space.s2 },
-    rango: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, padding: tema.space.s35, borderWidth: tema.border.fino, borderRadius: tema.radius.md },
+    rango: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, paddingHorizontal: tema.space.s35, paddingVertical: tema.space.s25, borderWidth: tema.border.fino, borderRadius: tema.radius.md },
     musculo: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
     nombreMusculo: { width: ANCHO_MUSCULO },
     pista: { flex: 1, height: tema.space.s2, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceHighest },

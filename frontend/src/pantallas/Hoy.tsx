@@ -31,6 +31,7 @@ const OTRAS_FORMAS = [
   { icono: 'mas', titulo: 'Entreno libre', detalle: 'Añade ejercicios sobre la marcha', ruta: '/entreno-libre' },
 ] as const;
 
+const LADO_ICONO = 40;
 const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
 
 /** Si hay una sesión en curso en el móvil; se relee al volver a Hoy y tras cada envío. */
@@ -197,17 +198,17 @@ export function Hoy() {
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     porEnviar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
-    titulo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
+    titulo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2, marginVertical: -tema.space.s1 },
     enlace: { minHeight: tema.hit.icono, justifyContent: 'center' },
     // El carrusel llega a los bordes de la pantalla para que la tarjeta siguiente asome.
     carrusel: { marginHorizontal: -tema.space.s4 },
     tarjetas: { paddingHorizontal: tema.space.s4, gap: tema.space.s3 },
     otras: { gap: tema.space.s2 },
     lista: { ...estiloTarjeta(tema), overflow: 'hidden' },
-    acceso: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, minHeight: tema.hit.confirm, paddingHorizontal: tema.space.s35, paddingVertical: tema.space.s25 },
+    acceso: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, minHeight: tema.hit.confirm, paddingHorizontal: tema.space.s35, paddingVertical: tema.space.s15 },
     separada: { borderTopWidth: tema.border.fino, borderTopColor: tema.color.surfaceVariant },
     pulsada: { backgroundColor: tema.color.surfaceHigh },
-    icono: { width: tema.hit.icono, height: tema.hit.icono, borderRadius: tema.radius.mini, backgroundColor: tema.color.surfaceHigh, alignItems: 'center', justifyContent: 'center' },
+    icono: { width: LADO_ICONO, height: LADO_ICONO, borderRadius: tema.radius.mini, backgroundColor: tema.color.surfaceHigh, alignItems: 'center', justifyContent: 'center' },
     textos: { flex: 1, gap: tema.space.s05 },
   });
 }

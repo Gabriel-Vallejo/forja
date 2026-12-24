@@ -71,7 +71,7 @@ export function TarjetaSesion({ insignia, etiqueta, titulo, datos, musculos = []
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
-    tarjeta: { padding: tema.space.s4, gap: tema.space.s3, borderRadius: tema.radius.hoja },
+    tarjeta: { padding: tema.space.s35, gap: tema.space.s25, borderRadius: tema.radius.hoja },
     arriba: { flexDirection: 'row', gap: tema.space.s2 },
     textos: { flex: 1, justifyContent: 'space-between', gap: tema.space.s3 },
     insignia: { alignSelf: 'flex-start', paddingHorizontal: tema.space.s25, paddingVertical: tema.space.s1, borderRadius: tema.radius.sm, backgroundColor: tema.color.surfaceHighest },
