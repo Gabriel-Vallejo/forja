@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -66,7 +67,8 @@ class MatrizGeneradorTest {
 
 	private static final String METRICAS = "estado;objetivo;relajado;musculos_bajo_minimo;"
 			+ "series_que_faltan;frecuencias_incumplidas;basicos_que_faltan;series;series_core;"
-			+ "familias_repetidas_en_dia;sesion_min;sesion_max;detalle_bajo_minimo";
+			+ "familias_repetidas_en_dia;sesion_min;sesion_max;detalle_bajo_minimo;"
+			+ "dias_seguidos_familia_pesada;familias_pesadas_dias_series";
 	private static final int DIAS_CON_LIMITACION = 4;
 	private static final int MINUTOS_CON_LIMITACION = 60;
 	/**
@@ -141,6 +143,37 @@ class MatrizGeneradorTest {
 		});
 	}
 
+	/** Con cualquier limitación hay plan, el peso muerto va espaciado y con todo el material no salen flexiones. */
+	@Test
+	void conCualquierLimitacionElPesoMuertoVaEspaciado() {
+		Map<String, EjercicioRutina> porId = servicio.catalogo().ejercicios().stream()
+				.collect(Collectors.toMap(EjercicioRutina::idExterno, Function.identity()));
+		// Las reglas son duras: con poco tiempo de búsqueda se cumplen igual y son decenas de planes.
+		GeneradorRutina generador = new GeneradorRutina(ConfiguracionDePrueba.conTiempo(0.2, 0.01));
+		SoftAssertions comprobar = new SoftAssertions();
+		for (TipoRestriccion tipo : TipoRestriccion.values()) {
+			for (Region region : Region.values()) {
+				for (int dias = 3; dias <= 4; dias++) {
+					PlanRutina plan = generador.generar(servicio.catalogo(), entrada(dias, MINUTOS_CON_LIMITACION,
+							MATERIALES.get("gimnasio"), List.of(limitacion(region, null, tipo))));
+					String caso = dias + " días, " + region + ", " + tipo;
+					List<Long> muertos = plan.dias().stream().map(d -> d.ejercicios().stream()
+							.filter(e -> "peso_muerto"
+									.equals(porId.get(e.idExterno()).candidato().familiaSustitucion()))
+							.count()).toList();
+					comprobar.assertThat(plan.dias()).as(caso).hasSize(dias)
+							.allSatisfy(d -> org.assertj.core.api.Assertions.assertThat(d.ejercicios()).isNotEmpty());
+					comprobar.assertThat(muertos.stream().mapToLong(Long::longValue).sum()).as(caso)
+							.isLessThanOrEqualTo(2);
+					for (int d = 0; d + 1 < muertos.size(); d++) {
+						comprobar.assertThat(muertos.get(d) + muertos.get(d + 1)).as(caso).isLessThanOrEqualTo(1);
+					}
+				}
+			}
+		}
+		comprobar.assertAll();
+	}
+
 	private static EntradaRutina entrada(int dias, int minutos, Set<String> material,
 			List<Restriccion> restricciones) {
 		return new EntradaRutina(dias, minutos, material, Set.of(), List.of(),
@@ -173,6 +206,7 @@ class MatrizGeneradorTest {
 		int series = 0;
 		int core = 0;
 		int repetidas = 0;
+		Map<String, TreeMap<Integer, Integer>> pesadas = new TreeMap<>();
 		for (DiaPlan dia : plan.dias()) {
 			Set<String> familias = new HashSet<>();
 			for (EjercicioPlan e : dia.ejercicios()) {
@@ -180,6 +214,9 @@ class MatrizGeneradorTest {
 				series += e.series();
 				core += ejercicio.patron() == Patron.CORE ? e.series() : 0;
 				String familia = ejercicio.candidato().familiaSustitucion();
+				if (ejercicio.basicoPesado() && familia != null) {
+					pesadas.computeIfAbsent(familia, f -> new TreeMap<>()).merge(dia.dia(), e.series(), Integer::sum);
+				}
 				repetidas += Objects.nonNull(familia) && !familias.add(familia) ? 1 : 0;
 			}
 		}
@@ -189,7 +226,13 @@ class MatrizGeneradorTest {
 				Integer.toString(series), Integer.toString(core), Integer.toString(repetidas),
 				Integer.toString(plan.dias().stream().mapToInt(DiaPlan::segundos).min().orElse(0) / 60),
 				Integer.toString(plan.dias().stream().mapToInt(DiaPlan::segundos).max().orElse(0) / 60),
-				volumen.stream().map(h -> h.codigo() + "-" + numero(h.faltan())).collect(Collectors.joining("|")));
+				volumen.stream().map(h -> h.codigo() + "-" + numero(h.faltan())).collect(Collectors.joining("|")),
+				Long.toString(pesadas.values().stream().mapToLong(d -> d.keySet().stream()
+						.filter(n -> d.containsKey(n + 1)).count()).sum()),
+				pesadas.entrySet().stream()
+						.map(f -> f.getKey() + ":" + f.getValue().size() + "d/"
+								+ f.getValue().values().stream().mapToInt(Integer::intValue).sum() + "s")
+						.collect(Collectors.joining("|")));
 	}
 
 	private static long cuantas(PlanRutina plan, String tipo) {

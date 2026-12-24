@@ -2,6 +2,7 @@ package es.forja.entreno.rutina.solver;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 import es.forja.entreno.rutina.modelo.ConfiguracionRutina;
 import es.forja.entreno.rutina.modelo.ConfiguracionRutina.Pesos;
@@ -25,6 +26,8 @@ final class Terminos {
 	static final String PALANCAS = "palancas";
 	static final String REPETIR_PLAN = "repetir_plan";
 	static final String SIN_META = "sin_meta";
+	static final String SIN_CARGA = "sin_carga";
+	private static final Set<String> MATERIAL_CON_CARGA = Set.of("barra", "mancuerna", "maquina");
 
 	private Terminos() {
 	}
@@ -45,6 +48,8 @@ final class Terminos {
 		terminos.put(MOVILIDAD, (long) p.movilidad() * movilidad.getOrDefault(e.idExterno(), 0));
 		terminos.put(REPETIR_PLAN, entrada.evitar().contains(e.idExterno()) ? -(long) p.repetirPlan() : 0L);
 		terminos.put(SIN_META, !basicoPrincipal(c, e) && !conPrimarioConMeta(c, e) ? -(long) p.serieSinMeta() : 0L);
+		terminos.put(SIN_CARGA, c.sesion().sinCargaProgresiva().contains(e.idExterno())
+				&& entrada.material().stream().anyMatch(MATERIAL_CON_CARGA::contains) ? -(long) p.serieSinCarga() : 0L);
 		return terminos;
 	}
 

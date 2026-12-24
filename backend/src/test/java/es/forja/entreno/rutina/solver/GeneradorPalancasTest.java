@@ -170,10 +170,10 @@ class GeneradorPalancasTest {
 
 	private static ConfiguracionRutina configuracionParaElMargenDePalancas() {
 		return new ConfiguracionRutina(new ConfiguracionRutina.Pesos(0, 1, 0, 0, 10, 100, 0, 0, 0, 0, 0, 0, 0,
-				0, 0, 3, 0, 0, 0, 0), new ConfiguracionRutina.Volumen(0, 2, 2, List.of("cuadriceps", "gluteos"), Map.of(), Map.of(),
+				0, 0, 3, 0, 0, 0, 0, 0), new ConfiguracionRutina.Volumen(0, 2, 2, List.of("cuadriceps", "gluteos"), Map.of(), Map.of(),
 						Map.of()),
 				new ConfiguracionRutina.Basicos(List.of()), new ConfiguracionRutina.Tiempos(1, 0, 0),
-				new ConfiguracionRutina.Sesion(2, 2, 0, 8, 2, 0, 6, 6, 20, 11, 2, 10, 4),
+				new ConfiguracionRutina.Sesion(2, 2, 0, 8, 2, 0, 6, 6, 20, 11, 2, 10, 4, Map.of(), List.of()),
 				new ConfiguracionRutina.Solver(1, 1, 1, 42));
 	}
 

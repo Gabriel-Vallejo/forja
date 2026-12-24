@@ -30,6 +30,7 @@ public record ConfiguracionRutina(Pesos pesos, Volumen volumen, Basicos basicos,
 	 * @param serieSinMeta coste por serie de un ejercicio que no es básico principal ni tiene un primario con meta,
 	 *            para que no rellene la sesión
 	 * @param familiaRepetida coste por cada ejercicio de más de una familia de sustitución en un mismo día
+	 * @param serieSinCarga coste por serie de un ejercicio sin carga progresiva cuando hay material con el que cargar
 	 * @param fueraDeReparto coste, en la fase de reparto, por cada ejercicio de pierna en un día de torso o al revés
 	 */
 	public record Pesos(int coberturaPrioritarios, int posicionEstirada, int variedad, int fatiga,
@@ -37,7 +38,7 @@ public record ConfiguracionRutina(Pesos pesos, Volumen volumen, Basicos basicos,
 			int holguraFrecuencia, int holguraBasicos, int desequilibrioSesiones, int movilidad, int repetirPlan,
 			int cambioPlan, int cambiosLibresEnfocar, int palancasTolerancia, int serieComplementaria,
 			int serieSinMeta, int familiaRepetida,
-			int fueraDeReparto) {
+			int serieSinCarga, int fueraDeReparto) {
 	}
 
 	/** Series semanales efectivas por músculo; los secundarios cuentan 0,5. */
@@ -111,11 +112,15 @@ public record ConfiguracionRutina(Pesos pesos, Volumen volumen, Basicos basicos,
 	 * @param basicosPesadosMaximos compuestos con carga axial distintos en una sesión
 	 * @param seriesPesadasMaximas series de compuestos con carga axial en una sesión
 	 * @param frecuenciaMaxima días por semana con trabajo directo (primario) de un músculo
+	 * @param diasMaximosPorFamilia familias de básicos que van como mucho esos días por semana, nunca en días seguidos
+	 *            ni dos en la misma sesión, se cambie o no de variante
+	 * @param sinCargaProgresiva ejercicios que no se pueden cargar: restan cuando hay material con el que hacerlo
 	 */
 	public record Sesion(int seriesMinimasPorEjercicio, int seriesMaximasPorEjercicio, int ejerciciosMinimos,
 			int ejerciciosMaximos, int maximoPorPatron, int porcentajeMinimoDelTiempo, int seriesMaximasPorPatronYDia,
 			int seriesMaximasPorMusculoYDia, int seriesMaximasPorSesion, int seriesFraccionalesMaximasPorMusculoYDia,
-			int basicosPesadosMaximos, int seriesPesadasMaximas, int frecuenciaMaxima) {
+			int basicosPesadosMaximos, int seriesPesadasMaximas, int frecuenciaMaxima,
+			Map<String, Integer> diasMaximosPorFamilia, List<String> sinCargaProgresiva) {
 	}
 
 	/**

@@ -1,3 +1,6 @@
+import { useSyncExternalStore } from 'react';
+import { useColorScheme } from 'react-native';
+
 // Único sitio con valores de diseño: Crimson Ink (docs/design-system.md §4). Oscuro por defecto.
 // Lo marcado [propuesta] no existe en Crimson Ink y lo propone Forja.
 const base = {
@@ -52,7 +55,7 @@ const base = {
     cifra: { family: 'mono', size: 44, line: 48, weight: '700', tabular: true },
     cifraGigante: { family: 'mono', size: 72, line: 72, weight: '700', tabular: true },
   },
-  // [propuesta] Paletas del boceto aprobado. Solo existen en oscuro: el tema claro las hereda tal cual.
+  // [propuesta] Paletas del boceto aprobado (oscuro); el claro redefine texto, fondo y borde más abajo.
   // Rangos: base, oscuro y luz son los del emblema; texto, fondo y borde, los de su fila y su panel.
   rango: {
     hierro: { base: '#7a7a84', oscuro: '#4a4a52', luz: '#c4c4cc', texto: '#c4c4cc', fondo: '#18181b', borde: '#3a3a42' },
@@ -110,9 +113,25 @@ export const dark = {
   shadow: { glowPrimary: { color: '#e5383b', opacity: 0.35, radius: 30 } },
 } as const;
 
+// [propuesta] Versión clara de lo que el boceto solo define en oscuro. base, oscuro y luz (el emblema) no cambian.
+const rangoClaro = (nombre: keyof typeof base.rango, texto: string, fondo: string, borde: string) => ({ ...base.rango[nombre], texto, fondo, borde });
+
 export const light = {
   ...base,
   mode: 'light',
+  rango: {
+    hierro: rangoClaro('hierro', '#45454d', '#f0eff2', '#b9b9c2'),
+    bronce: rangoClaro('bronce', '#6e3c1f', '#f9efe8', '#d3a589'),
+    plata: rangoClaro('plata', '#464a52', '#f0f2f5', '#b6bac4'),
+    oro: rangoClaro('oro', '#6b4700', '#fbf3e0', '#d9b46a'),
+    acero: rangoClaro('acero', '#96191c', '#fcecec', '#e3a0a2'),
+    titanio: rangoClaro('titanio', '#0f4c44', '#e6f4f2', '#8cc8bf'),
+    obsidiana: rangoClaro('obsidiana', '#4a2e80', '#f1ecfb', '#bba8e3'),
+    diamante: rangoClaro('diamante', '#274b57', '#eaf5f9', '#9cc3d0'),
+    forjado: rangoClaro('forjado', '#921f16', '#fdede9', '#e5383b'),
+    sin: rangoClaro('sin', '#45454d', '#f0eff2', '#c4c2c0'),
+  },
+  destaque: { titulo: '#96111a', fondo: '#fcecec', resultado: '#faf6f4', circulo: '#ffffff', curva: '#ffdad8', espadaFilo: '#ece8e4' },
   color: {
     background: '#f7f3f0',
     surfaceLowest: '#ffffff',
@@ -146,9 +165,28 @@ type Tema = typeof dark | typeof light;
 export type Theme = Tema;
 export const defaultTheme: Theme = dark; // oscuro por defecto
 
-// shortcut: siempre oscuro; cuando haya ajuste de tema, esto pasa a un contexto.
+export type PreferenciaTema = 'oscuro' | 'claro' | 'sistema';
+let preferencia: PreferenciaTema = 'oscuro';
+const oyentes = new Set<() => void>();
+
+export function fijarTema(tema: string | undefined) {
+  const nueva: PreferenciaTema = tema === 'claro' || tema === 'sistema' ? tema : 'oscuro';
+  if (nueva === preferencia) return;
+  preferencia = nueva;
+  oyentes.forEach((avisar) => avisar());
+}
+
+const suscribir = (avisar: () => void) => {
+  oyentes.add(avisar);
+  return () => void oyentes.delete(avisar);
+};
+
+/** El tema elegido en Ajustes; con «sistema», el del móvil. Quien lo usa se repinta al cambiar. */
 export function useTheme(): Theme {
-  return defaultTheme;
+  const elegido = useSyncExternalStore(suscribir, () => preferencia);
+  const delMovil = useColorScheme();
+  if (elegido === 'sistema') return delMovil === 'light' ? light : defaultTheme;
+  return elegido === 'claro' ? light : defaultTheme;
 }
 
 export type EstiloTexto = keyof Theme['type'];

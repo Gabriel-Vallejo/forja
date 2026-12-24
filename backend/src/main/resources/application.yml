@@ -45,6 +45,7 @@ forja:
       serie-hasta-objetivo: 10    # premio por serie doble de un músculo hasta su objetivo
       serie-sobre-objetivo: 3     # penalización suave por serie doble por encima del objetivo o del tope suave
       serie-complementaria: 50    # premio por serie doble complementaria, solo en la segunda búsqueda, que no puede perder mínimos, frecuencias ni básicos [propuesta]
+      serie-sin-carga: 4          # por serie de un ejercicio sin carga progresiva habiendo material con el que cargar [propuesta]
       fuera-de-reparto: 60        # con 4 días o más, por cada ejercicio de pierna en un día de torso o al revés; la fase no puede perder mínimos, frecuencias, básicos ni series [propuesta]
       familia-repetida: 60        # por cada ejercicio de más de una familia en el mismo día: dos prensas o dos curls iguales [propuesta]
       serie-sin-meta: 3           # coste por serie sin ningún primario con meta (salvo básicos): el core y los accesorios no rellenan [propuesta]
@@ -99,6 +100,9 @@ forja:
       basicos-pesados-maximos: 2          # compuestos con carga axial por sesión (nivel H)
       series-pesadas-maximas: 10          # series de esos básicos por sesión (nivel H)
       frecuencia-maxima: 4                # días por semana con trabajo directo de un músculo (nivel H)
+      dias-maximos-por-familia:    # la familia entera, con cualquier variante: ni días seguidos ni dos por sesión (heurística)
+        "[peso_muerto]": 2
+      sin-carga-progresiva: [Pushups]   # empujes que no admiten subir carga (heurística)
     solver:
       tiempo-determinista: 1.0              # segundos «deterministas» de CP-SAT, no de reloj (ADR 0002, enmienda)
       tiempo-determinista-alternativas: 0.2 # cada re-resolución del «por qué este y no aquel»
