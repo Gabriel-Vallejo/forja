@@ -193,3 +193,7 @@ La matriz no cambia: sin «más variedad» no hay plan anterior que puntuar.
 Investigación midió que, con el hombro en «evitar», seguían saliendo extensiones de tríceps por encima de la cabeza, elevaciones de piernas colgado y rueda abdominal. Ahora todo lo que va por encima de la cabeza, colgado o en apoyo de brazos carga el hombro (regla en `derivar.py`), y a los curados se les añaden a mano las zonas que faltaban (`regiones_extra`, criterio propio y solo hacia más restricción).
 
 Cambian `limitaciones.csv` y `retiradas.csv`: se retiran más ejercicios y algunos planes con limitaciones quedan más cortos. Ejemplo, gimnasio con hombro en «evitar»: de 30 a 35 retirados y de 27 a 32 series por debajo del mínimo. Dos escenarios de `GeneradorAjustesTest` se ajustan porque el plan base cambia (con la rodilla «sin carga axial» ya no entra el peso muerto convencional).
+
+## Tope de core
+
+El core rellenaba el tiempo libre (hasta 19 series con el hombro limitado). Ahora los ejercicios cuyo músculo principal es el core no pasan de sus series premiadas (4), salvo que se pida enfocarlo. En las 30 configuraciones las series de core bajan de 104 a 74 y hay un óptimo más (6). A cambio, la búsqueda cambia en algún caso: un músculo bajo mínimo más (53), y sube de 7 a 8 las configuraciones con una familia pesada en días seguidos (de 0 a 3 en los planes con limitaciones; son sentadillas y similares, el peso muerto sigue espaciado).

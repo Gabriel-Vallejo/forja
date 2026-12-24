@@ -77,14 +77,15 @@ public class GeneradorRutina {
 		Solucion fase1 = resultado.solucion().orElseThrow(() -> ErrorNegocio.noDisponible(
 				"No hemos podido armar tu plan a tiempo. Inténtalo de nuevo o cambia algún ajuste.", SIN_PLAN));
 		Map<String, Long> sinEnfocar = sinEnfocar(entrada, filtro.candidatos(), minimos, patrones);
+		Map<String, Long> suelo = sinEnfocar.isEmpty() ? unaSerieMas(entrada, filtro.candidatos()) : sinEnfocar;
 		EntradaRutina pedida = entrada;
 		boolean conMinimos = minimos;
 		Supplier<ModeloRutina> nuevo = () -> {
 			ModeloRutina otro = new ModeloRutina(config, pedida, filtro.candidatos(), conMinimos, patrones);
-			otro.noBajarDe(sinEnfocar);
+			otro.noBajarDe(suelo);
 			return otro;
 		};
-		fase1 = sinPerderEnfoque(fase1, modelo, nuevo, sinEnfocar);
+		fase1 = sinPerderEnfoque(fase1, modelo, nuevo, suelo);
 		Solucion completa = complementar(entrada, filtro.candidatos(), nuevo, modelo, fase1);
 		Solucion repartida = repartir(entrada, nuevo, modelo, completa);
 		Solucion solucion = desempatar(filtro.candidatos(), nuevo, modelo, repartida);
@@ -122,6 +123,25 @@ public class GeneradorRutina {
 			entrada.prioritarios().forEach(m -> suelo.put(m, modelo.doblesDe(m, s.series())));
 			return suelo;
 		}).orElse(Map.of());
+	}
+
+	/**
+	 * Al pedir «enfocar» sobre un plan: el suelo de cada músculo enfocado es una serie más de las que ya tiene. Si no
+	 * cabe, la búsqueda con suelo no tiene solución y queda el ajuste normal.
+	 */
+	private static Map<String, Long> unaSerieMas(EntradaRutina entrada, List<EjercicioRutina> candidatos) {
+		if (entrada.partida().cambiosLibres() == 0 || entrada.partida().series().isEmpty()) {
+			return Map.of();
+		}
+		Map<String, Long> suelo = new TreeMap<>();
+		for (String musculo : entrada.prioritarios()) {
+			long dobles = candidatos.stream()
+					.mapToLong(e -> (long) e.pesoDoble(musculo) * entrada.partida().series()
+							.getOrDefault(e.idExterno(), List.of()).stream().mapToInt(Integer::intValue).sum())
+					.sum();
+			suelo.put(musculo, dobles + EjercicioRutina.PESO_PRIMARIO);
+		}
+		return suelo;
 	}
 
 	/** Si al enfocar la búsqueda ha dejado algún músculo enfocado por debajo de su suelo, se repite exigiéndolo. */
