@@ -36,5 +36,5 @@ test('Perfil lleva a los ajustes y no enseña filas de ejemplo', async () => {
   await renderizar(<Perfil />, apiFalsa());
   await fireEvent.press(await screen.findByRole('button', { name: 'Ajustes' }));
   expect(mockRouter.push).toHaveBeenLastCalledWith('/ajustes-app');
-  expect(screen.getByRole('button', { name: 'Tema: Oscuro' })).toBeOnTheScreen();
+  expect(screen.queryByText('Tema')).toBeNull();
 });
