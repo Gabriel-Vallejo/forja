@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- «Mi plan» vuelve a abrirse cuando tus limitaciones retiran algún ejercicio del plan: antes daba «no tiene el formato esperado».
 - «Descartar entreno» en el entreno libre borra las series; antes cerraba la sesión y la enviaba al historial.
 - La app tiene un diseño nuevo en todas sus pantallas.
 - Hoy marca los días entrenados de lunes a domingo y los días del plan ya hechos; en «Marcas» hay una línea de tu 1RM estimado.

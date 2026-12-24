@@ -7,8 +7,7 @@ import {
   preferenciasDePrueba,
   respuesta,
   tokenDe,
-  vistaPreviaDePrueba,
-} from '../pruebas/dobles';
+  vistaPreviaDePrueba, planDePrueba } from '../pruebas/dobles';
 import { crearCliente } from './cliente';
 import { crearApiForja } from './forja';
 
@@ -60,6 +59,18 @@ describe('API de Forja', () => {
     const { api } = montar(fetchFalso, almacenEnMemoria(datosSesion(1)));
 
     await expect(api.planActual()).resolves.toBeNull();
+  });
+
+  // Lo que manda el servidor cuando un día tiene un ejercicio retirado por limitaciones, o el plan es anterior a
+  // guardar la duración: «segundos» llega nulo, no falta.
+  test('lee un plan cuyo día no tiene duración', async () => {
+    const plan = { ...planDePrueba(), retirados: ['Press militar'], notas: null };
+    const sinDuracion = { ...plan, dias: plan.dias.map((d) => ({ ...d, segundos: null, ejercicios: d.ejercicios.map((e) => ({ ...e, cargaKg: e.cargaKg ?? null })) })) };
+    const fetchFalso = jest.fn(async () => respuesta(200, sinDuracion));
+    const { api } = montar(fetchFalso, almacenEnMemoria(datosSesion(1)));
+
+    await expect(api.planActual()).resolves.toMatchObject({ retirados: ['Press militar'] });
+    expect((await api.planActual())?.dias[0]?.segundos).toBeUndefined();
   });
 
   test('el porqué de un ejercicio va a su día y su id, y valida el nivel', async () => {
