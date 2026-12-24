@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
@@ -51,6 +52,11 @@ public class GeneradorRutina {
 		Map<String, Patron> patrones = new TreeMap<>();
 		catalogo.ejercicios().forEach(e -> patrones.put(e.idExterno(), e.patron()));
 		ModeloRutina modelo = new ModeloRutina(config, entrada, filtro.candidatos(), minimos, patrones);
+		// La búsqueda sin enfocar va a la vez que la principal: son independientes y deterministas, y así enfocar no
+		// cuesta una espera más.
+		EntradaRutina alEmpezar = entrada;
+		CompletableFuture<Map<String, Long>> adelantada = CompletableFuture
+				.supplyAsync(() -> sinEnfocar(alEmpezar, filtro.candidatos(), true, patrones));
 		Resultado resultado = Resolutor.resolver(modelo, config.solver(), config.solver().tiempoDeterminista());
 		// Sin solución en el límite cuenta como inviable: antes era un 500; así se relaja como cuando no cabe.
 		if (resultado.solucion().isEmpty() && !entrada.seriesSemana().isEmpty()) {
@@ -76,7 +82,9 @@ public class GeneradorRutina {
 		}
 		Solucion fase1 = resultado.solucion().orElseThrow(() -> ErrorNegocio.noDisponible(
 				"No hemos podido armar tu plan a tiempo. Inténtalo de nuevo o cambia algún ajuste.", SIN_PLAN));
-		Map<String, Long> sinEnfocar = sinEnfocar(entrada, filtro.candidatos(), minimos, patrones);
+		// Si ha habido que soltar las series fijadas o los mínimos, la adelantada no vale: se repite con lo que quedó.
+		Map<String, Long> sinEnfocar = entrada == alEmpezar && minimos ? adelantada.join()
+				: sinEnfocar(entrada, filtro.candidatos(), minimos, patrones);
 		Map<String, Long> suelo = sinEnfocar.isEmpty() ? unaSerieMas(entrada, filtro.candidatos()) : sinEnfocar;
 		EntradaRutina pedida = entrada;
 		boolean conMinimos = minimos;
