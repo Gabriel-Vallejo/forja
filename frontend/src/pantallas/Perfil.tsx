@@ -27,6 +27,8 @@ const ICONO_BORRAR = 18;
 const RUTA_AJUSTES = '/ajustes-plan';
 const RUTA_DATOS = '/perfil-datos';
 
+const NOMBRE_TEMA: Record<string, string> = { oscuro: 'Oscuro', claro: 'Claro', sistema: 'Como el móvil' };
+
 const textoSinAjustes = (fallo: boolean) => (fallo ? 'No disponible' : '…');
 
 interface Opcion {
@@ -157,6 +159,7 @@ export function Perfil() {
             dato: true,
             ruta: '/ajustes-app',
           },
+          { etiqueta: 'Tema', valor: NOMBRE_TEMA[ajustesApp.data?.tema ?? 'oscuro'] ?? 'Oscuro', ruta: '/ajustes-app' },
           { etiqueta: 'Unidad de peso', valor: ajustesApp.data?.unidad ?? 'kg', dato: true, ruta: '/ajustes-app' },
         ]}
       />
