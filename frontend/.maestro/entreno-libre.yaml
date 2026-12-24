@@ -8,9 +8,13 @@ name: Entreno libre
     element: Entreno libre\..*
     direction: DOWN
 - tapOn: Entreno libre\..*
-- tapOn: Añadir ejercicio
+# El 0 es el rótulo y el 1 el campo. La tecla ✓ cierra el teclado: hideKeyboard, si no está abierto, hace «atrás»
+# y sale de la pantalla.
+- tapOn:
+    text: Añadir ejercicio
+    index: 1
 - inputText: press
-- hideKeyboard
+- pressKey: Enter
 # Por su etiqueta «Añadir …»: «Press.*» a secas casa también con el «press» recién escrito en el buscador.
 # Los resultados salen bajo el buscador, fuera de pantalla en móviles pequeños.
 - scrollUntilVisible:
