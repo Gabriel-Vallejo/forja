@@ -5,6 +5,7 @@ import { Aviso } from '../componentes/Aviso';
 import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
+import { Tinta } from '../componentes/Tinta';
 import { CUENTAME_DISPONIBLE } from '../limitaciones/disponible';
 import { letra, texto, type Theme, useTheme } from '../theme';
 
@@ -64,14 +65,16 @@ export function ForjaIA() {
         </>
       }
     >
-      <Text style={estilos.kanji} accessibilityElementsHidden importantForAccessibility="no">問</Text>
-      <View style={estilos.titulo}>
-        <Texto estilo="etiquetaEstrecha" tono="secundario">{LLEGA}</Texto>
-        <Texto estilo="titular" encabezado>FORJA IA</Texto>
-        <Texto estilo="nota" tono="secundario" estiloExtra={estilos.lema}>
-          Te escucha y te explica. Las reglas y el solver deciden; tú confirmas.
-        </Texto>
-      </View>
+      <Tinta>
+        <Text style={estilos.kanji} accessibilityElementsHidden importantForAccessibility="no">問</Text>
+        <View style={estilos.titulo}>
+          <Texto estilo="etiquetaEstrecha" tono="secundario">{LLEGA}</Texto>
+          <Texto estilo="titular" encabezado>FORJA IA</Texto>
+          <Texto estilo="nota" tono="secundario" estiloExtra={estilos.lema}>
+            Te escucha y te explica. Las reglas y el solver deciden; tú confirmas.
+          </Texto>
+        </View>
+      </Tinta>
       <View style={estilos.preguntas}>
         {PREGUNTAS.map((p, i) => (
           <Pressable key={p} accessibilityRole="button" onPress={avisar} style={estilos.pregunta}>

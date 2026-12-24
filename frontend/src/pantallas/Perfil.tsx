@@ -8,6 +8,7 @@ import { Icono, type NombreIcono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
 import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
+import { Tinta } from '../componentes/Tinta';
 import { useAjustesApp } from '../plan/ajustesApp';
 import { formatoDescanso, DESCANSO_MS } from '../registro/descanso';
 import { DIETA_DISPONIBLE } from '../dieta/disponible';
@@ -131,7 +132,9 @@ export function Perfil() {
 
   return (
     <Pantalla bordes={['top']} hueco="s2">
-      <Cabecera derecha={<BotonIcono icono="ajustes" etiqueta="Ajustes" onPress={() => router.push('/ajustes-app')} />} />
+      <Tinta>
+        <Cabecera derecha={<BotonIcono icono="ajustes" etiqueta="Ajustes" onPress={() => router.push('/ajustes-app')} />} />
+      </Tinta>
       <View style={estilos.tarjeta}>
         <View style={estilos.fila}>
           {g ? (

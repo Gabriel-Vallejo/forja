@@ -15,6 +15,7 @@ import { Pantalla } from '../componentes/Pantalla';
 import { Segmentado } from '../componentes/Segmentado';
 import { Tarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
+import { Tinta } from '../componentes/Tinta';
 import { aTexto } from '../componentes/Contador';
 import { fechaCorta } from '../plan/plan';
 import { useSesion } from '../sesion/sesion';
@@ -191,8 +192,10 @@ export function Progreso() {
 
   return (
     <Pantalla bordes={['top']} hueco="s35">
-      <Cabecera racha={resumen.data?.semanasDeRacha} alPulsarRacha={() => router.push('/racha')} />
-      <Texto estilo="pantalla" encabezado>Progreso</Texto>
+      <Tinta>
+        <Cabecera racha={resumen.data?.semanasDeRacha} alPulsarRacha={() => router.push('/racha')} />
+        <Texto estilo="pantalla" encabezado>Progreso</Texto>
+      </Tinta>
       <Segmentado etiqueta="Vista" opciones={VISTAS} valor={vista} alElegir={elegirVista} />
       {vista === 'Resumen' ? (
         <>

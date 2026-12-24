@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- Entreno, Progreso, Perfil y las pantallas de segundo nivel llevan tinta roja con ramas tras el título (dibujo propio); Hoy y Mi plan, no.
 - La bienvenida estrena el dibujo del yunque a sangre, con los botones al pie.
 - Sin sesión, la app abre una pantalla de bienvenida; los ajustes de entrenamiento llevan un icono por fila.
 - «Crear rutina» se ordena en «Forja la arma», «Plantillas» y «Desde cero», y la vista previa enseña un día cada vez con «Cancelar» y «Aplicar plan».
