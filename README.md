@@ -2,7 +2,7 @@
 
 Entrena, come y suplementa según tu cuerpo.
 
-> 🚧 **En desarrollo** · publicada: **v0.1.11** (el entreno) · en `main`, sin publicar ni desplegar: visión, dieta y escáner de suplementos
+> 🚧 **En desarrollo** · release pública: **v0.1.12** (el entreno) · visión, dieta y escáner de suplementos siguen apagados u ocultos
 
 Te pregunta lo que te limita, mide tu movilidad y arma la rutina con un solver que te explica cada ejercicio con su fuente. Además, la cesta de proteína más barata del súper y un escáner de riesgo de tus suplementos.
 
@@ -10,7 +10,7 @@ Te pregunta lo que te limita, mide tu movilidad y arma la rutina con un solver q
 Una rutina genérica no sabe qué movimientos no puedes hacer, y cuando una app cambia un ejercicio no suele decirte por qué. Forja parte de las limitaciones que tú declaras, decide con reglas y un solver (no con un chat) y enseña la fuente y el nivel de evidencia de cada elección.
 
 ## ◆ Estado
-A 2026-12-22 lo publicado (APK v0.1.12) y lo desplegado (backend y `vision-service`) salen del mismo commit, `9872632`.
+A 2026-12-24 el backend desplegado sale de `435b8a3` y el APK 0.1.14 de `5b7d27d`, en una release privada de prueba. La última release pública sigue siendo la v0.1.12. Detalle en el [informe de la misión](docs/informes/INFORME_FINAL_MISION_FORJA_2026-12.md).
 
 | Módulo | En `main` | Pruebas automáticas | En el backend desplegado | En el APK publicado |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@ A 2026-12-22 lo publicado (APK v0.1.12) y lo desplegado (backend y `vision-servi
 | «Cuéntame» (texto libre) | Sí, oculta y desactivada | Sí, con frases del equipo | Sí, apagado (responde 503) | No, oculta |
 | Versión de PC | Sí | Probada solo en Linux | No aplica | No |
 
-«Desplegado» sale de una revisión en solo lectura del 2026-12-22, no de este repositorio. Ninguna prueba es con personas ni envases reales, y la prueba de `main` en un móvil físico está pendiente.
+La columna del APK se refiere a la v0.1.12. Ninguna prueba es con personas ni envases reales, y falta la prueba en un móvil físico.
 
 **Si sigues en la v0.1.11, actualiza:** no puede conceder los permisos de limitaciones ni de medidas, porque el backend pide una versión más nueva del texto.
 
@@ -43,7 +43,7 @@ El plan completo. La v0.1 cubre el entreno (ver la sección siguiente); dieta, s
 - Registro de series sin conexión: RPE, dolor (con aviso desde 7), deshacer, progresión doble con deload y aviso si un ejercicio te duele en 2 de sus 3 últimas sesiones.
 - Racha semanal y cifras del perfil con tus sesiones. Rango global y mapa por músculo con tus marcas reales: percentiles de OpenPowerlifting en sentadilla, banca y peso muerto (también en la calculadora) y de OpenStreetlifting en dominadas y fondos con lastre; una cuenta nueva sale sin rango.
 
-**En `main`, sin publicar todavía (servidor):** biblioteca de ejercicios y sustitutos, vista previa del plan, plan armado a mano, plantillas ([ADR 0012](docs/adr/0012-plan-manual-plantillas-y-ajustes.md)), volumen hecho por músculo y ajustes de la app.
+**En `main` y en el APK de prueba 0.1.14, sin release pública todavía:** app rediseñada, biblioteca de ejercicios en español con «cómo se hace» en los que entran en planes, sustitutos, vista previa del plan, plan armado a mano, plantillas ([ADR 0012](docs/adr/0012-plan-manual-plantillas-y-ajustes.md)), entreno libre, historial, marcas, volumen y tema claro.
 
 ## ◆ Visión, IA y dieta
 Están en `main`, pero apagadas u ocultas en el APK publicado. El detalle de cada cambio está en el [CHANGELOG](CHANGELOG.md).
