@@ -1227,6 +1227,24 @@
         "required" : [ "grupo", "rol" ],
         "type" : "object"
       },
+      "NotasPlan" : {
+        "properties" : {
+          "avisos" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "cambios" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Descarte"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "avisos", "cambios" ],
+        "type" : "object"
+      },
       "NuevoProducto" : {
         "properties" : {
           "cadena" : {
@@ -1445,6 +1463,13 @@
           "estado" : {
             "type" : "string"
           },
+          "notas" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/NotasPlan"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "retirados" : {
             "items" : {
               "type" : "string"
@@ -1456,7 +1481,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "creadoEn", "diaDeHoy", "dias", "estado", "retirados", "uuid" ],
+        "required" : [ "creadoEn", "diaDeHoy", "dias", "estado", "notas", "retirados", "uuid" ],
         "type" : "object"
       },
       "PlanGenerado" : {
@@ -2897,6 +2922,13 @@
           "estado" : {
             "type" : "string"
           },
+          "notas" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/NotasPlan"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "traza" : {
             "$ref" : "#/components/schemas/TrazaGuardada"
           },
@@ -2905,7 +2937,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "actual", "creadoEn", "ejercicios", "estado", "traza", "uuid" ],
+        "required" : [ "actual", "creadoEn", "ejercicios", "estado", "notas", "traza", "uuid" ],
         "type" : "object"
       },
       "VistaPrevia" : {

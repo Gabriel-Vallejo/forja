@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
  * @param actual es la última versión, la que sirve {@code /planes/actual}
  */
 public record VersionPlan(UUID uuid, Instant creadoEn, String estado, boolean actual,
-		List<EjercicioVersion> ejercicios, TrazaGuardada traza) {
+		List<EjercicioVersion> ejercicios, TrazaGuardada traza, @Nullable NotasPlan notas) {
 
 	public VersionPlan {
 		ejercicios = List.copyOf(ejercicios);
