@@ -16,7 +16,7 @@ import { tiraDeLaSemana, ultimaCarga, useDiasDeSemanaHechos } from '../progreso/
 import { useUltimasSesiones } from '../progreso/ultimasSesiones';
 import { useResumenProgreso } from '../progreso/resumen';
 import { grupoGuia, gruposPrincipales, musculosDelDia } from '../plan/musculos';
-import { diasDesdeHoy, fechaLarga, nombreCorto, seriesDe, usePlanActual } from '../plan/plan';
+import { diasDesdeHoy, fechaLarga, seriesDe, usePlanActual } from '../plan/plan';
 import { useSincronizacion } from '../registro/sincronizacion';
 import { formatoPeso, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
@@ -84,7 +84,10 @@ function EstadoRegistro() {
 }
 
 const datosDe = (d: PlanActual['dias'][number]) =>
-  [plural(d.ejercicios.length, 'ejercicio', 'ejercicios'), `${seriesDe(d)} series`, ...(d.segundos ? [`≈ ${Math.round(d.segundos / 60)} min`] : [])].join(' · ');
+  [plural(d.ejercicios.length, 'ejercicio', 'ejercicios'), `${seriesDe(d)} series`, ...(d.segundos ? [`≈ ${Math.round(d.segundos / 60)} min`] : [])]
+    // Cada dato entero: la línea solo se parte entre ellos, nunca «21 / series».
+    .map((dato) => dato.replace(/ /g, '\u00a0'))
+    .join(' · ');
 
 /** La sesión de hoy; los días que vienen se ven en «Ver plan». */
 function SesionDeHoy({ plan }: { plan: PlanActual }) {
@@ -100,7 +103,7 @@ function SesionDeHoy({ plan }: { plan: PlanActual }) {
     <TarjetaSesion
       ancho={width - tema.space.s4 * 2}
       etiqueta={`Día ${d.dia} de ${plan.dias.length}`}
-      titulo={nombreCorto(d.nombre)}
+      titulo={d.nombre}
       datos={datosDe(d)}
       musculos={gruposPrincipales(d)}
       cuerpo={musculosDelDia(d)}

@@ -38,7 +38,7 @@ function TarjetaRango({ tipo, global }: { tipo: Nivel; global: RangoGlobal | nul
                 style={[estilos.grado, yo && estilos.gradoMio]}>
                 <Emblema tipo={tipo} grado={grado} tam={TAM_GRADO} />
                 <Texto estilo="micro" letraMaxima={MAXIMO_LETRA}>{`Grado ${ROMANO[grado]}`}</Texto>
-                <Texto estilo="micro" tono="secundario" letraMaxima={MAXIMO_LETRA}>{`Top ${top} %`}</Texto>
+                <Texto estilo="micro" tono="secundario" letraMaxima={MAXIMO_LETRA} centrado>{`Top ${top}\u00a0%`}</Texto>
               </View>
             );
           })}

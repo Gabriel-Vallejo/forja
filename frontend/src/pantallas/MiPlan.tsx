@@ -20,7 +20,6 @@ import {
   prescripcion,
   seriesDe,
   diasDesdeHoy,
-  nombreCorto,
 } from '../plan/plan';
 import { esMaterialCompleto, resumenDiasYMinutos, usePerfilEntreno } from '../plan/ajustes';
 import { AjustarPlan } from '../plan/AjustarPlan';
@@ -38,7 +37,7 @@ import { ConPlan } from './ConPlan';
 const ICONO_CALIDAD = 13;
 const ICONO_RESUMEN = 16;
 /** Con más días que estos, la fila de tarjetas se desliza. */
-const ANCHO_DIA = 104;
+const ANCHO_DIA = 88;
 const DIAS_A_LO_ANCHO = 3;
 
 /** La fila dice por qué está el ejercicio, con su nivel; sin razones (o sin red), qué toca. */
@@ -102,7 +101,7 @@ function Plan({ plan }: { plan: PlanActual }) {
         <Texto estilo="etiquetaDia" color={hoy ? tema.color.primary : tema.color.onSurfaceVariant}>
           {`Día ${d.dia}${cuando}`}
         </Texto>
-        <Texto estilo="destacado" tono={sel ? 'principal' : 'secundario'} lineas={1} encoger>{nombreCorto(d.nombre)}</Texto>
+        <Texto estilo="destacado" tono={sel ? 'principal' : 'secundario'} lineas={2} encoger>{d.nombre}</Texto>
       </Pressable>
     );
   });
@@ -186,7 +185,7 @@ function crearEstilos(tema: Theme) {
     vuelta: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     titulos: { flex: 1 },
     resumen: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tema.space.s2 },
-    resumenDatos: { flexShrink: 1 },
+    resumenDatos: { flex: 1 },
     calidad: {
       flexDirection: 'row',
       alignItems: 'center',

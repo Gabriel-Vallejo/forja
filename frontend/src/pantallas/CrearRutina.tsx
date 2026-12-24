@@ -95,7 +95,8 @@ const BLOQUES: Partial<Record<TipoRutina, Musculo[][]>> = {
   EMPUJE_TIRON_PIERNA: [de('pecho', 'hombros'), de('dorsal', 'trapecio'), de('cuadriceps')],
   FULL_BODY: [de('pecho', 'hombros', 'abdomen'), de('cuadriceps')],
 };
-const ANCHO_BLOQUE = 48;
+/** Tres bloques caben a lo ancho en 320 dp. */
+const ANCHO_BLOQUE = 80;
 
 function FigurasDeTipo({ tipo }: { tipo: TipoRutina }) {
   const estilos = crearEstilos(useTheme());
