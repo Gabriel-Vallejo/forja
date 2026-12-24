@@ -27,7 +27,8 @@ describe('Hoy', () => {
     await renderizar(<Hoy />, conPlan());
 
     expect(await screen.findByText('Día 1 de 2')).toBeOnTheScreen();
-    expect(screen.getByText('3 ejercicios · 12 series')).toBeOnTheScreen();
+    expect(screen.getByText('3 ejercicios')).toBeOnTheScreen();
+    expect(screen.getByText('12 series')).toBeOnTheScreen();
     expect(screen.getByText('TORSO')).toBeOnTheScreen();
     expect(screen.getByLabelText('Después · Día 2: PIERNA')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Empezar sesión' }));
@@ -50,7 +51,7 @@ describe('Hoy', () => {
 
     await screen.findByText('Día 1 de 2');
     expect(screen.getAllByTestId('cuerpo-doble', { includeHiddenElements: true })).toHaveLength(2);
-    expect(screen.getAllByText(/\d+ ejercicios · \d+ series/)).toHaveLength(2);
+    expect(screen.getAllByText(/\d+ ejercicios?/)).toHaveLength(2);
   });
 
   test('la racha de la cabecera es la real y ya no lleva aviso de ejemplo', async () => {
@@ -83,24 +84,16 @@ describe('Hoy', () => {
 });
 
 describe('Plan', () => {
-  test('con cinco días salen todas las pestañas, en una fila que se desplaza, y se puede elegir la última', async () => {
+  test('con cinco días salen todos en lista y se puede elegir el último', async () => {
     const base = planDePrueba();
     const molde = base.dias[0]!;
     const dias = [1, 2, 3, 4, 5].map((n) => ({ ...molde, dia: n, nombre: `DÍA-${n}` }));
     await renderizar(<MiPlan />, apiFalsa({ planActual: jest.fn().mockResolvedValue({ ...base, dias }) }));
 
-    expect(await screen.findAllByRole('tab')).toHaveLength(5);
-    expect(screen.getByLabelText('Días').props.horizontal).toBe(true);
+    expect(await screen.findAllByRole('tab', { name: /^Día \d, DÍA-/ })).toHaveLength(5);
     await fireEvent.press(screen.getByRole('tab', { name: 'Día 5, DÍA-5' }));
 
     expect(screen.getByRole('tab', { name: 'Día 5, DÍA-5' })).toBeSelected();
-  });
-
-  test('con tres días o menos las pestañas se reparten el ancho sin desplazarse', async () => {
-    await renderizar(<MiPlan />, conPlan());
-    await screen.findAllByRole('tab');
-
-    expect(screen.getByLabelText('Días').props.horizontal).toBeFalsy();
   });
 
   test('filas numeradas con su prescripción y el estado del plan', async () => {
@@ -175,7 +168,7 @@ describe('Detalle de ejercicio', () => {
 
     expect(await screen.findByRole('header', { name: 'REMO EN MÁQUINA' })).toBeOnTheScreen();
     expect(screen.getByText('Día 1 · ejercicio 02')).toBeOnTheScreen();
-    expect(screen.getByText('4 × 6-10 · RIR 2 · 60 kg')).toBeOnTheScreen();
+    expect(screen.getByLabelText('4 × 6-10 · RIR 2 · 60 kg')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Empezar' }));
 
     expect(mockRouter.push).toHaveBeenCalledWith('/sesion');

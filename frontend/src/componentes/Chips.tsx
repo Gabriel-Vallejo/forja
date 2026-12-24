@@ -23,9 +23,9 @@ function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s15 },
     chip: {
-      paddingHorizontal: tema.space.s2,
+      paddingHorizontal: tema.space.s25,
       paddingVertical: tema.space.s075,
-      borderRadius: tema.radius.sm,
+      borderRadius: tema.radius.hoja,
       borderWidth: tema.border.fino,
       borderColor: tema.color.outline,
       backgroundColor: tema.color.surfaceLow,

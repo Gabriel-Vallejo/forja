@@ -16,7 +16,7 @@ export const PESTANAS: readonly { id: IdPestana; etiqueta: string }[] = [
   { id: 'perfil', etiqueta: 'Perfil' },
 ];
 
-const ALTO_PESTANA = 64;
+const ALTO_PESTANA = 52;
 const CIRCULO_IA = 48;
 const ELEVACION_IA = -14;
 
@@ -36,7 +36,7 @@ export function TabBar({ activo, alElegir }: PropsTabBar) {
       {PESTANAS.map(({ id, etiqueta }) => {
         const elegida = id === activo;
         const colorIcono = elegida ? tema.color.primary : tema.color.onSurfaceVariant;
-        const colorTexto = elegida ? tema.color.secondary : tema.color.onSurfaceVariant;
+        const colorTexto = elegida ? tema.color.primary : tema.color.onSurfaceVariant;
         const icono = <Icono nombre={id as NombreIcono} color={colorIcono} />;
         return (
           <Pressable
@@ -45,7 +45,7 @@ export function TabBar({ activo, alElegir }: PropsTabBar) {
             accessibilityLabel={etiqueta}
             accessibilityState={{ selected: elegida }}
             onPress={() => alElegir(id)}
-            style={[estilos.pestana, id !== 'ia' && elegida && estilos.pestanaElegida]}
+            style={estilos.pestana}
           >
             {id === 'ia' ? <View style={estilos.circuloIa}>{icono}</View> : icono}
             <Text style={[estilos.etiqueta, elegida && estilos.etiquetaElegida, { color: colorTexto }]}>{etiqueta}</Text>
@@ -62,20 +62,18 @@ function crearEstilos(tema: Theme) {
       flexDirection: 'row',
       alignItems: 'stretch',
       paddingHorizontal: tema.space.s2,
-      backgroundColor: tema.color.surfaceLow,
+      paddingTop: tema.space.s15,
+      backgroundColor: tema.color.background,
       borderTopWidth: tema.border.fino,
-      borderTopColor: tema.color.outline,
+      borderTopColor: tema.color.surfaceVariant,
     },
     pestana: {
       flex: 1,
       minHeight: ALTO_PESTANA,
       alignItems: 'center',
       justifyContent: 'center',
-      gap: tema.space.s1,
-      borderTopWidth: tema.border.marca,
-      borderTopColor: 'transparent',
+      gap: tema.space.s05,
     },
-    pestanaElegida: { borderTopColor: tema.color.primary },
     circuloIa: {
       width: CIRCULO_IA,
       height: CIRCULO_IA,

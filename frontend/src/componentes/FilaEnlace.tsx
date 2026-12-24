@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { type Theme, useTheme } from '../theme';
-import { Icono } from './Icono';
+import { Icono, type NombreIcono } from './Icono';
+import { estiloTarjeta } from './Tarjeta';
 import { Texto } from './Texto';
 
 const CHEVRON = 18;
@@ -9,13 +10,14 @@ const CHEVRON = 18;
 interface PropsFilaEnlace {
   etiqueta: string;
   detalle?: string;
+  icono?: NombreIcono;
   /** Solo si la fila abre algo debajo en vez de llevar a otra pantalla. */
   desplegada?: boolean;
   alPulsar: () => void;
 }
 
 /** Fila que lleva a otra pantalla (o despliega algo), con su detalle debajo. */
-export function FilaEnlace({ etiqueta, detalle, desplegada, alPulsar }: PropsFilaEnlace) {
+export function FilaEnlace({ etiqueta, detalle, icono, desplegada, alPulsar }: PropsFilaEnlace) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   return (
@@ -27,6 +29,7 @@ export function FilaEnlace({ etiqueta, detalle, desplegada, alPulsar }: PropsFil
       onPress={alPulsar}
       style={({ pressed }) => [estilos.fila, pressed && estilos.pulsada]}
     >
+      {icono ? <Icono nombre={icono} color={tema.color.onSurfaceVariant} /> : null}
       <View style={estilos.textos}>
         <Texto peso="700">{etiqueta}</Texto>
         {detalle ? <Texto estilo="nota" tono="secundario">{detalle}</Texto> : null}
@@ -44,8 +47,7 @@ function crearEstilos(tema: Theme) {
       gap: tema.space.s3,
       minHeight: tema.hit.min,
       padding: tema.space.s35,
-      borderRadius: tema.radius.md,
-      backgroundColor: tema.color.surface,
+      ...estiloTarjeta(tema),
     },
     pulsada: { backgroundColor: tema.color.surfaceHigh },
     textos: { flex: 1, gap: tema.space.s05 },

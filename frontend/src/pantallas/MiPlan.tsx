@@ -1,14 +1,16 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { DolorRepetido, PlanActual } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
-import { Boton } from '../componentes/Boton';
 import { FilaEjercicio } from '../componentes/FilaEjercicio';
 import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
+import { Segmentado } from '../componentes/Segmentado';
+import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
+import { TituloPantalla } from '../componentes/TituloPantalla';
 import {
   AVISO_PRIMERA_SESION,
   calidadPlan,
@@ -28,11 +30,7 @@ import { type Theme, useTheme } from '../theme';
 import { ConPlan } from './ConPlan';
 
 const ICONO_CALIDAD = 13;
-const ALTO_DIA = 84;
-/** Hasta tres días caben repartiéndose el ancho; con más, cada pestaña mide esto y la fila se desplaza. */
-const DIAS_SIN_DESPLAZAR = 3;
-/** Algo menos que un tercio de la pantalla: la pestaña siguiente asoma por el borde y avisa de que la fila se desplaza. */
-const ANCHO_DIA_DESPLAZABLE = 112;
+const ICONO_DIA = 18;
 
 /** La línea de abajo de la fila: el dolor repetido delante de qué toca, si lo hay. */
 const notaDe = (motivo: string | undefined, dolor: DolorRepetido | undefined) =>
@@ -49,8 +47,6 @@ function Plan({ plan }: { plan: PlanActual }) {
   const dia = plan.dias.find((d) => d.dia === elegido) ?? plan.dias[0];
   const optimo = plan.estado === 'optimo';
 
-  const desplaza = plan.dias.length > DIAS_SIN_DESPLAZAR;
-  const tablist = { accessibilityRole: 'tablist', accessibilityLabel: 'Días' } as const;
   const pestanas = plan.dias.map((d) => {
     const sel = d.dia === dia?.dia;
     const hoy = d.dia === plan.diaDeHoy;
@@ -61,14 +57,18 @@ function Plan({ plan }: { plan: PlanActual }) {
         accessibilityLabel={`Día ${d.dia}, ${d.nombre}${hoy ? ', hoy' : ''}`}
         accessibilityState={{ selected: sel }}
         onPress={() => setElegido(d.dia)}
-        style={[estilos.dia, desplaza && estilos.diaDesplazable, sel && estilos.diaElegido]}
+        style={[estilos.dia, sel && estilos.diaElegido]}
       >
-        <Texto estilo="etiquetaDia" color={sel ? tema.color.secondary : tema.color.onSurfaceVariant}>
-          {hoy ? `Día ${d.dia} · hoy` : `Día ${d.dia}`}
-        </Texto>
-        <Texto estilo="nota" peso="800" tono={sel ? 'principal' : 'secundario'} lineas={1}>
-          {d.nombre}
-        </Texto>
+        <View style={estilos.diaTextos}>
+          <Texto estilo="mini" tono="secundario">{`Día ${d.dia}`}</Texto>
+          <Texto estilo="destacado" tono={sel ? 'principal' : 'secundario'}>{d.nombre}</Texto>
+        </View>
+        {hoy ? (
+          <View style={estilos.hoy}>
+            <Texto estilo="micro" color={tema.color.onPrimary}>Hoy</Texto>
+          </View>
+        ) : null}
+        <Icono nombre="chevron" tam={ICONO_DIA} color={sel ? tema.color.primary : tema.color.onSurfaceVariant} />
       </Pressable>
     );
   });
@@ -82,15 +82,9 @@ function Plan({ plan }: { plan: PlanActual }) {
         </View>
         <Texto estilo="data" tono="secundario">{`${plan.dias.length} días por semana`}</Texto>
       </View>
-      {desplaza ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} {...tablist} style={estilos.deBordeABorde} contentContainerStyle={estilos.diasDesplazables}>
-{pestanas}
-        </ScrollView>
-      ) : (
-        <View {...tablist} style={estilos.dias}>
-{pestanas}
-        </View>
-      )}
+      <View accessibilityRole="tablist" accessibilityLabel="Días" style={estilos.dias}>
+        {pestanas}
+      </View>
       <CambiosPlan uuid={plan.uuid} />
       {plan.retirados?.length ? (
         <Aviso tipo="aviso" mensaje={`Con tus limitaciones de ahora no salen: ${plan.retirados.join(', ')}.`} />
@@ -123,24 +117,23 @@ function Plan({ plan }: { plan: PlanActual }) {
   );
 }
 
+const VISTAS = ['Mi plan', 'Biblioteca', 'Crear rutina'] as const;
+
 export function MiPlan() {
   const router = useRouter();
-  const estilos = crearEstilos(useTheme());
   return (
     <Pantalla bordes={['top']} hueco="s35">
-      <View>
-        <Texto estilo="etiqueta" tono="secundario">Tu plan actual</Texto>
-        <View style={estilos.titulo}>
-          <Texto estilo="title" encabezado>Mi plan</Texto>
-          <Text style={estilos.kanji} accessibilityElementsHidden importantForAccessibility="no">鍛</Text>
-        </View>
-      </View>
-      <Boton variante="secundario" etiqueta="Crear rutina" onPress={() => router.push('/crear-rutina')} />
-      <Boton variante="secundario" etiqueta="Biblioteca de ejercicios" onPress={() => router.push('/biblioteca')} />
+      <TituloPantalla titulo="Entreno" kanji="鍛" />
+      <Segmentado
+        etiqueta="Entreno"
+        opciones={VISTAS}
+        valor="Mi plan"
+        alElegir={(v) => v !== 'Mi plan' && router.push(v === 'Biblioteca' ? '/biblioteca' : '/crear-rutina')}
+      />
       <ConPlan>
         {(plan) => (
           <>
-            <Texto estilo="mini" tono="secundario">{`Generado el ${fechaCorta(plan.creadoEn)}`}</Texto>
+            <Texto estilo="mini" tono="secundario">{`Tu plan actual · generado el ${fechaCorta(plan.creadoEn)}`}</Texto>
             <Plan plan={plan} />
             {plan.estado === 'manual' ? null : <AjustarPlan />}
             <RegenerarPlan etiqueta="Regenerar mi plan" />
@@ -153,8 +146,6 @@ export function MiPlan() {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
-    titulo: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
-    kanji: { fontFamily: tema.font.kanji, color: tema.color.primary, fontSize: tema.kanji.m },
     resumen: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     calidad: {
       flexDirection: 'row',
@@ -165,22 +156,12 @@ function crearEstilos(tema: Theme) {
       borderRadius: tema.radius.sm,
       backgroundColor: tema.color.surfaceHigh,
     },
-    dias: { flexDirection: 'row', gap: tema.space.s2 },
-    dia: {
-      flex: 1,
-      minHeight: ALTO_DIA,
-      padding: tema.space.s25,
-      borderRadius: tema.radius.md,
-      backgroundColor: tema.color.surface,
-      borderWidth: tema.border.control,
-      borderColor: 'transparent',
-      justifyContent: 'space-between',
-    },
-    deBordeABorde: { marginHorizontal: -tema.space.s4 },
-    diasDesplazables: { flexDirection: 'row', gap: tema.space.s2, paddingHorizontal: tema.space.s4 },
-    diaDesplazable: { flex: 0, width: ANCHO_DIA_DESPLAZABLE },
-    diaElegido: { backgroundColor: tema.color.surfaceHigh, borderColor: tema.color.primary },
+    dias: { gap: tema.space.s2 },
+    dia: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, minHeight: tema.hit.cta, paddingHorizontal: tema.space.s35, paddingVertical: tema.space.s2 },
+    diaTextos: { flex: 1 },
+    diaElegido: { backgroundColor: tema.color.primaryContainer, borderColor: tema.color.primary },
+    hoy: { paddingHorizontal: tema.space.s2, paddingVertical: tema.space.s05, borderRadius: tema.radius.hoja, backgroundColor: tema.color.primary },
     cabeceraLista: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-    lista: { borderRadius: tema.radius.md, backgroundColor: tema.color.surface, overflow: 'hidden' },
+    lista: { ...estiloTarjeta(tema), overflow: 'hidden' },
   });
 }

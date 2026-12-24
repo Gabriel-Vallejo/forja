@@ -51,7 +51,7 @@ export function BotonGuardarSerie({ etiqueta, accesible, guardando, error, guard
         style={({ pressed }) => [estilos.guardar, pressed && estilos.pulsado]}
       >
         <Icono nombre="check" color={tema.color.onPrimary} />
-        <Texto estilo="destacado" color={tema.color.onPrimary}>{etiqueta}</Texto>
+        <Texto estilo="destacado" color={tema.color.onPrimary}>{etiqueta === 'Guardar serie' ? 'Hecho' : etiqueta}</Texto>
       </Pressable>
     </>
   );
@@ -65,7 +65,7 @@ function crearEstilos(tema: Theme) {
       gap: tema.space.s2,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: tema.radius.sm,
+      borderRadius: tema.radius.md,
       backgroundColor: tema.color.primary,
     },
     pulsado: { backgroundColor: tema.color.secondary },

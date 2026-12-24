@@ -10,9 +10,10 @@ import { AvisoBloqueo } from '../componentes/AvisoBloqueo';
 import { Boton } from '../componentes/Boton';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
-import { FilaEnlace } from '../componentes/FilaEnlace';
 import { Pantalla } from '../componentes/Pantalla';
+import { Segmentado } from '../componentes/Segmentado';
 import { Seleccion } from '../componentes/Seleccion';
+import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
 import { useBloqueoSalud } from '../limitaciones/consultas';
 import { DIAS_POSIBLES, MINUTOS_POSIBLES, resumenMaterial, useGuardarAjustes, useMateriales, usePerfilEntreno } from '../plan/ajustes';
@@ -122,6 +123,8 @@ function Formulario({ perfil, materiales }: { perfil: PerfilEntreno; materiales:
   );
 }
 
+const FORMAS = ['Forja la arma', 'Plantillas', 'Desde cero'] as const;
+
 /** Forja arma la rutina: se ve antes de aplicarla. */
 export function CrearRutina() {
   const perfil = usePerfilEntreno();
@@ -130,6 +133,12 @@ export function CrearRutina() {
   return (
     <Pantalla hueco="s4">
       <EncabezadoAtras titulo="Crear rutina" />
+      <Segmentado
+        etiqueta="Cómo crearla"
+        opciones={FORMAS}
+        valor="Forja la arma"
+        alElegir={(v) => v !== 'Forja la arma' && router.push(v === 'Plantillas' ? '/plantillas' : '/plan-manual')}
+      />
       <ConConsulta consulta={perfil} cargando="Cargando tus ajustes…">
         {(datos) => (
           <ConConsulta consulta={materiales} cargando="Cargando el material…">
@@ -137,16 +146,13 @@ export function CrearRutina() {
           </ConConsulta>
         )}
       </ConConsulta>
-      <Texto estilo="seccion" encabezado>O hazlo a tu manera</Texto>
-      <FilaEnlace etiqueta="Plantillas" detalle="Repartos ya montados con tu material" alPulsar={() => router.push('/plantillas')} />
-      <FilaEnlace etiqueta="Desde cero" detalle="Tú eliges días, ejercicios y series" alPulsar={() => router.push('/plan-manual')} />
     </Pantalla>
   );
 }
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
-    bloque: { gap: tema.space.s2, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
+    bloque: { ...estiloTarjeta(tema), gap: tema.space.s2, padding: tema.space.s35 },
     fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
     nombre: { flex: 1 },
   });
