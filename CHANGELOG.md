@@ -3,6 +3,7 @@
 ## [Sin publicar]
 - El servidor da la fecha en la que registraste cada limitación.
 - «Crear rutina» enseña cómo quedaría tu plan antes de aplicarlo.
+- Tu rango Forja ya no se presenta como percentil: el «top» queda solo por levantamiento, frente a quienes compiten.
 - Hoy enseña tu racha semanal y, si tu historial lo permite, el próximo objetivo de carga.
 - En la sesión ves lo que hiciste la última vez con cada ejercicio y puedes pausar y salir sin perder nada.
 - El historial enseña primero tus sesiones más recientes (antes salían las antiguas).

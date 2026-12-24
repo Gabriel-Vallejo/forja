@@ -57,7 +57,7 @@ function Panel({ grupo, musculos }: { grupo: Grupo; musculos: Rangos['musculos']
   const mus = musculos[grupo];
   const paleta = tema.rango[mus.tipo];
   const sinTop = mus.ejercicios.length === 0 ? 'Sin datos todavía' : 'Sin ejercicio con estándar';
-  const top = mus.top === null ? sinTop : `Top ${mus.top} % · estimación`;
+  const top = mus.top === null ? sinTop : 'Estimado por tu mejor levantamiento';
   const nota = mus.ejercicios.length === 0
     ? 'Aún no has registrado ejercicios de este músculo. Tienen estándar la sentadilla, la banca y el peso muerto con barra (OpenPowerlifting), y las dominadas y los fondos (OpenStreetlifting).'
     : 'El rango del músculo sale de su mejor ejercicio con estándar: sentadilla, banca y peso muerto con barra, dominadas y fondos (con su lastre). Son estándares de quien compite: el listón es alto. El resto suma volumen, no rango.';
@@ -114,7 +114,7 @@ export function Progreso() {
       <Pestanas />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={global ? `Tu rango Forja: ${nombreRango(global.tipo, global.grado)}, top ${global.top} %. Ver la escala` : `Aún sin rango Forja. ${sinRango}. Ver la escala`}
+        accessibilityLabel={global ? `Tu rango Forja: ${nombreRango(global.tipo, global.grado)}. Ver la escala` : `Aún sin rango Forja. ${sinRango}. Ver la escala`}
         onPress={() => router.push('/escala')}
         style={estilos.global}
       >
@@ -122,7 +122,7 @@ export function Progreso() {
           <Texto estilo="etiquetaEstrecha" tono="secundario">Rango Forja · ver escala ›</Texto>
           <Texto estilo="rangoMedio" color={tema.destaque.titulo}>{global ? nombreRangoMayusculas(global.tipo, global.grado) : 'SIN RANGO'}</Texto>
           <Texto estilo="nota" color={global ? tema.rango[global.tipo].texto : tema.color.onSurfaceVariant}>
-            {global ? `Estás en el top ${global.top} % · estimación` : sinRango}
+            {global ? 'Índice Forja: media de tus levantamientos · estimado' : sinRango}
           </Texto>
         </View>
         {global ? <Emblema tipo={global.tipo} grado={global.grado} tam={EMBLEMA_GLOBAL} /> : null}

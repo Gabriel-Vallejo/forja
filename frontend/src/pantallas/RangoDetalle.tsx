@@ -162,7 +162,7 @@ function Resultado({ ejercicio, peso, repeticiones, estimacion: r }: PropsResult
         </Svg>
       </View>
       <View style={estilos.entre}>
-        <Texto estilo="etiquetaEstrecha" tono="secundario">Otras personas</Texto>
+        <Texto estilo="etiquetaEstrecha" tono="secundario">Entre competidores</Texto>
         <Texto estilo="dataMedio" peso="700" color={tema.destaque.titulo}>{`TOP ${r.top} %`}</Texto>
       </View>
       <Texto estilo="nota" tono="secundario" centrado>
