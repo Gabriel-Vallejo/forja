@@ -168,3 +168,7 @@ Con cuatro días o más, los días impares son de torso y los pares de pierna (c
 | Planes óptimos | 5 | 5 |
 
 El reparto no es completo: donde separar costaría un mínimo, el ejercicio se queda donde estaba.
+
+## Duración con descansos largos (2026-12-24)
+
+El solver sigue calculando con 40 s por serie y 90 s de descanso. Aparte, el plan estima lo que duraría cada sesión con 3 min de descanso en los básicos pesados, 2 en otros compuestos, 90 s en aislamientos y 3 min de aproximación por básico pesado (heurísticas), y lo dice en sus notas cuando la más larga se pasa más de 5 minutos del tiempo pedido. No cambia ningún plan. La columna `relajado` pasa a contar solo las notas de reglas rebajadas, así que los casos sin tirón dejan de marcar 1.

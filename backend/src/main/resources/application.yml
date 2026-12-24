@@ -85,6 +85,11 @@ forja:
       segundos-por-serie: 40
       segundos-de-descanso: 90
       segundos-de-transicion: 120
+      # Solo para avisar de la duración real; el solver no los usa (heurísticas).
+      descanso-basico-pesado: 180
+      descanso-compuesto: 120
+      descanso-aislamiento: 90
+      segundos-de-aproximacion: 180   # una vez por básico pesado y sesión
     sesion:
       series-minimas-por-ejercicio: 2
       series-maximas-por-ejercicio: 5

@@ -187,7 +187,7 @@ class GeneradorPropiedadesTest {
 		int minimo = CasosAleatorios.caso(semilla).entrada().minutos() * SEGUNDOS_POR_MINUTO
 				* CONFIG.sesion().porcentajeMinimoDelTiempo() / CIEN;
 
-		if (plan.notas().isEmpty()) {
+		if (plan.notas().stream().noneMatch(Textos::esRelajacion)) {
 			plan.dias().forEach(d -> assertThat(d.segundos()).isGreaterThanOrEqualTo(minimo));
 		}
 	}

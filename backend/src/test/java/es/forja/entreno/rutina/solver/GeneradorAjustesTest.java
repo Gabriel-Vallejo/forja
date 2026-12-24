@@ -203,7 +203,7 @@ class GeneradorAjustesTest {
 
 		assertThat(plan.estado()).isIn(PlanRutina.OPTIMO, PlanRutina.FACTIBLE);
 		assertThat(plan.dias()).hasSize(3).allSatisfy(d -> assertThat(d.ejercicios()).isNotEmpty());
-		assertThat(plan.notas()).isEmpty();
+		assertThat(plan.notas()).noneMatch(Textos::esRelajacion);
 	}
 
 	@Test

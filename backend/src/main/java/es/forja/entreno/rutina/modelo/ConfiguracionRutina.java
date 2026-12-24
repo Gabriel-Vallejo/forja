@@ -94,7 +94,12 @@ public record ConfiguracionRutina(Pesos pesos, Volumen volumen, Basicos basicos,
 		}
 	}
 
-	public record Tiempos(int segundosPorSerie, int segundosDeDescanso, int segundosDeTransicion) {
+	/**
+	 * El solver usa el descanso único; los descansos por tipo y la aproximación solo sirven para avisar de lo que la
+	 * sesión duraría de verdad (heurísticas).
+	 */
+	public record Tiempos(int segundosPorSerie, int segundosDeDescanso, int segundosDeTransicion,
+			int descansoBasicoPesado, int descansoCompuesto, int descansoAislamiento, int segundosDeAproximacion) {
 
 		public int segundosPorSerieConDescanso() {
 			return segundosPorSerie + segundosDeDescanso;

@@ -1,8 +1,8 @@
 material;zona_o_patron;tipo;retirados;sustituidos;estado;objetivo;relajado;musculos_bajo_minimo;series_que_faltan;frecuencias_incumplidas;basicos_que_faltan;series;series_core;familias_repetidas_en_dia;sesion_min;sesion_max;detalle_bajo_minimo;dias_seguidos_familia_pesada;familias_pesadas_dias_series
 casa;AISLAMIENTO_BRAZO;SIN_POR_ENCIMA_CABEZA;1;0;FEASIBLE;2226;0;0;0.0;0;1;85;2;0;58;59;;0;peso_muerto_rumano:2d/10s|zancada:2d/10s
-casa;CODO;LIMITAR_RANGO;15;0;OPTIMAL;-16191;1;6;56.0;6;5;52;8;0;35;36;pecho-10.0|dorsales-10.0|espalda_media-10.0|deltoides_posterior-6.0|biceps-10.0|triceps-10.0;1;peso_muerto_rumano:2d/10s|zancada:2d/10s
+casa;CODO;LIMITAR_RANGO;15;0;OPTIMAL;-16191;0;6;56.0;6;5;52;8;0;35;36;pecho-10.0|dorsales-10.0|espalda_media-10.0|deltoides_posterior-6.0|biceps-10.0|triceps-10.0;1;peso_muerto_rumano:2d/10s|zancada:2d/10s
 casa;CODO;SIN_POR_ENCIMA_CABEZA;5;0;FEASIBLE;1124;0;0;0.0;0;3;83;5;0;58;59;;0;peso_muerto_rumano:2d/10s|zancada:2d/10s
-casa;HOMBRO;LIMITAR_RANGO;13;0;OPTIMAL;-12516;1;5;42.0;5;5;69;11;0;46;48;pecho-10.0|dorsales-10.0|espalda_media-10.0|deltoides_lateral-6.0|deltoides_posterior-6.0;1;peso_muerto_rumano:2d/10s|zancada:2d/10s
+casa;HOMBRO;LIMITAR_RANGO;13;0;OPTIMAL;-12516;0;5;42.0;5;5;69;11;0;46;48;pecho-10.0|dorsales-10.0|espalda_media-10.0|deltoides_lateral-6.0|deltoides_posterior-6.0;1;peso_muerto_rumano:2d/10s|zancada:2d/10s
 casa;HOMBRO;SIN_POR_ENCIMA_CABEZA;5;1;FEASIBLE;1148;0;0;0.0;0;3;83;4;0;58;59;;0;peso_muerto_rumano:2d/10s|zancada:2d/10s
 gimnasio;AISLAMIENTO_BRAZO;SIN_POR_ENCIMA_CABEZA;0;2;FEASIBLE;3056;0;0;0.0;0;0;89;3;0;59;59;;0;sentadilla:1d/2s
 gimnasio;AISLAMIENTO_PIERNA;LIMITAR_CARGA;0;2;FEASIBLE;3003;0;0;0.0;0;0;88;4;0;59;59;;0;peso_muerto:1d/4s|traccion_horizontal:1d/2s
@@ -22,4 +22,4 @@ gimnasio;TOBILLO;LIMITAR_CARGA;4;6;FEASIBLE;3034;0;0;0.0;0;0;90;4;0;59;59;;0;pes
 gimnasio;TOBILLO;LIMITAR_RANGO;3;7;FEASIBLE;2321;0;0;0.0;1;0;90;4;0;59;59;;0;
 gimnasio;TOBILLO;SIN_CARGA_AXIAL;4;6;FEASIBLE;3034;0;0;0.0;0;0;90;4;0;59;59;;0;peso_muerto_rumano:1d/5s
 gimnasio;RODILLA;EVITAR;14;0;FEASIBLE;1698;0;0;0.0;2;1;89;4;0;59;59;;0;acarreo:2d/9s|peso_muerto:2d/7s
-gimnasio;HOMBRO;EVITAR;30;0;FEASIBLE;-8436;1;4;27.0;5;4;76;17;0;49;51;pecho-10.0|espalda_media-5.0|deltoides_lateral-6.0|deltoides_posterior-6.0;0;peso_muerto:2d/10s|sentadilla:2d/9s
+gimnasio;HOMBRO;EVITAR;30;0;FEASIBLE;-8436;0;4;27.0;5;4;76;17;0;49;51;pecho-10.0|espalda_media-5.0|deltoides_lateral-6.0|deltoides_posterior-6.0;0;peso_muerto:2d/10s|sentadilla:2d/9s

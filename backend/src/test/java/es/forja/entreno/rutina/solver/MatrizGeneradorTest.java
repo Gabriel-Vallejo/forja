@@ -227,7 +227,7 @@ class MatrizGeneradorTest {
 				repetidas += Objects.nonNull(familia) && !familias.add(familia) ? 1 : 0;
 			}
 		}
-		return String.join(";", plan.estado(), Long.toString(plan.objetivo()), plan.notas().isEmpty() ? "0" : "1",
+		return String.join(";", plan.estado(), Long.toString(plan.objetivo()), plan.notas().stream().anyMatch(Textos::esRelajacion) ? "1" : "0",
 				Integer.toString(volumen.size()), numero(volumen.stream().mapToDouble(Holgura::faltan).sum()),
 				Long.toString(cuantas(plan, Textos.FRECUENCIA)), Long.toString(cuantas(plan, Textos.BASICO)),
 				Integer.toString(series), Integer.toString(core), Integer.toString(repetidas),

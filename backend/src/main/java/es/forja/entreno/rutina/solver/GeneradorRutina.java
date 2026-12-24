@@ -84,11 +84,26 @@ public class GeneradorRutina {
 				traza.elegidos().stream().map(filtro.candidatos()::get).toList()));
 		String resumen = PlanRutina.OPTIMO.equals(solucion.estado()) ? Textos.RESUMEN_OPTIMO
 				: Textos.RESUMEN_FACTIBLE;
-		return new PlanRutina(solucion.estado(), resumen, solucion.objetivo(),
-				traza.dias(conMotivosDeMovilidad(filtro.anotaciones(), filtro.candidatos(), entrada)),
+		List<PlanRutina.DiaPlan> dias = traza
+				.dias(conMotivosDeMovilidad(filtro.anotaciones(), filtro.candidatos(), entrada));
+		avisarDeLaDuracion(dias, filtro.candidatos(), entrada, notas);
+		return new PlanRutina(solucion.estado(), resumen, solucion.objetivo(), dias,
 				traza.volumen(), holguras, traza.contribuciones(),
 				alternativas(entrada, filtro.candidatos(), minimos, traza, solucion, fase1.objetivo()), filtro.descartes(),
 				notas);
+	}
+
+	/** Con descansos largos, si alguna sesión se pasa del tiempo pedido, el plan lo dice. */
+	private void avisarDeLaDuracion(List<PlanRutina.DiaPlan> dias, List<EjercicioRutina> candidatos,
+			EntradaRutina entrada, List<String> notas) {
+		Map<String, EjercicioRutina> porId = new TreeMap<>();
+		candidatos.forEach(e -> porId.put(e.idExterno(), e));
+		var minutos = dias.stream().mapToInt(d -> d.ejercicios().stream()
+				.mapToInt(e -> DuracionRealista.segundos(porId.get(e.idExterno()), e.series(), config.tiempos())).sum()
+				/ 60).summaryStatistics();
+		if (Textos.noCabe(minutos.getMax(), entrada.minutos())) {
+			notas.add(Textos.duracionReal(minutos.getMin(), minutos.getMax(), entrada.minutos()));
+		}
 	}
 
 	/**
