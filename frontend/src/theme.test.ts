@@ -1,6 +1,8 @@
 import { dark, light, type Theme } from './theme';
 
 const AA_TEXTO_NORMAL = 4.5;
+/** AA para texto grande (≥ 18,66 px en negrita). */
+const AA_TEXTO_GRANDE = 3;
 const AA_INTERFAZ = 3;
 const PESOS_LUMINANCIA = [0.2126, 0.7152, 0.0722] as const;
 
@@ -31,6 +33,12 @@ const PARES_USADOS: readonly ParDeContraste[] = [
     primerPlano: 'onPrimary',
     fondos: ['primary', 'secondary'],
     minimo: AA_TEXTO_NORMAL,
+  },
+  {
+    descripcion: 'texto grande de la llamada principal',
+    primerPlano: 'onCta',
+    fondos: ['primary'],
+    minimo: AA_TEXTO_GRANDE,
   },
   {
     descripcion: 'texto de acento de controles seleccionados',

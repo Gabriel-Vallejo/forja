@@ -24,6 +24,7 @@ interface PropsBoton {
 }
 
 const ICONO = 18;
+const ICONO_GRANDE = 22;
 
 /** Botón de Crimson Ink (docs/design-system.md §5.1). Solo un principal por zona. */
 export function Boton({
@@ -41,6 +42,9 @@ export function Boton({
   const estilos = useMemo(() => crearEstilos(tema), [tema]);
   const inactivo = deshabilitado || cargando;
   const visible = cargando ? etiquetaCargando : etiqueta;
+  // La llamada principal va en blanco y en letra grande: sobre el rojo solo cumple AA como texto grande.
+  const cta = grande && variante === 'principal';
+  const colorIcono = cta ? tema.color.onCta : variante === 'principal' ? tema.color.onPrimary : tema.color.onBackground;
 
   return (
     <Pressable
@@ -54,11 +58,12 @@ export function Boton({
         estilos[variante],
         grande && estilos.grande,
         pressed && estilos[`${variante}Pulsado`],
+        pressed && cta && estilos.ctaPulsado,
         deshabilitado && estilos.deshabilitado,
       ]}
     >
-      {icono ? <Icono nombre={icono} tam={ICONO} color={variante === 'principal' ? tema.color.onPrimary : tema.color.onBackground} /> : null}
-      <Text style={[estilos.etiqueta, estilos[`etiqueta_${variante}`]]}>{visible}</Text>
+      {icono ? <Icono nombre={icono} tam={cta ? ICONO_GRANDE : ICONO} color={colorIcono} /> : null}
+      <Text style={[estilos.etiqueta, estilos[`etiqueta_${variante}`], cta && estilos.cta]}>{visible}</Text>
     </Pressable>
   );
 }
@@ -86,6 +91,9 @@ function crearEstilos(tema: Theme) {
     etiqueta: { ...texto(tema, 'body'), ...letra(tema, 'sans', '700'), textAlign: 'center' },
     etiqueta_principal: { color: tema.color.onPrimary },
     etiqueta_secundario: { color: tema.color.onBackground },
+    // El pulsado normal aclara el rojo y el blanco dejaría de leerse.
+    ctaPulsado: { backgroundColor: tema.color.primary, opacity: tema.opacity.pulsado },
+    cta: { ...texto(tema, 'heading'), color: tema.color.onCta },
     etiqueta_texto: { color: tema.color.onBackground, textDecorationLine: 'underline' },
   });
 }

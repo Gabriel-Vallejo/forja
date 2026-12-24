@@ -113,10 +113,6 @@ function Plan({ plan }: { plan: PlanActual }) {
       <View style={estilos.resumen}>
         <Icono nombre="calendario" tam={ICONO_RESUMEN} color={tema.color.onSurfaceVariant} />
         <Texto estilo="dataMini" tono="secundario" estiloExtra={estilos.resumenDatos}>{resumen}</Texto>
-        <View style={estilos.calidad}>
-          <Icono nombre={optimo ? 'check' : 'info'} tam={ICONO_CALIDAD} color={optimo ? tema.color.success : tema.color.info} />
-          <Texto estilo="nota">{calidadPlan(plan.estado)}</Texto>
-        </View>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" accessibilityLabel="Días" contentContainerStyle={estilos.dias}>
         {pestanas}
@@ -141,6 +137,10 @@ function Plan({ plan }: { plan: PlanActual }) {
           </View>
         </>
       ) : null}
+      <View style={estilos.calidad}>
+        <Icono nombre={optimo ? 'check' : 'info'} tam={ICONO_CALIDAD} color={optimo ? tema.color.success : tema.color.info} />
+        <Texto estilo="nota">{calidadPlan(plan.estado)}</Texto>
+      </View>
     </>
   );
 }
@@ -187,6 +187,7 @@ function crearEstilos(tema: Theme) {
     calidad: {
       flexDirection: 'row',
       alignItems: 'center',
+      alignSelf: 'flex-start',
       gap: tema.space.s15,
       paddingHorizontal: tema.space.s2,
       paddingVertical: tema.space.s075,

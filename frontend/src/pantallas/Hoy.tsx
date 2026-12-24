@@ -27,8 +27,8 @@ const ICONO_PIE = 24;
 const CHEVRON = 18;
 
 const OTRAS_FORMAS = [
-  { icono: 'capas', titulo: 'Plantillas', detalle: 'Full body, torso-pierna, empuje-tracción-pierna', ruta: '/plantillas' },
-  { icono: 'rayo', titulo: 'Sesión exprés de 30 min', detalle: 'Forja la arma con tus días y tu material', ruta: '/entreno-libre' },
+  { icono: 'capas', titulo: 'Plantillas', detalle: 'Rutinas ya preparadas por tipo', ruta: '/plantillas' },
+  { icono: 'rayo', titulo: 'Sesión exprés de 30 min', detalle: 'Forja la arma con tu material', ruta: '/entreno-libre' },
   { icono: 'mas', titulo: 'Entreno libre', detalle: 'Añade ejercicios sobre la marcha', ruta: '/entreno-libre' },
 ] as const;
 
@@ -171,7 +171,7 @@ export function Hoy() {
   const ahora = new Date();
 
   return (
-    <Pantalla bordes={['top']} hueco="s25">
+    <Pantalla bordes={['top']} hueco="s2">
       <Cabecera />
       <View>
         <Texto estilo="nota" tono="secundario">{fechaLarga(ahora)}</Texto>
@@ -214,12 +214,12 @@ function crearEstilos(tema: Theme) {
     porEnviar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
     titulo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
     enlace: { minHeight: tema.hit.icono, justifyContent: 'center' },
-    otras: { gap: tema.space.s2 },
-    acceso: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s4, minHeight: tema.hit.confirm, paddingHorizontal: tema.space.s45, paddingVertical: tema.space.s15 },
+    otras: { gap: tema.space.s15 },
+    acceso: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s4, minHeight: tema.hit.min, paddingHorizontal: tema.space.s4, paddingVertical: tema.space.s1 },
     pulsada: { backgroundColor: tema.color.surfaceHigh },
     textos: { flex: 1, gap: tema.space.s05 },
     pie: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
-    dato: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s25, padding: tema.space.s3 },
+    dato: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s25, paddingHorizontal: tema.space.s3, paddingVertical: tema.space.s2 },
     racha: { flexGrow: 1, flexBasis: '35%' },
     objetivo: { flexGrow: 2, flexBasis: '55%' },
     carril: { height: tema.space.s1, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant, overflow: 'hidden' },

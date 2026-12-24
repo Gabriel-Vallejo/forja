@@ -48,7 +48,7 @@ function crearEstilos(tema: Theme) {
       flex: 1,
       alignItems: 'center',
       gap: tema.space.s05,
-      paddingVertical: tema.space.s2,
+      paddingVertical: tema.space.s15,
       borderRadius: tema.radius.sm,
       borderWidth: tema.border.fino,
       borderColor: tema.color.surfaceVariant,

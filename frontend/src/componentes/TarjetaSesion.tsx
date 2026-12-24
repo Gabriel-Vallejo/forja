@@ -8,9 +8,9 @@ import { FiguraSesion } from './FiguraSesion';
 import { Tarjeta } from './Tarjeta';
 import { Texto } from './Texto';
 
-const ANCHO_CUERPO = 136;
-/** La figura se recorta por los muslos: grande el torso, sin alargar la tarjeta. */
-const ALTO_CUERPO = 176;
+const ANCHO_CUERPO = 128;
+/** Lo que ocupa la columna de texto; la figura llena el resto y se mete un poco por su borde transparente. */
+const PARTE_TEXTO = 0.7;
 /** Ancho medio de una mayúscula en negrita, en partes del tamaño de letra. */
 const ANCHO_LETRA = 0.68;
 const MINIMO_TITULO = 24;
@@ -42,22 +42,23 @@ interface PropsTarjetaSesion {
 export function TarjetaSesion({ etiqueta, titulo, datos, musculos = [], cuerpo = [], alEmpezar, etiquetaEmpezar = 'Empezar sesión', nota, nombreAccesible, ancho }: PropsTarjetaSesion) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
-  const hueco = ancho - 2 * (tema.space.s4 + tema.border.fino) - tema.space.s2 - ANCHO_CUERPO;
+  const hueco = PARTE_TEXTO * (ancho - 2 * (tema.space.s35 + tema.border.fino));
   const tam = tamTitulo(titulo, hueco, tema.type.hero.size);
   return (
     <Tarjeta accessibilityLabel={nombreAccesible} estiloExtra={estilos.tarjeta}>
       <View style={estilos.arriba}>
-        <View style={estilos.textos}>
-          <Texto estilo="etiqueta" tono="secundario">{etiqueta}</Texto>
-          <Texto estilo="hero" estiloExtra={{ fontSize: tam, lineHeight: Math.round(tam * INTERLINEADO_TITULO) }}>{titulo}</Texto>
-        </View>
+        {/* Detrás del texto: sobresale por arriba y el botón la corta por abajo. */}
         <View style={estilos.figura}>
           <FiguraSesion musculos={cuerpo} ancho={ANCHO_CUERPO} />
         </View>
+        <View style={estilos.textos}>
+          <Texto estilo="etiqueta" tono="secundario">{etiqueta}</Texto>
+          <Texto estilo="hero" estiloExtra={{ fontSize: tam, lineHeight: Math.round(tam * INTERLINEADO_TITULO) }}>{titulo}</Texto>
+          <Texto estilo="dataMini" tono="secundario" estiloExtra={estilos.datos}>{datos}</Texto>
+          <Chips textos={musculos} compactos />
+          {nota ? <Texto estilo="nota" color={tema.color.success}>{nota}</Texto> : null}
+        </View>
       </View>
-      <Texto estilo="dataMini" tono="secundario">{datos}</Texto>
-      <Chips textos={musculos} />
-      {nota ? <Texto estilo="nota" color={tema.color.success}>{nota}</Texto> : null}
       <Boton etiqueta={etiquetaEmpezar} icono="play" grande onPress={alEmpezar} />
     </Tarjeta>
   );
@@ -66,8 +67,9 @@ export function TarjetaSesion({ etiqueta, titulo, datos, musculos = [], cuerpo =
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     tarjeta: { padding: tema.space.s35, gap: tema.space.s25, borderRadius: tema.radius.hoja },
-    arriba: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
-    textos: { flex: 1, gap: tema.space.s2 },
-    figura: { height: ALTO_CUERPO, overflow: 'hidden' },
+    arriba: {},
+    textos: { width: `${PARTE_TEXTO * 100}%`, gap: tema.space.s15 },
+    datos: { fontSize: tema.type.etiqueta.size },
+    figura: { position: 'absolute', right: -tema.space.s35, top: -(tema.space.s35 + tema.space.s3), bottom: -tema.space.s2, overflow: 'hidden' },
   });
 }
