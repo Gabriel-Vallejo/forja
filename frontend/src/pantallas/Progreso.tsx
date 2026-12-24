@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { type ComponentRef, useCallback, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Boton } from '../componentes/Boton';
 import { Cabecera } from '../componentes/Cabecera';
@@ -9,6 +9,7 @@ import { Cuerpo } from '../componentes/Cuerpo';
 import { GRUPOS, type Grupo } from '../componentes/cuerpoTrazados';
 import { Emblema, NOMBRE_RANGO } from '../componentes/Emblema';
 import type { ColoresCuerpo } from '../componentes/FiguraCuerpo';
+import { FilaEnlace } from '../componentes/FilaEnlace';
 import { FilaRango } from '../componentes/FilaRango';
 import { Pantalla } from '../componentes/Pantalla';
 import { Segmentado } from '../componentes/Segmentado';
@@ -32,15 +33,14 @@ const EMBLEMA_FILA = 36;
 const MUESTRA = 10;
 const LEYENDA = [...NIVELES_DE_ARRIBA_ABAJO].reverse();
 
-const VISTAS = ['Rangos', 'Calculadora', 'Marcas', 'Historial', 'Volumen'] as const;
-const RUTA_VISTA = { Calculadora: '/calculadora', Marcas: '/marcas', Historial: '/historial', Volumen: '/volumen' } as const;
-
-function Pestanas() {
-  const router = useRouter();
-  return (
-    <Segmentado subrayado etiqueta="Vista" opciones={VISTAS} valor="Rangos" alElegir={(v) => v !== 'Rangos' && router.push(RUTA_VISTA[v])} />
-  );
-}
+const VISTAS = ['Resumen', 'Músculos', 'Marcas'] as const;
+/** Alto de la barra más alta del volumen. */
+const ALTO_GRAFICA = 96;
+const OTRAS_VISTAS = [
+  { etiqueta: 'Calculadora de rango', detalle: 'Estima tu rango con una serie', icono: 'diana', ruta: '/calculadora' },
+  { etiqueta: 'Historial de sesiones', detalle: 'Lo que has registrado', icono: 'calendario', ruta: '/historial' },
+  { etiqueta: 'Volumen por músculo', detalle: 'Series de cada semana', icono: 'progreso', ruta: '/volumen' },
+] as const;
 
 function Panel({ grupo, musculos }: { grupo: Grupo; musculos: Rangos['musculos'] }) {
   const router = useRouter();
@@ -88,7 +88,7 @@ function Panel({ grupo, musculos }: { grupo: Grupo; musculos: Rangos['musculos']
   );
 }
 
-const MUSCULOS_EN_RESUMEN = 5;
+const MUSCULOS_EN_RESUMEN = 6;
 
 /** Las series de la última semana registrada, los músculos que más llevan. Sin datos no sale nada. */
 function VolumenSemana() {
@@ -108,15 +108,15 @@ function VolumenSemana() {
           <Texto estilo="nota" tono="secundario">Ver todo ›</Texto>
         </Pressable>
       </View>
-      {musculos.map((m) => (
-        <View key={m.musculo} accessible accessibilityLabel={`${m.nombre}: ${aTexto(m.ponderadas)} series ponderadas`} style={estilos.volumen}>
-          <Texto estilo="mini" estiloExtra={estilos.volumenNombre}>{m.nombre}</Texto>
-          <View style={estilos.carril}>
-            <View style={[estilos.barra, { width: `${(m.ponderadas / tope) * 100}%` }]} />
+      <View style={estilos.grafica}>
+        {musculos.map((m) => (
+          <View key={m.musculo} accessible accessibilityLabel={`${m.nombre}: ${aTexto(m.ponderadas)} series ponderadas`} style={estilos.columna}>
+            <Texto estilo="dataMini">{aTexto(m.ponderadas)}</Texto>
+            <View style={[estilos.barra, { height: (m.ponderadas / tope) * ALTO_GRAFICA }]} />
+            <Texto estilo="micro" tono="secundario" lineas={1} encoger>{m.nombre}</Texto>
           </View>
-          <Texto estilo="dataMini" estiloExtra={estilos.volumenCifra}>{aTexto(m.ponderadas)}</Texto>
-        </View>
-      ))}
+        ))}
+      </View>
     </Tarjeta>
   );
 }
@@ -160,22 +160,27 @@ export function Progreso() {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const [sel, setSel] = useState<Grupo>('pecho');
+  const [vista, setVista] = useState<'Resumen' | 'Músculos'>('Resumen');
+  const elegirVista = (v: (typeof VISTAS)[number]) => (v === 'Marcas' ? router.push('/marcas') : setVista(v));
   const { global, musculos, faltaPerfil, cargando } = useRangos();
   const colores = useMemo(() => Object.fromEntries(GRUPOS.map((g) => [g, tema.rango[musculos[g].tipo].base])) as ColoresCuerpo, [tema, musculos]);
   const zonas = useMemo(
     () =>
       ZONAS.map((z) => {
         const mus = musculos[z.clave];
-        return { ...z, rango: nombreRangoMayusculas(mus.tipo, mus.grado), paleta: tema.rango[mus.tipo] };
+        return {
+          ...z,
+          rango: nombreRangoMayusculas(mus.tipo, mus.grado),
+          paleta: tema.rango[mus.tipo],
+          emblema: mus.tipo === 'sin' ? undefined : { tipo: tipoEmblema(mus.tipo), grado: mus.grado },
+          avance: mus.top === null ? 0 : 100 - mus.top,
+        };
       }),
     [tema, musculos],
   );
-  // La lista queda por debajo del panel: al elegir una fila se sube hasta él, o parece que no responde.
-  const desplazable = useRef<ComponentRef<typeof ScrollView>>(null);
-  const alturaPanel = useRef(0);
   const elegirZona = useCallback((grupo: Grupo) => {
     setSel(grupo);
-    desplazable.current?.scrollTo({ y: alturaPanel.current, animated: true });
+    setVista('Músculos');
   }, []);
   const sinRango = faltaPerfil
     ? 'Completa tu sexo y tu peso en el perfil para compararte'
@@ -185,53 +190,61 @@ export function Progreso() {
   const sinMarcas = !cargando && !global && GRUPOS.every((g) => musculos[g].ejercicios.length === 0);
 
   return (
-    <Pantalla bordes={['top']} hueco="s35" refDesplazable={desplazable}>
+    <Pantalla bordes={['top']} hueco="s35">
       <Cabecera racha={resumen.data?.semanasDeRacha} alPulsarRacha={() => router.push('/racha')} />
       <Texto estilo="pantalla" encabezado>Progreso</Texto>
-      <Pestanas />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={global ? `Tu rango Forja: ${nombreRango(global.tipo, global.grado)}. Ver la escala` : `Aún sin rango Forja. ${sinRango}. Ver la escala`}
-        onPress={() => router.push('/escala')}
-        style={estilos.global}
-      >
-        <View style={estilos.globalTextos}>
-          <Texto estilo="etiquetaEstrecha" tono="secundario">Rango Forja · ver escala ›</Texto>
-          <Texto estilo="rangoMedio" color={tema.color.onBackground}>{global ? nombreRangoMayusculas(global.tipo, global.grado) : 'SIN RANGO'}</Texto>
-          <Texto estilo="mini" color={global ? tema.color.onSurfaceVariant : tema.color.onBackground}>
-            {global ? 'Índice Forja: media de tus levantamientos · estimado' : sinRango}
-          </Texto>
-        </View>
-        {global ? <Emblema tipo={global.tipo} grado={global.grado} tam={EMBLEMA_GLOBAL} /> : null}
-      </Pressable>
-      {sinMarcas ? <SinRango /> : null}
-      <View style={estilos.mapa}>
-        <Texto estilo="nota" tono="secundario">Toca un músculo · arrastra para girar</Texto>
-        <Cuerpo ancho={ANCHO_CUERPO} seleccion={sel} alTocar={setSel} colores={colores} etiqueta="Mapa de rangos por músculo" />
-        <View accessibilityRole="list" accessibilityLabel="Escala de colores" style={estilos.leyenda}>
-          {LEYENDA.map((n) => (
-            <View key={n} style={estilos.muestraFila}>
-              <View style={[estilos.muestra, { backgroundColor: tema.rango[n].base }]} />
-              <Texto estilo="mini" tono="secundario">{NOMBRE_RANGO[n]}</Texto>
+      <Segmentado etiqueta="Vista" opciones={VISTAS} valor={vista} alElegir={elegirVista} />
+      {vista === 'Resumen' ? (
+        <>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={global ? `Tu rango Forja: ${nombreRango(global.tipo, global.grado)}. Ver la escala` : `Aún sin rango Forja. ${sinRango}. Ver la escala`}
+            onPress={() => router.push('/escala')}
+            style={estilos.global}
+          >
+            <View style={estilos.globalTextos}>
+              <Texto estilo="etiquetaEstrecha" tono="secundario">Rango Forja · ver escala ›</Texto>
+              <Texto estilo="rangoMedio" color={tema.color.onBackground}>{global ? nombreRangoMayusculas(global.tipo, global.grado) : 'SIN RANGO'}</Texto>
+              <Texto estilo="mini" color={global ? tema.color.onSurfaceVariant : tema.color.onBackground}>
+                {global ? 'Índice Forja: media de tus levantamientos · estimado' : sinRango}
+              </Texto>
             </View>
+            {global ? <Emblema tipo={global.tipo} grado={global.grado} tam={EMBLEMA_GLOBAL} /> : null}
+          </Pressable>
+          {sinMarcas ? <SinRango /> : null}
+          <VolumenSemana />
+          <View style={estilos.entre}>
+            <Texto estilo="seccion" encabezado>Tu rango por músculo</Texto>
+            <Pressable accessibilityRole="link" onPress={() => router.push('/escala')} style={estilos.enlace}>
+              <Texto estilo="nota" tono="secundario">Escala ›</Texto>
+            </Pressable>
+          </View>
+          <View accessibilityRole="list" style={estilos.zonas}>
+            {zonas.map((z) => (
+              <FilaRango key={z.nombre} nombre={z.nombre} rango={z.rango} emblema={z.emblema} avance={z.avance} colores={z.paleta} clave={z.clave} alElegir={elegirZona} />
+            ))}
+          </View>
+          {OTRAS_VISTAS.map((o) => (
+            <FilaEnlace key={o.ruta} etiqueta={o.etiqueta} detalle={o.detalle} icono={o.icono} alPulsar={() => router.push(o.ruta)} />
           ))}
-        </View>
-      </View>
-      <View onLayout={(e) => (alturaPanel.current = e.nativeEvent.layout.y)}>
-        <Panel grupo={sel} musculos={musculos} />
-      </View>
-      <View style={estilos.entre}>
-        <Texto estilo="etiquetaEstrecha" tono="secundario" encabezado>Por zona</Texto>
-        <Pressable accessibilityRole="link" onPress={() => router.push('/escala')} style={estilos.enlace}>
-          <Texto estilo="nota" tono="secundario">Escala completa ›</Texto>
-        </Pressable>
-      </View>
-      <View accessibilityRole="list" style={estilos.zonas}>
-        {zonas.map((z) => (
-          <FilaRango key={z.nombre} nombre={z.nombre} rango={z.rango} colores={z.paleta} clave={z.clave} alElegir={elegirZona} />
-        ))}
-      </View>
-      <VolumenSemana />
+        </>
+      ) : (
+        <>
+          <View style={estilos.mapa}>
+            <Texto estilo="nota" tono="secundario">Toca un músculo · arrastra para girar</Texto>
+            <Cuerpo ancho={ANCHO_CUERPO} seleccion={sel} alTocar={setSel} colores={colores} etiqueta="Mapa de rangos por músculo" />
+            <View accessibilityRole="list" accessibilityLabel="Escala de colores" style={estilos.leyenda}>
+              {LEYENDA.map((n) => (
+                <View key={n} style={estilos.muestraFila}>
+                  <View style={[estilos.muestra, { backgroundColor: tema.rango[n].base }]} />
+                  <Texto estilo="mini" tono="secundario">{NOMBRE_RANGO[n]}</Texto>
+                </View>
+              ))}
+            </View>
+          </View>
+          <Panel grupo={sel} musculos={musculos} />
+        </>
+      )}
     </Pantalla>
   );
 }
@@ -276,10 +289,8 @@ function crearEstilos(tema: Theme) {
     ejercicio: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, paddingVertical: tema.space.s25 },
     separado: { borderTopWidth: tema.border.fino, borderTopColor: tema.color.surfaceVariant },
     zonas: { gap: tema.space.s15 },
-    volumen: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
-    volumenNombre: { flexBasis: '30%' },
-    volumenCifra: { minWidth: tema.space.s6, textAlign: 'right' },
-    carril: { flex: 1, height: tema.space.s2, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant },
-    barra: { height: tema.space.s2, borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
+    grafica: { flexDirection: 'row', alignItems: 'flex-end', gap: tema.space.s2 },
+    columna: { flex: 1, alignItems: 'center', gap: tema.space.s1 },
+    barra: { alignSelf: 'stretch', borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
   });
 }

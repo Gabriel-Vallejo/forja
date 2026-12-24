@@ -5,6 +5,7 @@
 - «Hoy» y «Mi plan» estrenan el diseño nuevo: semana de lunes a domingo, tarjeta del día con la figura, racha y próximo objetivo al pie, y cada ejercicio en su tarjeta.
 - En Hoy y Mi plan, todo cabe mejor en el móvil: días a lo ancho, filas más bajas, avisos plegados debajo de la lista (los de limitaciones, arriba) y una figura más sobria.
 - La ficha de un ejercicio cambia: figura grande, músculos, pestañas «Info», «Por qué» e «Historial», y en planes nuevos, frente a qué se eligió.
+- «Progreso» se ordena en «Resumen», «Músculos» y «Marcas», con las series de la semana en barras y tu rango de cada músculo.
 - En la sesión, los pesos largos («102,5») ya no salen cortados: la cifra tiene sitio fijo y, si es muy larga, baja de tamaño. Con la letra del móvil al máximo ya no se parten palabras en «Perfil» ni en la barra de abajo.
 - Las pantallas principales, los rangos, Perfil y la racha siguen ahora las referencias de diseño. La pestaña central se llama «Forja».
 - Con el mismo diseño: crear rutina, plantillas, plan manual, biblioteca, historial, ajustes, privacidad, cribado, tests de movilidad y el estado sin rango.

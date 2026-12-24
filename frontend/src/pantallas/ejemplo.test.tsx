@@ -34,6 +34,7 @@ describe('Progreso', () => {
     await renderizar(<Progreso />);
 
     expect(await screen.findByRole('button', { name: /^Aún sin rango Forja\. Registra sentadilla, banca, peso muerto, dominadas o fondos/ })).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Músculos' }));
     expect(screen.queryByLabelText('Datos de ejemplo')).toBeNull();
     expect(screen.getByRole('header', { name: 'Pecho' })).toBeOnTheScreen();
     expect(screen.getByText(/Aún no has registrado ejercicios de este músculo/)).toBeOnTheScreen();
@@ -44,6 +45,7 @@ describe('Progreso', () => {
 
     expect(await screen.findByRole('button', { name: 'Tu rango Forja: Plata III. Ver la escala' })).toBeOnTheScreen();
     expect(screen.queryByText(/top \d+ %/i)).toBeNull();
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Músculos' }));
     expect(screen.getByText('Press de banca con barra')).toBeOnTheScreen();
     expect(screen.getByText('80,5 kg × 8')).toBeOnTheScreen();
     expect(screen.getByText('Aperturas en polea')).toBeOnTheScreen();
@@ -62,6 +64,7 @@ describe('Progreso', () => {
       estandares: jest.fn().mockResolvedValue([sentadilla]),
     }));
 
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Músculos' }));
     await fireEvent.press((await screen.findAllByTestId('grupo-cuadriceps-frente'))[0]!);
 
     expect(screen.getByText('Entre Plata I y Oro I')).toBeOnTheScreen();

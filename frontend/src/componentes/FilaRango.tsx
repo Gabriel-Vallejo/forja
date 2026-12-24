@@ -1,36 +1,48 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Grupo } from './cuerpoTrazados';
+import { Emblema, type Grado, type TipoRango } from './Emblema';
+import { estiloTarjeta } from './Tarjeta';
 import { type Theme, useTheme } from '../theme';
 import { Texto } from './Texto';
+
+const LADO_EMBLEMA = 36;
 
 interface PropsFilaRango {
   nombre: string;
   rango: string;
-  /** Borde de la fila y relleno, con el metal del rango. */
-  colores: { base: string; borde: string };
+  /** Emblema de ese rango; sin rango no hay. */
+  emblema?: { tipo: TipoRango; grado: Grado };
+  /** Parte de quienes compiten que queda por debajo, de 0 a 100; llena la barra. */
+  avance: number;
+  /** Color del metal del rango, para la barra. */
+  colores: { base: string };
   /** Músculo que abre la fila. */
   clave: Grupo;
   alElegir: (clave: Grupo) => void;
 }
 
-/** Fila de «Por zona»: la zona a la izquierda y su rango a la derecha, sobre el color de su metal. */
-export const FilaRango = memo(function FilaRango({ nombre, rango, colores, clave, alElegir }: PropsFilaRango) {
+/** El músculo con su emblema, su rango y una barra con su metal. */
+export const FilaRango = memo(function FilaRango({ nombre, rango, emblema, avance, colores, clave, alElegir }: PropsFilaRango) {
   const estilos = crearEstilos(useTheme());
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${nombre}: ${rango}`}
       onPress={() => alElegir(clave)}
-      style={({ pressed }) => [
-        estilos.fila,
-        { backgroundColor: colores.borde, borderColor: colores.base },
-        pressed && estilos.pulsada,
-      ]}
+      style={({ pressed }) => [estilos.fila, pressed && estilos.pulsada]}
     >
-      <Texto peso="700">{nombre}</Texto>
-      <Texto estilo="nota" peso="700">{rango}</Texto>
+      <View style={estilos.emblema}>{emblema ? <Emblema tipo={emblema.tipo} grado={emblema.grado} tam={LADO_EMBLEMA} /> : null}</View>
+      <View style={estilos.textos}>
+        <View style={estilos.arriba}>
+          <Texto peso="700">{nombre}</Texto>
+          <Texto estilo="mini" peso="700">{rango}</Texto>
+        </View>
+        <View style={estilos.carril}>
+          <View style={[estilos.barra, { width: `${avance}%`, backgroundColor: colores.base }]} />
+        </View>
+      </View>
     </Pressable>
   );
 });
@@ -38,15 +50,19 @@ export const FilaRango = memo(function FilaRango({ nombre, rango, colores, clave
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     fila: {
+      ...estiloTarjeta(tema),
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: tema.space.s2,
+      gap: tema.space.s3,
       minHeight: tema.hit.min,
-      paddingHorizontal: tema.space.s35,
-      borderRadius: tema.radius.mini,
-      borderWidth: tema.border.fino,
+      paddingHorizontal: tema.space.s3,
+      paddingVertical: tema.space.s2,
     },
-    pulsada: { opacity: tema.opacity.pulsado },
+    pulsada: { backgroundColor: tema.color.surfaceHigh },
+    emblema: { width: LADO_EMBLEMA, height: LADO_EMBLEMA, alignItems: 'center', justifyContent: 'center' },
+    textos: { flex: 1, gap: tema.space.s15 },
+    arriba: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: tema.space.s2 },
+    carril: { height: tema.space.s15, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant, overflow: 'hidden' },
+    barra: { height: '100%', borderRadius: tema.radius.xs },
   });
 }
