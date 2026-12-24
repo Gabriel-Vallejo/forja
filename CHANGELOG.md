@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- Plantillas de entrenamiento (cuerpo completo, torso y pierna, empuje-tracción-pierna y fuerza e hipertrofia), adaptadas al material, los días, los minutos y las limitaciones (`GET /planes/plantillas`). Son heurísticas de entrenadores. Solo con peso corporal no sale ninguna: el catálogo revisado no tiene sentadilla ni zancada sin material.
 - En Progreso, «Historial» enseña tus sesiones enviadas con sus series.
 - En Progreso, «Marcas» enseña la mejor serie de cada ejercicio y su 1RM estimado.
 - La sesión enseña un ejercicio cada vez, con barra de avance para saltar entre ellos, y el descanso sigue aunque salgas de la pantalla.

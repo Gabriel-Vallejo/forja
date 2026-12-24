@@ -633,6 +633,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planes/plantillas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plantillas que se pueden ejecutar enteras con tu material y tus limitaciones */
+        get: operations["obtener_4"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/planes/preferencias": {
         parameters: {
             query?: never;
@@ -1401,6 +1418,12 @@ export interface components {
             objetivo: number;
             resumen: string;
             volumen: components["schemas"]["VolumenMusculo"][];
+        };
+        Plantilla: {
+            codigo?: string;
+            descripcion?: string;
+            dias?: components["schemas"]["Dia"][];
+            nombre?: string;
         };
         PorQueEjercicio: {
             /** Format: int32 */
@@ -2930,6 +2953,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PlanManualGuardado"];
+                };
+            };
+        };
+    };
+    obtener_4: {
+        parameters: {
+            query?: {
+                dias?: number;
+                minutos?: number;
+                material?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Plantilla"][];
                 };
             };
         };

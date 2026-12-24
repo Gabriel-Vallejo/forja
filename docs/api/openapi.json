@@ -1609,6 +1609,26 @@
         "required" : [ "alternativas", "contribuciones", "descartes", "dias", "estado", "holguras", "notas", "objetivo", "resumen", "volumen" ],
         "type" : "object"
       },
+      "Plantilla" : {
+        "properties" : {
+          "codigo" : {
+            "type" : "string"
+          },
+          "descripcion" : {
+            "type" : "string"
+          },
+          "dias" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Dia"
+            },
+            "type" : "array"
+          },
+          "nombre" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "PorQueEjercicio" : {
         "properties" : {
           "dia" : {
@@ -4131,6 +4151,55 @@
         },
         "summary" : "Guarda un plan armado a mano y devuelve lo que conviene revisar",
         "tags" : [ "plan-manual-controlador" ]
+      }
+    },
+    "/api/v1/planes/plantillas" : {
+      "get" : {
+        "operationId" : "obtener_4",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "dias",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "minutos",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "material",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Plantilla"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Plantillas que se pueden ejecutar enteras con tu material y tus limitaciones",
+        "tags" : [ "plantillas-controlador" ]
       }
     },
     "/api/v1/planes/preferencias" : {

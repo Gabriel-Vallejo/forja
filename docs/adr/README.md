@@ -15,3 +15,4 @@ Decisiones de arquitectura numeradas (0001-…).
 | [0009](0009-autenticacion.md) | Autenticación: JWT de 15 min en cabecera, refresco rotatorio por dispositivo, Argon2id y recuperación por correo | aceptada |
 | [0010](0010-limites-y-arquitectura-vision-ia.md) | Topes duros de entreno, desempate por proporciones en dos fases, pose y OCR en CPU sin LLM en suplementos, cola de trabajos de IA | aceptada |
 | [0011](0011-dieta.md) | Objetivos de dieta sin guardar datos y cesta semanal con envases enteros en CP-SAT | propuesta |
+| [0012](0012-plan-manual-plantillas-y-ajustes.md) | Plan manual como versión de plan, plantillas en código y ajustes de la app en el servidor | propuesta |
