@@ -124,6 +124,7 @@ export function ProveedorSincronizacion({ abrirAlmacen, escucharRed, children }:
             void consultas.invalidateQueries({ queryKey: CLAVE_PLAN_ACTUAL });
             void consultas.invalidateQueries({ queryKey: CLAVE_RESUMEN_PROGRESO });
             void consultas.invalidateQueries({ queryKey: CLAVE_MARCAS });
+            void consultas.invalidateQueries({ queryKey: ['progreso', 'historial'] });
           }
           // Si el proveedor ya no está, un envío que acaba tarde no deja un reintento colgado.
           if (resultado.proximoIntento !== null && dentroRef.current && !desmontado.current) {
