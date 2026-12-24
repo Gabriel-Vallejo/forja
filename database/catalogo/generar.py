@@ -22,6 +22,7 @@ from modelo import PESO_PRIMARIO, PESO_SECUNDARIO, Ejercicio
 AQUI = Path(__file__).parent
 CURADO = AQUI / "curado.yaml"
 NOMBRES = AQUI / "nombres_es.tsv"
+INSTRUCCIONES = AQUI / "instrucciones_es.yaml"
 SALIDA = AQUI.parent.parent / "backend/src/main/resources/db/migration/R__catalogo_semilla.sql"
 
 OBLIGATORIAS = ("nombre_es", "patron", "mecanica", "familia_sustitucion", "implemento",
@@ -40,6 +41,7 @@ _COLUMNAS = (
     "carga_axial", "impacto", "agarre", "lateralidad", "por_encima_cabeza", "posicion_estirada",
     "familia_sustitucion", "rango_movimiento", "implemento_id", "apto_fuerza",
     "origen_etiquetado", "revisado", "fuente", "licencia", "autor", "version_fuente",
+    "instrucciones_es",
 )  # fmt: skip
 # El id_externo es la clave del upsert: no se actualiza.
 _ACTUALIZABLES = _COLUMNAS[1:]
@@ -138,6 +140,26 @@ def catalogo(
     return [por_id[id_] for id_ in sorted(por_id)]
 
 
+def con_instrucciones(
+    ejercicios: list[Ejercicio], textos: Mapping[str, list[str]]
+) -> list[Ejercicio]:
+    """Pone a cada ejercicio su «cómo se hace» (un paso por línea). Un id desconocido, error."""
+    sobrantes = sorted(set(textos) - {e.id_externo for e in ejercicios})
+    if sobrantes:
+        raise ValueError(f"instrucciones_es: ids que no existen: {sobrantes}")
+    return [
+        dataclasses.replace(e, instrucciones_es="\n".join(textos[e.id_externo]))
+        if e.id_externo in textos
+        else e
+        for e in ejercicios
+    ]
+
+
+def cargar_instrucciones(ruta: Path = INSTRUCCIONES) -> dict[str, list[str]]:
+    datos: dict[str, list[str]] = yaml.safe_load(ruta.read_text(encoding="utf-8"))
+    return datos
+
+
 # --- SQL --------------------------------------------------------------------------------------
 
 
@@ -161,6 +183,7 @@ def _fila_ejercicio(e: Ejercicio, fuente: Mapping[str, Any]) -> str:
         f"(SELECT id FROM material WHERE codigo = {_lit(e.implemento)})",
         _lit(e.apto_fuerza), _lit(e.origen_etiquetado), _lit(e.revisado), _lit(fuente["fuente"]),
         _lit(fuente["licencia"]), "NULL", _lit(fuente["commit"]),
+        _lit(e.instrucciones_es),
     )  # fmt: skip
     return "(" + ", ".join(valores) + ")"
 
@@ -248,6 +271,8 @@ def main(salida: Path = SALIDA) -> None:
     ejercicios = catalogo(registros, curados, cargar_nombres())
     salida.parent.mkdir(parents=True, exist_ok=True)
     propios = cargar_propios()
+    todos = con_instrucciones(ejercicios + propios, cargar_instrucciones())
+    ejercicios, propios = todos[: len(ejercicios)], todos[len(ejercicios) :]
     salida.write_text(sql(ejercicios, fuente, propios), encoding="utf-8", newline="\n")
     total = len(ejercicios) + len(propios)
     print(f"{total} ejercicios ({len(curados)} curados, {len(propios)} propios) -> {salida}")

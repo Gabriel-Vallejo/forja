@@ -34,7 +34,7 @@ public class BibliotecaRepositorio {
 				SELECT x.ejercicio_id, r.codigo FROM ejercicio_region x JOIN region r ON r.id = x.region_id
 				ORDER BY r.codigo""");
 		return jdbc.sql("""
-				SELECT e.id, e.id_externo, COALESCE(e.nombre_es, e.nombre_original) AS nombre, e.nombre_original, p.codigo AS patron,
+				SELECT e.id, e.id_externo, COALESCE(e.nombre_es, e.nombre_original) AS nombre, e.nombre_original, e.instrucciones_es, p.codigo AS patron,
 				    e.mecanica, e.nivel, e.origen_etiquetado, e.apto_fuerza, e.categoria, e.lateralidad, e.familia_sustitucion, e.revisado, e.fuente,
 				    e.licencia, e.autor
 				FROM ejercicio e JOIN patron_movimiento p ON p.id = e.patron_id
@@ -47,8 +47,13 @@ public class BibliotecaRepositorio {
 					primarios.getOrDefault(id, List.of()), secundarios.getOrDefault(id, List.of()),
 					regiones.getOrDefault(id, List.of()), rs.getString("familia_sustitucion"),
 					rs.getBoolean("revisado"),
-					"curado".equals(rs.getString("origen_etiquetado")) && rs.getBoolean("apto_fuerza"), rs.getString("fuente"), rs.getString("licencia"), rs.getString("autor"));
+					"curado".equals(rs.getString("origen_etiquetado")) && rs.getBoolean("apto_fuerza"), rs.getString("fuente"), rs.getString("licencia"), rs.getString("autor"),
+					pasos(rs.getString("instrucciones_es")));
 		}).list();
+	}
+
+	private static List<String> pasos(String texto) {
+		return texto == null ? List.of() : texto.lines().toList();
 	}
 
 	private Map<Long, List<String>> porEjercicio(String sql, Object... parametros) {

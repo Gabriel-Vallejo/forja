@@ -63,6 +63,7 @@ class Ejercicio:
     musculos_secundarios: tuple[str, ...]
     regiones: tuple[str, ...]
     materiales: tuple[str, ...]
+    instrucciones_es: str | None = None  # un paso por línea
 
     def __post_init__(self) -> None:
         """Rechaza cualquier valor fuera de los códigos de V1 (también protege el SQL generado)."""

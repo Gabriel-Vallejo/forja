@@ -716,6 +716,12 @@
           "idExterno" : {
             "type" : "string"
           },
+          "instrucciones" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "lateralidad" : {
             "type" : "string"
           },
@@ -768,7 +774,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "autor", "categoria", "familia", "fuente", "idExterno", "lateralidad", "licencia", "material", "mecanica", "musculosPrimarios", "musculosSecundarios", "nivel", "nombre", "nombreOriginal", "patron", "planificable", "regiones", "revisado" ],
+        "required" : [ "autor", "categoria", "familia", "fuente", "idExterno", "instrucciones", "lateralidad", "licencia", "material", "mecanica", "musculosPrimarios", "musculosSecundarios", "nivel", "nombre", "nombreOriginal", "patron", "planificable", "regiones", "revisado" ],
         "type" : "object"
       },
       "EjercicioPlan" : {
