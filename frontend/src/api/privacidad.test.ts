@@ -102,6 +102,15 @@ describe('API de privacidad', () => {
     await expect(montar(sinSesiones).api.exportarDatos()).rejects.toMatchObject({ message: RESPUESTA_INESPERADA });
   });
 
+  test('un servidor anterior a los ajustes de la app no manda esa sección y la exportación sigue valiendo', async () => {
+    const fetchFalso = jest.fn(async () => {
+      const { ajustesApp: _, ...resto } = datosExportados();
+      return respuesta(200, resto);
+    });
+
+    await expect(montar(fetchFalso).api.exportarDatos()).resolves.toMatchObject({ formato: 1 });
+  });
+
   test('pasado el límite, el 429 llega con su estado y su código', async () => {
     const fetchFalso = jest.fn(async () =>
       respuesta(429, { detail: 'Demasiados intentos. Espera un poco y vuelve a probar.', codigo: 'demasiadas_peticiones' }),

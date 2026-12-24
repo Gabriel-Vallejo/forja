@@ -207,7 +207,8 @@ const seccionesExportadas = {
   planes: z.array(z.unknown()),
   sesiones: z.array(z.unknown()),
   productosDieta: z.array(z.unknown()),
-  ajustesApp: z.looseObject({}),
+  // Producción puede ir por detrás de la app: sin desplegar el PR 39 no manda esta sección.
+  ajustesApp: z.looseObject({}).optional(),
 } satisfies Record<keyof Esquemas['DatosExportados'], z.ZodType>;
 export const esquemaDatosExportados = z.looseObject(seccionesExportadas);
 export type DatosExportados = z.infer<typeof esquemaDatosExportados>;
