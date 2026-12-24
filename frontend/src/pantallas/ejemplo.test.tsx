@@ -42,7 +42,8 @@ describe('Progreso', () => {
   test('con marcas reales: rango global y del músculo; lo que no tiene estándar sale sin rango', async () => {
     await renderizar(<Progreso />, conMarcas());
 
-    expect(await screen.findByRole('button', { name: 'Tu rango Forja: Plata III, top 47 %. Ver la escala' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Tu rango Forja: Plata III. Ver la escala' })).toBeOnTheScreen();
+    expect(screen.queryByText(/top \d+ %/i)).toBeNull();
     expect(screen.getByText('Press de banca con barra')).toBeOnTheScreen();
     expect(screen.getByText('80,5 kg × 8')).toBeOnTheScreen();
     expect(screen.getByText('Aperturas en polea')).toBeOnTheScreen();

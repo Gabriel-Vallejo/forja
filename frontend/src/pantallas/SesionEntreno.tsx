@@ -12,12 +12,14 @@ import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
-import { kilos, pesoCorporal, prescripcion } from '../plan/plan';
+import { pesoCorporal, prescripcion } from '../plan/plan';
 import type { SerieLocal, SesionLocal } from '../registro/almacen';
 import { useAjustesApp } from '../plan/ajustesApp';
 import { DESCANSO_MS, type Descanso, formatoDescanso, type MemoriaDescanso, useDescanso } from '../registro/descanso';
 import { ErrorRegistro, mensajeDeRegistro, type Outbox } from '../registro/outbox';
+import { useUltimaVez } from '../progreso/ultimaVez';
 import { useCargasSiguientes, useSincronizacion } from '../registro/sincronizacion';
+import { formatoPeso, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
 import { ConOutbox } from './ConOutbox';
 import { ConPlanParaEntrenar } from './ConPlanParaEntrenar';
@@ -34,7 +36,7 @@ const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una
 
 /** «80 kg × 8 · RIR 2» (o «tu peso × 8» sin lastre), con RPE y dolor si se anotaron. */
 export function resumenSerie(s: SerieLocal): string {
-  const peso = s.pesoKg === 0 ? 'tu peso' : `${kilos(s.pesoKg)} kg`;
+  const peso = s.pesoKg === 0 ? 'tu peso' : formatoPeso(s.pesoKg);
   const rir = s.rir === null ? '' : ` · RIR ${s.rir}`;
   const rpe = s.rpe === null ? '' : ` · RPE ${aTexto(s.rpe)}`;
   const dolor = s.dolor === null || s.dolor === undefined ? '' : ` · dolor ${s.dolor}`;
@@ -42,7 +44,7 @@ export function resumenSerie(s: SerieLocal): string {
 }
 
 const pesoObjetivo = (e: ObjetivoEjercicio, pesoKg: number | undefined) =>
-  pesoCorporal(e) ? 'tu peso' : pesoKg === undefined ? 'elige carga' : `${kilos(pesoKg)} kg`;
+  pesoCorporal(e) ? 'tu peso' : pesoKg === undefined ? 'elige carga' : formatoPeso(pesoKg);
 
 /** Lo que se precarga en la fila: la última serie de ese ejercicio o, si no hay, el objetivo del plan. */
 function valoresIniciales(e: ObjetivoEjercicio, hechas: readonly SerieLocal[], carga: number | undefined): ValoresIniciales {
@@ -132,13 +134,16 @@ interface PropsBloque {
   alDeshacer: (serie: string) => void;
   /** Entreno libre: sin prescripción ni objetivos. */
   libre?: boolean;
+  /** «Última vez (18 dic.): …», si se sabe. */
+  anterior?: string;
 }
 
 export function BloqueEjercicio(props: PropsBloque) {
-  const { e, carga, hechas, activo, porAnular, alActivar, alGuardar, alPedirAnular, alAnular, recien, alDeshacer, libre = false } = props;
+  const { e, carga, hechas, activo, porAnular, alActivar, alGuardar, alPedirAnular, alAnular, recien, alDeshacer, libre = false, anterior } = props;
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const [anulando, setAnulando] = useState(false);
+  useUnidad();
   const [errorAnular, setErrorAnular] = useState<string>();
   const trabajo = hechas.filter((s) => !s.calentamiento).length;
   const esActivo = activo?.ejercicio === e.idExterno;
@@ -152,6 +157,7 @@ export function BloqueEjercicio(props: PropsBloque) {
       <View>
         <Texto estilo="seccion" encabezado>{e.nombre}</Texto>
         {libre ? null : <Texto estilo="data" tono="secundario">{prescripcion(e, carga)}</Texto>}
+        {anterior ? <Texto estilo="nota" tono="secundario">{anterior}</Texto> : null}
       </View>
       {hechas.map((s) => {
         const titulo = s.calentamiento ? 'Calentamiento' : `Serie ${++numero}`;
@@ -330,6 +336,7 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
   const estilos = crearEstilos(tema);
   const cargas = useCargasSiguientes(plan);
   const { sesion, series, error, recargar, reintentar } = useSesionDelDia(outbox, plan);
+  const ultimaVez = useUltimaVez(sesion?.uuid);
   const [elegido, setElegido] = useState<Activo>(null);
   const [porAnular, setPorAnular] = useState<string | null>(null);
   const [final, setFinalLocal] = useState<Final>(null);
@@ -474,6 +481,7 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
           <Texto estilo="etiquetaEstrecha" tono="secundario">{`Ejercicio ${posicion + 1} de ${ejercicios.length}`}</Texto>
           <BloqueEjercicio
             key={actual.idExterno}
+            anterior={ultimaVez(actual.idExterno)}
             e={actual}
             carga={cargas.get(actual.idExterno)}
             hechas={deEjercicio(actual.idExterno)}
@@ -512,7 +520,11 @@ function SesionDelDia({ outbox, plan, alGuardarSerie, alDeshacerSerie, alConfirm
             alCancelar={() => setFinal(null)}
           />
         ) : (
-          <Boton variante="secundario" etiqueta="Terminar sesión" onPress={() => setFinal(series.length > 0 ? 'terminar' : 'descartar')} />
+          <>
+            <Boton variante="secundario" etiqueta="Terminar sesión" onPress={() => setFinal(series.length > 0 ? 'terminar' : 'descartar')} />
+            {/* La sesión ya está en el móvil: al volver, desde Hoy, sigue donde estaba. */}
+            <Boton variante="texto" etiqueta="Pausar y salir" onPress={() => router.back()} />
+          </>
         )}
       </View>
     </>

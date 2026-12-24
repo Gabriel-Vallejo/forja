@@ -9,9 +9,10 @@ import { Boton } from '../componentes/Boton';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
-import { sesionesRecientes } from '../progreso/sesionesRecientes';
-import { fechaCorta, kilos, usePlanActual } from '../plan/plan';
+import { seriesVigentes, sesionesRecientes } from '../progreso/sesionesRecientes';
+import { fechaCorta, usePlanActual } from '../plan/plan';
 import { useSesion } from '../sesion/sesion';
+import { formatoPeso, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
 
 export const SIN_HISTORIAL = 'Aún no hay sesiones: las que termines aparecerán aquí cuando se envíen.';
@@ -20,21 +21,16 @@ export const CLAVE_HISTORIAL = ['progreso', 'historial'] as const;
 type Sesion = PaginaSesiones['sesiones'][number];
 type Serie = Sesion['series'][number];
 
-/** Lo que cuenta: ni las anuladas ni las que otra serie corrige. */
-function validas(series: readonly Serie[]) {
-  const corregidas = new Set(series.map((s) => s.corrigeA).filter(Boolean));
-  return series.filter((s) => !s.anulada && !corregidas.has(s.uuid)).sort((a, b) => a.orden - b.orden);
-}
-
 const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
 const resumenSerie = (s: Serie) =>
-  `${s.pesoKg === 0 ? 'tu peso' : `${kilos(s.pesoKg)} kg`} × ${s.repeticiones}${s.rir === null ? '' : ` · RIR ${s.rir}`}${s.calentamiento ? ' · calentamiento' : ''}`;
+  `${s.pesoKg === 0 ? 'tu peso' : formatoPeso(s.pesoKg)} × ${s.repeticiones}${s.rir === null ? '' : ` · RIR ${s.rir}`}${s.calentamiento ? ' · calentamiento' : ''}`;
 
 function Tarjeta({ sesion, nombre }: { sesion: Sesion; nombre: (id: string) => string }) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const [abierta, setAbierta] = useState(false);
-  const series = validas(sesion.series);
+  useUnidad();
+  const series = seriesVigentes(sesion.series);
   const ejercicios = [...new Set(series.map((s) => s.ejercicio))];
   const trabajo = series.filter((s) => !s.calentamiento).length;
   const resumen = `${plural(trabajo, 'serie', 'series')}, ${plural(ejercicios.length, 'ejercicio', 'ejercicios')}`;

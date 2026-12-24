@@ -36,7 +36,7 @@ export function Escala() {
       </View>
       <Texto estilo="pantalla" encabezado centrado>Escala de rangos</Texto>
       <Texto estilo="nota" tono="secundario" centrado>
-        {'Como el metal en la forja: cuanto más arriba, más caliente.\nPercentil estimado entre quienes compiten en powerlifting.'}
+        {'Como el metal en la forja: cuanto más arriba, más caliente.\nEl «top» vale para cada levantamiento, frente a quienes compiten. Tu rango Forja es la media de los tuyos, no un percentil. Metales y cortes son diseño de Forja.'}
       </Texto>
       <View accessibilityRole="list" style={estilos.lista}>
         {ESCALONES.map(({ tipo, grado }) => {

@@ -127,7 +127,7 @@ export function Perfil() {
           <View style={estilos.textos}>
             <Texto estilo="pantalla" encabezado>Tu perfil</Texto>
             <Texto estilo="texto" peso="700" color={g ? tema.rango[g.tipo].texto : tema.color.onSurfaceVariant}>
-              {g ? `${nombreRangoMayusculas(g.tipo, g.grado)} · top ${g.top} %` : 'Sin rango todavía'}
+              {g ? nombreRangoMayusculas(g.tipo, g.grado) : 'Sin rango todavía'}
             </Texto>
           </View>
         </View>
@@ -157,6 +157,7 @@ export function Perfil() {
             dato: true,
             ruta: '/ajustes-app',
           },
+          { etiqueta: 'Unidad de peso', valor: ajustesApp.data?.unidad ?? 'kg', dato: true, ruta: '/ajustes-app' },
         ]}
       />
       <Grupo

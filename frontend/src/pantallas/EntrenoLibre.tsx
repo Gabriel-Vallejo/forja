@@ -16,6 +16,7 @@ import { Texto } from '../componentes/Texto';
 import { useBloqueoSalud } from '../limitaciones/consultas';
 import { usePerfilEntreno } from '../plan/ajustes';
 import { sinTildes } from '../plan/nombresCatalogo';
+import { useUltimaVez } from '../progreso/ultimaVez';
 import type { SerieLocal, SesionLocal } from '../registro/almacen';
 import { mensajeDeRegistro, type Outbox } from '../registro/outbox';
 import { useSesion } from '../sesion/sesion';
@@ -111,6 +112,7 @@ function Registro({ outbox, alGuardarSerie, alDeshacerSerie, alDolorAlto, pausad
   const [descartando, setDescartando] = useState(false);
   const [terminada, setTerminada] = useState(false);
   const [error, setError] = useState<string>();
+  const ultimaVez = useUltimaVez(sesion?.uuid);
 
   useEffect(() => {
     let vigente = true;
@@ -210,6 +212,7 @@ function Registro({ outbox, alGuardarSerie, alDeshacerSerie, alDolorAlto, pausad
           <BloqueEjercicio
             key={id}
             libre
+            anterior={ultimaVez(id)}
             e={objetivoLibre(id, fichas.get(id), hechas)}
             carga={undefined}
             hechas={hechas}
@@ -255,6 +258,7 @@ function Registro({ outbox, alGuardarSerie, alDeshacerSerie, alDolorAlto, pausad
         ) : (
           <>
             <Boton etiqueta="Terminar entreno" onPress={() => void cerrar(false)} />
+            <Boton variante="texto" etiqueta="Pausar y salir" onPress={() => router.back()} />
             <Boton variante="texto" etiqueta="Descartar entreno" onPress={() => setDescartando(true)} />
           </>
         )

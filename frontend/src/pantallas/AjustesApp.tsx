@@ -12,6 +12,8 @@ export const SIN_SERVIDOR = 'El servidor todavía no guarda estos ajustes: el de
 
 const OPCIONES_DESCANSO = [60, 90, 120, 150, 180, 240, 300].map((s) => ({ valor: String(s), etiqueta: formatoDescanso(s * 1000) }));
 
+const OPCIONES_UNIDAD = [{ valor: 'kg', etiqueta: 'Kilos (kg)' }, { valor: 'lb', etiqueta: 'Libras (lb)' }];
+
 export function AjustesApp() {
   const consulta = useAjustesApp();
   const guardar = useGuardarAjustesApp();
@@ -31,6 +33,13 @@ export function AjustesApp() {
                 valor={String(guardar.isPending ? guardar.variables.descansoSegundos : (ajustes.descansoSegundos ?? DESCANSO_MS / 1000))}
                 alCambiar={(v) => v && guardar.mutate({ ...ajustes, descansoSegundos: Number(v) })}
               />
+              <Seleccion
+                etiqueta="Unidad de peso"
+                opciones={OPCIONES_UNIDAD}
+                valor={guardar.isPending ? guardar.variables.unidad : ajustes.unidad}
+                alCambiar={(v) => v && guardar.mutate({ ...ajustes, unidad: v })}
+              />
+              <Texto estilo="nota" tono="secundario">La calculadora y los rangos siguen en kg.</Texto>
               <Texto estilo="nota" tono="secundario">Vale para los descansos que empiecen a partir de ahora.</Texto>
               {guardar.isError ? <Aviso tipo="error" mensaje={mensajeDeError(guardar.error)} /> : null}
             </>

@@ -1,3 +1,4 @@
+import { formatoPeso } from '../unidades';
 import { useQuery } from '@tanstack/react-query';
 
 import type { ObjetivoEjercicio, PlanActual } from '../api/esquemas';
@@ -23,7 +24,7 @@ export function prescripcion(e: ObjetivoEjercicio, cargaSiguiente?: number): str
   const base = `${e.series} × ${e.repeticionesMin}-${e.repeticionesMax} · RIR ${e.rirObjetivo}`;
   if (pesoCorporal(e)) return `${base} · tu peso`;
   const carga = cargaSiguiente ?? e.cargaKg;
-  return carga === undefined ? base : `${base} · ${kilos(carga)} kg`;
+  return carga === undefined ? base : `${base} · ${formatoPeso(carga)}`;
 }
 
 export const seriesDe = (dia: Dia) => dia.ejercicios.reduce((total, e) => total + e.series, 0);

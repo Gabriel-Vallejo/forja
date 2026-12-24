@@ -23,6 +23,7 @@ import { CambiosPlan } from '../plan/CambiosPlan';
 import { textoDolorRepetido, useDolorRepetido } from '../plan/dolorRepetido';
 import { RegenerarPlan } from '../plan/RegenerarPlan';
 import { useCargasSiguientes } from '../registro/sincronizacion';
+import { useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
 import { ConPlan } from './ConPlan';
 
@@ -42,6 +43,7 @@ function Plan({ plan }: { plan: PlanActual }) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const cargas = useCargasSiguientes(plan);
+  useUnidad();
   const dolor = useDolorRepetido();
   const [elegido, setElegido] = useState(plan.diaDeHoy);
   const dia = plan.dias.find((d) => d.dia === elegido) ?? plan.dias[0];
