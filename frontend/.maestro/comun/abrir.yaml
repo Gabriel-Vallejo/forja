@@ -14,7 +14,7 @@ env:
 - runFlow:
     when:
       true: ${METRO == 'no'}
-      notVisible: Entra en Forja
+      notVisible: Bienvenido a Forja
     commands:
       - launchApp
 - runFlow:
@@ -23,5 +23,12 @@ env:
     commands:
       - openLink: forja://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081
 - extendedWaitUntil:
-    visible: Entra en Forja
+    visible: Bienvenido a Forja
     timeout: 90000
+- scrollUntilVisible:
+    element: Ya tengo cuenta
+    direction: DOWN
+- tapOn: Ya tengo cuenta
+- extendedWaitUntil:
+    visible: Entra en Forja
+    timeout: 30000

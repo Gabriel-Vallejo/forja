@@ -56,14 +56,14 @@ function Preferencias() {
           guardar.mutate({ ...a, diasPreferidos: (dias.includes(dia) ? dias.filter((d) => d !== dia) : [...dias, dia]).sort((x, y) => x - y) });
         return (
           <>
-            <FilaOpcion titulo="Tema" detalle={OPCIONES_TEMA.find((o) => o.valor === a.tema)?.etiqueta ?? 'Oscuro'} abierta={abierta === 'tema'} alPulsar={() => alternar('tema')}>
+            <FilaOpcion icono="luna" titulo="Tema" detalle={OPCIONES_TEMA.find((o) => o.valor === a.tema)?.etiqueta ?? 'Oscuro'} abierta={abierta === 'tema'} alPulsar={() => alternar('tema')}>
               <Seleccion etiqueta="Tema" opciones={OPCIONES_TEMA} valor={a.tema} alCambiar={(v) => v && guardar.mutate({ ...a, tema: v })} />
             </FilaOpcion>
-            <FilaOpcion titulo="Unidades" detalle={OPCIONES_UNIDAD.find((o) => o.valor === a.unidad)?.etiqueta ?? a.unidad} abierta={abierta === 'unidad'} alPulsar={() => alternar('unidad')}>
+            <FilaOpcion icono="regla" titulo="Unidades" detalle={OPCIONES_UNIDAD.find((o) => o.valor === a.unidad)?.etiqueta ?? a.unidad} abierta={abierta === 'unidad'} alPulsar={() => alternar('unidad')}>
               <Seleccion etiqueta="Unidad de peso" opciones={OPCIONES_UNIDAD} valor={a.unidad} alCambiar={(v) => v && guardar.mutate({ ...a, unidad: v })} />
               <Texto estilo="nota" tono="secundario">La calculadora y los rangos siguen en kg.</Texto>
             </FilaOpcion>
-            <FilaOpcion titulo="Descanso entre series" detalle={formatoDescanso(descanso * 1000)} abierta={abierta === 'descanso'} alPulsar={() => alternar('descanso')}>
+            <FilaOpcion icono="reloj" titulo="Descanso entre series" detalle={formatoDescanso(descanso * 1000)} abierta={abierta === 'descanso'} alPulsar={() => alternar('descanso')}>
               <Seleccion
                 etiqueta="Descanso entre series"
                 opciones={OPCIONES_DESCANSO}
@@ -73,6 +73,7 @@ function Preferencias() {
               <Texto estilo="nota" tono="secundario">Vale para los descansos que empiecen a partir de ahora.</Texto>
             </FilaOpcion>
             <FilaOpcion
+              icono="calendario"
               titulo="Días de entrenamiento"
               detalle={dias.length ? DIAS_SEMANA.filter((_, i) => dias.includes(i + 1)).map(([n]) => n).join(', ') : 'Sin elegir'}
               abierta={abierta === 'dias'}
@@ -106,10 +107,10 @@ export function AjustesApp() {
       <Cabecera racha={resumen.data?.semanasDeRacha} alPulsarRacha={() => router.push('/racha')} />
       <Texto estilo="pantalla" encabezado>Ajustes de entrenamiento</Texto>
       <Texto estilo="etiquetaEstrecha" tono="secundario" encabezado>Tu forma de entrenar</Texto>
-      <FilaOpcion titulo="Días y duración" detalle={perfil.data ? resumenDiasYMinutos(perfil.data) : sinDato} alPulsar={() => router.push('/ajustes-plan')} />
-      <FilaOpcion titulo="Material y gimnasio" detalle={perfil.data ? resumenMaterial(perfil.data) : sinDato} alPulsar={() => router.push('/ajustes-plan')} />
-      <FilaOpcion titulo="Limitaciones" detalle={limitaciones.valor} alPulsar={() => router.push('/limitaciones')} />
-      <FilaOpcion titulo="Tests de movilidad" detalle={movilidad.valor} alPulsar={() => router.push('/movilidad')} />
+      <FilaOpcion icono="calendario" titulo="Días y duración" detalle={perfil.data ? resumenDiasYMinutos(perfil.data) : sinDato} alPulsar={() => router.push('/ajustes-plan')} />
+      <FilaOpcion icono="entreno" titulo="Material y gimnasio" detalle={perfil.data ? resumenMaterial(perfil.data) : sinDato} alPulsar={() => router.push('/ajustes-plan')} />
+      <FilaOpcion icono="escudo" titulo="Limitaciones" detalle={limitaciones.valor} alPulsar={() => router.push('/limitaciones')} />
+      <FilaOpcion icono="correr" titulo="Tests de movilidad" detalle={movilidad.valor} alPulsar={() => router.push('/movilidad')} />
       <Texto estilo="etiquetaEstrecha" tono="secundario" encabezado>Preferencias de la app</Texto>
       <Preferencias />
     </Pantalla>

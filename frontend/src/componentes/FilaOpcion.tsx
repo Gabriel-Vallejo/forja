@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { type Theme, useTheme } from '../theme';
+import { Icono, type NombreIcono } from './Icono';
 import { Texto } from './Texto';
 
 interface PropsFilaOpcion {
@@ -17,10 +18,11 @@ interface PropsFilaOpcion {
   etiquetaAccesible?: string;
   deshabilitada?: boolean;
   children?: ReactNode;
+  icono?: NombreIcono;
 }
 
 /** Fila en tarjeta de Ajustes y Privacidad: título, detalle debajo y signo a la derecha. */
-export function FilaOpcion({ titulo, detalle, alPulsar, signo = '›', abierta, acento = false, etiquetaAccesible, deshabilitada = false, children }: PropsFilaOpcion) {
+export function FilaOpcion({ titulo, detalle, alPulsar, signo = '›', abierta, acento = false, etiquetaAccesible, deshabilitada = false, children, icono }: PropsFilaOpcion) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   return (
@@ -33,6 +35,7 @@ export function FilaOpcion({ titulo, detalle, alPulsar, signo = '›', abierta, 
         onPress={alPulsar}
         style={({ pressed }) => [estilos.fila, pressed && estilos.pulsada]}
       >
+        {icono ? <Icono nombre={icono} color={tema.color.onSurfaceVariant} /> : null}
         <View style={estilos.textos}>
           <Texto estilo="texto" peso="700">{titulo}</Texto>
           <Texto estilo="mini" tono="secundario">{detalle}</Texto>
