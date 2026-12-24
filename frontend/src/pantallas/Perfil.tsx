@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { BotonIcono } from '../componentes/BotonIcono';
 import { Emblema } from '../componentes/Emblema';
 import { Cabecera } from '../componentes/Cabecera';
-import { Icono } from '../componentes/Icono';
+import { Icono, type NombreIcono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
 import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
@@ -25,6 +25,7 @@ import { CerrarSesion } from '../sesion/CerrarSesion';
 import { type Theme, useTheme } from '../theme';
 
 const EMBLEMA = 64;
+const ICONO_FILA = 20;
 const ICONO_BORRAR = 18;
 const ICONO_AVATAR = 34;
 /** Tres cifras en una fila: con la letra más grande, «sesiones» se partía. */
@@ -38,6 +39,7 @@ const NOMBRE_TEMA: Record<string, string> = { oscuro: 'Oscuro', claro: 'Claro', 
 const textoSinAjustes = (fallo: boolean) => (fallo ? 'No disponible' : '…');
 
 interface Opcion {
+  icono: NombreIcono;
   etiqueta: string;
   valor: string;
   dato?: boolean;
@@ -63,7 +65,10 @@ function Grupo({ titulo, opciones, peligro }: { titulo: string; opciones: readon
             onPress={() => ir(o)}
             style={({ pressed }) => [estilos.opcion, i > 0 && estilos.separada, pressed && estilos.pulsada]}
           >
-            <Texto estilo="body" estiloExtra={estilos.encoge}>{o.etiqueta}</Texto>
+            <View style={estilos.nombre}>
+              <Icono nombre={o.icono} tam={ICONO_FILA} color={tema.color.onSurfaceVariant} />
+              <Texto estilo="body" estiloExtra={estilos.encoge}>{o.etiqueta}</Texto>
+            </View>
             <Texto estilo={o.dato ? 'dataMedio' : 'texto'} color={o.pendiente ? tema.color.warning : tema.color.onSurfaceVariant} estiloExtra={estilos.valor}>
               {`${o.valor} ›`.trim()}
             </Texto>
@@ -73,7 +78,7 @@ function Grupo({ titulo, opciones, peligro }: { titulo: string; opciones: readon
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={peligro.etiqueta}
-            onPress={() => ir({ etiqueta: peligro.etiqueta, valor: '', ruta: peligro.ruta })}
+            onPress={() => ir({ icono: 'papelera', etiqueta: peligro.etiqueta, valor: '', ruta: peligro.ruta })}
             style={({ pressed }) => [estilos.opcion, estilos.separada, pressed && estilos.pulsada]}
           >
             <View style={estilos.peligro}>
@@ -103,17 +108,17 @@ export function Perfil() {
   const descanso = formatoDescanso(ajustesApp.data?.descansoSegundos ? ajustesApp.data.descansoSegundos * 1000 : DESCANSO_MS);
   const entreno: readonly Opcion[] = [
     {
-      etiqueta: 'Días y minutos',
+      icono: 'calendario', etiqueta: 'Días y minutos',
       valor: ajustes.data ? resumenDiasYMinutos(ajustes.data) : textoSinAjustes(ajustes.isError),
       dato: true,
       ruta: RUTA_AJUSTES,
     },
-    { etiqueta: 'Material y gimnasio', valor: ajustes.data ? resumenMaterial(ajustes.data) : textoSinAjustes(ajustes.isError), ruta: RUTA_AJUSTES },
-    { etiqueta: 'Limitaciones', ...limitaciones, ruta: '/limitaciones' },
-    { etiqueta: 'Tests de movilidad', ...movilidad, ruta: '/movilidad' },
+    { icono: 'entreno', etiqueta: 'Material y gimnasio', valor: ajustes.data ? resumenMaterial(ajustes.data) : textoSinAjustes(ajustes.isError), ruta: RUTA_AJUSTES },
+    { icono: 'escudo', etiqueta: 'Limitaciones', ...limitaciones, ruta: '/limitaciones' },
+    { icono: 'correr', etiqueta: 'Tests de movilidad', ...movilidad, ruta: '/movilidad' },
     // No salen en la referencia, pero son funciones de la app: al final del grupo.
-    { etiqueta: 'Medidas', ...medidas, ruta: RUTA_DATOS },
-    { etiqueta: 'Proporciones', valor: FOTO_PROPORCIONES_DISPONIBLE ? 'Foto o cinta' : 'Con cinta', ruta: '/proporciones' },
+    { icono: 'regla', etiqueta: 'Medidas', ...medidas, ruta: RUTA_DATOS },
+    { icono: 'camara', etiqueta: 'Proporciones', valor: FOTO_PROPORCIONES_DISPONIBLE ? 'Foto o cinta' : 'Con cinta', ruta: '/proporciones' },
   ];
   const r = resumen.data;
   const carga = formatoCarga(r?.kgMovidos ?? 0);
@@ -156,16 +161,16 @@ export function Perfil() {
       <Grupo
         titulo="Personaliza"
         opciones={[
-          { etiqueta: 'Tema', valor: NOMBRE_TEMA[ajustesApp.data?.tema ?? 'oscuro'] ?? 'Oscuro', ruta: '/ajustes-app' },
-          { etiqueta: 'Unidades · descanso', valor: `${ajustesApp.data?.unidad ?? 'kg'} · ${descanso}`, dato: true, ruta: '/ajustes-app' },
+          { icono: 'luna', etiqueta: 'Tema', valor: NOMBRE_TEMA[ajustesApp.data?.tema ?? 'oscuro'] ?? 'Oscuro', ruta: '/ajustes-app' },
+          { icono: 'reloj', etiqueta: 'Unidades · descanso', valor: `${ajustesApp.data?.unidad ?? 'kg'} · ${descanso}`, dato: true, ruta: '/ajustes-app' },
         ]}
       />
       <Grupo
         titulo="Privacidad"
         opciones={[
-          { etiqueta: 'Consentimientos y dispositivos', valor: privacidad, ruta: '/privacidad' },
-          { etiqueta: 'Descargar mis datos', valor: 'JSON', ruta: '/privacidad?seccion=datos' },
-          { etiqueta: 'Datos y licencias', valor: 'Fuentes', ruta: '/licencias' },
+          { icono: 'escudo', etiqueta: 'Consentimientos y dispositivos', valor: privacidad, ruta: '/privacidad' },
+          { icono: 'descargar', etiqueta: 'Descargar mis datos', valor: 'JSON', ruta: '/privacidad?seccion=datos' },
+          { icono: 'documento', etiqueta: 'Datos y licencias', valor: 'Fuentes', ruta: '/licencias' },
         ]}
         peligro={{ etiqueta: 'Borrar mi cuenta', ruta: '/borrar-cuenta' }}
       />
@@ -173,8 +178,8 @@ export function Perfil() {
         <Grupo
           titulo={[DIETA_DISPONIBLE ? 'Dieta' : null, ESCANER_DISPONIBLE ? 'Suplementos' : null].filter(Boolean).join(' y ')}
           opciones={[
-            ...(DIETA_DISPONIBLE ? [{ etiqueta: 'Cesta de proteína', valor: 'La más barata', ruta: '/dieta' } as const] : []),
-            ...(ESCANER_DISPONIBLE ? [{ etiqueta: 'Escáner de suplementos', valor: '', ruta: '/escaner' } as const] : []),
+            ...(DIETA_DISPONIBLE ? [{ icono: 'capas', etiqueta: 'Cesta de proteína', valor: 'La más barata', ruta: '/dieta' } as const] : []),
+            ...(ESCANER_DISPONIBLE ? [{ icono: 'lupa', etiqueta: 'Escáner de suplementos', valor: '', ruta: '/escaner' } as const] : []),
           ]}
         />
       ) : null}
@@ -216,6 +221,7 @@ function crearEstilos(tema: Theme) {
     },
     // Con valores largos («1 de 5 · 4 dispositivos») los dos textos se reparten la fila en vez de salirse.
     encoge: { flexShrink: 1 },
+    nombre: { flexDirection: 'row', flexShrink: 1, alignItems: 'center', gap: tema.space.s3 },
     valor: { flexShrink: 1, flexGrow: 1, textAlign: 'right' },
     separada: { borderTopWidth: tema.border.fino, borderTopColor: tema.color.surfaceVariant },
     pulsada: { backgroundColor: tema.color.surfaceHigh },

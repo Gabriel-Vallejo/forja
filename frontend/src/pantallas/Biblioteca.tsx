@@ -12,9 +12,11 @@ import { Cabecera } from '../componentes/Cabecera';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { CuerpoDoble } from '../componentes/CuerpoDoble';
 import { EstadoVacio } from '../componentes/EstadoVacio';
+import { FotoEjercicio } from '../componentes/FotoEjercicio';
 import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
 import { FichaOpcion } from '../componentes/Seleccion';
+import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
 import { coincideNombre, NOMBRE_MATERIAL, NOMBRE_MUSCULO, nombreMaterial, nombreMusculo, sinTildes } from '../plan/nombresCatalogo';
 import { Sustitutos } from '../plan/Sustitutos';
@@ -28,12 +30,14 @@ export const SIN_SERVIDOR = 'El servidor todavía no tiene la biblioteca: llegar
 const POR_TANDA = 30;
 const ICONO_BUSCAR = 20;
 const ANCHO_MINIATURA = 48;
+const CHEVRON = 18;
 /** Los filtros rápidos: cada uno junta los músculos del catálogo de su zona. */
 const ZONAS_RAPIDAS: Readonly<Record<string, readonly string[]>> = {
   Pecho: ['pecho'],
   Espalda: ['dorsales', 'espalda_media', 'trapecio', 'lumbares'],
   Pierna: ['cuadriceps', 'isquiotibiales', 'gluteos', 'aductores', 'abductores', 'gemelos'],
   Hombro: ['hombros', 'deltoides_anterior', 'deltoides_posterior'],
+  Core: ['abdominales'],
 };
 const COMPUESTOS = ['sentadilla', 'bisagra', 'zancada', 'empuje', 'traccion'];
 
@@ -50,6 +54,7 @@ function Fila({ e }: { e: EjercicioBiblioteca }) {
   const estilos = crearEstilos(tema);
   const [abierto, setAbierto] = useState(false);
   const datos = [lista(e.musculosPrimarios, nombreMusculo), tipoDe(e.patron), lista(e.material, nombreMaterial)].filter(Boolean).join(' · ');
+  const musculos = musculosDeVolumen(e.musculosPrimarios.map((musculo) => ({ musculo, ponderadas: 1 })));
   return (
     <View style={[estilos.tarjeta, abierto && estilos.abierta]}>
       <Pressable
@@ -59,13 +64,17 @@ function Fila({ e }: { e: EjercicioBiblioteca }) {
         onPress={() => setAbierto(!abierto)}
         style={estilos.cabecera}
       >
-        <Texto estilo="body" peso="700">{e.nombre}</Texto>
-        <Texto estilo="mini" tono="secundario">{datos}</Texto>
+        <FotoEjercicio id={e.idExterno} musculos={musculos} />
+        <View style={estilos.nombre}>
+          <Texto estilo="texto" peso="700">{e.nombre}</Texto>
+          <Texto estilo="mini" tono="secundario">{datos}</Texto>
+        </View>
+        <Icono nombre="chevron" tam={CHEVRON} color={tema.color.onSurfaceVariant} />
       </Pressable>
       {abierto ? (
         <>
           <View style={estilos.figura}>
-            <CuerpoDoble musculos={musculosDeVolumen(e.musculosPrimarios.map((musculo) => ({ musculo, ponderadas: 1 })))} ancho={ANCHO_MINIATURA} hueco={tema.space.s4} />
+            <CuerpoDoble musculos={musculos} ancho={ANCHO_MINIATURA} hueco={tema.space.s4} />
           </View>
           <Texto estilo="texto">{`Principal: ${lista(e.musculosPrimarios, nombreMusculo)}`}</Texto>
           {e.musculosSecundarios.length > 0 ? <Texto estilo="texto">{`Secundarios: ${lista(e.musculosSecundarios, nombreMusculo)}`}</Texto> : null}
@@ -200,9 +209,10 @@ function crearEstilos(tema: Theme) {
     entrada: { flex: 1, ...texto(tema, 'texto'), color: tema.color.onBackground, minHeight: tema.hit.min },
     cuenta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     filtrar: { minHeight: tema.hit.icono, justifyContent: 'center', paddingLeft: tema.space.s3 },
-    tarjeta: { gap: tema.space.s2, paddingHorizontal: tema.space.s35, paddingVertical: tema.space.s25, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
+    tarjeta: { ...estiloTarjeta(tema), gap: tema.space.s2, padding: tema.space.s2 },
     abierta: { borderLeftWidth: tema.border.foco, borderLeftColor: tema.color.primary },
-    cabecera: { minHeight: tema.hit.min, justifyContent: 'center', gap: tema.space.s05 },
+    cabecera: { flexDirection: 'row', alignItems: 'center', minHeight: tema.hit.min, gap: tema.space.s3 },
+    nombre: { flex: 1, gap: tema.space.s05 },
     figura: { alignItems: 'center' },
   });
 }
