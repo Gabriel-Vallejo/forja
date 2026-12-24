@@ -55,7 +55,7 @@ forja:
       holgura-basicos: 500        # por patrón principal que falta en la semana
       desequilibrio-sesiones: 5   # por minuto entre la sesión más larga y la más corta
       movilidad: 7                # por serie y punto de ReglasMovilidad (limitado ±2, medio ±1); heurística, nivel H. Con 6, al contar los dos lados de las series unilaterales, la cadera limitada dejaba de sacar un peso muerto de postura cerrada [propuesta]
-      repetir-plan: 3             # por serie de un ejercicio del plan anterior con «más variedad»; menor que el premio del compuesto
+      repetir-plan: 3             # con «más variedad», por serie de un ejercicio del plan anterior: resta en los accesorios y suma en los básicos (RUT-05); menor que el premio del compuesto
       cambio-plan: 70             # en un ajuste, por serie o presencia por día que cambia frente al plan actual; más que lo que gana una serie (≤ ~45; con 50, al partir los deltoides, «una serie menos» movía 4 ejercicios) y menos que la holgura de volumen (100 por serie doble): solo se mueve lo que el ajuste o los mínimos obligan
       cambios-libres-enfocar: 6   # «enfocar» mueve hasta 6 series o presencias por día sin coste: en el caso real, 1 ejercicio sale y 2 cambian (sin ellos no se movía nada)
       palancas-tolerancia: 3      # ADR 0010 §2: la fase 2 del desempate por proporciones puede perder como mucho 3 puntos, con el volumen y las series por día idénticos [propuesta, nivel P]

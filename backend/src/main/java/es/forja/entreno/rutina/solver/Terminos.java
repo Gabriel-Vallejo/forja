@@ -46,7 +46,9 @@ final class Terminos {
 		terminos.put(FATIGA, e.basicoPesado() ? -(long) p.fatiga() : 0L);
 		terminos.put(COMPUESTO, basicoPrincipal(c, e) ? p.serieCompuesto() : 0L);
 		terminos.put(MOVILIDAD, (long) p.movilidad() * movilidad.getOrDefault(e.idExterno(), 0));
-		terminos.put(REPETIR_PLAN, entrada.evitar().contains(e.idExterno()) ? -(long) p.repetirPlan() : 0L);
+		// «Más variedad» cambia los accesorios; los básicos se quedan, que son con los que se mide el progreso.
+		terminos.put(REPETIR_PLAN, !entrada.evitar().contains(e.idExterno()) ? 0L
+				: basicoPrincipal(c, e) ? (long) p.repetirPlan() : -(long) p.repetirPlan());
 		terminos.put(SIN_META, !basicoPrincipal(c, e) && !conPrimarioConMeta(c, e) ? -(long) p.serieSinMeta() : 0L);
 		terminos.put(SIN_CARGA, c.sesion().sinCargaProgresiva().contains(e.idExterno())
 				&& entrada.material().stream().anyMatch(MATERIAL_CON_CARGA::contains) ? -(long) p.serieSinCarga() : 0L);
