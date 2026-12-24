@@ -21,6 +21,8 @@ test('cada sesión con su fecha y, al abrirla, las series válidas: la corregida
   const original = serie(1);
   const sesiones = jest.fn().mockResolvedValue({
     total: 1,
+    tamano: 50,
+    pagina: 0,
     sesiones: [sesion(1, [original, serie(2, { corrigeA: original.uuid, repeticiones: 6 }), serie(3, { anulada: true }), serie(4, { calentamiento: true, pesoKg: 40 })])],
   });
   await renderizar(<Historial />, conPlan(sesiones));
@@ -33,21 +35,26 @@ test('cada sesión con su fecha y, al abrirla, las series válidas: la corregida
   expect(screen.queryByText('80 kg × 8 · RIR 2')).toBeNull();
 });
 
-test('pide la página siguiente con «Ver más»', async () => {
-  const sesiones = jest.fn()
-    .mockResolvedValueOnce({ total: 2, sesiones: [sesion(2, [serie(1)])] })
-    .mockResolvedValue({ total: 2, sesiones: [sesion(1, [serie(1)])] });
+test('el servidor pagina de la más antigua a la más reciente: enseña primero las últimas', async () => {
+  const sesiones = jest.fn().mockImplementation(async (pagina: number) => ({
+    total: 3,
+    tamano: 2,
+    pagina,
+    sesiones: pagina === 0 ? [sesion(1, [serie(1)]), sesion(2, [serie(1)])] : [sesion(3, [serie(1)])],
+  }));
   await renderizar(<Historial />, conPlan(sesiones));
 
-  await fireEvent.press(await screen.findByRole('button', { name: 'Ver más sesiones' }));
+  expect(await screen.findByRole('button', { name: '23 dic.: 1 serie, 1 ejercicio' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: '21 dic.: 1 serie, 1 ejercicio' })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver más sesiones' }));
 
-  expect(await screen.findByRole('button', { name: '21 dic.: 1 serie, 1 ejercicio' })).toBeOnTheScreen();
-  expect(sesiones).toHaveBeenLastCalledWith(1);
+  await screen.findByRole('button', { name: '21 dic.: 1 serie, 1 ejercicio' });
+  expect(screen.getAllByRole('button', { name: /dic\./ }).map((b) => b.props.accessibilityLabel.slice(0, 6))).toEqual(['23 dic', '22 dic', '21 dic']);
   expect(screen.queryByRole('button', { name: 'Ver más sesiones' })).toBeNull();
 });
 
 test('sin sesiones lo dice; si falla deja reintentar', async () => {
-  const sesiones = jest.fn().mockRejectedValueOnce(new ErrorApi(0, 'Sin red.')).mockResolvedValue({ total: 0, sesiones: [] });
+  const sesiones = jest.fn().mockRejectedValueOnce(new ErrorApi(0, 'Sin red.')).mockResolvedValue({ total: 0, tamano: 50, pagina: 0, sesiones: [] });
   await renderizar(<Historial />, conPlan(sesiones));
 
   expect(await screen.findByText('Sin red.')).toBeOnTheScreen();
