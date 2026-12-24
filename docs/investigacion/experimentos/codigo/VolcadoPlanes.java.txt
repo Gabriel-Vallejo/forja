@@ -1,0 +1,70 @@
+package es.forja.entreno.rutina.solver;
+import java.util.*; import java.util.concurrent.*; import java.util.stream.*;
+import es.forja.entreno.rutina.modelo.*; import es.forja.restricciones.filtro.*; import es.forja.restricciones.modelo.*;
+class DumpMain {
+	static CatalogoRutina leer() {
+		try {
+			Map<String, String> nombres = new TreeMap<>();
+			List<EjercicioRutina> l = new ArrayList<>();
+			for (String linea : java.nio.file.Files.readAllLines(java.nio.file.Path.of("/tmp/catalogo.tsv"))) {
+				String[] c = linea.split("\t", -1);
+				Map<String, Integer> m = new LinkedHashMap<>();
+				for (String x : c[16].split(",")) if (!x.isEmpty()) m.put(x, 1);
+				for (String x : c[15].split(",")) if (!x.isEmpty()) m.put(x, 2);
+				m.keySet().forEach(k -> nombres.put(k, k));
+				Set<Region> r = new HashSet<>();
+				for (String x : c[3].split(",")) if (!x.isEmpty()) r.add(Region.desdeCodigo(x));
+				var cand = new EjercicioCandidato(c[0], c[1], Patron.desdeCodigo(c[2]), r, c[4].equals("True"), c[5].equals("True"),
+						Agarre.valueOf(c[6].toUpperCase()), c[7].equals("True"), c[8], RangoMovimiento.valueOf(c[9].toUpperCase()), c[10], true, m.entrySet().stream().filter(z -> z.getValue() == 2).map(Map.Entry::getKey).collect(Collectors.toSet()));
+				l.add(new EjercicioRutina(cand, c[11].equals("True"), c[12].equals("compuesto"), c[13].equals("True"), c[10], m, c[14].equals("unilateral")));
+			}
+			return new CatalogoRutina(l, nombres);
+		} catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+	}
+
+
+	static final Set<String> GIM = Set.of("barra","mancuerna","maquina","polea","peso_corporal","kettlebell","banda","barra_ez","balon_medicinal","fitball","rodillo","otro");
+	static final Set<String> CASA = Set.of("mancuerna","peso_corporal");
+
+	record Caso(String id, int d, int m, Set<String> mat, List<Restriccion> r, List<String> prio) {}
+	static Restriccion reg(Region r, TipoRestriccion t) { return new Restriccion(r, Lado.values()[0], null, t, null, Estado.ACTUAL, Origen.USUARIO, null); }
+	static Restriccion pat(Patron p, TipoRestriccion t) { return new Restriccion(null, Lado.values()[0], p, t, null, Estado.ACTUAL, Origen.USUARIO, null); }
+	public static void main(String[] a) throws Exception {
+		var cat = leer(); var cands = cat.ejercicios().stream().map(EjercicioRutina::candidato).toList();
+		var casos = new ArrayList<Caso>();
+		for (var mat : List.of(GIM, CASA)) { String mn = mat == GIM ? "gim" : "casa";
+			for (int d = 2; d <= 6; d++) for (int m : new int[]{45, 60, 90}) casos.add(new Caso("base|" + mn + "|" + d + "x" + m, d, m, mat, List.of(), List.of()));
+			for (int d : new int[]{3, 4}) {
+				var vistos = new HashSet<Object>();
+				for (var t : TipoRestriccion.values()) {
+					var rs = new LinkedHashMap<String, Restriccion>();
+					for (var r : Region.values()) rs.put("R:" + r, reg(r, t));
+					for (var p : Patron.values()) rs.put("P:" + p, pat(p, t));
+					rs.forEach((k, r) -> {
+						var perm = new FiltroRestricciones().aplicar(cands, List.of(r)).entrySet().stream().filter(e -> e.getValue() instanceof Decision.Permitido).map(Map.Entry::getKey).filter(i -> mat.contains(cat.ejercicios().stream().filter(e -> e.idExterno().equals(i)).findFirst().get().candidato().implemento())).collect(Collectors.toCollection(TreeSet::new));
+						if (vistos.add(perm)) casos.add(new Caso("lim|" + mn + "|" + d + "x60|" + k + "/" + t, d, 60, mat, List.of(r), List.of()));
+					});
+				}
+			}
+			for (int d : new int[]{3, 4}) {
+				casos.add(new Caso("comb|" + mn + "|" + d + "x60|rodilla evitar + hombro cabeza", d, 60, mat, List.of(reg(Region.RODILLA, TipoRestriccion.EVITAR), reg(Region.HOMBRO, TipoRestriccion.SIN_POR_ENCIMA_CABEZA)), List.of()));
+				casos.add(new Caso("comb|" + mn + "|" + d + "x60|rodilla rango + hombro cabeza", d, 60, mat, List.of(reg(Region.RODILLA, TipoRestriccion.LIMITAR_RANGO), reg(Region.HOMBRO, TipoRestriccion.SIN_POR_ENCIMA_CABEZA)), List.of()));
+				casos.add(new Caso("prio|" + mn + "|" + d + "x60|gluteos", d, 60, mat, List.of(), List.of("gluteos")));
+				casos.add(new Caso("prio|" + mn + "|" + d + "x60|pecho,biceps", d, 60, mat, List.of(), List.of("pecho", "biceps")));
+			}
+		}
+		if (a.length > 1) casos.removeIf(c -> !c.id().startsWith(a[1]));
+		var pool = Executors.newFixedThreadPool(4); var fs = new ArrayList<Future<String>>();
+		for (var c : casos) fs.add(pool.submit(() -> {
+			var sb = new StringBuilder(); long t = System.nanoTime();
+			try {
+				var p = new GeneradorRutina(ConfiguracionDePrueba.conTiempo(1.0, 0.01)).generar(cat, new EntradaRutina(c.d, c.m, c.mat, Set.of(), c.prio, 2, c.r, Map.of(), Map.of(), Set.of(), EntradaRutina.Partida.NINGUNA));
+				sb.append("C\t" + c.id + "\t" + p.estado() + "\t" + (System.nanoTime() - t) / 1000000 + "\t" + p.notas() + "\n");
+				for (var d : p.dias()) for (var e : d.ejercicios()) sb.append("E\t" + c.id + "\t" + d.dia() + "\t" + d.segundos() + "\t" + e.idExterno() + "\t" + e.series() + "\t" + e.anotaciones() + "\n");
+				for (var h : p.holguras()) sb.append("H\t" + c.id + "\t" + h.tipo() + "\t" + h.codigo() + "\t" + h.faltan() + "\t" + h.mensaje() + "\n");
+			} catch (RuntimeException x) { sb.append("X\t" + c.id + "\t" + x + "\n"); }
+			return sb.toString(); }));
+		try (var w = new java.io.PrintWriter(a[0], "UTF-8")) { for (var f : fs) w.print(f.get()); }
+		pool.shutdown();
+	}
+}

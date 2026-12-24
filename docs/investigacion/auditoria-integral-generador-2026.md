@@ -1,6 +1,6 @@
 # Auditoría integral del generador (diciembre de 2026)
 
-Fecha de consulta de fuentes y de las mediciones: 2026-12-23. Código medido: `d646bab`; lectura de la app y del registro de series: `f358edc`.
+Fecha de consulta de fuentes y de las mediciones: 2026-12-23. Código medido: `d646bab`; lectura de la app y del registro de series: `f358edc`. Seguimiento del 2026-12-24 sobre `61fd943` en la [sección 13](#13-seguimiento-qué-ha-cambiado-en-main).
 
 Qué debe cambiar en el generador y en la pantalla de Progreso, con qué respaldo, y qué no debe convertirse en regla todavía. No repite lo que ya está en [referencias.md](../referencias.md), [mejoras-generador.md](mejoras-generador.md), [entrenamiento.md](entrenamiento.md), [anatomia-biomecanica.md](anatomia-biomecanica.md) y [estandares-fuerza.md](estandares-fuerza.md): lo enlaza y añade lo nuevo.
 
@@ -147,26 +147,29 @@ Se mantiene CP-SAT con reglas deterministas. Ningún LLM elige ejercicios ni ser
 
 ## 11. Matriz de decisiones
 
-«Propuesta» significa que no está en `main` en `f358edc`. Los tests de las propuestas son los que hacen falta, no tests que ya existan.
+Estado revisado en `61fd943` (2026-12-24). «Propuesta» significa que no está en `main`; sus tests son los que hacen falta, no tests que ya existan.
 
 | Mejora | Decisión y por qué | Evidencia | Tests | Estado |
 |---|---|---|---|---|
 | Sustituto con primario común | Sí: sin él cambia el estímulo | Heurística, coherente con Kassiano 2022 | `eval/generador/sustituciones.csv` y `MatrizGeneradorTest` | En `main` (PR 37) |
-| No castigar músculos sin meta | Sí: el castigo era un efecto del modelo | Medición propia | Una serie de un músculo sin meta no resta; el tope de 20 se respeta | Propuesta |
-| Familia repetida, blanda | Sí: baja de 24 a 2-4 | Moderada (Kassiano 2022) + heurística | Con alternativa equivalente no se repite; sin ella, hay plan | Propuesta |
-| Core con incentivo y tope | Sí, sin mínimo | Limitada (Takai 2017) + heurística | No desplaza un mínimo alcanzable en un caso óptimo; no aparece por obligación | Propuesta |
+| No castigar músculos sin meta | Sí: el castigo era un efecto del modelo | Medición propia | Una serie de un músculo sin meta no resta; el tope de 20 se respeta | En `main` (PR 47), con un coste de 3 a la serie sin ningún músculo con meta |
+| Familia repetida, blanda | Sí: baja de 24 a 2-4 | Moderada (Kassiano 2022) + heurística | Con alternativa equivalente no se repite; sin ella, hay plan | En `main` (PR 49), con peso 60 |
+| Core con incentivo y tope | Sí, sin mínimo | Limitada (Takai 2017) + heurística | No desplaza un mínimo alcanzable en un caso óptimo; no aparece por obligación | En `main` (PR 47), en una segunda resolución y hasta 4 series |
+| Peso muerto limitado por familia | Sí: por ejercicio no bastaba, alternaba variantes | Medición propia + heurística | `BasicosPesadosTest` | En `main` (PR 56): 2 días, no seguidos, uno por sesión |
+| Pocas flexiones si hay carga | Sí, blanda | Medición propia + heurística | Con barra, mancuernas o máquinas no salen por defecto | En `main` (PR 56) |
+| Repartir la bisagra con carga entre familias | Probar como preferencia blanda | Heurística | Con rodilla limitada, no todos los días si hay alternativa | Propuesta |
 | Descansos por tipo | Sí, en un cambio aparte | Moderada (Singer 2024, Schoenfeld 2016) | Duración recalculada fuera igual a la mostrada; ninguna sesión supera el tiempo | Propuesta |
 | Aproximación en la duración | Sí, marcada como heurística; medir la versión solo para básicos | Limitada (Enes 2025, Iversen 2021) | Se cuenta una vez por patrón y día | Propuesta |
 | Avisar del volumen que no cabe | Sí: es la salida honesta | Sólida para el volumen; la medición es propia | Cada mínimo incumplido sale como holgura con su cifra | Ya hay holguras; revisar el texto al cambiar los tiempos |
 | Tipos de sesión de 2 a 6 días | Sí como preferencia, no como regla científica | Sólida (Ramos-Campo 2024) | Quitar la preferencia no hace inviable el plan | Propuesta |
 | Peso 0,5 a las indirectas | Mantener | Sólida (Pelland 2026) | `unEjercicioConDosPrimariosReparteSusSeries` y los de volumen existentes | En `main` |
-| Directas e indirectas visibles | Sí | Sólida (Pelland 2026) | Total = directas + 0,5 × indirectas | Propuesta |
+| Directas e indirectas visibles | Sí | Sólida (Pelland 2026) | Total = directas + 0,5 × indirectas | En `main` para lo entrenado (PR 39 y 45); en el plan, propuesta |
 | Tope de 11 por sesión | Mantener como heurística | Limitada (Remmert 2025) | `GeneradorTopesTest` | En `main` |
-| 1 repetición = su peso | Sí: es una igualdad, no una estimación | Definición de 1RM | 100 × 1 = 100; 100 × 2 = 106,67; lastre 20 con 80 kg × 1 = 20 | Propuesta |
-| Máximo de 12 en la calculadora | Sí: igual que el servidor | Moderada (Reynolds 2006) | La calculadora no admite 13 | Propuesta |
-| Global sin «top X %» | Sí: no es un percentil | Aritmética | El texto no lleva percentil | Propuesta |
-| Emblema neutro sin estándar | Sí: evita un rango aparente | Regla de producto | Un músculo sin tabla no usa Hierro | Propuesta |
-| Verificador independiente | Sí | Guía técnica (CP-SAT Primer) | Un plan alterado a mano se rechaza | Propuesta |
+| 1 repetición = su peso | Sí: es una igualdad, no una estimación | Definición de 1RM | 100 × 1 = 100; 100 × 2 = 106,67; lastre 20 con 80 kg × 1 = 20 | En `main` (PR 39) |
+| Máximo de 12 en la calculadora | Sí: igual que el servidor | Moderada (Reynolds 2006) | La calculadora no admite 13 | En `main` (PR 48) |
+| Global sin «top X %» | Sí: no es un percentil | Aritmética | El texto no lleva percentil | En `main` (PR 50) |
+| Emblema neutro sin estándar | Sí: evita un rango aparente | Regla de producto | Un músculo sin tabla no usa Hierro | En `main` (PR 48): sin rango no se enseña emblema |
+| Verificador independiente | Sí | Guía técnica (CP-SAT Primer) | Un plan alterado a mano se rechaza | [verificar_planes.py](experimentos/verificar_planes.py) para investigar; en el CI, propuesta |
 | Subir el límite del solver | No: mucho coste y poca mejora | Medición propia | La matriz conserva 1,0 | Descartada |
 | Mínimo de core | No: sin dosis conocida | Sin evidencia encontrada | No aplica | Descartada |
 
@@ -176,3 +179,45 @@ Se mantiene CP-SAT con reglas deterministas. Ningún LLM elige ejercicios ni ser
 - **Los pesos 20, 6 y 100** son puntos de partida medidos en 30 planes, no óptimos. Core 40 y familia 50 dieron resultados parecidos.
 - **La línea base no se toca.** Cada cambio se compara con ella aunque alguna métrica empeore, y se explica.
 - **Traspaso:** los bloques del generador, de la app y del 1RM se han enviado a sus responsables el 2026-12-23. Este documento no cambia código de producto.
+
+## 13. Seguimiento: qué ha cambiado en `main`
+
+Medido el 2026-12-24 con un programa aparte: 228 planes, las 30 configuraciones de la sección 5 más 182 con una limitación, 8 con dos y 8 con prioridades. Todo se recalcula desde el catálogo, sin usar las cifras del solver. Datos por grupo en [planes-diciembre.csv](experimentos/planes-diciembre.csv).
+
+**Las 30 configuraciones sin limitaciones**
+
+| | Línea base `d646bab` | Pasos 1 a 4 `33e5702` | Con el PR 56 `61fd943` |
+|---|---|---|---|
+| Óptimos demostrados | 7 | 5 | 4 |
+| Series bajo mínimo | 174 | 174 | 172 |
+| Frecuencias incumplidas | 50 | 44 | 43 |
+| Series de core (planes) | 4 (2) | 54 (19) | 76 (19) |
+| Familias repetidas en el día | 24 | 0 | 1 |
+| Series totales | 2.188 | 2.233 | 2.243 |
+| Planes con flexiones | 1 | 20 | 0 |
+| Planes que se pasan >10 min | 21 | 22 | 21 |
+
+**Gimnasio con una limitación, 118 planes**
+
+| | `d646bab` | `33e5702` | `61fd943` |
+|---|---|---|---|
+| Peso muerto 3 días o más | 6 | 12 | 0 |
+| Peso muerto en días seguidos | 7 | 28 | 0 |
+| Bisagra con carga todos los días | 8 | 11 | 2 |
+| Con flexiones | 0 | 51 | 1 |
+| Series bajo mínimo | 203 | 196 | 208,5 |
+| Series de core (planes) | 54 (11) | 298 (85) | 382 (94) |
+
+- **Qué se consiguió.** Core presente sin mínimo obligatorio, familias casi sin repetir y los mismos mínimos.
+- **Qué falló por el camino.** Los pasos 1 a 4 empeoraban el peso muerto con limitaciones y metían flexiones con el gimnasio completo. La matriz de 30 sin limitaciones no enseñaba lo primero. El PR 56 lo arregla y cuesta 12,5 series bajo mínimo repartidas en 118 planes.
+- **Reglas de Forja.** Los 228 planes respetan tiempo, topes y material según el verificador, y ninguno sale relajado. Un repaso aparte por zonas y patrones no encontró ejercicios contrarios a «evitar», «sin carga axial» ni «por encima de la cabeza».
+- **Óptimos.** Hay menos demostrados que al empezar. La mayoría de los planes son factibles, no los mejores posibles.
+
+**Lo que sigue pendiente**
+
+- Con rodilla limitada, 2 planes de 118 y 2 de los 4 de gimnasio con dos limitaciones llevan bisagra con carga todos los días: peso muerto unos, rumano o piernas rígidas otros.
+- Con 2 días de 45 minutos quedan 7 músculos bajo mínimo en el gimnasio; con 3 días de 45, 5. No caben.
+- La duración sigue corta: 21 de 30 planes se pasan más de 10 minutos con los supuestos de la sección 5.
+- En casa faltan 770,5 series en 64 planes con una limitación, casi igual que al principio: es el material, no la búsqueda.
+
+**Límites:** planes simulados, sin personas ni validación sanitaria. Las diferencias de unas pocas series pueden ser búsqueda sin terminar.
