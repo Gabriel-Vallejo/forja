@@ -3,11 +3,12 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ErrorApi } from '../api/errores';
 import { apiFalsa } from '../pruebas/dobles';
 import { renderizar } from '../pruebas/renderizar';
+import { Hoy } from './Hoy';
 import { PlanManual } from './PlanManual';
 import { Plantillas, SIN_SERVIDOR } from './Plantillas';
 
 const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn() };
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useFocusEffect: () => undefined }));
 beforeEach(() => mockRouter.back.mockClear());
 
 const ejercicio = (idExterno: string, nombre: string, planificable = true) => ({
@@ -70,4 +71,12 @@ describe('plantillas', () => {
     await renderizar(<Plantillas />, apiFalsa({ plantillas }));
     expect(await screen.findByText(SIN_SERVIDOR)).toBeOnTheScreen();
   });
+});
+
+test('Hoy lleva a las tres formas de cambiar de rutina', async () => {
+  await renderizar(<Hoy />, apiFalsa());
+  await fireEvent.press(await screen.findByRole('button', { name: /^Plantillas\./ }));
+  expect(mockRouter.push).toHaveBeenLastCalledWith('/plantillas');
+  await fireEvent.press(screen.getByRole('button', { name: /^Desde cero\./ }));
+  expect(mockRouter.push).toHaveBeenLastCalledWith('/plan-manual');
 });

@@ -2,6 +2,7 @@
 
 ## [Sin publicar]
 - «Crear rutina» enseña cómo quedaría tu plan antes de aplicarlo.
+- En Hoy, los accesos de ejemplo pasan a llevar a plantillas, crear rutina y plan desde cero.
 - También puedes armar el plan desde cero o partir de una plantilla.
 - Biblioteca de ejercicios en Entreno: búsqueda, filtros por músculo y material, ficha y sustitutos.
 - En Progreso, «Historial» enseña tus sesiones enviadas con sus series.
