@@ -61,6 +61,31 @@ class ReglasDiaTest {
 	}
 
 	@Test
+	void unDiaDePechoConCoreYLumbarSigueSiendoDePecho() {
+		// La zona media no es ni torso ni pierna: no puede convertir un día de pecho en full body.
+		var dia = List.of(ejercicio(4, primario(GrupoMuscular.PECHO)), ejercicio(3, primario(GrupoMuscular.PECHO)),
+				ejercicio(3, primario(GrupoMuscular.HOMBROS)), ejercicio(5, primario(GrupoMuscular.ABDOMEN)),
+				ejercicio(3, primario(GrupoMuscular.LUMBAR)));
+
+		assertThat(ReglasDia.nombre(dia)).isEqualTo(ReglasDia.PECHO);
+	}
+
+	@Test
+	void unDiaDeTorsoDominadoPorLaEspaldaEsDeEspalda() {
+		var dia = List.of(ejercicio(5, primario(GrupoMuscular.DORSAL)), ejercicio(3, primario(GrupoMuscular.TRAPECIO)),
+				ejercicio(4, primario(GrupoMuscular.BRAZOS)));
+
+		assertThat(ReglasDia.nombre(dia)).isEqualTo(ReglasDia.ESPALDA);
+	}
+
+	@Test
+	void unDiaSoloDeZonaMediaEsFullBody() {
+		var dia = List.of(ejercicio(5, primario(GrupoMuscular.ABDOMEN)));
+
+		assertThat(ReglasDia.nombre(dia)).isEqualTo(ReglasDia.FULL_BODY);
+	}
+
+	@Test
 	void sinSesionesTocaElPrimerDia() {
 		assertThat(ReglasDia.diaDeHoy(List.of(1, 2, 3), Optional.empty())).isEqualTo(1);
 	}
