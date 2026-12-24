@@ -1,4 +1,5 @@
 import { ErrorApi, mensajeDeError } from '../api/errores';
+import { Recordatorios } from '../avisos/Recordatorios';
 import { Aviso } from '../componentes/Aviso';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
@@ -8,6 +9,7 @@ import { Texto } from '../componentes/Texto';
 import { useAjustesApp, useGuardarAjustesApp } from '../plan/ajustesApp';
 import { DESCANSO_MS, formatoDescanso } from '../registro/descanso';
 
+export { SIN_PERMISO } from '../avisos/Recordatorios';
 export const SIN_SERVIDOR = 'El servidor todavía no guarda estos ajustes: el descanso es de 2:00 hasta que se actualice.';
 
 const OPCIONES_DESCANSO = [60, 90, 120, 150, 180, 240, 300].map((s) => ({ valor: String(s), etiqueta: formatoDescanso(s * 1000) }));
@@ -53,6 +55,7 @@ export function AjustesApp() {
               />
               <Texto estilo="nota" tono="secundario">La calculadora y los rangos siguen en kg.</Texto>
               <Texto estilo="nota" tono="secundario">Vale para los descansos que empiecen a partir de ahora.</Texto>
+              <Recordatorios ajustes={ajustes} alGuardar={(nuevos) => guardar.mutate(nuevos)} />
               {guardar.isError ? <Aviso tipo="error" mensaje={mensajeDeError(guardar.error)} /> : null}
             </>
           )}

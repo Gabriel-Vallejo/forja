@@ -11,6 +11,8 @@ const REPINTADO_MS = 500;
 export interface Descanso {
   /** Milisegundos que faltan, o null sin descanso en marcha. */
   restanteMs: number | null;
+  /** Hora de fin, o null. */
+  finEn: number | null;
   empezar(): void;
   sumar(): void;
   saltar(): void;
@@ -43,6 +45,7 @@ export function useDescanso(reloj: () => number = Date.now, memoria?: MemoriaDes
   }, [finEn, memoria]);
 
   return {
+    finEn,
     restanteMs: finEn === null ? null : Math.max(0, finEn - reloj()),
     empezar: () => setFinEn(reloj() + duracionMs),
     sumar: () => setFinEn((fin) => Math.max(fin ?? 0, reloj()) + SUMA_DESCANSO_MS),

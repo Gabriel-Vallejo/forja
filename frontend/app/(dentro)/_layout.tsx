@@ -4,7 +4,7 @@ import { RenovarConsentimiento } from '../../src/pantallas/RenovarConsentimiento
 import { useConsentimientos } from '../../src/privacidad/consultas';
 import { porRenovar } from '../../src/privacidad/versiones';
 import { useSesion } from '../../src/sesion/sesion';
-import { useAjustesApp } from '../../src/plan/ajustesApp';
+import { useAvisos } from '../../src/avisos/useAvisos';
 import { useTheme } from '../../src/theme';
 
 /**
@@ -15,8 +15,8 @@ export default function Dentro() {
   const { estado } = useSesion();
   const tema = useTheme();
   const consentimientos = useConsentimientos(estado === 'dentro');
-  // Lee los ajustes al entrar, para pintar los pesos en la unidad elegida desde el primer momento.
-  useAjustesApp();
+  // Lee los ajustes al entrar (unidad y tema desde el primer momento) y pone al día los recordatorios.
+  useAvisos(estado === 'dentro');
   if (estado === 'fuera') return <Redirect href="/entrar" />;
   const [pendiente] = consentimientos.data ? porRenovar(consentimientos.data) : [];
   if (pendiente) return <RenovarConsentimiento tipo={pendiente} />;

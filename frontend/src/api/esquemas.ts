@@ -145,6 +145,9 @@ export const esquemaAjustesApp = z.looseObject({
   tema: z.string(),
   unidad: z.string(),
   descansoSegundos: z.number().int().nullish(),
+  avisoEntreno: z.boolean().optional(),
+  avisoDescanso: z.boolean().optional(),
+  horaAvisoEntreno: z.string().nullish(),
 });
 export type AjustesDeApp = z.infer<typeof esquemaAjustesApp>;
 

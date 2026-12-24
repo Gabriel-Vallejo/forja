@@ -9,9 +9,9 @@ import { fijarUnidad } from '../unidades';
 
 const CLAVE_AJUSTES_APP = ['ajustes-app'] as const;
 
-export function useAjustesApp() {
+export function useAjustesApp(activo = true) {
   const { api } = useSesion();
-  const consulta = useQuery({ queryKey: CLAVE_AJUSTES_APP, queryFn: () => api.ajustesApp(), staleTime: Infinity, gcTime: Infinity });
+  const consulta = useQuery({ queryKey: CLAVE_AJUSTES_APP, queryFn: () => api.ajustesApp(), enabled: activo, staleTime: Infinity, gcTime: Infinity });
   const unidad = consulta.data?.unidad;
   const tema = consulta.data?.tema;
   useEffect(() => {
