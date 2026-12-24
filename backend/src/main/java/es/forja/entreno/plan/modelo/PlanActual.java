@@ -7,6 +7,8 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+import es.forja.entreno.rutina.modelo.TipoRutina;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import es.forja.entreno.plan.modelo.GrupoMuscular.MusculoEjercicio;
 
@@ -22,7 +24,7 @@ import es.forja.entreno.plan.modelo.GrupoMuscular.MusculoEjercicio;
  *            editó o borró una limitación
  */
 public record PlanActual(UUID uuid, Instant creadoEn, String estado, int diaDeHoy, List<DiaEntreno> dias,
-		List<String> retirados, @Nullable NotasPlan notas) {
+		List<String> retirados, @Nullable NotasPlan notas, TipoRutina tipo) {
 
 	public PlanActual {
 		dias = List.copyOf(dias);

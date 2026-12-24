@@ -112,7 +112,7 @@ final class ModeloRutina {
 		this.palancas = ReglasPalancas.puntos(entrada.proporciones());
 		crearVariables();
 		restriccionesPorDia(exigirMinimosPorSesion);
-		tipoElegido(exigirMinimosPorSesion);
+		tipoElegido();
 		equilibrio(exigirMinimosPorSesion);
 		basicosPesados();
 		volumen();
@@ -128,22 +128,26 @@ final class ModeloRutina {
 	}
 
 	/**
-	 * Con un tipo elegido, cada día solo admite los ejercicios de su bloque. En full body, además, cada sesión con
-	 * mínimos toca torso y pierna.
+	 * Con un tipo elegido, cada día solo admite los ejercicios de su bloque y lleva al menos uno de él (en full body,
+	 * uno de torso y otro de pierna), también cuando se rebajan los mínimos: si no cabe, no hay plan.
 	 */
-	private void tipoElegido(boolean exigirMinimos) {
+	private void tipoElegido() {
 		TipoRutina tipo = entrada.tipo();
-		for (int e = 0; e < ejercicios.size(); e++) {
-			for (int d = 0; d < dias; d++) {
+		if (tipo == TipoRutina.AUTO) {
+			return;
+		}
+		List<TipoRutina.Bloque> reparto = tipo.reparto(dias);
+		for (int d = 0; d < dias; d++) {
+			for (int e = 0; e < ejercicios.size(); e++) {
 				if (!tipo.admite(ejercicios.get(e), d)) {
 					cp.addEquality(series[e][d], 0);
 				}
 			}
-		}
-		if (tipo == TipoRutina.FULL_BODY && exigirMinimos) {
-			for (int d = 0; d < dias; d++) {
+			if (tipo == TipoRutina.FULL_BODY) {
 				alMenosUno(d, TipoRutina.Bloque.TORSO);
 				alMenosUno(d, TipoRutina.Bloque.PIERNA);
+			} else {
+				alMenosUno(d, reparto.get(d));
 			}
 		}
 	}

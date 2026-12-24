@@ -117,6 +117,27 @@ class RutinasApiTest extends SoporteLimitaciones {
 	}
 
 	@Test
+	void sinMandarTipoSeConservaElDelPlanYAutoLoQuita() throws Exception {
+		Cliente cliente = cuentaConSesion("Pixel");
+		Map<String, Object> cuerpo = cuerpo(4, 60);
+		cuerpo.put("tipo", "TORSO_PIERNA");
+		enviarAutenticado(RUTA, cliente, cuerpo).andExpect(status().isOk());
+		assertThat(tipoDelPlanActual(cliente)).isEqualTo("TORSO_PIERNA");
+
+		enviarAutenticado(RUTA, cliente, cuerpo(4, 45)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.tipo").value("TORSO_PIERNA"));
+
+		cuerpo.put("tipo", "AUTO");
+		enviarAutenticado(RUTA, cliente, cuerpo).andExpect(status().isOk())
+				.andExpect(jsonPath("$.tipo").value("AUTO"));
+		assertThat(tipoDelPlanActual(cliente)).isEqualTo("AUTO");
+	}
+
+	private String tipoDelPlanActual(Cliente cliente) throws Exception {
+		return cuerpoDe(consultar("/api/v1/planes/actual", cliente).andExpect(status().isOk())).get("tipo").asString();
+	}
+
+	@Test
 	void losTiposDicenCualesCabenConLosDiasPedidos() throws Exception {
 		Cliente cliente = cuentaConSesion("Pixel");
 

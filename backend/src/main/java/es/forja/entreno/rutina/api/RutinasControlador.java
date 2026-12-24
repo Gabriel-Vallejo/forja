@@ -43,12 +43,14 @@ public class RutinasControlador {
 		this.ajustes = ajustes;
 	}
 
-	/** Sin material, el de tus ajustes. */
+	/** Lo que no venga sale de tus ajustes. */
 	@GetMapping("/tipos")
 	public List<OpcionTipo> tipos(@AuthenticationPrincipal UsuarioAutenticado actual,
-			@RequestParam(required = false) Integer dias, @RequestParam(required = false) List<String> material) {
+			@RequestParam(required = false) Integer dias, @RequestParam(required = false) Integer minutos,
+			@RequestParam(required = false) List<String> material) {
 		PerfilEntreno guardados = perfil.obtener(actual.usuario());
 		return rutinas.tipos(actual.usuario(), dias == null ? guardados.diasPorSemana() : dias,
+				minutos == null ? guardados.minutosPorSesion() : minutos,
 				material == null ? guardados.material() : material, ajustes.paraGenerar(actual.usuario()));
 	}
 

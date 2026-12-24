@@ -1513,12 +1513,16 @@
             },
             "type" : "array"
           },
+          "tipo" : {
+            "enum" : [ "AUTO", "TORSO_PIERNA", "ANTERIOR_POSTERIOR", "EMPUJE_TIRON_PIERNA", "FULL_BODY" ],
+            "type" : "string"
+          },
           "uuid" : {
             "format" : "uuid",
             "type" : "string"
           }
         },
-        "required" : [ "creadoEn", "diaDeHoy", "dias", "estado", "notas", "retirados", "uuid" ],
+        "required" : [ "creadoEn", "diaDeHoy", "dias", "estado", "notas", "retirados", "tipo", "uuid" ],
         "type" : "object"
       },
       "PlanGenerado" : {
@@ -4627,6 +4631,14 @@
         "parameters" : [ {
           "in" : "query",
           "name" : "dias",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "minutos",
           "required" : false,
           "schema" : {
             "format" : "int32",
