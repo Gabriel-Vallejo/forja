@@ -118,6 +118,7 @@ final class ModeloRutina {
 		frecuencia();
 		basicos();
 		seriesFijadas();
+		topeDeComplementarios();
 		partida(patrones);
 		frecuenciaMaxima();
 		objetivoPrincipal = objetivo(movilidad).build();
@@ -626,6 +627,27 @@ final class ModeloRutina {
 			}
 		}
 		return suma;
+	}
+
+	/**
+	 * Los ejercicios de un músculo complementario (core) no pasan de sus series premiadas: sin tope rellenaban el
+	 * tiempo que dejan libre los demás. Las medias series de otros ejercicios no cuentan, y enfocarlo lo quita.
+	 */
+	private void topeDeComplementarios() {
+		for (String m : config.volumen().complementarios().keySet()) {
+			if (entrada.prioritarios().contains(m)) {
+				continue;
+			}
+			LinearExprBuilder directas = LinearExpr.newBuilder();
+			for (int e = 0; e < ejercicios.size(); e++) {
+				if (ejercicios.get(e).pesoDoble(m) == EjercicioRutina.PESO_PRIMARIO) {
+					for (int d = 0; d < dias; d++) {
+						directas.add(series[e][d]);
+					}
+				}
+			}
+			cp.addLessOrEqual(directas, config.volumen().premiadas(m));
+		}
 	}
 
 	private void volumen() {
