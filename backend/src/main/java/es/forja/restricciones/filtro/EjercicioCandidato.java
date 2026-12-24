@@ -13,6 +13,7 @@ import es.forja.restricciones.modelo.Region;
  * @param nombre texto para los motivos que se enseñan al usuario
  * @param familiaSustitucion puede ser nula en los ejercicios sin familia
  * @param curado solo los curados pueden entrar como sustitutos
+ * @param musculosPrimarios códigos de los músculos que trabaja como primarios; un sustituto comparte al menos uno
  */
 public record EjercicioCandidato(
 		String idExterno,
@@ -26,7 +27,8 @@ public record EjercicioCandidato(
 		String familiaSustitucion,
 		RangoMovimiento rango,
 		String implemento,
-		boolean curado) {
+		boolean curado,
+		Set<String> musculosPrimarios) {
 
 	public EjercicioCandidato {
 		if (idExterno == null || idExterno.isBlank()) {
@@ -38,6 +40,7 @@ public record EjercicioCandidato(
 		Objects.requireNonNull(rango, "rango es obligatorio");
 		Objects.requireNonNull(implemento, "implemento es obligatorio");
 		regiones = Set.copyOf(regiones);
+		musculosPrimarios = Set.copyOf(musculosPrimarios);
 	}
 
 }

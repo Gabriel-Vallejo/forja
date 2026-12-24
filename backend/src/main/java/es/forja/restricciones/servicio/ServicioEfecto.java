@@ -2,6 +2,7 @@ package es.forja.restricciones.servicio;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -63,7 +64,9 @@ public class ServicioEfecto {
 		List<EjercicioCandidato> cargado = catalogo;
 		if (cargado == null) {
 			// El adaptador necesita la sesión abierta: estamos dentro de la transacción de solo lectura.
-			cargado = ejercicios.findAll().stream().map(AdaptadorCatalogo::desde).toList();
+			Map<String, Set<String>> primarios = ejercicios.primariosPorIdExterno();
+			cargado = ejercicios.findAll().stream()
+					.map(e -> AdaptadorCatalogo.desde(e, primarios.getOrDefault(e.getIdExterno(), Set.of()))).toList();
 			catalogo = cargado;
 		}
 		return cargado;

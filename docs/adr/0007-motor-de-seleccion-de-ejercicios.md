@@ -22,7 +22,7 @@ El informe completo con fuentes y nivel de evidencia es interno. Las citas clave
 ## Decisión
 **El motor de selección, de más a menos peso:**
 
-1. **Restricciones de seguridad (duras).** Salen de la entrada guiada y de la IA de entrada (más abajo). Si el usuario dice «evitar» o la restricción viene de un profesional, el ejercicio queda a cero en CP-SAT. Si dice «limitar rango» o «limitar carga», se elige otra variante de la **escalera de sustitución**: misma familia → menos rango → otro implemento → otro patrón.
+1. **Restricciones de seguridad (duras).** Salen de la entrada guiada y de la IA de entrada (más abajo). Si el usuario dice «evitar» o la restricción viene de un profesional, el ejercicio queda a cero en CP-SAT. Si dice «limitar rango» o «limitar carga», se elige otra variante de la **escalera de sustitución**: misma familia → menos rango → otro implemento → otro patrón. **Enmienda (2026-12-22):** en cualquier escalón el sustituto comparte algún músculo primario con el original; si ninguno lo hace, el ejercicio se retira con el motivo «sin variante compatible».
 2. **Movilidad medida con tres tests caseros:**
    - rodilla a la pared (tobillo);
    - rotación de cadera sentado;

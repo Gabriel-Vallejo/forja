@@ -95,9 +95,13 @@ final class CasosAleatorios {
 		EjercicioCandidato candidato = new EjercicioCandidato("e%02d".formatted(indice), "Ejercicio " + indice,
 				elegir(azar, PATRONES), regiones, azar.nextBoolean(), false, Agarre.NINGUNO, azar.nextInt(4) == 0,
 				azar.nextInt(5) == 0 ? null : elegir(azar, FAMILIAS), elegir(azar, List.of(RangoMovimiento.values())),
-				material, azar.nextInt(6) > 0);
-		return new EjercicioRutina(candidato, azar.nextInt(6) > 0, azar.nextBoolean(), azar.nextInt(3) == 0,
-				material, musculos(azar));
+				material, azar.nextInt(6) > 0, Set.of());
+		boolean aptoFuerza = azar.nextInt(6) > 0;
+		boolean compuesto = azar.nextBoolean();
+		boolean estirada = azar.nextInt(3) == 0;
+		Map<String, Integer> musculos = musculos(azar);
+		return new EjercicioRutina(Primarios.en(candidato, musculos), aptoFuerza, compuesto, estirada, material,
+				musculos);
 	}
 
 	private static Map<String, Integer> musculos(Random azar) {

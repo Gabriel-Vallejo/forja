@@ -1,5 +1,7 @@
 package es.forja.restricciones.filtro;
 
+import java.util.Set;
+
 import es.forja.entreno.catalogo.modelo.Ejercicio;
 import es.forja.restricciones.modelo.Patron;
 import es.forja.restricciones.modelo.Region;
@@ -12,7 +14,7 @@ public final class AdaptadorCatalogo {
 	private AdaptadorCatalogo() {
 	}
 
-	public static EjercicioCandidato desde(Ejercicio e) {
+	public static EjercicioCandidato desde(Ejercicio e, Set<String> musculosPrimarios) {
 		String nombre = e.getNombreEs() != null ? e.getNombreEs() : e.getNombreOriginal();
 		return new EjercicioCandidato(
 				e.getIdExterno(),
@@ -27,7 +29,8 @@ public final class AdaptadorCatalogo {
 				e.getFamiliaSustitucion(),
 				RangoMovimiento.valueOf(e.getRangoMovimiento().toUpperCase(java.util.Locale.ROOT)),
 				e.getImplemento().getCodigo(),
-				ORIGEN_CURADO.equals(e.getOrigenEtiquetado()));
+				ORIGEN_CURADO.equals(e.getOrigenEtiquetado()),
+				musculosPrimarios);
 	}
 
 }

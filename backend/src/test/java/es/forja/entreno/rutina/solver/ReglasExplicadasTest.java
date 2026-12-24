@@ -10,8 +10,10 @@ import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
@@ -44,8 +46,13 @@ class ReglasExplicadasTest {
 			Map<String, Integer> musculos) {
 		EjercicioCandidato c = new EjercicioCandidato(id, "Ejercicio " + id, patron, EnumSet.noneOf(
 				es.forja.restricciones.modelo.Region.class), false, false, Agarre.NINGUNO, false, null,
-				RangoMovimiento.COMPLETO, "maquina", true);
+				RangoMovimiento.COMPLETO, "maquina", true, primarios(musculos));
 		return new EjercicioRutina(c, true, compuesto, estirada, "Máquina", musculos);
+	}
+
+	private static Set<String> primarios(Map<String, Integer> musculos) {
+		return musculos.keySet().stream().filter(m -> musculos.get(m) == EjercicioRutina.PESO_PRIMARIO)
+				.collect(Collectors.toSet());
 	}
 
 	private static Map<String, Long> terminos(long estirada, long compuesto, long volumen, long movilidad,
