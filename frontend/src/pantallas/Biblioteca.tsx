@@ -36,7 +36,7 @@ const ZONAS_RAPIDAS: Readonly<Record<string, readonly string[]>> = {
   Pecho: ['pecho'],
   Espalda: ['dorsales', 'espalda_media', 'trapecio', 'lumbares'],
   Pierna: ['cuadriceps', 'isquiotibiales', 'gluteos', 'aductores', 'abductores', 'gemelos'],
-  Hombro: ['hombros', 'deltoides_anterior', 'deltoides_posterior'],
+  Hombro: ['hombros', 'deltoides_anterior', 'deltoides_lateral', 'deltoides_posterior'],
   Core: ['abdominales'],
 };
 const COMPUESTOS = ['sentadilla', 'bisagra', 'zancada', 'empuje', 'traccion'];

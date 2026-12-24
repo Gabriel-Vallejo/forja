@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Sin publicar]
+- La app: el deltoides lateral sale con su nombre (antes, «deltoides_lateral») y la zona «Hombro» de la Biblioteca lo incluye.
 - La app: con la letra grande, las pestañas de día, los nombres de músculo y de rango y la cabecera de «Mi plan» no se parten ni se salen; con el teclado abierto se quita la barra de pestañas para que se vean los resultados.
 - App: Rangos, Mi plan, ficha y Progreso se adaptan a pantallas estrechas y a la letra grande; avisos de guardado separados.
 - App: corregido lo visto en el emulador de Android: RIR tapado en la sesión, plantillas sin figuras, textos partidos o cortados en Hoy, Mi plan, ficha, Progreso y Rangos.
