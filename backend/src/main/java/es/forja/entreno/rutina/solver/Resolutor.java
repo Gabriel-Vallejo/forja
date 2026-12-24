@@ -16,9 +16,9 @@ import es.forja.entreno.rutina.modelo.PlanRutina;
  * intercalados, que es lo que hace que den siempre la misma respuesta; con uno, la búsqueda ya es determinista y
  * sin intercalar va unas cuatro veces más rápido en este modelo.
  *
- * <p>Con la linealización completa y la ramificación automática, 1 worker llega a planes casi óptimos en 1 s
- * determinista en el catálogo real; la cartera con reinicios rápidos y el modo intercalado van peor (el intercalado,
- * además, se pasa del límite determinista).
+ * <p>Parámetros medidos en la matriz de 30 configuraciones (ver {@code eval/generador/DATASET.md}): linealización
+ * completa, restricciones lineales cargadas de una vez, sin cortes ni sondeo. Con el mismo segundo determinista suman
+ * un 32 % más de objetivo que con cortes y sondeo, a cambio de demostrar menos óptimos.
  */
 final class Resolutor {
 
@@ -51,7 +51,8 @@ final class Resolutor {
 		CpSolver solver = new CpSolver();
 		solver.getParameters().setMaxDeterministicTime(tiempoDeterminista)
 				.setNumWorkers(parametros.workers()).setRandomSeed(parametros.semilla()).setRandomizeSearch(false)
-				.setInterleaveSearch(parametros.workers() > 1).setLinearizationLevel(LINEALIZACION_COMPLETA);
+				.setInterleaveSearch(parametros.workers() > 1).setLinearizationLevel(LINEALIZACION_COMPLETA)
+				.setAddLpConstraintsLazily(false).setCutLevel(0).setCpModelProbingLevel(0);
 		CpSolverStatus estado = solver.solve(modelo.cp);
 		if (estado != CpSolverStatus.OPTIMAL && estado != CpSolverStatus.FEASIBLE) {
 			return new Resultado(Optional.empty(), estado == CpSolverStatus.INFEASIBLE);

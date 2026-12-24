@@ -61,3 +61,24 @@ Ejecuciones seguidas en la misma máquina dan los mismos archivos.
 Las 29 sustituciones que pasan a retirada son ejercicios sin ningún relevo que trabaje lo mismo; las otras 14 cambian de sustituto. Los planes no cambian, porque al solver solo entran los ejercicios permitidos.
 
 El detalle por plan está en `limitaciones.csv`.
+
+## Paso 3: presupuesto y parámetros del solver (2026-12-24)
+
+Suma de las 30 configuraciones, un worker, mismo catálogo. «Referencia» es el mismo modelo con mucho más tiempo, para saber cuánto queda por encontrar. Los tiempos son del solve del plan en un contenedor de 4 núcleos, sin las alternativas.
+
+| Variante | Límite determinista | Objetivo | Óptimos | Bajo mínimo (series que faltan) | Frecuencias | Tiempo medio / máximo |
+|---|---|---|---|---|---|---|
+| Antes (cortes y sondeo activos) | 1 | 12.917 | 7 | 55 (174) | 36 | 1,5 / 2,5 s |
+| Antes, más tiempo | 4 | 16.158 | 10 | 49 (168) | 35 | 3,8 / 7,7 s |
+| Antes, referencia | 16 | 17.319 | 10 | 50 (167) | 33 | 12,1 / 26,2 s |
+| Antes, 4 workers intercalados | 1 | 16.702 | 9 | 51 (169,5) | 31 | 3,8 / 4,6 s |
+| **Elegida: sin cortes ni sondeo, restricciones de una vez** | 1 | 16.998 | 5 | 50 (169) | 31 | 1,7 / 2,2 s |
+| Elegida, más tiempo (sondeo activo) | 4 | 17.326 | 8 | 49 (169) | 31 | 5,5 / 7,8 s |
+
+También se probaron, y se descartaron por dar menos objetivo: linealización 0 y 1, romper la simetría entre días, `symmetry_level` 4, ramificación por cartera rápida y por pseudocoste, sin presolve y 2 workers.
+
+- El límite no se sube: con la variante elegida, doblar el tiempo suma menos del 1 % de objetivo.
+- La brecha se estima contra la referencia (2 %), no contra la cota del solver: sin cortes la cota es peor y se demuestran menos óptimos (5 frente a 7). Un plan «factible» no es un plan óptimo.
+- Dos ejecuciones seguidas dan los mismos planes.
+- Las series de core pasan de 4 a 0 porque el solver cumple ahora mejor la penalización de los músculos sin meta; lo corrige el paso 2.
+
