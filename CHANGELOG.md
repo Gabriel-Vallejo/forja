@@ -22,6 +22,7 @@
 - Sesión: «Anterior» y «Siguiente» quedan fijos abajo. Hoy: con la letra muy grande, la figura deja todo el sitio al texto.
 - Sesión en Android: lo tecleado en las repeticiones ya no se guarda en el peso.
 - Dieta, Proporciones y el escáner usan las tarjetas y la cabecera nuevas.
+- App: la ficha ya no enseña el dibujo de palo; dice en texto el tipo de movimiento.
 - «Progreso» enseña en el resumen la gráfica del 1RM estimado de tus ejercicios con más sesiones.
 - Entreno, Progreso, Perfil y las pantallas de segundo nivel llevan tinta roja con ramas tras el título (dibujo propio); Hoy y Mi plan, no.
 - La bienvenida estrena el dibujo del yunque a sangre, con los botones al pie.
