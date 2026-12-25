@@ -37,6 +37,7 @@
       "expo-sqlite",
       "expo-sharing",
       "./plugins/sinEscanerDocumentos",
+      "./plugins/arranqueOscuro",
       [
         "expo-camera",
         { "cameraPermission": "Forja usa la cámara para medir tus proporciones y leer etiquetas de suplementos. La foto no se guarda.", "recordAudioAndroid": false, "microphonePermission": false, "barcodeScannerEnabled": false }

@@ -1,148 +1,71 @@
 import type { ImageSourcePropType } from 'react-native';
 
-// Las imágenes que aporta Gabriel (procedencia en assets/aportados/PROCEDENCIA.md). Para cambiar un recorte por su
-// original basta con sustituir el archivo y, en los emblemas, su ancho en píxeles.
+// Las imágenes originales de Forja (procedencia y licencia en assets/originales/PROCEDENCIA.md). Cambiar una es
+// sustituir su archivo: los tamaños de pantalla no dependen de sus píxeles (todas superan 3x lo que se pinta).
 
-export interface Recurso {
-  fuente: ImageSourcePropType;
-  /** Ancho en píxeles: decide hasta qué tamaño se ve nítido. */
-  px: number;
-}
+const imagen = (fuente: unknown) => fuente as ImageSourcePropType;
 
-const emblema = (fuente: ImageSourcePropType, px: number): Recurso => ({ fuente, px });
-
-/** Por rango: el grande del catálogo y los de grado I a III. */
+/** Por rango, los grados I a III. */
 export const EMBLEMAS = {
-  hierro: {
-    grande: emblema(require('../assets/aportados/emblemas/hierro.png'), 173),
-    grados: [
-      emblema(require('../assets/aportados/emblemas/hierro-1.png'), 74),
-      emblema(require('../assets/aportados/emblemas/hierro-2.png'), 81),
-      emblema(require('../assets/aportados/emblemas/hierro-3.png'), 94),
-    ],
-  },
-  bronce: {
-    grande: emblema(require('../assets/aportados/emblemas/bronce.png'), 162),
-    grados: [
-      emblema(require('../assets/aportados/emblemas/bronce-1.png'), 71),
-      emblema(require('../assets/aportados/emblemas/bronce-2.png'), 85),
-      emblema(require('../assets/aportados/emblemas/bronce-3.png'), 91),
-    ],
-  },
-  plata: {
-    grande: emblema(require('../assets/aportados/emblemas/plata.png'), 168),
-    grados: [
-      emblema(require('../assets/aportados/emblemas/plata-1.png'), 78),
-      emblema(require('../assets/aportados/emblemas/plata-2.png'), 85),
-      emblema(require('../assets/aportados/emblemas/plata-3.png'), 98),
-    ],
-  },
-  oro: {
-    grande: emblema(require('../assets/aportados/emblemas/oro.png'), 172),
-    grados: [
-      emblema(require('../assets/aportados/emblemas/oro-1.png'), 77),
-      emblema(require('../assets/aportados/emblemas/oro-2.png'), 84),
-      emblema(require('../assets/aportados/emblemas/oro-3.png'), 106),
-    ],
-  },
-  acero: {
-    grande: emblema(require('../assets/aportados/emblemas/acero.png'), 159),
-    grados: [
-      emblema(require('../assets/aportados/emblemas/acero-1.png'), 79),
-      emblema(require('../assets/aportados/emblemas/acero-2.png'), 85),
-      emblema(require('../assets/aportados/emblemas/acero-3.png'), 107),
-    ],
-  },
-  titanio: {
-    grande: emblema(require('../assets/aportados/emblemas/titanio.png'), 164),
-    grados: [
-      emblema(require('../assets/aportados/emblemas/titanio-1.png'), 79),
-      emblema(require('../assets/aportados/emblemas/titanio-2.png'), 90),
-      emblema(require('../assets/aportados/emblemas/titanio-3.png'), 101),
-    ],
-  },
-  obsidiana: {
-    grande: emblema(require('../assets/aportados/emblemas/obsidiana.png'), 173),
-    grados: [
-      emblema(require('../assets/aportados/emblemas/obsidiana-1.png'), 75),
-      emblema(require('../assets/aportados/emblemas/obsidiana-2.png'), 83),
-      emblema(require('../assets/aportados/emblemas/obsidiana-3.png'), 99),
-    ],
-  },
-  diamante: {
-    grande: emblema(require('../assets/aportados/emblemas/diamante.png'), 160),
-    grados: [
-      emblema(require('../assets/aportados/emblemas/diamante-1.png'), 73),
-      emblema(require('../assets/aportados/emblemas/diamante-2.png'), 81),
-      emblema(require('../assets/aportados/emblemas/diamante-3.png'), 100),
-    ],
-  },
+  hierro: [
+    imagen(require('../assets/originales/emblemas/hierro-1.webp')),
+    imagen(require('../assets/originales/emblemas/hierro-2.webp')),
+    imagen(require('../assets/originales/emblemas/hierro-3.webp')),
+  ],
+  bronce: [
+    imagen(require('../assets/originales/emblemas/bronce-1.webp')),
+    imagen(require('../assets/originales/emblemas/bronce-2.webp')),
+    imagen(require('../assets/originales/emblemas/bronce-3.webp')),
+  ],
+  plata: [
+    imagen(require('../assets/originales/emblemas/plata-1.webp')),
+    imagen(require('../assets/originales/emblemas/plata-2.webp')),
+    imagen(require('../assets/originales/emblemas/plata-3.webp')),
+  ],
+  oro: [
+    imagen(require('../assets/originales/emblemas/oro-1.webp')),
+    imagen(require('../assets/originales/emblemas/oro-2.webp')),
+    imagen(require('../assets/originales/emblemas/oro-3.webp')),
+  ],
+  acero: [
+    imagen(require('../assets/originales/emblemas/acero-1.webp')),
+    imagen(require('../assets/originales/emblemas/acero-2.webp')),
+    imagen(require('../assets/originales/emblemas/acero-3.webp')),
+  ],
+  titanio: [
+    imagen(require('../assets/originales/emblemas/titanio-1.webp')),
+    imagen(require('../assets/originales/emblemas/titanio-2.webp')),
+    imagen(require('../assets/originales/emblemas/titanio-3.webp')),
+  ],
+  obsidiana: [
+    imagen(require('../assets/originales/emblemas/obsidiana-1.webp')),
+    imagen(require('../assets/originales/emblemas/obsidiana-2.webp')),
+    imagen(require('../assets/originales/emblemas/obsidiana-3.webp')),
+  ],
+  diamante: [
+    imagen(require('../assets/originales/emblemas/diamante-1.webp')),
+    imagen(require('../assets/originales/emblemas/diamante-2.webp')),
+    imagen(require('../assets/originales/emblemas/diamante-3.webp')),
+  ],
 } as const;
 
-export const EMBLEMA_FORJADO = emblema(require('../assets/aportados/emblemas/forjado.png'), 212);
+export const EMBLEMA_FORJADO = imagen(require('../assets/originales/emblemas/forjado.webp'));
 
-const fondos = require('../assets/aportados/ejercicios/Dips.jpg') as ImageSourcePropType;
+/** La portada sin sesión y el retrato del perfil. */
+export const PORTADA = imagen(require('../assets/originales/marca/yunque.webp'));
+export const RETRATO = imagen(require('../assets/originales/marca/retrato.webp'));
 
-/** Fotos por identificador del catálogo: solo donde la imagen es ese ejercicio exacto. */
+/** Imagen por identificador del catálogo: solo donde es ese ejercicio exacto. */
 export const FOTOS: Readonly<Record<string, ImageSourcePropType>> = {
-  Dumbbell_Bench_Press: require('../assets/aportados/ejercicios/Dumbbell_Bench_Press.jpg'),
-  Leverage_Iso_Row: require('../assets/aportados/ejercicios/Leverage_Iso_Row.jpg'),
-  'Dips_-_Chest_Version': fondos,
-  'Dips_-_Triceps_Version': fondos,
-  Face_Pull: require('../assets/aportados/ejercicios/Face_Pull.jpg'),
-  Incline_Dumbbell_Curl: require('../assets/aportados/ejercicios/Incline_Dumbbell_Curl.jpg'),
+  'Barbell_Bench_Press_-_Medium_Grip': imagen(require('../assets/originales/ejercicios/Barbell_Bench_Press_-_Medium_Grip.webp')),
+  Bent_Over_Barbell_Row: imagen(require('../assets/originales/ejercicios/Bent_Over_Barbell_Row.webp')),
+  Barbell_Squat: imagen(require('../assets/originales/ejercicios/Barbell_Squat.webp')),
+  Standing_Military_Press: imagen(require('../assets/originales/ejercicios/Standing_Military_Press.webp')),
+  Pullups: imagen(require('../assets/originales/ejercicios/Pullups.webp')),
 };
 
-/** Proporción (alto / ancho) de cada vista de la figura. */
-const TORSO = 178 / 176;
-const PIERNAS = 136 / 176;
-
-/** Una figura en gris por vista y, por cada músculo que se ve en ella, su zona en rojo para ponerla encima. */
-export const FIGURAS = {
-  'torso-frente': {
-    alto: TORSO,
-    base: require('../assets/aportados/musculos/torso-frente.png') as ImageSourcePropType,
-    capas: {
-      pecho: require('../assets/aportados/musculos/pecho.png') as ImageSourcePropType,
-      hombros: require('../assets/aportados/musculos/hombros.png') as ImageSourcePropType,
-      brazos: require('../assets/aportados/musculos/brazos.png') as ImageSourcePropType,
-      antebrazos: require('../assets/aportados/musculos/antebrazos.png') as ImageSourcePropType,
-      abdomen: require('../assets/aportados/musculos/abdomen.png') as ImageSourcePropType,
-    },
-  },
-  'torso-espalda': {
-    alto: TORSO,
-    base: require('../assets/aportados/musculos/torso-espalda.png') as ImageSourcePropType,
-    capas: {
-      trapecio: require('../assets/aportados/musculos/trapecio.png') as ImageSourcePropType,
-      dorsal: require('../assets/aportados/musculos/dorsal.png') as ImageSourcePropType,
-      lumbar: require('../assets/aportados/musculos/lumbar.png') as ImageSourcePropType,
-      triceps: require('../assets/aportados/musculos/triceps.png') as ImageSourcePropType,
-    },
-  },
-  'pierna-frente': {
-    alto: PIERNAS,
-    base: require('../assets/aportados/musculos/pierna-frente.png') as ImageSourcePropType,
-    capas: {
-      cuadriceps: require('../assets/aportados/musculos/cuadriceps.png') as ImageSourcePropType,
-      aductores: require('../assets/aportados/musculos/aductores.png') as ImageSourcePropType,
-    },
-  },
-  'pierna-espalda': {
-    alto: PIERNAS,
-    base: require('../assets/aportados/musculos/pierna-espalda.png') as ImageSourcePropType,
-    capas: {
-      gluteos: require('../assets/aportados/musculos/gluteos.png') as ImageSourcePropType,
-      isquios: require('../assets/aportados/musculos/isquios.png') as ImageSourcePropType,
-    },
-  },
-  pantorrillas: {
-    alto: PIERNAS,
-    base: require('../assets/aportados/musculos/pantorrillas.png') as ImageSourcePropType,
-    capas: {
-      gemelos: require('../assets/aportados/musculos/gemelos.png') as ImageSourcePropType,
-    },
-  },
+/** Las dos caras de la figura, en gris, en el lienzo de `cuerpoTrazados` (1056 × 2112). */
+export const CUERPOS = {
+  frente: imagen(require('../assets/originales/anatomia/frente.webp')),
+  espalda: imagen(require('../assets/originales/anatomia/espalda.webp')),
 } as const;
-
-export type Vista = keyof typeof FIGURAS;

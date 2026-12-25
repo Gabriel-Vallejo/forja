@@ -115,9 +115,9 @@ Las licencias de esta tabla son las que publican sus proyectos; no las he compro
 
 ## Imágenes de la app
 
-Las 57 imágenes de `frontend/assets/aportados/` (33 emblemas, 5 fotos y 19 figuras y capas) las aportó Gabriel como generadas con IA. **Su licencia no está acreditada** y la licencia MIT del repositorio no las cubre. Son recortes provisionales. Recomendación: no dar por apta para la distribución pública definitiva ninguna sin derechos verificados (herramienta, fecha, términos de uso y quién los concede). El detalle y las sustituciones pendientes, en [`PROCEDENCIA.md`](../../frontend/assets/aportados/PROCEDENCIA.md).
+Los recursos de [`frontend/assets/MANIFIESTO.csv`](../../frontend/assets/MANIFIESTO.csv) van bajo CC BY 4.0, con la atribución «Gabriel Vallejo / Forja» ([`ASSETS_LICENSE.md`](../../ASSETS_LICENSE.md)). Lo decidió Gabriel el 2026-12-24. Son generados con asistencia de IA: no se afirma exclusividad ni protección por derechos de autor. El código sigue bajo MIT.
 
-El repositorio es público, así que las imágenes ya son visibles en la rama del PR.
+Los recortes de láminas de referencia se han retirado de la app porque sus permisos no se pueden acreditar; siguen en el historial de Git del repositorio público.
 
 ## Modelos
 | Modelo | Revisión | Licencia | Evaluación |

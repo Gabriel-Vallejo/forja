@@ -1,9 +1,10 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { type AccessibilityActionEvent, Pressable, StyleSheet, View } from 'react-native';
+import { type AccessibilityActionEvent, Image, Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg from 'react-native-svg';
 
+import { CUERPOS } from '../recursos';
 import { type Theme, useTheme } from '../theme';
 import { ESPALDA, FRENTE, type Grupo, LIENZO, NOMBRE_GRUPO } from './cuerpoTrazados';
 import { type ColoresCuerpo, FiguraCuerpo } from './FiguraCuerpo';
@@ -22,6 +23,8 @@ const CURVA = Easing.bezier(0.2, 0.8, 0.2, 1);
 const VISTA = `0 0 ${LIENZO.ancho} ${LIENZO.alto}`;
 const ANCHO_POR_DEFECTO = 300;
 const ICONO_GIRO = 22;
+/** Posicionada: en web, si no, la imagen de la figura tapa los músculos. */
+const CAPA = { position: 'absolute', top: 0, left: 0 } as const;
 
 const esEspalda = (grados: number) => Math.round((((grados % 360) + 360) % 360) / MEDIA_VUELTA) % 2 === 1;
 const caraMasCercana = (grados: number) => Math.round(grados / MEDIA_VUELTA) * MEDIA_VUELTA;
@@ -67,7 +70,8 @@ export function Cuerpo({
     return (
       <View style={tam} accessible={!decorativo} accessibilityRole="image" accessibilityLabel={etiqueta}
         accessibilityElementsHidden={decorativo} importantForAccessibility={decorativo ? 'no-hide-descendants' : 'auto'}>
-        <Svg viewBox={VISTA} width={ancho} height={alto}>
+        <Image source={CUERPOS[cara]} style={[StyleSheet.absoluteFill, tam]} fadeDuration={0} />
+        <Svg style={CAPA} viewBox={VISTA} width={ancho} height={alto}>
           <FiguraCuerpo
             cara={cara === 'frente' ? FRENTE : ESPALDA}
             lado={cara}
@@ -166,12 +170,14 @@ function CuerpoGirable({ colores, seleccion, alTocar, etiqueta, ancho, alto, est
         >
           {/* Las dos caras están apiladas y `backfaceVisibility` solo oculta la de atrás: sin esto la espalda, que queda encima, se lleva los toques del frente. */}
           <Animated.View style={[estilos.cara, estiloFrente, espalda ? estilos.sinToques : estilos.conToques]}>
-            <Svg viewBox={VISTA} width={ancho} height={alto}>
+            <Image source={CUERPOS.frente} style={[StyleSheet.absoluteFill, { width: ancho, height: alto }]} fadeDuration={0} />
+            <Svg style={CAPA} viewBox={VISTA} width={ancho} height={alto}>
               <FiguraCuerpo cara={FRENTE} lado="frente" colores={colores} seleccion={elegidoEn(FRENTE)} alTocar={tocar} />
             </Svg>
           </Animated.View>
           <Animated.View style={[estilos.cara, estiloEspalda, espalda ? estilos.conToques : estilos.sinToques]}>
-            <Svg viewBox={VISTA} width={ancho} height={alto}>
+            <Image source={CUERPOS.espalda} style={[StyleSheet.absoluteFill, { width: ancho, height: alto }]} fadeDuration={0} />
+            <Svg style={CAPA} viewBox={VISTA} width={ancho} height={alto}>
               <FiguraCuerpo cara={ESPALDA} lado="espalda" colores={colores} seleccion={elegidoEn(ESPALDA)} alTocar={tocar} />
             </Svg>
           </Animated.View>
