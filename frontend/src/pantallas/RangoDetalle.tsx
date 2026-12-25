@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Line, Path, Text as TextoSvg } from 'react-native-svg';
 
+import { enFila } from '../componentes/filaQueEnvuelve';
 import { Aviso } from '../componentes/Aviso';
 import { mensajeDeError } from '../api/errores';
 import { Boton } from '../componentes/Boton';
@@ -25,8 +26,9 @@ const PUNTAS_RAYOS = [
 ] as const;
 const OPACIDAD_RAYOS = 0.12;
 const RAYOS_ARRIBA = 60;
-const DIAMETRO = 250;
-const EMBLEMA = 190;
+const DIAMETRO = 176;
+/** El grande del catálogo mide unos 170 px: más de 115 dp se ve borroso. */
+const EMBLEMA = 128;
 const CURVA = { ancho: 358, alto: 110 };
 const GUIAS = [60, 120, 179, 238, 298];
 const CURVA_D = 'M2 100 C 70 100, 112 10, 179 10 S 288 100, 356 100';
@@ -162,8 +164,8 @@ function Resultado({ ejercicio, peso, repeticiones, estimacion: r }: PropsResult
         </Svg>
       </View>
       <View style={estilos.entre}>
-        <Texto estilo="etiquetaEstrecha" tono="secundario">Entre competidores</Texto>
-        <Texto estilo="dataMedio" peso="700" color={tema.destaque.titulo}>{`TOP ${r.top} %`}</Texto>
+        <Texto estiloExtra={enFila.crece} estilo="etiquetaEstrecha" tono="secundario">Entre competidores</Texto>
+        <Texto estiloExtra={enFila.alFinal} estilo="dataMedio" peso="700" color={tema.destaque.titulo}>{`TOP ${r.top} %`}</Texto>
       </View>
       <Texto estilo="nota" tono="secundario" centrado>
         {`Frente a ${r.tabla.muestra.toLocaleString('es-ES')} personas de tu sexo y tu peso que compiten en powerlifting sin equipación. Es un listón alto: quien compite levanta más que la media del gimnasio. Datos de OpenPowerlifting (openpowerlifting.org), de dominio público.`}
@@ -177,7 +179,7 @@ function crearEstilos(tema: Theme) {
   const glow = tema.shadow.glowPrimary;
   return StyleSheet.create({
     rayos: { ...StyleSheet.absoluteFill, top: RAYOS_ARRIBA },
-    cabecera: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    cabecera: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' },
     pastilla: {
       paddingHorizontal: tema.space.s3,
       paddingVertical: tema.space.s15,
@@ -200,6 +202,6 @@ function crearEstilos(tema: Theme) {
       shadowRadius: glow.radius,
       shadowOffset: { width: 0, height: 0 },
     },
-    entre: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    entre: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' },
   });
 }

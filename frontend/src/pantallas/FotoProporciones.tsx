@@ -6,26 +6,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { mensajeDeError } from '../api/errores';
-import type { AnalisisPose } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
+import { ResultadoProporciones } from '../componentes/ResultadoProporciones';
 import { Texto } from '../componentes/Texto';
 import { CLAVE_PROPORCIONES } from '../proporciones/consultas';
 import { type Foto, prepararFoto } from '../proporciones/foto';
-import { DEFINICIONES, esVigente } from '../proporciones/textos';
 import { useSesion } from '../sesion/sesion';
 import { type Theme, useTheme } from '../theme';
 
 export const SEGUNDOS = 10;
 const POSTURA = 'De frente, entera la figura de la cabeza a los tobillos, recta, con los brazos algo separados y ropa ajustada ante una pared lisa. Móvil apoyado a la altura de la cadera.';
-
-function lineaResultado(m: AnalisisPose['proporciones'][number]) {
-  if (!esVigente(m.nombre)) return null;
-  const titulo = DEFINICIONES[m.nombre].titulo;
-  return m.tramo === 'indeterminado'
-    ? `${titulo}: no se ve claro. Repite la foto o ponlo a mano abajo.`
-    : `${titulo}: ${m.tramo} (confianza ${m.confianza})`;
-}
 
 function Camara({ alDisparar, alCerrar }: { alDisparar: (foto: Foto) => void; alCerrar: () => void }) {
   const tema = useTheme();
@@ -104,7 +95,7 @@ export function FotoProporciones() {
       )}
       {permiso?.status === 'denied' ? <Texto estilo="nota" tono="secundario">Sin permiso de cámara puedes subir una foto o usar la cinta.</Texto> : null}
       {analizar.isError ? <Aviso tipo="error" mensaje={mensajeDeError(analizar.error)} /> : null}
-      {analizar.data?.proporciones.map((m) => <Texto key={m.nombre}>{lineaResultado(m)}</Texto>)}
+      {analizar.data ? <ResultadoProporciones medidas={analizar.data.proporciones} /> : null}
     </>
   );
 }

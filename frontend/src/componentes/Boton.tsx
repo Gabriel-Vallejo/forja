@@ -21,9 +21,12 @@ interface PropsBoton {
   icono?: NombreIcono;
   /** `grande`: la llamada principal a pie de pantalla del boceto (56 dp). */
   grande?: boolean;
+  /** El grande en bajo, para dentro de una tarjeta. */
+  bajo?: boolean;
 }
 
 const ICONO = 18;
+const ICONO_GRANDE = 22;
 
 /** Botón de Crimson Ink (docs/design-system.md §5.1). Solo un principal por zona. */
 export function Boton({
@@ -36,11 +39,15 @@ export function Boton({
   etiquetaCargando = 'Calculando…',
   icono,
   grande = false,
+  bajo = false,
 }: PropsBoton) {
   const tema = useTheme();
   const estilos = useMemo(() => crearEstilos(tema), [tema]);
   const inactivo = deshabilitado || cargando;
   const visible = cargando ? etiquetaCargando : etiqueta;
+  // Todo botón principal va en blanco y en letra grande: sobre el rojo el blanco solo cumple AA como texto grande.
+  const cta = variante === 'principal';
+  const colorIcono = cta ? tema.color.onCta : tema.color.onBackground;
 
   return (
     <Pressable
@@ -53,12 +60,14 @@ export function Boton({
         estilos.base,
         estilos[variante],
         grande && estilos.grande,
+        bajo && estilos.bajo,
         pressed && estilos[`${variante}Pulsado`],
+        pressed && cta && estilos.ctaPulsado,
         deshabilitado && estilos.deshabilitado,
       ]}
     >
-      {icono ? <Icono nombre={icono} tam={ICONO} color={variante === 'principal' ? tema.color.onPrimary : tema.color.onBackground} /> : null}
-      <Text style={[estilos.etiqueta, estilos[`etiqueta_${variante}`]]}>{visible}</Text>
+      {icono ? <Icono nombre={icono} tam={cta ? ICONO_GRANDE : ICONO} color={colorIcono} /> : null}
+      <Text style={[estilos.etiqueta, estilos[`etiqueta_${variante}`], cta && estilos.cta]}>{visible}</Text>
     </Pressable>
   );
 }
@@ -76,16 +85,20 @@ function crearEstilos(tema: Theme) {
       justifyContent: 'center',
     },
     grande: { minHeight: tema.hit.cta },
+    bajo: { minHeight: tema.hit.min },
     principal: { backgroundColor: tema.color.primary },
-    principalPulsado: { backgroundColor: tema.color.secondary },
+    principalPulsado: {},
     secundario: { borderWidth: tema.border.control, borderColor: tema.color.outline, backgroundColor: tema.color.surface },
     secundarioPulsado: { backgroundColor: tema.color.surfaceHigh },
     texto: {},
     textoPulsado: { backgroundColor: tema.color.surfaceHigh },
     deshabilitado: { opacity: tema.opacity.deshabilitado },
     etiqueta: { ...texto(tema, 'body'), ...letra(tema, 'sans', '700'), textAlign: 'center' },
-    etiqueta_principal: { color: tema.color.onPrimary },
+    etiqueta_principal: {},
     etiqueta_secundario: { color: tema.color.onBackground },
+    // El pulsado normal aclara el rojo y el blanco dejaría de leerse.
+    ctaPulsado: { backgroundColor: tema.color.primary, opacity: tema.opacity.pulsado },
+    cta: { ...texto(tema, 'heading'), color: tema.color.onCta },
     etiqueta_texto: { color: tema.color.onBackground, textDecorationLine: 'underline' },
   });
 }

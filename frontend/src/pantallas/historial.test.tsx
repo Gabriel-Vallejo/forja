@@ -3,7 +3,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { ErrorApi } from '../api/errores';
 import { apiFalsa, planDePrueba } from '../pruebas/dobles';
 import { renderizar } from '../pruebas/renderizar';
-import { Historial, SIN_HISTORIAL } from './Historial';
+import { grupoDeSemana, Historial, SIN_HISTORIAL } from './Historial';
 
 const mockRouter = { back: jest.fn(), push: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
@@ -60,4 +60,10 @@ test('sin sesiones lo dice; si falla deja reintentar', async () => {
   expect(await screen.findByText('Sin red.')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
   expect(await screen.findByText(SIN_HISTORIAL)).toBeOnTheScreen();
+});
+
+test('agrupa por semanas de lunes a domingo', () => {
+  const jueves = new Date(2026, 11, 24, 10);
+  const el = (d: number) => new Date(2026, 11, d, 12).toISOString();
+  expect([grupoDeSemana(el(21), jueves), grupoDeSemana(el(20), jueves), grupoDeSemana(el(14), jueves), grupoDeSemana(el(13), jueves)]).toEqual([0, 1, 1, 2]);
 });

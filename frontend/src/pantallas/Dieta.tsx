@@ -7,9 +7,11 @@ import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { CampoTexto } from '../componentes/CampoTexto';
 import { ConConsulta } from '../componentes/ConConsulta';
-import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
+import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
+import { EncabezadoForja } from '../componentes/EncabezadoForja';
 import { Pantalla } from '../componentes/Pantalla';
 import { Seleccion } from '../componentes/Seleccion';
+import { estiloTarjeta, Tarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
 import { useBorrarProducto, useCesta, useCrearProducto, useObjetivosDieta, useProductos } from '../dieta/consultas';
 import { CAMPOS_OBJETIVOS, CAMPOS_PRODUCTO, CARBOHIDRATOS_DIARIOS, euros, leer, leerCampos, PROTEINA_DIARIA } from '../dieta/formulario';
@@ -52,9 +54,10 @@ function Objetivos({ alCalcular }: { alCalcular: (proteina: number) => void }) {
   };
 
   return (
-    <View style={estilos.seccion}>
-      <Texto estilo="heading" encabezado>Tus objetivos</Texto>
-      <Texto estilo="nota" tono="secundario">Se calculan y no se guardan.</Texto>
+    <Tarjeta>
+      <Texto estilo="etiquetaEstrecha" tono="secundario">Tus objetivos · no se guardan</Texto>
+      <Texto estilo="seccion" encabezado>Calcula tu rango diario</Texto>
+      <Texto estilo="mini" tono="secundario">Estimación, no pauta médica.</Texto>
       <Seleccion etiqueta="Sexo" opciones={SEXOS} valor={sexo} alCambiar={(v) => v && setSexo(v)} />
       {(Object.keys(CAMPOS_OBJETIVOS) as (keyof typeof textos)[]).map((clave) => (
         <CampoTexto
@@ -68,7 +71,7 @@ function Objetivos({ alCalcular }: { alCalcular: (proteina: number) => void }) {
       ))}
       <Seleccion etiqueta="Actividad diaria" opciones={ACTIVIDADES} valor={actividad} alCambiar={(v) => v && setActividad(v)} />
       {calcular.isError ? <Aviso tipo="error" mensaje={mensajeDeError(calcular.error)} /> : null}
-      <Boton etiqueta="Calcular objetivos" etiquetaCargando="Calculando…" cargando={calcular.isPending} onPress={enviar} />
+      <Boton grande etiqueta="Calcular objetivos" etiquetaCargando="Calculando…" cargando={calcular.isPending} onPress={enviar} />
       {calcular.data ? (
         <View style={estilos.resultado} accessibilityRole="summary">
           <Texto estilo="heading">{`Entre ${calcular.data.kcalMinimas} y ${calcular.data.kcalMaximas} kcal y ${calcular.data.proteinaGramos} g de proteína al día`}</Texto>
@@ -77,7 +80,7 @@ function Objetivos({ alCalcular }: { alCalcular: (proteina: number) => void }) {
           </Texto>
         </View>
       ) : null}
-    </View>
+    </Tarjeta>
   );
 }
 
@@ -90,6 +93,7 @@ function NuevoProductoForm() {
   const [nombre, setNombre] = useState('');
   const [textos, setTextos] = useState(PRODUCTO_VACIO);
   const [errores, setErrores] = useState<Partial<typeof PRODUCTO_VACIO> & { nombre?: string }>({});
+  const [abierto, setAbierto] = useState(false);
 
   const enviar = () => {
     const leido = leerCampos(CAMPOS_PRODUCTO, textos);
@@ -111,9 +115,10 @@ function NuevoProductoForm() {
     );
   };
 
+  if (!abierto) return <Boton etiqueta="+ Añadir producto" etiquetaAccesible="Nuevo producto" onPress={() => setAbierto(true)} />;
   return (
-    <View style={estilos.seccion}>
-      <Texto estilo="heading" encabezado>Añadir un producto</Texto>
+    <View style={estilos.formulario}>
+      <Texto estilo="seccion" encabezado>Añadir un producto</Texto>
       <Texto estilo="nota" tono="secundario">Copia la nutrición de la etiqueta y el precio del lineal.</Texto>
       <CampoTexto etiqueta="Nombre del producto" valor={nombre} maxLength={120} error={errores.nombre} alCambiar={setNombre} />
       {(Object.keys(CAMPOS_PRODUCTO) as (keyof typeof textos)[]).map((clave) => (
@@ -143,8 +148,8 @@ function ListaProductos({ productos }: { productos: Producto[] }) {
       {productos.map((p) => (
         <View key={p.id} style={estilos.fila}>
           <View style={estilos.textos}>
-            <Texto peso="700">{p.nombre}</Texto>
-            <Texto estilo="nota" tono="secundario">
+            <Texto estilo="texto" peso="700">{p.nombre}</Texto>
+            <Texto estilo="mini" tono="secundario">
               {`${p.gramosEnvase} g · ${p.precios[0] ? euros(p.precios[0].centimos) : 'sin precio'} · ${p.proteinaPor100g} g de proteína por 100 g`}
             </Texto>
           </View>
@@ -192,21 +197,28 @@ function CestaBarata({ proteina, alCambiarProteina }: { proteina: string; alCamb
   };
 
   return (
-    <View style={estilos.seccion}>
-      <Texto estilo="heading" encabezado>La cesta más barata</Texto>
-      <CampoTexto etiqueta={PROTEINA_DIARIA.etiqueta} valor={proteina} keyboardType={DECIMAL} error={errores.proteina} alCambiar={alCambiarProteina} />
-      <CampoTexto
-        etiqueta={CARBOHIDRATOS_DIARIOS.etiqueta}
-        ayuda="Déjalo vacío si no quieres tope."
-        valor={carbos}
-        keyboardType={DECIMAL}
-        error={errores.carbos}
-        alCambiar={setCarbos}
-      />
+    <Tarjeta destacada>
+      <Texto estilo="etiquetaEstrecha" tono="secundario">Cesta semanal más barata</Texto>
+      <Texto estilo="seccion" encabezado>Define tus mínimos y topes</Texto>
+      <View style={estilos.pareja}>
+        <View style={estilos.textos}>
+          <CampoTexto etiqueta={PROTEINA_DIARIA.etiqueta} valor={proteina} keyboardType={DECIMAL} error={errores.proteina} alCambiar={alCambiarProteina} />
+        </View>
+        <View style={estilos.textos}>
+          <CampoTexto
+            etiqueta={CARBOHIDRATOS_DIARIOS.etiqueta}
+            ayuda="Vacío: sin tope."
+            valor={carbos}
+            keyboardType={DECIMAL}
+            error={errores.carbos}
+            alCambiar={setCarbos}
+          />
+        </View>
+      </View>
       {cesta.isError ? <Aviso tipo="error" mensaje={mensajeDeError(cesta.error)} /> : null}
-      <Boton etiqueta="Calcular cesta" etiquetaCargando="Calculando…" cargando={cesta.isPending} onPress={enviar} />
+      <Boton grande etiqueta="Calcular cesta" etiquetaCargando="Calculando…" cargando={cesta.isPending} onPress={enviar} />
       {cesta.data ? <Resultado cesta={cesta.data} /> : null}
-    </View>
+    </Tarjeta>
   );
 }
 
@@ -215,9 +227,11 @@ export function Dieta() {
   const productos = useProductos();
   const [proteina, setProteina] = useState('');
   return (
-    <Pantalla hueco="s4">
-      <EncabezadoAtras titulo="Dieta" />
+    <Pantalla hueco="s25" bordes={['top', 'left', 'right']} barra={<BarraDeVuelta activo="perfil" />}>
+      <EncabezadoForja titulo="Dieta" />
       <Objetivos alCalcular={(g) => setProteina(String(g))} />
+      <Texto estilo="etiquetaEstrecha" tono="secundario">Productos que guardas</Texto>
+      <Texto estilo="seccion" encabezado>Tu lista de precios y nutrientes</Texto>
       <ConConsulta consulta={productos} cargando="Cargando tus productos…">
         {(lista) => <ListaProductos productos={lista} />}
       </ConConsulta>
@@ -229,9 +243,11 @@ export function Dieta() {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
-    seccion: { gap: tema.space.s4 },
-    resultado: { gap: tema.space.s2, padding: tema.space.s4, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
-    fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, minHeight: tema.hit.min },
+    seccion: { gap: tema.space.s25 },
+    formulario: { ...estiloTarjeta(tema), gap: tema.space.s3, padding: tema.space.s35 },
+    pareja: { flexDirection: 'row', gap: tema.space.s3 },
+    resultado: { ...estiloTarjeta(tema), gap: tema.space.s2, padding: tema.space.s4 },
+    fila: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, minHeight: tema.hit.cta, paddingHorizontal: tema.space.s35, ...estiloTarjeta(tema) },
     textos: { flex: 1, gap: tema.space.s05 },
   });
 }

@@ -23,19 +23,21 @@ test('la ficha enseña el historial real del ejercicio, sin calentamientos ni ot
   expect(screen.queryByText(/^55 kg|^20 kg/)).toBeNull();
   expect(screen.queryByText('Qué toca')).toBeNull();
 
-  await fireEvent.press(screen.getByRole('tab', { name: 'Cómo se hace' }));
+  await fireEvent.press(screen.getByRole('tab', { name: 'Info' }));
   expect(await screen.findByText(SIN_INSTRUCCIONES)).toBeOnTheScreen();
 });
 
 test('Mi plan dice la duración estimada del día si el servidor la manda', async () => {
   const conTiempo = { ...PLAN, dias: PLAN.dias.map((d) => ({ ...d, segundos: 3340 })) };
   await renderizar(<MiPlan />, apiFalsa({ planActual: jest.fn().mockResolvedValue(conTiempo) }));
-  expect(await screen.findByText(/≈ 56 min \(estimación\)$/)).toBeOnTheScreen();
+  expect(await screen.findByText(/series · ≈ 56 min$/)).toBeOnTheScreen();
 });
 
 test('la ficha enseña a la vista series, repeticiones, RIR y carga', async () => {
   await renderizar(<Ejercicio dia={1} idExterno="press_banca" />, apiFalsa({ planActual: jest.fn().mockResolvedValue(PLAN) }));
-  for (const texto of ['Series', '4', 'Reps', '6-10', 'RIR', '2', 'Carga', '80 kg']) expect(await screen.findByText(texto)).toBeOnTheScreen();
+  expect(await screen.findByText('4 × 6-10 · RIR 2 · 80 kg')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Pecho: 1 serie')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Reemplazar' })).toBeOnTheScreen();
 });
 
 test('la ficha enseña los pasos de Forja y avisa de que no los ha revisado un entrenador', async () => {
@@ -45,7 +47,6 @@ test('la ficha enseña los pasos de Forja y avisa de que no los ha revisado un e
     instrucciones: ['Túmbate en el banco.', 'Baja la barra al pecho.'],
   }]);
   await renderizar(<Ejercicio dia={1} idExterno="press_banca" />, apiFalsa({ planActual: jest.fn().mockResolvedValue(PLAN), biblioteca }));
-  await fireEvent.press(await screen.findByRole('tab', { name: 'Cómo se hace' }));
   expect(await screen.findByText('Baja la barra al pecho.')).toBeOnTheScreen();
   expect(screen.getByText(AVISO_INSTRUCCIONES)).toBeOnTheScreen();
   expect(screen.queryByText(SIN_INSTRUCCIONES)).toBeNull();

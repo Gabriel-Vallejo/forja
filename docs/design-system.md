@@ -140,7 +140,7 @@ Leyenda: AA texto = 4,5:1; AA grande/UI = 3:1.
 
 ### 3.1 Tipografía
 
-Fuentes de Google Fonts: `Inter:wght@400;500;700;800`, `Noto+Serif+JP:wght@500;900`, `JetBrains+Mono:wght@400;700`. En la app (React Native/Expo) se cargan con `expo-font`/`@expo-google-fonts`. Pila de reserva: la de `tokens.json`.
+Fuentes de Google Fonts: `Montserrat:wght@700;800` (solo títulos, encabezados y destacados; decisión de Gabriel, 2026-12-24), `Inter:wght@400;500;700;800`, `Noto+Serif+JP:wght@500;900`, `JetBrains+Mono:wght@400;700`. En la app (React Native/Expo) se cargan con `expo-font`/`@expo-google-fonts`. Pila de reserva: la de `tokens.json`.
 
 | Familia | Valor | Para qué |
 |---|---|---|

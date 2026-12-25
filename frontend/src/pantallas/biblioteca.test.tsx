@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { ErrorApi } from '../api/errores';
 import { apiFalsa } from '../pruebas/dobles';
@@ -29,6 +30,7 @@ test('busca sin distinguir tildes y filtra por músculo y material', async () =>
   expect(screen.getByRole('button', { name: 'Press de banca' })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Remo con barra' })).toBeNull();
 
+  await fireEvent.press(screen.getByRole('button', { name: 'Filtrar' }));
   await fireEvent.press(screen.getByRole('radio', { name: 'Mancuerna' }));
   expect(screen.getByText(SIN_RESULTADOS)).toBeOnTheScreen();
 });
@@ -61,4 +63,19 @@ test('contra un servidor sin biblioteca lo explica', async () => {
   const biblioteca = jest.fn().mockRejectedValue(new ErrorApi(404, 'No encontrado'));
   await renderizar(<Biblioteca />, apiFalsa({ biblioteca }));
   expect(await screen.findByText(SIN_SERVIDOR)).toBeOnTheScreen();
+});
+
+test('el deltoides lateral se llama por su nombre y cuenta como hombro', async () => {
+  const lista = [ejercicio('laterales', 'Elevaciones laterales', 'deltoides_lateral'), ejercicio('press', 'Press de banca', 'pecho', { musculosSecundarios: ['deltoides_lateral'] })];
+  await renderizar(<Biblioteca />, conLista({ biblioteca: jest.fn().mockResolvedValue(lista) }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Press de banca' }));
+  expect(screen.getByText('Secundarios: Deltoides lateral')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('radio', { name: 'Hombro' }));
+  expect(screen.getByRole('button', { name: 'Elevaciones laterales' })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Press de banca' })).toBeNull();
+});
+
+test('la cuenta de resultados crece en su fila, para que Android no se coma «ejercicio»', async () => {
+  await renderizar(<Biblioteca />, conLista());
+  expect(StyleSheet.flatten((await screen.findByText('3 ejercicios')).props.style).flexGrow).toBe(1);
 });

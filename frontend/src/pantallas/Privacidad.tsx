@@ -1,14 +1,17 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ErrorApi, mensajeDeError } from '../api/errores';
 import type { Consentimiento, DispositivoCuenta } from '../api/esquemas';
+import { enFila } from '../componentes/filaQueEnvuelve';
 import { Aviso } from '../componentes/Aviso';
+import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { Boton } from '../componentes/Boton';
+import { Cabecera } from '../componentes/Cabecera';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { Confirmacion } from '../componentes/Confirmacion';
-import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
+import { FilaOpcion } from '../componentes/FilaOpcion';
 import { Pantalla } from '../componentes/Pantalla';
 import { Texto } from '../componentes/Texto';
 import { CONSENTIMIENTOS, type InfoConsentimiento } from '../privacidad/catalogo';
@@ -19,6 +22,7 @@ import {
   useDispositivos,
   useRetirarConsentimiento,
 } from '../privacidad/consultas';
+import { useResumenProgreso } from '../progreso/resumen';
 import { type Theme, useTheme } from '../theme';
 
 const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -68,20 +72,23 @@ function TarjetaConsentimiento({ info, dado }: { info: InfoConsentimiento; dado:
 function Consentimientos() {
   const consulta = useConsentimientos();
   const estilos = crearEstilos(useTheme());
+  const [abierta, setAbierta] = useState(false);
   return (
-    <>
-      <Texto estilo="heading" encabezado>Consentimientos</Texto>
-      <Texto tono="secundario">Tú decides qué guarda Forja. Retirar uno borra lo que dependía de él y la app sigue funcionando sin él.</Texto>
-      <ConConsulta consulta={consulta} cargando="Cargando tus consentimientos…">
-        {(dados) => (
-          <View style={estilos.lista}>
-            {CONSENTIMIENTOS.map((info) => (
-              <TarjetaConsentimiento key={info.tipo} info={info} dado={dados.find((c) => c.tipo === info.tipo)} />
-            ))}
-          </View>
-        )}
-      </ConConsulta>
-    </>
+    <ConConsulta consulta={consulta} cargando="Cargando tus consentimientos…">
+      {(dados) => {
+        const activos = CONSENTIMIENTOS.filter((info) => dados.some((c) => c.tipo === info.tipo)).length;
+        return (
+          <FilaOpcion titulo="Consentimientos" detalle={`${activos} de ${CONSENTIMIENTOS.length} activos`} abierta={abierta} alPulsar={() => setAbierta(!abierta)}>
+            <Texto estilo="mini" tono="secundario">Tú decides qué guarda Forja. Retirar uno borra lo que dependía de él y la app sigue funcionando sin él.</Texto>
+            <View style={estilos.lista}>
+              {CONSENTIMIENTOS.map((info) => (
+                <TarjetaConsentimiento key={info.tipo} info={info} dado={dados.find((c) => c.tipo === info.tipo)} />
+              ))}
+            </View>
+          </FilaOpcion>
+        );
+      }}
+    </ConConsulta>
   );
 }
 
@@ -92,13 +99,16 @@ function FilaDispositivo({ dispositivo }: { dispositivo: DispositivoCuenta }) {
   const plataforma = dispositivo.plataforma === 'pc' ? 'PC' : 'Móvil';
   const uso = dispositivo.ultimaActividad ? `último uso el ${fecha(dispositivo.ultimaActividad)}` : 'sin actividad registrada';
   return (
-    <View accessibilityLabel={`Dispositivo: ${dispositivo.nombre}`} style={estilos.tarjeta}>
-      <Texto peso="700">{dispositivo.nombre}</Texto>
-      <Texto estilo="nota" tono="secundario">{`${plataforma} · ${uso}`}</Texto>
+    <View accessibilityLabel={`Dispositivo: ${dispositivo.nombre}`} style={[estilos.tarjeta, dispositivo.actual && estilos.actual]}>
+      <Texto estilo="texto" peso="700">{dispositivo.nombre}</Texto>
+      <Texto estilo="mini" tono="secundario">{`${plataforma} · ${uso}`}</Texto>
       {dispositivo.actual ? (
         <>
-          <Texto estilo="nota" peso="700">Este dispositivo</Texto>
-          <Texto estilo="nota" tono="secundario">Para salir de aquí usa «Cerrar sesión» en tu perfil.</Texto>
+          <View style={estilos.entre}>
+            <Texto estiloExtra={enFila.crece} estilo="mini" peso="700">Este dispositivo</Texto>
+            <Texto estiloExtra={enFila.alFinal} estilo="mini">Activo</Texto>
+          </View>
+          <Texto estilo="mini" tono="secundario">Para salir de aquí usa «Cerrar sesión» en tu perfil.</Texto>
         </>
       ) : confirmando ? (
         <Confirmacion
@@ -123,18 +133,32 @@ function FilaDispositivo({ dispositivo }: { dispositivo: DispositivoCuenta }) {
 function Dispositivos() {
   const consulta = useDispositivos();
   const estilos = crearEstilos(useTheme());
+  const [abiertos, setAbiertos] = useState(false);
   return (
     <>
-      <Texto estilo="heading" encabezado>Dispositivos</Texto>
-      <Texto tono="secundario">Donde tienes la sesión abierta. Cierra la de cualquiera que no reconozcas.</Texto>
+      <Texto estilo="etiquetaEstrecha" tono="secundario" encabezado>Dispositivos y sesión</Texto>
       <ConConsulta consulta={consulta} cargando="Cargando tus dispositivos…">
-        {(lista) => (
-          <View style={estilos.lista}>
-            {lista.map((d) => (
-              <FilaDispositivo key={d.id} dispositivo={d} />
-            ))}
-          </View>
-        )}
+        {(lista) => {
+          const otros = lista.filter((d) => !d.actual);
+          return (
+            <View style={estilos.lista}>
+              {lista.filter((d) => d.actual).map((d) => (
+                <FilaDispositivo key={d.id} dispositivo={d} />
+              ))}
+              <FilaOpcion
+                titulo="Otros dispositivos"
+                detalle={otros.length ? `${otros.length} con la sesión abierta` : 'Ninguno más'}
+                abierta={abiertos}
+                alPulsar={() => setAbiertos(!abiertos)}
+              >
+                <Texto estilo="mini" tono="secundario">Cierra la sesión de cualquiera que no reconozcas.</Texto>
+                {otros.map((d) => (
+                  <FilaDispositivo key={d.id} dispositivo={d} />
+                ))}
+              </FilaOpcion>
+            </View>
+          );
+        }}
       </ConConsulta>
     </>
   );
@@ -148,37 +172,55 @@ function errorDeDescarga(error: unknown): string {
 }
 
 function TusDatos() {
-  const estilos = crearEstilos(useTheme());
   const descargar = useDescargarDatos();
   return (
     <>
-      <Texto estilo="heading" encabezado>Tus datos</Texto>
-      <Texto tono="secundario">
+      <Texto estilo="etiquetaEstrecha" tono="secundario" encabezado>Tus datos</Texto>
+      <FilaOpcion
+        titulo="Descargar mis datos"
+        detalle={descargar.isPending ? 'Preparando tus datos…' : 'Exportación de tu información'}
+        etiquetaAccesible={descargar.isPending ? 'Preparando tus datos…' : 'Descargar mis datos'}
+        signo="↓"
+        deshabilitada={descargar.isPending}
+        alPulsar={() => descargar.mutate()}
+      />
+      <Texto estilo="mini" tono="secundario">
         Un archivo JSON con todo lo que Forja guarda de ti: cuenta, perfil, plan, sesiones y, si los diste, tus datos de salud. Guárdalo en un sitio seguro. Hasta 5 descargas por hora.
       </Texto>
-      <View style={estilos.lista}>
-        <Boton
-          variante="secundario"
-          etiqueta="Descargar mis datos"
-          etiquetaCargando="Preparando tus datos…"
-          cargando={descargar.isPending}
-          onPress={() => descargar.mutate()}
-        />
-        {descargar.isError ? <Aviso tipo="error" mensaje={errorDeDescarga(descargar.error)} /> : null}
-        {descargar.isSuccess ? <Aviso tipo="exito" mensaje={`Archivo ${descargar.data} preparado.`} /> : null}
-      </View>
+      {descargar.isError ? <Aviso tipo="error" mensaje={errorDeDescarga(descargar.error)} /> : null}
+      {descargar.isSuccess ? <Aviso tipo="exito" mensaje={`Archivo ${descargar.data} preparado.`} /> : null}
     </>
   );
 }
 
-/** @param irADatos baja hasta «Tus datos», la última sección, en cuanto carga lo de encima. */
-export function Privacidad({ irADatos = false }: { irADatos?: boolean }) {
+function AccionesDeCuenta() {
+  const router = useRouter();
+  const estilos = crearEstilos(useTheme());
   return (
-    <Pantalla hueco="s4" seguirFinal={irADatos}>
-      <EncabezadoAtras titulo="Privacidad" />
+    <>
+      <Texto estilo="etiquetaEstrecha" tono="secundario" encabezado>Acciones de cuenta</Texto>
+      <Pressable accessibilityRole="button" accessibilityLabel="Borrar mi cuenta" onPress={() => router.push('/borrar-cuenta')} style={estilos.borrar}>
+        <Texto peso="700">Borrar mi cuenta</Texto>
+        <Texto estilo="mini">Elimina tus datos y sesiones de Forja.</Texto>
+        <Texto estilo="mini" peso="700">Esta acción no se puede deshacer.</Texto>
+      </Pressable>
+    </>
+  );
+}
+
+/** @param irADatos baja hasta el final, donde está «Tus datos», en cuanto carga lo de encima. */
+export function Privacidad({ irADatos = false }: { irADatos?: boolean }) {
+  const router = useRouter();
+  const resumen = useResumenProgreso();
+  return (
+    <Pantalla hueco="s25" seguirFinal={irADatos} bordes={['top', 'left', 'right']} barra={<BarraDeVuelta activo="perfil" />}>
+      <Cabecera racha={resumen.data?.semanasDeRacha} alPulsarRacha={() => router.push('/racha')} />
+      <Texto estilo="pantalla" encabezado>Privacidad y datos</Texto>
+      <Texto estilo="etiquetaEstrecha" tono="secundario">Tus datos, bajo tu control</Texto>
       <Consentimientos />
       <Dispositivos />
       <TusDatos />
+      <AccionesDeCuenta />
     </Pantalla>
   );
 }
@@ -186,6 +228,9 @@ export function Privacidad({ irADatos = false }: { irADatos?: boolean }) {
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
     lista: { gap: tema.space.s2 },
-    tarjeta: { gap: tema.space.s1, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
+    tarjeta: { gap: tema.space.s1, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surfaceHigh },
+    actual: { borderLeftWidth: tema.border.foco, borderLeftColor: tema.color.primary },
+    entre: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+    borrar: { gap: tema.space.s1, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.fino, borderColor: tema.color.primary, backgroundColor: tema.color.primaryContainer },
   });
 }

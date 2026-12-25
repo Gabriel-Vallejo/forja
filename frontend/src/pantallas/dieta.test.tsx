@@ -56,6 +56,7 @@ describe('Dieta: productos y cesta', () => {
     const api = apiFalsa({ crearProducto: jest.fn().mockResolvedValue(PRODUCTO) });
     await renderizar(<Dieta />, api);
     await screen.findByText('Todavía no tienes productos.');
+    await pulsar('Nuevo producto');
 
     await escribir('Nombre del producto', ' Pechuga ');
     await escribir('Gramos del envase', '500');

@@ -1,38 +1,36 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import type { PlanActual } from '../api/esquemas';
+import { enFila } from '../componentes/filaQueEnvuelve';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { Cabecera } from '../componentes/Cabecera';
-import { CuerpoDoble } from '../componentes/CuerpoDoble';
 import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
-import { estiloTarjeta, Tarjeta } from '../componentes/Tarjeta';
+import { estiloTarjeta } from '../componentes/Tarjeta';
 import { TarjetaSesion } from '../componentes/TarjetaSesion';
 import { Texto } from '../componentes/Texto';
-import { TituloPantalla } from '../componentes/TituloPantalla';
-import { useDiasHechos } from '../progreso/historial';
+import { TiraSemana } from '../componentes/TiraSemana';
+import { tiraDeLaSemana, ultimaCarga, useDiasDeSemanaHechos } from '../progreso/historial';
+import { useUltimasSesiones } from '../progreso/ultimasSesiones';
 import { useResumenProgreso } from '../progreso/resumen';
-import { gruposPrincipales, musculosDelDia } from '../plan/musculos';
-import { diaDeLaSemana, diasDesdeHoy, seriesDe } from '../plan/plan';
+import { grupoGuia, gruposPrincipales, musculosDelDia } from '../plan/musculos';
+import { diasDesdeHoy, fechaLarga, seriesDe, usePlanActual } from '../plan/plan';
 import { useSincronizacion } from '../registro/sincronizacion';
 import { formatoPeso, useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
 import { ConPlanParaEntrenar } from './ConPlanParaEntrenar';
 
-const ICONO_ACCESO = 24;
-const ANCHO_CUERPO_DIA = 32;
-const DIAS_CORTOS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-const DIAS_LARGOS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
-const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const ICONO_ACCESO = 26;
+const ICONO_PIE = 24;
+const CHEVRON = 18;
 
 const OTRAS_FORMAS = [
-  { icono: 'plantillas', titulo: 'Plantillas', detalle: 'Repartos ya montados con tu material', ruta: '/plantillas' },
-  { icono: 'ajustar', titulo: 'Crear rutina', detalle: 'Forja la arma y la ves antes de aplicarla', ruta: '/crear-rutina' },
-  { icono: 'ajustar', titulo: 'Desde cero', detalle: 'Tú eliges días, ejercicios y series', ruta: '/plan-manual' },
-  { icono: 'mas', titulo: 'Entreno libre', detalle: 'Tus ejercicios, o una exprés de 30 min', ruta: '/entreno-libre' },
+  { icono: 'capas', titulo: 'Plantillas', detalle: 'Rutinas ya preparadas por tipo', ruta: '/plantillas' },
+  { icono: 'rayo', titulo: 'Sesión exprés de 30 min', detalle: 'Forja la arma con tu material', ruta: '/entreno-libre' },
+  { icono: 'mas', titulo: 'Entreno libre', detalle: 'Añade ejercicios sobre la marcha', ruta: '/entreno-libre' },
 ] as const;
 
 const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
@@ -73,7 +71,7 @@ function EstadoRegistro() {
     <>
       {pendientes > 0 ? (
         <View style={estilos.porEnviar}>
-          <Texto estilo="nota" tono="secundario">{plural(pendientes, 'sesión por enviar', 'sesiones por enviar')}</Texto>
+          <Texto estiloExtra={enFila.crece} estilo="nota" tono="secundario">{plural(pendientes, 'sesión por enviar', 'sesiones por enviar')}</Texto>
           <Boton variante="texto" etiqueta="Reintentar ahora" cargando={enviando} etiquetaCargando="Enviando…" onPress={() => void sincronizar()} />
         </View>
       ) : null}
@@ -86,177 +84,165 @@ function EstadoRegistro() {
   );
 }
 
-const datosDe = (d: PlanActual['dias'][number]) => {
-  const base = `${plural(d.ejercicios.length, 'ejercicio', 'ejercicios')} · ${seriesDe(d)} series`;
-  return d.segundos ? `${base} · ≈ ${Math.round(d.segundos / 60)} min (estimación)` : base;
-};
+const datosDe = (d: PlanActual['dias'][number]) =>
+  [plural(d.ejercicios.length, 'ejercicio', 'ejercicios'), `${seriesDe(d)} series`, ...(d.segundos ? [`≈ ${Math.round(d.segundos / 60)} min`] : [])]
+    // Cada dato entero: la línea solo se parte entre ellos, nunca «21 / series».
+    .map((dato) => dato.replace(/ /g, '\u00a0'))
+    .join(' · ');
 
+/** La sesión de hoy; los días que vienen se ven en «Ver plan». */
 function SesionDeHoy({ plan }: { plan: PlanActual }) {
   const router = useRouter();
+  const tema = useTheme();
   const enCurso = useHaySesionEnCurso();
-  const [hoy] = diasDesdeHoy(plan);
-  if (!hoy) return null;
+  const hechos = useDiasDeSemanaHechos(plan.uuid);
+  const { width } = useWindowDimensions();
+  const [d] = diasDesdeHoy(plan);
+  if (!d) return null;
+  const hecho = hechos.has(d.dia);
   return (
     <TarjetaSesion
-      etiqueta={`Día ${hoy.dia} de ${plan.dias.length}`}
-      titulo={hoy.nombre}
-      datos={[
-        { icono: 'entreno', texto: plural(hoy.ejercicios.length, 'ejercicio', 'ejercicios') },
-        { icono: 'documento', texto: `${seriesDe(hoy)} series` },
-        ...(hoy.segundos ? [{ icono: 'reloj' as const, texto: `≈ ${Math.round(hoy.segundos / 60)} min (estimación)` }] : []),
-      ]}
-      musculos={gruposPrincipales(hoy)}
-      cuerpo={musculosDelDia(hoy)}
+      ancho={width - tema.space.s4 * 2}
+      etiqueta={`Día ${d.dia} de ${plan.dias.length}`}
+      titulo={d.nombre}
+      datos={datosDe(d)}
+      musculos={gruposPrincipales(d)}
+      cuerpo={musculosDelDia(d)}
+      guia={grupoGuia(d)}
       alEmpezar={() => router.push('/sesion')}
       etiquetaEmpezar={enCurso ? 'Continuar sesión' : 'Empezar sesión'}
+      nota={hecho ? '✓ Hecho esta semana' : undefined}
+      nombreAccesible={`Hoy · Día ${d.dia}: ${d.nombre}${hecho ? ', hecho esta semana' : ''}`}
     />
   );
 }
 
-/** Los días que vienen detrás del de hoy, en el orden del ciclo. */
-function Semana({ plan }: { plan: PlanActual }) {
+const LETRA_PARA_APILAR = 1.3;
+
+/** Racha y, si el historial ya permite subir una carga hoy, el próximo objetivo. */
+function AlPie({ plan }: { plan: PlanActual | undefined }) {
+  const router = useRouter();
   const tema = useTheme();
   const estilos = crearEstilos(tema);
-  const hechos = useDiasHechos(plan.uuid);
-  const despues = diasDesdeHoy(plan).slice(1);
-  if (despues.length === 0) return null;
+  const semanas = useResumenProgreso().data?.semanasDeRacha;
+  const sesiones = useUltimasSesiones().data;
+  const hechos = useDiasDeSemanaHechos(plan?.uuid ?? '');
+  useUnidad();
+  const [hoy] = plan ? diasDesdeHoy(plan) : [];
+  const e = hoy?.ejercicios.find((x) => x.estado === 'subir_carga' && !x.primeraSesion && x.cargaKg !== undefined);
+  const objetivo = e?.cargaKg;
+  const actual = e ? ultimaCarga(sesiones ?? [], e.idExterno) : undefined;
+  const conObjetivo = e !== undefined && objetivo !== undefined;
+  // Con la letra grande, en media pantalla se partían «semanas» y «sesiones».
+  const apilados = useWindowDimensions().fontScale > LETRA_PARA_APILAR;
+  if (semanas === undefined && !plan) return null;
   return (
-    <View style={estilos.otras}>
-      <Texto estilo="seccion" encabezado>Tu semana</Texto>
-      {despues.map((d) => (
-        <Tarjeta key={d.dia} accessible accessibilityLabel={`Después · Día ${d.dia}: ${d.nombre}${hechos.has(d.dia) ? ', hecho esta semana' : ''}`} estiloExtra={estilos.dia}>
+    <View testID="hoy-al-pie" style={[estilos.pie, apilados && estilos.pieApilado]}>
+      {semanas === undefined ? null : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Racha de ${semanas} semanas`}
+          onPress={() => router.push('/racha')}
+          style={({ pressed }) => [estilos.dato, !apilados && estilos.racha, pressed && estilos.pulsada]}
+        >
+          <Icono nombre="fuego" tam={ICONO_PIE} color={tema.color.primary} />
           <View style={estilos.textos}>
-            <Texto estilo="mini" tono="secundario">{`Después · Día ${d.dia}`}</Texto>
-            <Texto estilo="destacado">{d.nombre}</Texto>
-            <Texto estilo="dataMini" tono="secundario">{datosDe(d)}</Texto>
-            <Texto estilo="mini" tono="secundario">{gruposPrincipales(d).join(' · ')}</Texto>
-            {hechos.has(d.dia) ? <Texto estilo="mini" color={tema.color.success}>✓ Hecho esta semana</Texto> : null}
+            <Texto estilo="mini" tono="secundario">Racha</Texto>
+            <Texto peso="700">{plural(semanas, 'semana', 'semanas')}</Texto>
           </View>
-          <CuerpoDoble musculos={musculosDelDia(d)} ancho={ANCHO_CUERPO_DIA} />
-        </Tarjeta>
-      ))}
+        </Pressable>
+      )}
+      {conObjetivo ? (
+        <View style={[estilos.dato, !apilados && estilos.objetivo]}>
+          <Icono nombre="diana" tam={ICONO_PIE} color={tema.color.primary} />
+          <View style={estilos.textos}>
+            <Texto estilo="mini" tono="secundario">Próximo objetivo</Texto>
+            <Texto estilo="nota" peso="700">{`${e.nombre} · ${formatoPeso(objetivo)}`}</Texto>
+            {actual !== undefined ? (
+              <>
+                <View style={estilos.carril} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  <View style={[estilos.avance, { width: `${Math.min(100, Math.round((actual / objetivo) * 100))}%` }]} />
+                </View>
+                <Texto estilo="dataMini" tono="secundario">{`${formatoPeso(actual)} de ${formatoPeso(objetivo)}`}</Texto>
+              </>
+            ) : null}
+          </View>
+        </View>
+      ) : plan ? (
+        <View style={[estilos.dato, !apilados && estilos.objetivo]}>
+          <Icono nombre="calendario" tam={ICONO_PIE} color={tema.color.primary} />
+          <View style={estilos.textos}>
+            <Texto estilo="mini" tono="secundario">Esta semana</Texto>
+            <Texto estilo="nota" peso="700">{`${hechos.size} de ${plural(plan.dias.length, 'sesión', 'sesiones')}`}</Texto>
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
 
-/** El primer ejercicio de hoy al que el historial ya permite subir la carga; sin historial no se propone nada. */
-function ProximoObjetivo({ plan }: { plan: PlanActual }) {
-  const [hoy] = diasDesdeHoy(plan);
-  useUnidad();
-  const e = hoy?.ejercicios.find((x) => x.estado === 'subir_carga' && !x.primeraSesion && x.cargaKg !== undefined);
-  if (!e || e.cargaKg === undefined) return null;
-  return (
-    <Tarjeta>
-      <Texto estilo="etiquetaEstrecha" tono="secundario">Próximo objetivo</Texto>
-      <Texto estilo="destacado">{`${e.nombre} a ${formatoPeso(e.cargaKg)}`}</Texto>
-      <Texto estilo="nota" tono="secundario">{e.motivo}</Texto>
-    </Tarjeta>
-  );
-}
-
-/** Racha en semanas, los días entrenados de esta (de lunes a domingo) y cuántos entrenos van. */
-function Racha({ semanas, hechos, objetivo, dias }: { semanas: number; hechos: number; objetivo: number; dias: readonly boolean[] }) {
-  const tema = useTheme();
-  const estilos = crearEstilos(tema);
-  return (
-    <Tarjeta>
-      <Texto estilo="etiquetaEstrecha" tono="secundario">Racha semanal</Texto>
-      <View style={estilos.racha}>
-        <Icono nombre="fuego" color={tema.color.primary} />
-        <Texto estilo="cifraPequena">{plural(semanas, 'semana', 'semanas')}</Texto>
-      </View>
-      <View
-        style={estilos.casillas}
-        accessible
-        accessibilityLabel={`Esta semana has entrenado: ${DIAS_LARGOS.filter((_, i) => dias[i]).join(', ') || 'ningún día todavía'}`}
-      >
-        {DIAS_CORTOS.map((letra, i) => (
-          <View key={letra} style={estilos.diaSemana}>
-            <View style={[estilos.casilla, dias[i] && estilos.casillaHecha]} />
-            <Texto estilo="micro" tono="secundario">{letra}</Texto>
-          </View>
-        ))}
-      </View>
-      <Texto estilo="nota" tono="secundario">{`${hechos} de ${objetivo} entrenos esta semana. Los días de descanso no rompen la racha.`}</Texto>
-    </Tarjeta>
-  );
-}
-
-const fechaLarga = (f: Date) => {
-  const dia = diaDeLaSemana(f);
-  return `${dia.charAt(0).toUpperCase()}${dia.slice(1)}, ${f.getDate()} de ${MESES_LARGOS[f.getMonth()]}`;
-};
-
 export function Hoy() {
   const router = useRouter();
   const resumen = useResumenProgreso();
+  const plan = usePlanActual().data;
   const tema = useTheme();
   const estilos = crearEstilos(tema);
+  const ahora = new Date();
 
   return (
-    <Pantalla bordes={['top']} hueco="s4">
-      <Cabecera racha={resumen.data?.semanasDeRacha} alPulsarRacha={() => router.push('/racha')} />
+    <Pantalla bordes={['top']} hueco="s2">
+      <Cabecera />
       <View>
-        <TituloPantalla
-          titulo="Hoy"
-          kanji="今"
-          derecha={
-            <Pressable accessibilityRole="link" onPress={() => router.navigate('/entreno')} style={estilos.enlace}>
-              <Texto estilo="texto" tono="secundario">Ver plan ›</Texto>
-            </Pressable>
-          }
-        />
-        <Texto estilo="nota" tono="secundario">{fechaLarga(new Date())}</Texto>
-      </View>
-      <ConPlanParaEntrenar>
-        {(plan) => (
-          <>
-            <SesionDeHoy plan={plan} />
-            {resumen.data ? (
-              <Racha semanas={resumen.data.semanasDeRacha} hechos={resumen.data.hechosEstaSemana} objetivo={resumen.data.objetivoSemanal} dias={resumen.data.ultimasSemanas.at(-1)?.dias ?? []} />
-            ) : null}
-            <ProximoObjetivo plan={plan} />
-            <Semana plan={plan} />
-          </>
-        )}
-      </ConPlanParaEntrenar>
-      <EstadoRegistro />
-      <View style={estilos.otras}>
-        <Texto estilo="seccion" encabezado>¿Otra forma de entrenar?</Texto>
-        <View style={estilos.rejilla}>
-          {OTRAS_FORMAS.map((f) => (
-            <Pressable
-              key={f.titulo}
-              accessibilityRole="button"
-              accessibilityLabel={`${f.titulo}. ${f.detalle}`}
-              onPress={() => router.push(f.ruta)}
-              style={({ pressed }) => [estilos.acceso, pressed && estilos.pulsada]}
-            >
-              <Icono nombre={f.icono} tam={ICONO_ACCESO} color={tema.color.primary} />
-              <Texto estilo="body" peso="700">{f.titulo}</Texto>
-              <Texto estilo="mini" tono="secundario">{f.detalle}</Texto>
-            </Pressable>
-          ))}
+        <Texto estilo="nota" tono="secundario">{fechaLarga(ahora)}</Texto>
+        <View style={estilos.titulo}>
+          <Texto estiloExtra={enFila.crece} estilo="pantalla" encabezado>Tu semana</Texto>
+          <Pressable accessibilityRole="link" onPress={() => router.navigate('/entreno')} style={estilos.enlace}>
+            <Texto estilo="texto" tono="secundario">Ver plan ›</Texto>
+          </Pressable>
         </View>
       </View>
+      <TiraSemana dias={tiraDeLaSemana(resumen.data?.ultimasSemanas ?? [], ahora)} />
+      <ConPlanParaEntrenar>{(p) => <SesionDeHoy plan={p} />}</ConPlanParaEntrenar>
+      <EstadoRegistro />
+      <View style={estilos.otras}>
+        <Texto estilo="seccion" encabezado>¿Otra forma de entrenar hoy?</Texto>
+        {OTRAS_FORMAS.map((f) => (
+          <Pressable
+            key={f.titulo}
+            accessibilityRole="button"
+            accessibilityLabel={`${f.titulo}. ${f.detalle}`}
+            onPress={() => router.push(f.ruta)}
+            style={({ pressed }) => [estilos.acceso, pressed && estilos.pulsada]}
+          >
+            <Icono nombre={f.icono} tam={ICONO_ACCESO} />
+            <View style={estilos.textos}>
+              <Texto peso="700">{f.titulo}</Texto>
+              <Texto estilo="mini" tono="secundario">{f.detalle}</Texto>
+            </View>
+            <Icono nombre="chevron" tam={CHEVRON} color={tema.color.onSurfaceVariant} />
+          </Pressable>
+        ))}
+      </View>
+      <AlPie plan={plan ?? undefined} />
     </Pantalla>
   );
 }
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
-    porEnviar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
+    porEnviar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
+    titulo: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: tema.space.s2 },
     enlace: { minHeight: tema.hit.icono, justifyContent: 'center' },
-    otras: { gap: tema.space.s2 },
-    dia: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
-    textos: { flex: 1, gap: tema.space.s05 },
-    racha: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
-    casillas: { flexDirection: 'row', gap: tema.space.s15 },
-    diaSemana: { flex: 1, alignItems: 'center', gap: tema.space.s05 },
-    casilla: { alignSelf: 'stretch', height: tema.space.s5, borderRadius: tema.radius.xs, borderWidth: tema.border.control, borderColor: tema.color.outline },
-    casillaHecha: { backgroundColor: tema.color.primary, borderColor: tema.color.primary },
-    rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
-    acceso: { ...estiloTarjeta(tema), flexGrow: 1, flexBasis: '45%', minHeight: tema.hit.confirm, padding: tema.space.s35, gap: tema.space.s15 },
+    otras: { gap: tema.space.s1 },
+    acceso: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s4, minHeight: tema.hit.min, paddingHorizontal: tema.space.s4 },
     pulsada: { backgroundColor: tema.color.surfaceHigh },
+    textos: { flex: 1 },
+    pie: { flexDirection: 'row', gap: tema.space.s2 },
+    pieApilado: { flexDirection: 'column' },
+    dato: { ...estiloTarjeta(tema), flexDirection: 'row', alignItems: 'center', gap: tema.space.s25, paddingHorizontal: tema.space.s3, paddingVertical: tema.space.s1 },
+    racha: { flex: 1 },
+    objetivo: { flex: 1 },
+    carril: { height: tema.space.s1, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant, overflow: 'hidden' },
+    avance: { height: tema.space.s1, backgroundColor: tema.color.primary },
   });
 }

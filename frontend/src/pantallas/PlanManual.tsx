@@ -1,22 +1,25 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ErrorApi, mensajeDeError } from '../api/errores';
 import type { EjercicioBiblioteca } from '../api/esquemas';
+import { enFila } from '../componentes/filaQueEnvuelve';
 import { Aviso } from '../componentes/Aviso';
+import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { Boton } from '../componentes/Boton';
+import { Cabecera } from '../componentes/Cabecera';
 import { CampoTexto } from '../componentes/CampoTexto';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { aNumero, Contador } from '../componentes/Contador';
-import { EncabezadoAtras } from '../componentes/EncabezadoAtras';
 import { Pantalla } from '../componentes/Pantalla';
-import { Seleccion } from '../componentes/Seleccion';
+import { FichaOpcion } from '../componentes/Seleccion';
 import { Texto } from '../componentes/Texto';
 import { AvisosGuardado } from '../plan/AvisosGuardado';
 import { useGuardarPlanManual } from '../plan/manual';
-import { coincideNombre, sinTildes } from '../plan/nombresCatalogo';
+import { coincideNombre, nombreMusculo, sinTildes } from '../plan/nombresCatalogo';
+import { useResumenProgreso } from '../progreso/resumen';
 import { useSesion } from '../sesion/sesion';
 import { type Theme, useTheme } from '../theme';
 
@@ -52,6 +55,8 @@ function Editor({ ejercicios }: { ejercicios: readonly EjercicioBiblioteca[] }) 
   const [dias, setDias] = useState<Fila[][]>([[]]);
   const [actual, setActual] = useState(0);
   const [busqueda, setBusqueda] = useState('');
+  const [buscando, setBuscando] = useState(false);
+  const [abierta, setAbierta] = useState<string | null>(null);
   const filas = dias[actual] ?? [];
   const texto = sinTildes(busqueda.trim());
   const resultados = texto
@@ -84,95 +89,154 @@ function Editor({ ejercicios }: { ejercicios: readonly EjercicioBiblioteca[] }) 
 
   if (guardar.data) return <AvisosGuardado avisos={guardar.data.avisos} alCerrar={() => router.back()} />;
 
+  const totalSeries = (d: readonly Fila[]) => d.reduce((t, f) => t + (aNumero(f.series) || 0), 0);
+  // Series a la semana por músculo principal, con lo que llevas añadido.
+  const porMusculo = new Map<string, number>();
+  for (const f of dias.flat()) {
+    for (const m of ejercicios.find((e) => e.idExterno === f.idExterno)?.musculosPrimarios ?? []) {
+      porMusculo.set(m, (porMusculo.get(m) ?? 0) + (aNumero(f.series) || 0));
+    }
+  }
+  const volumen = [...porMusculo].sort((x, y) => y[1] - x[1]);
+  const conMayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  const tope = Math.max(1, ...volumen.map(([, n]) => n));
+
   return (
     <>
-      <Seleccion
-        etiqueta="Día"
-        opciones={dias.map((_, i) => ({ valor: String(i), etiqueta: String(i + 1) }))}
-        valor={String(actual)}
-        alCambiar={(v) => {
-          if (!v) return;
-          setActual(Number(v));
-          setBusqueda('');
-        }}
-      />
-      {dias.length < MAX_DIAS ? (
-        <Boton
-          variante="texto"
-          etiqueta="Añadir día"
-          onPress={() => {
-            setDias([...dias, []]);
-            setActual(dias.length);
-          }}
-        />
-      ) : null}
-      {dias.length > 1 ? (
-        <Boton
-          variante="texto"
-          etiqueta={`Quitar el día ${actual + 1}`}
-          onPress={() => {
-            setDias(dias.filter((_, i) => i !== actual));
-            setActual(Math.max(0, actual - 1));
-          }}
-        />
-      ) : null}
-      {filas.map((f, i) => (
-        <View key={f.idExterno} style={estilos.bloque}>
-          <Texto peso="700">{f.nombre}</Texto>
-          <View style={estilos.campos}>
-            {CAMPOS.map((c) => (
-              <Contador
-                key={c.clave}
-                etiqueta={c.etiqueta}
-                contexto={f.nombre}
-                valor={f[c.clave]}
-                paso={1}
-                min={c.min}
-                max={c.max}
-                alCambiar={(valor) => cambiarDia(filas.map((otra, j) => (j === i ? { ...otra, [c.clave]: valor } : otra)))}
-              />
-            ))}
-          </View>
-          <Boton
-            variante="texto"
-            etiqueta="Quitar"
-            etiquetaAccesible={`Quitar ${f.nombre}`}
-            onPress={() => cambiarDia(filas.filter((_, j) => j !== i))}
-          />
-        </View>
-      ))}
-      {filas.length < MAX_EJERCICIOS ? (
-        <>
-          <CampoTexto etiqueta="Añadir ejercicio" valor={busqueda} alCambiar={setBusqueda} ayuda="Escribe parte del nombre." />
-          {resultados.map((e) => (
-            <Boton
-              key={e.idExterno}
-              variante="secundario"
-              etiqueta={e.nombre}
-              etiquetaAccesible={`Añadir ${e.nombre}`}
-              onPress={() => {
-                cambiarDia([...filas, { idExterno: e.idExterno, nombre: e.nombre, ...POR_DEFECTO }]);
+      <Texto estilo="etiquetaEstrecha" tono="secundario">{`Tu rutina · día ${actual + 1}`}</Texto>
+      <View style={estilos.dia}>
+        <Texto estilo="seccion" encabezado>{`Día ${actual + 1}`}</Texto>
+        <Texto estilo="mini" tono="secundario">{`${filas.length} ${filas.length === 1 ? 'ejercicio' : 'ejercicios'} · ${totalSeries(filas)} series previstas`}</Texto>
+        <View accessibilityRole="radiogroup" accessibilityLabel="Día" style={estilos.campos}>
+          {dias.map((_, i) => (
+            <FichaOpcion
+              key={i}
+              etiqueta={`Día ${i + 1}`}
+              rol="radio"
+              compacta
+              marcada={i === actual}
+              alPulsar={() => {
+                setActual(i);
                 setBusqueda('');
               }}
             />
           ))}
+          {dias.length < MAX_DIAS ? (
+            <Boton
+              variante="texto"
+              etiqueta="+ Día"
+              etiquetaAccesible="Añadir día"
+              onPress={() => {
+                setDias([...dias, []]);
+                setActual(dias.length);
+              }}
+            />
+          ) : null}
+          {dias.length > 1 ? (
+            <Boton
+              variante="texto"
+              etiqueta="Quitar"
+              etiquetaAccesible={`Quitar el día ${actual + 1}`}
+              onPress={() => {
+                setDias(dias.filter((_, i) => i !== actual));
+                setActual(Math.max(0, actual - 1));
+              }}
+            />
+          ) : null}
+        </View>
+      </View>
+      <Texto estilo="etiquetaEstrecha" tono="secundario">Ejercicios añadidos</Texto>
+      {filas.map((f, i) => {
+        const abierto = abierta === f.idExterno;
+        const prescripcion = `${f.series} × ${f.repeticionesMin}-${f.repeticionesMax} · RIR ${f.rirObjetivo}`;
+        return (
+          <View key={f.idExterno} style={[estilos.bloque, abierto && estilos.abierto]}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`${f.nombre}: ${prescripcion}`} accessibilityState={{ expanded: abierto }} onPress={() => setAbierta(abierto ? null : f.idExterno)} style={estilos.cabecera}>
+              <Texto estilo="texto" peso="700">{f.nombre}</Texto>
+              <Texto estilo="dataMini" tono="secundario">{prescripcion}</Texto>
+            </Pressable>
+            {abierto ? (
+              <>
+                <View style={estilos.campos}>
+                  {CAMPOS.map((c) => (
+                    <Contador
+                      key={c.clave}
+                      etiqueta={c.etiqueta}
+                      contexto={f.nombre}
+                      valor={f[c.clave]}
+                      paso={1}
+                      min={c.min}
+                      max={c.max}
+                      alCambiar={(valor) => cambiarDia(filas.map((otra, j) => (j === i ? { ...otra, [c.clave]: valor } : otra)))}
+                    />
+                  ))}
+                </View>
+                <Boton variante="texto" etiqueta="Quitar" etiquetaAccesible={`Quitar ${f.nombre}`} onPress={() => cambiarDia(filas.filter((_, j) => j !== i))} />
+              </>
+            ) : null}
+          </View>
+        );
+      })}
+      {filas.length < MAX_EJERCICIOS ? (
+        buscando ? (
+          <>
+            <CampoTexto etiqueta="Añadir ejercicio" valor={busqueda} alCambiar={setBusqueda} ayuda="Escribe parte del nombre." autoFocus />
+            {resultados.map((e) => (
+              <Boton
+                key={e.idExterno}
+                variante="secundario"
+                etiqueta={e.nombre}
+                etiquetaAccesible={`Añadir ${e.nombre}`}
+                onPress={() => {
+                  cambiarDia([...filas, { idExterno: e.idExterno, nombre: e.nombre, ...POR_DEFECTO }]);
+                  setAbierta(e.idExterno);
+                  setBusqueda('');
+                  setBuscando(false);
+                }}
+              />
+            ))}
+          </>
+        ) : (
+          <Boton variante="secundario" etiqueta="+ Añadir ejercicio desde biblioteca" etiquetaAccesible="Añadir ejercicio desde biblioteca" onPress={() => setBuscando(true)} />
+        )
+      ) : null}
+      {volumen.length > 0 ? (
+        <>
+          <Texto estilo="etiquetaEstrecha" tono="secundario">Control de volumen</Texto>
+          {volumen.map(([m, n]) => (
+            <View key={m} accessible accessibilityLabel={`${conMayuscula(nombreMusculo(m))}: ${n} series`} style={estilos.volumen}>
+              <View style={estilos.entre}>
+                <Texto estiloExtra={enFila.crece} estilo="mini">{conMayuscula(nombreMusculo(m))}</Texto>
+                <Texto estiloExtra={enFila.alFinal} estilo="mini" peso="700">{`${n} series`}</Texto>
+              </View>
+              <View style={estilos.carril}>
+                <View style={[estilos.barra, { width: `${(n / tope) * 100}%` }]} />
+              </View>
+            </View>
+          ))}
         </>
       ) : null}
       {guardar.isError ? <Aviso tipo="error" mensaje={mensajeDeError(guardar.error)} /> : null}
-      <Texto estilo="nota" tono="secundario">
-        {completo ? 'Al guardar, sustituye al plan que tengas.' : 'Cada día necesita al menos un ejercicio y un rango de repeticiones válido.'}
-      </Texto>
-      <Boton etiqueta="Guardar plan" etiquetaCargando="Guardando…" deshabilitado={!completo} cargando={guardar.isPending} onPress={enviar} />
+      <View style={estilos.nota}>
+        <Texto estilo="nota" peso="700">Forja revisa las series de la semana al guardar.</Texto>
+        <Texto estilo="mini" tono="secundario">
+          {completo ? 'Al guardar, sustituye al plan que tengas.' : 'Cada día necesita al menos un ejercicio y un rango de repeticiones válido.'}
+        </Texto>
+      </View>
+      <Boton grande etiqueta="Guardar plan" etiquetaCargando="Guardando…" deshabilitado={!completo} cargando={guardar.isPending} onPress={enviar} />
     </>
   );
 }
 
 export function PlanManual() {
+  const router = useRouter();
+  const resumen = useResumenProgreso();
   const { api } = useSesion();
   const consulta = useQuery({ queryKey: ['catalogo', 'ejercicios'], queryFn: () => api.biblioteca() });
   return (
-    <Pantalla hueco="s4">
-      <EncabezadoAtras titulo="Desde cero" />
+    <Pantalla hueco="s25" bordes={['top', 'left', 'right']} barra={<BarraDeVuelta activo="entreno" />}>
+      <Cabecera racha={resumen.data?.semanasDeRacha} alPulsarRacha={() => router.push('/racha')} />
+      <Texto estilo="pantalla" encabezado>Crear plan desde cero</Texto>
       {consulta.error instanceof ErrorApi && consulta.error.estado === 404 ? (
         <Aviso tipo="info" mensaje={SIN_SERVIDOR} />
       ) : (
@@ -186,7 +250,15 @@ export function PlanManual() {
 
 function crearEstilos(tema: Theme) {
   return StyleSheet.create({
-    bloque: { gap: tema.space.s2, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
-    campos: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s2 },
+    dia: { gap: tema.space.s05, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surfaceHigh },
+    bloque: { gap: tema.space.s2, paddingHorizontal: tema.space.s3, paddingVertical: tema.space.s1, borderRadius: tema.radius.md, backgroundColor: tema.color.surface },
+    abierto: { borderLeftWidth: tema.border.foco, borderLeftColor: tema.color.primary },
+    cabecera: { minHeight: tema.hit.min, justifyContent: 'center', gap: tema.space.s05 },
+    campos: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tema.space.s2 },
+    volumen: { gap: tema.space.s1 },
+    entre: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+    carril: { height: tema.space.s15, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceVariant },
+    barra: { height: tema.space.s15, borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
+    nota: { gap: tema.space.s1, padding: tema.space.s35, borderRadius: tema.radius.md, borderWidth: tema.border.fino, borderColor: tema.color.primary, backgroundColor: tema.color.primaryContainer },
   });
 }

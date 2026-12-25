@@ -17,6 +17,8 @@ interface PropsPantalla {
   bordes?: readonly Edge[];
   fondo?: string;
   pie?: ReactNode;
+  /** La barra de pestañas en una pantalla que no cuelga de ellas: va debajo del pie, a todo el ancho. */
+  barra?: ReactNode;
   /** Baja al final cada vez que crece el contenido: para una confirmación que se abre abajo del todo. */
   seguirFinal?: boolean;
   /** Para quien necesite desplazar la pantalla. */
@@ -27,7 +29,7 @@ interface PropsPantalla {
 const TODOS: readonly Edge[] = ['top', 'bottom', 'left', 'right'];
 
 /** Pantalla con zona segura, fondo del tema y desplazamiento para textos grandes. */
-export function Pantalla({ titulo, hueco = 's6', fija = false, bordes = TODOS, fondo, pie, seguirFinal = false, refDesplazable, children }: PropsPantalla) {
+export function Pantalla({ titulo, hueco = 's6', fija = false, bordes = TODOS, fondo, pie, barra, seguirFinal = false, refDesplazable, children }: PropsPantalla) {
   const propio = useRef<ComponentRef<typeof ScrollView>>(null);
   const desplazable = refDesplazable ?? propio;
   const tema = useTheme();
@@ -62,6 +64,7 @@ export function Pantalla({ titulo, hueco = 's6', fija = false, bordes = TODOS, f
           </ScrollView>
         )}
         {pie ? <View style={estilos.pie}>{pie}</View> : null}
+        {barra}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

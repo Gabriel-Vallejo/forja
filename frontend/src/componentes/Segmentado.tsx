@@ -9,14 +9,16 @@ interface PropsSegmentado<T extends string> {
   opciones: readonly T[];
   valor: T;
   alElegir: (valor: T) => void;
+  /** Pestañas de texto con la elegida subrayada, en vez de la píldora. */
+  subrayado?: boolean;
 }
 
 /** Selector de vista de las referencias: una píldora con la opción elegida rellena. */
-export function Segmentado<T extends string>({ etiqueta, opciones, valor, alElegir }: PropsSegmentado<T>) {
+export function Segmentado<T extends string>({ etiqueta, opciones, valor, alElegir, subrayado = false }: PropsSegmentado<T>) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   return (
-    <View accessibilityRole="tablist" accessibilityLabel={etiqueta} style={estilos.grupo}>
+    <View accessibilityRole="tablist" accessibilityLabel={etiqueta} style={subrayado ? estilos.fila : estilos.grupo}>
       {opciones.map((o) => {
         const elegida = o === valor;
         return (
@@ -25,7 +27,7 @@ export function Segmentado<T extends string>({ etiqueta, opciones, valor, alEleg
             accessibilityRole="tab"
             accessibilityState={{ selected: elegida }}
             onPress={() => alElegir(o)}
-            style={[estilos.opcion, elegida && estilos.elegida]}
+            style={subrayado ? [estilos.pestana, elegida && estilos.pestanaElegida] : [estilos.opcion, elegida && estilos.elegida]}
           >
             <Texto estilo="nota" peso={elegida ? '700' : '500'} tono={elegida ? 'principal' : 'secundario'}>{o}</Texto>
           </Pressable>
@@ -58,6 +60,9 @@ function crearEstilos(tema: Theme) {
       borderWidth: tema.border.fino,
       borderColor: 'transparent',
     },
+    fila: { flexDirection: 'row', flexWrap: 'wrap', borderBottomWidth: tema.border.fino, borderBottomColor: tema.color.surfaceVariant },
+    pestana: { flexGrow: 1, minHeight: tema.hit.min, paddingHorizontal: tema.space.s1, alignItems: 'center', justifyContent: 'center', borderBottomWidth: tema.border.marca, borderBottomColor: 'transparent' },
+    pestanaElegida: { borderBottomColor: tema.color.primary },
     elegida: { backgroundColor: tema.color.primaryContainer, borderColor: tema.color.primary },
   });
 }

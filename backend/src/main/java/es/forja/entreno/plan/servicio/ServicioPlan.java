@@ -229,7 +229,8 @@ public class ServicioPlan {
 		List<Integer> todosLosDias = todas.stream().map(f -> f.fila().dia()).distinct().toList();
 		int diaDeHoy = siguienteQueQueda(ReglasDia.diaDeHoy(todosLosDias,
 				historial.ultimoDiaDePlan(usuarioId, cabecera.id())), todosLosDias, porDia.keySet());
-		return new PlanActual(cabecera.uuid(), cabecera.creadoEn(), cabecera.estado(), diaDeHoy, dias, retirados, notasDelPlan(cabecera), traza.tipo());
+		return new PlanActual(cabecera.uuid(), cabecera.creadoEn(), cabecera.estado(), diaDeHoy, dias, retirados, notasDelPlan(cabecera), traza.tipo(),
+				planes.versiones(usuarioId).size());
 	}
 
 	/** El día que toca o, si se quedó vacío, el siguiente del ciclo que tiene ejercicios. */

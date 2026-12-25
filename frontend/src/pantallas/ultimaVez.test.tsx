@@ -16,9 +16,9 @@ const SESION = { uuid: '0193a3c4-7b2e-7c1d-9f00-000000000001', diaPlan: 1, planV
 const api = () =>
   apiFalsa({ planActual: jest.fn().mockResolvedValue(planDePrueba()), sesiones: jest.fn().mockResolvedValue({ total: 1, pagina: 0, tamano: 50, sesiones: [SESION] }) });
 
-test('enseña las series de trabajo de la última vez, sin el calentamiento', async () => {
+test('la tarjeta de la serie enseña lo de la última vez, sin el calentamiento', async () => {
   await renderizar(<SesionEntreno />, api(), crearAlmacenMemoria());
-  expect(await screen.findByText('Última vez (18 dic.): 77,5 kg × 8 · 77,5 kg × 7')).toBeOnTheScreen();
+  expect(await screen.findByText('última vez: 77,5 kg × 8')).toBeOnTheScreen();
 });
 
 test('se puede salir sin terminar: la sesión queda guardada', async () => {

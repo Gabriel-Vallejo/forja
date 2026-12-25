@@ -72,6 +72,7 @@ export function calcularRangos(
           serie: serieDe(m),
           tipo: (e ? e.tipo : 'sin') as RangoMusculo,
           grado: e ? e.grado : 1,
+          ...(e ? { top: e.top } : {}),
           ...(estimado ? { estimado } : {}),
         };
       });

@@ -4,7 +4,9 @@ import type { ReactElement } from 'react';
 import { Marco } from '../pruebas/renderizar';
 
 import { Cuerpo, destinoGiro } from './Cuerpo';
-import { CuerpoDoble } from './CuerpoDoble';
+import { grupoGuia } from '../plan/musculos';
+import { vistaDe } from './FiguraSesion';
+import { tamTitulo } from './TarjetaSesion';
 import { Emblema, etiquetaEmblema, type Grado, TIPOS_RANGO } from './Emblema';
 import { TabBar } from './TabBar';
 
@@ -99,14 +101,6 @@ describe('destinoGiro', () => {
   });
 });
 
-describe('CuerpoDoble', () => {
-  test('dibuja el frente y la espalda a la vez, cada uno con sus músculos', async () => {
-    await render(<CuerpoDoble ancho={50} musculos={[{ grupo: 'cuadriceps', rol: 'primario' }, { grupo: 'gluteos', rol: 'primario' }]} />);
-
-    expect(screen.getAllByTestId('grupo-cuadriceps-frente', { includeHiddenElements: true }).length).toBeGreaterThan(0);
-    expect(screen.getAllByTestId('grupo-gluteos-espalda', { includeHiddenElements: true }).length).toBeGreaterThan(0);
-  });
-});
 
 describe('Emblema', () => {
   test.each(TIPOS_RANGO.flatMap((tipo) => ([1, 2, 3] as Grado[]).map((grado) => [tipo, grado] as const)))(
@@ -130,10 +124,35 @@ describe('TabBar', () => {
     await render(<TabBar activo="progreso" alElegir={alElegir} />);
 
     const pestanas = screen.getAllByRole('tab');
-    expect(pestanas.map((p) => p.props.accessibilityLabel)).toEqual(['Hoy', 'Entreno', 'Progreso', 'Perfil']);
+    expect(pestanas.map((p) => p.props.accessibilityLabel)).toEqual(['Hoy', 'Entreno', 'Forja', 'Progreso', 'Perfil']);
     expect(screen.getByRole('tab', { name: 'Progreso' })).toBeSelected();
     await fireEvent.press(screen.getByRole('tab', { name: 'Perfil' }));
 
     expect(alElegir).toHaveBeenCalledWith('perfil');
   });
+});
+
+describe('FiguraSesion', () => {
+  test('la vista la decide el músculo que manda o, sin él, el primer principal', () => {
+    expect(vistaDe([{ grupo: 'pecho', rol: 'primario' }])).toBe('torso-frente');
+    expect(vistaDe([{ grupo: 'pecho', rol: 'secundario' }, { grupo: 'dorsal', rol: 'primario' }])).toBe('torso-espalda');
+    expect(vistaDe([{ grupo: 'pecho', rol: 'primario' }], 'cuadriceps')).toBe('pierna-frente');
+    expect(vistaDe([{ grupo: 'isquios', rol: 'primario' }])).toBe('pierna-espalda');
+    expect(vistaDe([{ grupo: 'gemelos', rol: 'primario' }])).toBe('pantorrillas');
+    expect(vistaDe([])).toBe('torso-frente');
+  });
+});
+
+test('el nombre del día se encoge hasta que su palabra más larga cabe, sin pasarse ni quedarse minúsculo', () => {
+  expect(tamTitulo('TORSO', 169, 52)).toBe(45);
+  expect(tamTitulo('FULL BODY', 169, 52)).toBe(52);
+  expect(tamTitulo('EMPUJE', 120, 52)).toBe(27);
+  expect(tamTitulo('ANTERIOR', 80, 52)).toBe(24);
+});
+
+test('un día de cuerpo entero enseña el músculo del torso con más series; los demás, el que más lleve', () => {
+  const e = (grupo: 'pecho' | 'dorsal' | 'cuadriceps', series: number) => ({ series, musculos: [{ grupo, rol: 'primario' as const }] });
+  const dia = (nombre: string) => ({ nombre, ejercicios: [e('cuadriceps', 6), e('dorsal', 4), e('pecho', 3)] }) as unknown as Parameters<typeof grupoGuia>[0];
+  expect(grupoGuia(dia('FULL BODY'))).toBe('dorsal');
+  expect(grupoGuia(dia('PIERNA'))).toBe('cuadriceps');
 });

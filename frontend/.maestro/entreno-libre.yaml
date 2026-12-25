@@ -28,13 +28,22 @@ name: Entreno libre
     direction: DOWN
 - tapOn: Serie 1 de .*, pendiente.*
 - scrollUntilVisible:
-    element: (Peso|Lastre), .*serie 1
+    element: (Peso|Lastre), .*serie 1.*
     direction: DOWN
-- tapOn: (Peso|Lastre), .*serie 1
+- tapOn: (Peso|Lastre), .*serie 1.*
 - eraseText: 10
 - inputText: "20"
 - pressKey: Enter
-# Con el campo aún enfocado el gesto se hace por el margen, como en sesion.yaml.
+# Calentamiento está plegado tras «···»; se desliza por el margen para no caer sobre un control.
+- repeat:
+    while:
+      notVisible: Más opciones.*
+    times: 8
+    commands:
+      - swipe:
+          start: 3%, 75%
+          end: 3%, 35%
+- tapOn: Más opciones.*
 - repeat:
     while:
       notVisible: Calentamiento

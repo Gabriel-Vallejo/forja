@@ -2,6 +2,9 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { ResumenProgreso } from '../api/esquemas';
+import { enFila } from '../componentes/filaQueEnvuelve';
+import { useLetraGrande } from '../componentes/letraGrande';
+import { BarraDeVuelta } from '../componentes/BarraDeVuelta';
 import { BotonIcono } from '../componentes/BotonIcono';
 import { ConConsulta } from '../componentes/ConConsulta';
 import { Pantalla } from '../componentes/Pantalla';
@@ -30,8 +33,8 @@ export function Racha() {
   const estilos = crearEstilos(useTheme());
   const consulta = useResumenProgreso();
   return (
-    <Pantalla hueco="s4">
-      <Text style={estilos.kanji} accessibilityElementsHidden importantForAccessibility="no">炎</Text>
+    <Pantalla bordes={['top', 'left', 'right']} barra={<BarraDeVuelta activo="progreso" />} hueco="s4">
+      <Text style={estilos.kanji} allowFontScaling={false} accessibilityElementsHidden importantForAccessibility="no">炎</Text>
       <BotonIcono icono="atras" etiqueta="Volver" onPress={() => router.back()} />
       <ConConsulta consulta={consulta} cargando="Contando tus semanas…">
         {(resumen) => <Contenido resumen={resumen} />}
@@ -42,6 +45,7 @@ export function Racha() {
 
 function Contenido({ resumen }: { resumen: ResumenProgreso }) {
   const estilos = crearEstilos(useTheme());
+  const enFilas = useLetraGrande();
   const columnas = resumen.ultimasSemanas.map((s) => s.dias);
   const objetivo = resumen.objetivoSemanal;
   const enMapa = columnas.flat().filter(Boolean).length;
@@ -50,9 +54,9 @@ function Contenido({ resumen }: { resumen: ResumenProgreso }) {
   const hecho = cumplimiento(resumen);
   const periodo = primera && ultima ? `${diaMes(primera.lunes)} – ${diaMes(ultima.lunes, DOMINGO)}` : '';
   const estadisticas = [
-    { valor: String(resumen.mejorRacha), texto: 'Mejor racha' },
-    { valor: String(resumen.diasEntrenados), texto: 'Días entrenados' },
-    { valor: `${resumen.porcentajeCumplido} %`, texto: 'Días cumplidos' },
+    { valor: String(resumen.mejorRacha), texto: 'Mejor\nracha' },
+    { valor: String(resumen.diasEntrenados), texto: 'Días\nentrenados' },
+    { valor: `${resumen.porcentajeCumplido}\u00A0%`, texto: 'Días\ncumplidos' },
   ];
 
   return (
@@ -61,7 +65,7 @@ function Contenido({ resumen }: { resumen: ResumenProgreso }) {
         <Texto estilo="cifraGigante" encabezado>{resumen.semanasDeRacha}</Texto>
         <Texto estilo="heading">{resumen.semanasDeRacha === 1 ? 'Semana de racha' : 'Semanas de racha'}</Texto>
         <Texto estilo="nota" tono="secundario" estiloExtra={estilos.explicacion}>
-          {`Cuenta la semana si entrenas tus ${objetivo} días. Descansar no la rompe, y la semana en curso no corta la racha hasta que acaba.`}
+          {`Cuenta la semana si cumples tus ${objetivo} días. Descansar no la rompe.`}
         </Texto>
       </View>
       <View style={estilos.bloque}>
@@ -71,24 +75,19 @@ function Contenido({ resumen }: { resumen: ResumenProgreso }) {
             <View key={i} style={[estilos.barra, i < resumen.hechosEstaSemana ? estilos.hecha : estilos.pendiente]} />
           ))}
         </View>
-        {hecho ? (
-          <Texto estilo="nota" tono="secundario">
-            {`${hecho.hechos} de ${hecho.previstos} días previstos en ${hecho.semanas === 1 ? 'tu última semana completa' : `tus últimas ${hecho.semanas} semanas completas`}, contando con tus ${objetivo} días de ahora.`}
-          </Texto>
-        ) : null}
       </View>
-      <View style={estilos.estadisticas}>
+      <View testID="cifras" style={[estilos.estadisticas, enFilas && estilos.apiladas]}>
         {estadisticas.map((e) => (
-          <View key={e.texto} style={estilos.estadistica}>
+          <View key={e.texto} accessible accessibilityLabel={`${e.valor} ${e.texto.replace(/\n/g, ' ')}`} style={[estilos.estadistica, enFilas && estilos.enFila]}>
             <Texto estilo="cifraMedia">{e.valor}</Texto>
-            <Texto estilo="nota" tono="secundario">{e.texto}</Texto>
+            <Texto estilo="nota" tono="secundario" estiloExtra={enFilas ? estilos.rotulo : undefined}>{e.texto}</Texto>
           </View>
         ))}
       </View>
       <View style={estilos.mapa} accessibilityLabel="Últimas 12 semanas">
         <View style={estilos.entre}>
-          <Texto estilo="body" peso="700">Últimas 12 semanas</Texto>
-          <Texto estilo="dataMini" tono="secundario">{periodo}</Texto>
+          <Texto estiloExtra={enFila.crece} estilo="body" peso="700">Últimas 12 semanas</Texto>
+          <Texto estiloExtra={enFila.alFinal} estilo="dataMini" tono="secundario">{periodo}</Texto>
         </View>
         <View style={estilos.rejilla}>
           <View style={estilos.columnaDias}>
@@ -117,6 +116,11 @@ function Contenido({ resumen }: { resumen: ResumenProgreso }) {
           ))}
         </View>
       </View>
+      {hecho ? (
+        <Texto estilo="nota" tono="secundario">
+          {`${hecho.hechos} de ${hecho.previstos} días previstos en ${hecho.semanas === 1 ? 'tu última semana completa' : `tus últimas ${hecho.semanas} semanas completas`}, contando con tus ${objetivo} días de ahora.`}
+        </Texto>
+      ) : null}
     </>
   );
 }
@@ -147,10 +151,14 @@ function crearEstilos(tema: Theme) {
       borderColor: tema.color.onSurfaceVariant,
     },
     descanso: { backgroundColor: tema.color.surfaceVariant },
-    estadisticas: { flexDirection: 'row', gap: tema.space.s25 },
-    estadistica: { flex: 1, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface, gap: tema.space.s05 },
+    estadisticas: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.space.s25 },
+    // Cada tarjeta mide lo que su cifra y su rótulo: ninguna se estrecha, así que no hace falta saber el ancho.
+    estadistica: { flexGrow: 1, padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface, gap: tema.space.s05 },
+    apiladas: { flexDirection: 'column', flexWrap: 'nowrap' },
+    enFila: { flexGrow: 0, flexDirection: 'row', alignItems: 'center', gap: tema.space.s3 },
+    rotulo: { flex: 1 },
     mapa: { padding: tema.space.s35, borderRadius: tema.radius.md, backgroundColor: tema.color.surface, gap: tema.space.s25 },
-    entre: { flexDirection: 'row', justifyContent: 'space-between' },
+    entre: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
     rejilla: { flexDirection: 'row', gap: tema.space.s15 },
     columnaDias: { width: ANCHO_DIAS, gap: tema.space.s1 },
     celdaDia: { flex: 1, justifyContent: 'center' },

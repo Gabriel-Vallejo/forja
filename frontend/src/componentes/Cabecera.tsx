@@ -22,7 +22,7 @@ export function Cabecera({ racha, alPulsarRacha, ejemplo = false, derecha }: Pro
   const estilos = crearEstilos(tema);
   return (
     <View style={estilos.fila}>
-      <View accessible accessibilityRole="header" accessibilityLabel="Forja" style={estilos.marca}>
+      <View accessible accessibilityRole="header" accessibilityLabel="Forja" focusable={false} style={estilos.marca}>
         <Text style={estilos.kanji}>鍛</Text>
         <Texto estilo="marca">FORJA</Texto>
       </View>

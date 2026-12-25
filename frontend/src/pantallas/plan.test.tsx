@@ -1,11 +1,10 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { Linking, processColor } from 'react-native';
+import { Dimensions, Linking, StyleSheet } from 'react-native';
 
 import { ErrorApi } from '../api/errores';
 import { AVISO_PRIMERA_SESION } from '../plan/plan';
 import { apiFalsa, planDePrueba } from '../pruebas/dobles';
 import { renderizar } from '../pruebas/renderizar';
-import { dark } from '../theme';
 import { Ejercicio } from './Ejercicio';
 import { Hoy } from './Hoy';
 import { MiPlan } from './MiPlan';
@@ -14,10 +13,17 @@ import { Perfil } from './Perfil';
 const mockRouter = { replace: jest.fn(), push: jest.fn(), back: jest.fn(), navigate: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useFocusEffect: (efecto: () => void) => jest.requireActual('react').useEffect(efecto, [efecto]) }));
 
+const ventana = Dimensions.get('window');
+/** La figura de la tarjeta de Hoy solo sale con la letra sin agrandar (Jest parte de 2). */
+const letra = (fontScale: number) => Dimensions.set({ window: { ...ventana, fontScale } });
+
 beforeEach(() => jest.clearAllMocks());
+afterEach(() => letra(ventana.fontScale));
 
 /** Relleno del primer trazo del grupo (el cuerpo es decorativo y su espejo repite el testID). */
-const fill = (testID: string) => screen.getAllByTestId(testID, { includeHiddenElements: true })[0]?.props.fill?.payload;
+const OCULTOS = { includeHiddenElements: true };
+/** Opacidad de la capa de un músculo en la figura (es decorativa: oculta al lector de pantalla). */
+const opacidad = (testID: string) => StyleSheet.flatten(screen.getAllByTestId(testID, OCULTOS)[0]!.props.style).opacity;
 
 const conPlan = (primeraSemana = false, diaDeHoy = 1) =>
   apiFalsa({ planActual: jest.fn().mockResolvedValue(planDePrueba(primeraSemana, diaDeHoy)) });
@@ -27,34 +33,41 @@ describe('Hoy', () => {
     await renderizar(<Hoy />, conPlan());
 
     expect(await screen.findByText('Día 1 de 2')).toBeOnTheScreen();
-    expect(screen.getByText('3 ejercicios')).toBeOnTheScreen();
-    expect(screen.getByText('12 series')).toBeOnTheScreen();
+    expect(screen.getByText(/^3 ejercicios · .*12 series$/)).toBeOnTheScreen();
     expect(screen.getByText('TORSO')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Después · Día 2: PIERNA')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Empezar sesión' }));
 
     expect(mockRouter.push).toHaveBeenCalledWith('/sesion');
   });
 
-  test('hoy es el día que dice el servidor, con su nombre, sus grupos y el cuerpo coloreado', async () => {
-    await renderizar(<Hoy />, conPlan(false, 2));
-
-    expect(await screen.findByText('Día 2 de 2')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Después · Día 1: TORSO')).toBeOnTheScreen();
-    expect(screen.getByText('Cuádriceps')).toBeOnTheScreen();
-    expect(fill('grupo-cuadriceps-frente')).toBe(processColor(dark.color.primary));
-    expect(fill('grupo-abdomen-frente')).toBe(processColor(dark.cuerpo.neutro));
-  });
-
-  test('los días siguientes también enseñan su cuerpo y sus datos', async () => {
+  test('con la letra muy grande el texto se queda con la tarjeta: sin figura que lo tape', async () => {
+    letra(2);
     await renderizar(<Hoy />, conPlan());
 
     await screen.findByText('Día 1 de 2');
-    expect(screen.getAllByTestId('cuerpo-doble', { includeHiddenElements: true })).toHaveLength(2);
-    expect(screen.getAllByText(/\d+ ejercicios?/)).toHaveLength(2);
+    expect(screen.queryByTestId('figura-sesion', OCULTOS)).toBeNull();
   });
 
-  test('la racha de la cabecera es la real y ya no lleva aviso de ejemplo', async () => {
+  test('hoy es el día que dice el servidor, con su nombre, sus grupos y el cuerpo coloreado', async () => {
+    letra(1);
+    await renderizar(<Hoy />, conPlan(false, 2));
+
+    expect(await screen.findByText('Día 2 de 2')).toBeOnTheScreen();
+    expect(screen.getByText('Cuádriceps')).toBeOnTheScreen();
+    expect(opacidad('capa-cuadriceps')).toBe(1);
+    expect(screen.queryByTestId('capa-abdomen', OCULTOS)).toBeNull();
+  });
+
+  test('solo sale la tarjeta de hoy, con la semana de lunes a domingo', async () => {
+    await renderizar(<Hoy />, conPlan());
+
+    await screen.findByText('Día 1 de 2');
+    expect(screen.getAllByText(/\d+ ejercicios?/)).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /sesión$/ })).toHaveLength(1);
+    expect(screen.getAllByLabelText(/^(Lun|Mar|Mié|Jue|Vie|Sáb|Dom): /)).toHaveLength(7);
+  });
+
+  test('la racha del pie es la real y ya no lleva aviso de ejemplo', async () => {
     await renderizar(<Hoy />, conPlan());
 
     expect(await screen.findByLabelText('Racha de 4 semanas')).toBeOnTheScreen();
@@ -108,7 +121,8 @@ describe('Plan', () => {
   test('el aviso de primera semana sale una sola vez y no se repite en las filas', async () => {
     await renderizar(<MiPlan />, conPlan(true));
 
-    expect(await screen.findAllByText(AVISO_PRIMERA_SESION)).toHaveLength(1);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hay 1 aviso del plan' }));
+    expect(screen.getAllByText(AVISO_PRIMERA_SESION)).toHaveLength(1);
     expect(screen.queryByText(/elige una carga con la que te queden/)).toBeNull();
   });
 
@@ -121,7 +135,8 @@ describe('Plan', () => {
     expect(await screen.findAllByText(/^Repite 80 kg/)).not.toHaveLength(0);
     expect(screen.queryByText(AVISO_PRIMERA_SESION)).toBeNull();
     await fireEvent.press(screen.getByRole('tab', { name: /^Día 2/ }));
-    expect(await screen.findByText(AVISO_PRIMERA_SESION)).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hay 1 aviso del plan' }));
+    expect(screen.getByText(AVISO_PRIMERA_SESION)).toBeOnTheScreen();
   });
 
   test('sin primera semana no hay aviso y cada fila dice qué toca', async () => {
@@ -154,21 +169,21 @@ describe('Plan', () => {
 });
 
 describe('Detalle de ejercicio', () => {
-  test('chips con los músculos (los secundarios con «½») y el cuerpo con ellos resaltados', async () => {
+  test('lo que suma cada serie a cada músculo y el cuerpo con ellos resaltados', async () => {
     await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPlan());
 
-    expect(await screen.findByText('Dorsal')).toBeOnTheScreen();
-    expect(screen.getByText('Bíceps ½')).toBeOnTheScreen();
-    expect(fill('grupo-dorsal-espalda')).toBe(processColor(dark.color.primary));
-    expect(fill('grupo-lumbar-espalda')).toBe(processColor(dark.cuerpo.neutro));
+    expect(await screen.findByLabelText('Dorsal: 1 serie')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Bíceps: media serie')).toBeOnTheScreen();
+    expect(opacidad('capa-dorsal')).toBe(1);
+    expect(screen.queryByTestId('capa-lumbar', OCULTOS)).toBeNull();
   });
 
   test('enseña el ejercicio del plan con lo que toca y «Empezar» lleva a la sesión', async () => {
     await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPlan());
 
-    expect(await screen.findByRole('header', { name: 'REMO EN MÁQUINA' })).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'Remo en máquina' })).toBeOnTheScreen();
     expect(screen.getByText('Día 1 · ejercicio 02')).toBeOnTheScreen();
-    expect(screen.getByLabelText('4 × 6-10 · RIR 2 · 60 kg')).toBeOnTheScreen();
+    expect(screen.getByText('4 × 6-10 · RIR 2 · 60 kg')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Empezar' }));
 
     expect(mockRouter.push).toHaveBeenCalledWith('/sesion');
@@ -194,7 +209,7 @@ describe('Detalle de ejercicio', () => {
     });
     await renderizar(<Ejercicio dia={1} idExterno="remo" />, api);
 
-    expect(await screen.findByRole('header', { name: 'REMO EN MÁQUINA' })).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'Remo en máquina' })).toBeOnTheScreen();
     expect(screen.queryByText(/Te ha dolido/)).toBeNull();
   });
 
@@ -215,15 +230,17 @@ describe('Por qué este ejercicio', () => {
   ];
 
   test('no ofrece «Explícamelo» mientras esté apagada', async () => {
-    await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(jest.fn().mockResolvedValue(razones)));
+    await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(jest.fn().mockResolvedValue({ porQue: razones })));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Por qué' }));
 
     expect(await screen.findByText('Carga el músculo estirado.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Explícamelo' })).toBeNull();
   });
 
   test('pide las razones de ese día y ejercicio y enseña texto, fuente y nivel con su leyenda', async () => {
-    const porQue = jest.fn().mockResolvedValue(razones);
+    const porQue = jest.fn().mockResolvedValue({ porQue: razones });
     await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(porQue));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Por qué' }));
 
     expect(await screen.findByText('Carga el músculo estirado.')).toBeOnTheScreen();
     expect(porQue).toHaveBeenCalledWith(1, 'remo');
@@ -238,7 +255,8 @@ describe('Por qué este ejercicio', () => {
 
   test('la cita y su insignia abren el artículo; una heurística no es enlace', async () => {
     const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-    await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(jest.fn().mockResolvedValue(razones)));
+    await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(jest.fn().mockResolvedValue({ porQue: razones })));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Por qué' }));
 
     await fireEvent.press(await screen.findByRole('link', { name: 'Maeo 2021' }));
     await fireEvent.press(screen.getByRole('link', { name: 'Nivel B: evidencia B de la fuente' }));
@@ -252,8 +270,9 @@ describe('Por qué este ejercicio', () => {
   });
 
   test('sin razones lo dice', async () => {
-    const porQue = jest.fn().mockResolvedValue([]);
+    const porQue = jest.fn().mockResolvedValue({ porQue: [] });
     await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(porQue));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Por qué' }));
 
     expect(await screen.findByText('No hay razones guardadas para este ejercicio.')).toBeOnTheScreen();
   });
@@ -262,17 +281,28 @@ describe('Por qué este ejercicio', () => {
     const porQue = jest
       .fn()
       .mockRejectedValueOnce(new ErrorApi(500, 'Algo ha fallado.'))
-      .mockResolvedValue(razones);
+      .mockResolvedValue({ porQue: razones });
     await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(porQue));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Por qué' }));
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Reintentar' }));
 
     expect(await screen.findByText('Carga el músculo estirado.')).toBeOnTheScreen();
   });
 
+  test('en planes nuevos dice frente a qué se eligió', async () => {
+    const alternativas = [{ elegido: 'remo', alternativa: 'jalon', nombreAlternativa: 'Jalón al pecho', diferencia: 3, mensaje: 'El remo suma más en tu reparto.' }];
+    await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(jest.fn().mockResolvedValue({ porQue: razones, alternativas })));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Por qué' }));
+
+    expect(await screen.findByText('Frente a Jalón al pecho')).toBeOnTheScreen();
+    expect(screen.getByText('El remo suma más en tu reparto.')).toBeOnTheScreen();
+  });
+
   test('mientras carga lo dice', async () => {
     const porQue = jest.fn().mockReturnValue(new Promise(() => undefined));
     await renderizar(<Ejercicio dia={1} idExterno="remo" />, conPorQue(porQue));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Por qué' }));
 
     expect(await screen.findByText('Buscando por qué…')).toBeOnTheScreen();
   });
@@ -285,7 +315,7 @@ describe('Perfil', () => {
     expect(await screen.findByText('54')).toBeOnTheScreen();
     expect(screen.getByText('sesiones')).toBeOnTheScreen();
     expect(screen.getByText('312')).toBeOnTheScreen();
-    expect(screen.getByText('t movidos')).toBeOnTheScreen();
+    expect(screen.getByText('t movidas')).toBeOnTheScreen();
   });
 
   test('cerrar sesión llama a la API', async () => {
@@ -324,7 +354,8 @@ describe('Cambios del plan recién generado', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Regenerar mi plan' }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Sí, regenerar' }));
 
-    expect(await screen.findByText('Cambios al generar')).toBeOnTheScreen();
+    await screen.findByRole('button', { name: 'Ver 2 ejercicios retirados o cambiados' });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hay 1 aviso del plan' }));
     expect(screen.getByText('Las series fijadas no caben en ese tiempo.')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Ver 2 ejercicios retirados o cambiados' }));
     expect(screen.getByText('Sin variante compatible para press militar.')).toBeOnTheScreen();
@@ -341,7 +372,7 @@ describe('Cambios del plan recién generado', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Sí, regenerar' }));
 
     await waitFor(() => expect(api.generarPlan).toHaveBeenCalledTimes(1));
-    expect(screen.queryByText('Cambios al generar')).toBeNull();
+    expect(screen.queryByRole('button', { name: /retirados o cambiados/ })).toBeNull();
   });
 });
 

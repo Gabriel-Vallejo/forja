@@ -84,6 +84,10 @@ export const esquemaPlanActual = z.object({
   uuid: z.uuid(),
   creadoEn: z.iso.datetime(),
   estado: z.string(),
+  /** Cuántos planes lleva la cuenta; los servidores anteriores no lo mandan. */
+  version: z.number().int().optional(),
+  /** Tipo de rutina con el que se armó; los servidores anteriores no lo mandan. */
+  tipo: z.enum(['AUTO', 'TORSO_PIERNA', 'ANTERIOR_POSTERIOR', 'EMPUJE_TIRON_PIERNA', 'FULL_BODY']).optional(),
   diaDeHoy: z.number().int().positive(),
   dias: z.array(
     z.object({
@@ -118,8 +122,13 @@ export const esquemaPorQue = z.object({
   idExterno: z.string(),
   dia: z.number().int().positive(),
   porQue: z.array(z.object({ codigo: z.string(), texto: z.string(), fuente: z.string(), nivel: z.enum(NIVELES) })),
+  /** Lo que se descartó frente a este ejercicio; solo en planes nuevos. */
+  alternativas: z
+    .array(z.object({ elegido: z.string(), alternativa: z.string(), nombreAlternativa: z.string(), diferencia: z.number().nullable(), mensaje: z.string() }))
+    .optional(),
 }) satisfies z.ZodType<Lectura<Esquemas['PorQueEjercicio']>>;
 export type Razon = z.infer<typeof esquemaPorQue>['porQue'][number];
+export type PorQue = Pick<z.infer<typeof esquemaPorQue>, 'porQue' | 'alternativas'>;
 
 // El plan se vuelve a leer de /planes/actual; de generar solo se usan los descartes y las notas, que no se guardan.
 export const esquemaPlanGenerado = z.object({
@@ -450,7 +459,20 @@ export const esquemaProblema = z.object({
 /** Ajustes del plan: lo que se guarda con `PUT /perfil/entreno` y lo que usa «Generar mi plan». */
 export type AjustesEntreno = Required<Esquemas['AjustesEntreno']>;
 /** Los ajustes con los músculos a priorizar, que valen para este plan y no se guardan en el perfil. */
-export type AjustesDePlan = AjustesEntreno & { prioritarios?: string[] };
+export type TipoRutina = Esquemas['OpcionTipo']['codigo'];
+export type AjustesDePlan = AjustesEntreno & { prioritarios?: string[]; tipo?: TipoRutina };
+
+export const esquemaTiposRutina = z.array(
+  z.object({
+    codigo: z.enum(['AUTO', 'TORSO_PIERNA', 'ANTERIOR_POSTERIOR', 'EMPUJE_TIRON_PIERNA', 'FULL_BODY']),
+    nombre: z.string(),
+    descripcion: z.string(),
+    cabe: z.boolean(),
+    motivo: z.string().nullish(),
+    reparto: z.array(z.string()),
+  }),
+);
+export type OpcionTipo = z.infer<typeof esquemaTiposRutina>[number];
 
 export const esquemaPerfilEntreno = z.object({
   diasPorSemana: z.number().int(),

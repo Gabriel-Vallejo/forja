@@ -24,7 +24,7 @@ La obligación de copyleft o de conservar avisos nace casi siempre al **distribu
 |---|---|---|---|
 | MIT, ISC, BSD, 0BSD, BlueOak, Unlicense, CC0, Python-2.0 | Casi todo | Conservar el aviso en lo distribuido | Bajo |
 | Apache-2.0 | Algunas | Conservar aviso, licencia y NOTICE | Bajo |
-| OFL-1.1 (más MIT del envoltorio) | Inter 0.4.2, JetBrains Mono 0.4.1, Noto Serif JP 0.4.4 | Incluir la licencia; no vender la fuente suelta | Bajo |
+| OFL-1.1 (más MIT del envoltorio) | Inter 0.4.2, JetBrains Mono 0.4.1, Montserrat 0.4.2, Noto Serif JP 0.4.4 | Incluir la licencia; no vender la fuente suelta | Bajo |
 | MPL-2.0 | `lightningcss` 1.33.0 | Solo herramienta de build; no va en la app | Bajo |
 | CC-BY-4.0 | `caniuse-lite` | Solo build | Bajo |
 | BSD-3-Clause o GPL-2.0 | `node-forge` | Se elige BSD-3-Clause; solo build | Bajo |
@@ -112,6 +112,12 @@ Las licencias de esta tabla son las que publican sus proyectos; no las he compro
 | `ollama/ollama:0.40.23`, Gitleaks 8.30.1, actionlint 1.7.12 | MIT |
 | `eclipse-temurin:21` | GPL-2.0 con Classpath Exception |
 | `python:3.12.13-slim` | PSF, más los paquetes de Debian |
+
+## Imágenes de la app
+
+Las 57 imágenes de `frontend/assets/aportados/` (33 emblemas, 5 fotos y 19 figuras y capas) las aportó Gabriel como generadas con IA. **Su licencia no está acreditada** y la licencia MIT del repositorio no las cubre. Son recortes provisionales. Recomendación: no dar por apta para la distribución pública definitiva ninguna sin derechos verificados (herramienta, fecha, términos de uso y quién los concede). El detalle y las sustituciones pendientes, en [`PROCEDENCIA.md`](../../frontend/assets/aportados/PROCEDENCIA.md).
+
+El repositorio es público, así que las imágenes ya son visibles en la rama del PR.
 
 ## Modelos
 | Modelo | Revisión | Licencia | Evaluación |

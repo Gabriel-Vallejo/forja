@@ -1417,6 +1417,8 @@ export interface components {
             tipo: "AUTO" | "TORSO_PIERNA" | "ANTERIOR_POSTERIOR" | "EMPUJE_TIRON_PIERNA" | "FULL_BODY";
             /** Format: uuid */
             uuid: string;
+            /** Format: int32 */
+            version: number;
         };
         PlanGenerado: {
             alternativas?: components["schemas"]["Alternativa"][];

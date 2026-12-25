@@ -1,6 +1,40 @@
 # Changelog
 
 ## [Sin publicar]
+- La app: la pantalla apagada de Forja IA ya no va dentro del APK; sigue en la vista de pruebas.
+- La app: en Android, «100 %» ya no se parte en Racha; en Sesión, con la letra grande, los títulos largos, la columna «RIR» y «Completar serie» caben sin reducir la letra del móvil.
+- La app: el reloj de descanso ya no se parte; en pantallas estrechas, las cifras de Racha e Historial van en filas y Marcas pone la cifra bajo el nombre.
+- La app: en Android ya no se pierde «ejercicio» en la cuenta de la Biblioteca; con la letra grande, las semanas del volumen van en filas y «Ver todo» baja de línea.
+- La app: el deltoides lateral sale con su nombre (antes, «deltoides_lateral») y la zona «Hombro» de la Biblioteca lo incluye.
+- La app: con la letra grande, las pestañas de día, los nombres de músculo y de rango y la cabecera de «Mi plan» no se parten ni se salen; con el teclado abierto se quita la barra de pestañas para que se vean los resultados.
+- App: Rangos, Mi plan, ficha y Progreso se adaptan a pantallas estrechas y a la letra grande; avisos de guardado separados.
+- App: corregido lo visto en el emulador de Android: RIR tapado en la sesión, plantillas sin figuras, textos partidos o cortados en Hoy, Mi plan, ficha, Progreso y Rangos.
+- Títulos en Montserrat. Figuras de músculos en Plantillas, vista previa, Volumen, Biblioteca y tipos de rutina. En Hoy la figura va entera, sin pisar el texto. Emblemas y fotos no se amplían más del doble. La bienvenida estrena un dibujo propio.
+- Sesión en pantallas bajas: solo «Completar serie» queda fijo, y peso, repeticiones y RIR van justo bajo su serie.
+- Sesión: el pie se retira con el teclado abierto y tocar «kg» o «reps» abre el campo. Hoy a 320 de ancho, sin figura.
+- Sesión: «Anterior» y «Siguiente» quedan fijos abajo. Hoy: con la letra muy grande, la figura deja todo el sitio al texto.
+- Sesión en Android: lo tecleado en las repeticiones ya no se guarda en el peso.
+- Dieta, Proporciones y el escáner usan las tarjetas y la cabecera nuevas.
+- «Progreso» enseña en el resumen la gráfica del 1RM estimado de tus ejercicios con más sesiones.
+- Entreno, Progreso, Perfil y las pantallas de segundo nivel llevan tinta roja con ramas tras el título (dibujo propio); Hoy y Mi plan, no.
+- La bienvenida estrena el dibujo del yunque a sangre, con los botones al pie.
+- Sin sesión, la app abre una pantalla de bienvenida; los ajustes de entrenamiento llevan un icono por fila.
+- «Crear rutina» se ordena en «Forja la arma», «Plantillas» y «Desde cero», y la vista previa enseña un día cada vez con «Cancelar» y «Aplicar plan».
+- La sesión cambia: todas las series en una tabla, peso y repeticiones lado a lado, el descanso encima de «Completar serie» y «Pausar y salir» arriba. Arrastrar empezando sobre el peso ya desplaza la pantalla.
+- Emblemas de rango nuevos (yunque, mancuerna, cascos, espada, tridente, cristal, estrella y Forjado) y pantalla de rangos con una tarjeta por rango.
+- «Hoy» y «Mi plan» estrenan el diseño nuevo: semana de lunes a domingo, tarjeta del día con la figura, racha y próximo objetivo al pie, y cada ejercicio en su tarjeta.
+- En Hoy y Mi plan, todo cabe mejor en el móvil: días a lo ancho, filas más bajas, avisos plegados debajo de la lista (los de limitaciones, arriba) y una figura más sobria.
+- La ficha de un ejercicio cambia: figura grande, músculos, pestañas «Info», «Por qué» e «Historial», y en planes nuevos, frente a qué se eligió.
+- «Progreso» se ordena en «Resumen», «Músculos» y «Marcas», con las series de la semana en barras y tu rango de cada músculo.
+- «Perfil» lleva un icono en cada fila y la biblioteca, una miniatura por ejercicio y el filtro «Core».
+- Las figuras de Hoy, de las filas sin foto y de la ficha son nuevas: en gris, con los músculos del día en rojo (los que solo ayudan, más apagados).
+- En la sesión, los pesos largos («102,5») ya no salen cortados: la cifra tiene sitio fijo y, si es muy larga, baja de tamaño. Con la letra del móvil al máximo ya no se parten palabras en «Perfil» ni en la barra de abajo.
+- Las pantallas principales, los rangos, Perfil y la racha siguen ahora las referencias de diseño. La pestaña central se llama «Forja».
+- Con el mismo diseño: crear rutina, plantillas, plan manual, biblioteca, historial, ajustes, privacidad, cribado, tests de movilidad y el estado sin rango.
+- En «Ajustes» puedes marcar qué días sueles entrenar; «Hoy» y «Mi plan» colocan la semana con ellos.
+- En «Crear rutina» puedes elegir el tipo (torso y pierna, anterior y posterior, empuje-tirón-pierna o cuerpo entero); el que no cabe dice por qué.
+- «Proporciones» estrena el mismo diseño (dieta y escáner también, pero siguen apagados).
+- «Mi plan» dice en qué semana y versión del plan vas; los días que vienen llevan fecha si tienes días preferidos guardados.
 - El escáner de suplementos y la foto de proporciones dejan de ofrecerse mientras la visión está apagada; las proporciones se siguen midiendo con cinta.
 - «Mi plan» vuelve a abrirse cuando tus limitaciones retiran algún ejercicio del plan: antes daba «no tiene el formato esperado».
 - En la zona de rangos el toque responde sin redibujar todas las figuras, salen todos los grupos musculares y la pantalla baja hasta el panel del que tocas.

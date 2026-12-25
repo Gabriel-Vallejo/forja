@@ -13,5 +13,5 @@ export default function Inicio() {
       </Pantalla>
     );
   }
-  return <Redirect href={estado === 'dentro' ? '/hoy' : '/entrar'} />;
+  return <Redirect href={estado === 'dentro' ? '/hoy' : '/bienvenida'} />;
 }

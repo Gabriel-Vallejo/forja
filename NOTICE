@@ -7,6 +7,14 @@ bibliotecas de terceros conservan la suya. El inventario completo está en
 docs/legal/licencias.md y los avisos de los paquetes de la app, en
 docs/legal/avisos-terceros.txt; la app los enseña en «Datos y licencias».
 
+Imágenes sin licencia acreditada
+--------------------------------
+Las imágenes de frontend/assets/aportados/ (emblemas, fotos de ejercicio y
+figuras anatómicas) NO están cubiertas por la licencia MIT y Forja no concede
+ningún permiso sobre ellas. Las aportó Gabriel Vallejo García como generadas con
+IA; su licencia no está acreditada. Son provisionales: ver PROCEDENCIA.md en esa
+carpeta.
+
 Datos incluidos en este repositorio
 -----------------------------------
 - OpenPowerlifting (dominio público): percentiles agregados de fuerza.
@@ -30,6 +38,8 @@ Datos incluidos en este repositorio
 
 Datos incluidos en la app para Android
 --------------------------------------
-- Fuentes Inter, JetBrains Mono y Noto Serif JP (SIL Open Font License 1.1).
+- Fuentes Inter, JetBrains Mono, Montserrat y Noto Serif JP (SIL Open Font
+  License 1.1). Montserrat: Copyright 2011 y 2024 The Montserrat Project
+  Authors, https://github.com/JulietaUla/Montserrat
 - OkHttp incluye la Public Suffix List (Mozilla Public License 2.0):
   https://publicsuffix.org/list/public_suffix_list.dat

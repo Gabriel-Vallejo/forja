@@ -16,9 +16,16 @@ interface PropsTexto {
   centrado?: boolean;
   encabezado?: boolean;
   lineas?: number;
+  /** Con `lineas`: encoge la letra antes que cortar o partir. */
+  encoger?: boolean;
+  /** Tope de la letra del sistema, solo donde una palabra no cabe en su columna. */
+  letraMaxima?: number;
   estiloExtra?: StyleProp<TextStyle>;
+  testID?: string;
   children: ReactNode;
 }
+
+const ENCOGIDO_MAXIMO = 0.75;
 
 /** Texto con un estilo del tema; nada de tamaños ni colores sueltos en las pantallas. */
 export function Texto({
@@ -29,7 +36,10 @@ export function Texto({
   centrado = false,
   encabezado = false,
   lineas,
+  encoger,
+  letraMaxima,
   estiloExtra,
+  testID,
   children,
 }: PropsTexto) {
   const tema = useTheme();
@@ -39,6 +49,10 @@ export function Texto({
     <Text
       accessibilityRole={encabezado ? 'header' : undefined}
       numberOfLines={lineas}
+      adjustsFontSizeToFit={encoger}
+      minimumFontScale={encoger ? ENCOGIDO_MAXIMO : undefined}
+      maxFontSizeMultiplier={letraMaxima}
+      testID={testID}
       style={[
         texto(tema, estilo),
         peso ? letra(tema, familia, peso as never) : null,

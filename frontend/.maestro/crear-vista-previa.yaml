@@ -5,11 +5,11 @@ name: Vista previa de una rutina
 - runFlow: comun/abrir.yaml
 - runFlow: comun/entrar.yaml
 - tapOn: Entreno
-- tapOn: Crear rutina
+- tapOn: Cambiar
 - scrollUntilVisible:
-    element: Ver vista previa
+    element: Generar rutina
     direction: DOWN
-- tapOn: Ver vista previa
+- tapOn: Generar rutina
 # El solver tarda unos segundos.
 - scrollUntilVisible:
     element: Aplicar plan

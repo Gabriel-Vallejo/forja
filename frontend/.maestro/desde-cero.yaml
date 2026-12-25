@@ -4,11 +4,17 @@ name: Rutina desde cero
 ---
 - runFlow: comun/abrir.yaml
 - runFlow: comun/entrar.yaml
+- tapOn: Entreno
+- tapOn: Cambiar
 - scrollUntilVisible:
-    element: Desde cero\..*
+    element: Desde cero.*
     direction: DOWN
-- tapOn: Desde cero\..*
-- tapOn: Añadir ejercicio
+    timeout: 60000
+- tapOn: Desde cero.*
+- scrollUntilVisible:
+    element: Añadir ejercicio desde biblioteca
+    direction: DOWN
+- tapOn: Añadir ejercicio desde biblioteca
 - inputText: press
 - hideKeyboard
 - tapOn:

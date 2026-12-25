@@ -20,6 +20,10 @@ const HECHO = '2026-11-18T10:00:00Z';
 const conMedidas = (movilidad: DatosMovilidad = {}, cambios: Parameters<typeof apiFalsa>[0] = {}) =>
   apiFalsa({ tieneConsentimientoMedidas: jest.fn().mockResolvedValue(true), movilidad: jest.fn().mockResolvedValue(movilidad), ...cambios });
 
+const abrirTodos = async () => {
+  await screen.findByText('Rodilla a la pared');
+  for (const boton of screen.getAllByRole('button', { name: /^Ver cómo se hace:/ })) await fireEvent.press(boton);
+};
 const grupo = (pregunta: string) => screen.getByLabelText(pregunta);
 const elegir = (pregunta: string, opcion: string) => fireEvent.press(within(grupo(pregunta)).getByRole('radio', { name: opcion }));
 
@@ -43,7 +47,8 @@ describe('Tests de movilidad', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Acepto' }));
 
     expect(api.darConsentimientoMedidas).toHaveBeenCalledWith(VERSION_TEXTO_MEDIDAS);
-    expect(await screen.findByText('¿A qué distancia de la pared llega tu pie peor?')).toBeOnTheScreen();
+    await abrirTodos();
+    expect(screen.getByText('¿A qué distancia de la pared llega tu pie peor?')).toBeOnTheScreen();
   });
 
   test('«Ahora no» vuelve atrás sin dar nada', async () => {
@@ -65,6 +70,7 @@ describe('Tests de movilidad', () => {
     expect(screen.getAllByText('Resultado: sin hacer')).toHaveLength(3);
     expect(screen.getByText(HEURISTICA)).toBeOnTheScreen();
     expect(screen.getByText(NOTA_MOVILIDAD)).toBeOnTheScreen();
+    await abrirTodos();
     expect(screen.getByText(/^1\. Descalzo, de cara a una pared/)).toBeOnTheScreen();
     expect(JSON.stringify(screen.toJSON())).not.toMatch(PROHIBIDAS);
   });
@@ -72,7 +78,7 @@ describe('Tests de movilidad', () => {
   test('carga lo guardado: tramo marcado y resultado con fecha', async () => {
     await renderizar(<Movilidad />, conMedidas({ tobillo: { tramo: 'limitado', hechoEn: HECHO } }));
 
-    await screen.findByText('Rodilla a la pared');
+    await abrirTodos();
     expect(within(grupo('¿A qué distancia de la pared llega tu pie peor?')).getByRole('radio', { name: 'Menos de 8 cm' })).toBeSelected();
     expect(screen.getByText('Resultado: limitado · 18 de noviembre de 2026')).toBeOnTheScreen();
   });
@@ -80,7 +86,7 @@ describe('Tests de movilidad', () => {
   test('elige un tramo por test, guarda los tres y enseña el resultado', async () => {
     const api = conMedidas({ hombro: { tramo: 'bueno', hechoEn: HECHO } });
     await renderizar(<Movilidad />, api);
-    await screen.findByText('Rodilla a la pared');
+    await abrirTodos();
 
     await elegir('¿A qué distancia de la pared llega tu pie peor?', 'Entre 8 y 12 cm');
     await elegir('¿Hasta dónde llega tu giro más corto?', 'Menos de 30°: lejos de la diagonal');

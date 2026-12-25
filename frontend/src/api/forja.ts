@@ -35,6 +35,7 @@ import {
   type Proporcion,
   esquemaMarcas,
   esquemaBiblioteca,
+  esquemaTiposRutina,
   esquemaVistaPreviaPlan,
   type VistaPreviaPlan,
   esquemaPlanGuardado,
@@ -69,7 +70,7 @@ import {
   esquemaRestriccion,
   esquemaRestricciones,
   type PlanActual,
-  type Razon,
+  type PorQue,
   type Plataforma,
   type CuestionarioCribado,
   type ResultadoBanderas,
@@ -79,6 +80,7 @@ import {
   type SolicitudCribado,
   type SolicitudRegistro,
   type AjustesDePlan,
+  type OpcionTipo,
   type AjustesEntreno,
   type Material,
   type PerfilEntreno,
@@ -134,7 +136,7 @@ export interface ApiForja {
   cerrarSesion(): Promise<void>;
   planActual(): Promise<PlanActual | null>;
   /** «Por qué este ejercicio» en ese día del plan actual; no se guarda en el móvil (puede citar limitaciones). */
-  porQue(dia: number, idExterno: string): Promise<Razon[]>;
+  porQue(dia: number, idExterno: string): Promise<PorQue>;
   /** Ejercicios que han dolido en 2 de sus 3 últimas sesiones (RF-27); vacío sin consentimiento de limitaciones. */
   dolorRepetido(): Promise<DolorRepetido[]>;
   /** Racha y cifras del perfil, con los días en la zona horaria de este móvil. */
@@ -150,6 +152,8 @@ export interface ApiForja {
   generarPlan(ajustes?: AjustesDePlan): Promise<PlanGenerado>;
   /** El plan que saldría con estos ajustes; no guarda nada. */
   vistaPreviaPlan(ajustes: AjustesDePlan): Promise<VistaPreviaPlan>;
+  /** Repartos de la semana que puedes elegir con esos días y ese material. */
+  tiposRutina(dias: number, material: readonly string[]): Promise<OpcionTipo[]>;
   plantillas(ajustes: AjustesEntreno): Promise<Plantilla[]>;
   /** Sustituye el plan por uno armado a mano; devuelve avisos de volumen, material y duración. */
   guardarPlanManual(plan: PlanAMano): Promise<PlanGuardado>;
@@ -330,23 +334,29 @@ export function crearApiForja(cliente: ClienteApi, almacen: AlmacenTokens, dispo
       }),
     async porQue(dia, idExterno) {
       const ruta = `/api/v1/planes/actual/ejercicios/${dia}/${encodeURIComponent(idExterno)}/por-que`;
-      return (await cliente.pedir({ ruta, esquema: esquemaPorQue })).porQue;
+      const { porQue, alternativas } = await cliente.pedir({ ruta, esquema: esquemaPorQue });
+      return { porQue, alternativas };
     },
     async generarPlan(ajustes) {
       const { diasPorSemana, minutosPorSesion, material } = ajustes ?? (await leerPerfilEntreno());
       const prioritarios = ajustes?.prioritarios ?? [];
+      const tipo = ajustes?.tipo;
       return cliente.pedir({
         metodo: 'POST',
         ruta: '/api/v1/rutinas/generar',
-        cuerpo: { diasPorSemana, minutosPorSesion, material, exclusiones: [], prioritarios },
+        cuerpo: { diasPorSemana, minutosPorSesion, material, exclusiones: [], prioritarios, tipo },
         esquema: esquemaPlanGenerado,
       });
     },
-    vistaPreviaPlan: ({ diasPorSemana, minutosPorSesion, material, prioritarios = [] }) =>
+    tiposRutina(dias, material) {
+      const consulta = new URLSearchParams([['dias', String(dias)], ...material.map((m) => ['material', m])]);
+      return cliente.pedir({ ruta: `/api/v1/rutinas/tipos?${consulta}`, esquema: esquemaTiposRutina });
+    },
+    vistaPreviaPlan: ({ diasPorSemana, minutosPorSesion, material, prioritarios = [], tipo }) =>
       cliente.pedir({
         metodo: 'POST',
         ruta: '/api/v1/planes/vista-previa',
-        cuerpo: { diasPorSemana, minutosPorSesion, material, exclusiones: [], prioritarios },
+        cuerpo: { diasPorSemana, minutosPorSesion, material, exclusiones: [], prioritarios, tipo },
         esquema: esquemaVistaPreviaPlan,
       }),
     plantillas({ diasPorSemana, minutosPorSesion, material }) {

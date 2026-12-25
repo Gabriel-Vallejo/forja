@@ -12,7 +12,7 @@ jest.mock('expo-router', () => {
 test('la barra no ofrece Forja IA', async () => {
   await render(<TabBar activo="hoy" alElegir={jest.fn()} />);
 
-  expect(screen.getAllByRole('tab').map((p) => p.props.accessibilityLabel)).toEqual(['Hoy', 'Entreno', 'Progreso', 'Perfil']);
+  expect(screen.getAllByRole('tab').map((p) => p.props.accessibilityLabel)).toEqual(['Hoy', 'Entreno', 'Forja', 'Progreso', 'Perfil']);
 });
 
 test('su ruta, también por enlace directo, lleva a Hoy sin enseñar el boceto', async () => {

@@ -21,7 +21,8 @@ describe('plan desde cero', () => {
   test('añade ejercicios planificables y guarda el plan', async () => {
     const api = apiFalsa({ biblioteca: biblioteca() });
     await renderizar(<PlanManual />, api);
-    await fireEvent.changeText(await screen.findByLabelText('Añadir ejercicio'), 'press');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Añadir ejercicio desde biblioteca' }));
+    await fireEvent.changeText(screen.getByLabelText('Añadir ejercicio'), 'press');
     expect(screen.queryByRole('button', { name: 'Añadir Press raro' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Añadir Press de banca' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Subir series, Press de banca' }));
@@ -39,6 +40,7 @@ describe('plan desde cero', () => {
     const guardarPlanManual = jest.fn().mockResolvedValue({ uuid: 'u', avisos: ['Pecho: 3 series a la semana, por debajo de 10.'] });
     await renderizar(<PlanManual />, apiFalsa({ biblioteca: biblioteca(), guardarPlanManual }));
     expect(await screen.findByRole('button', { name: 'Guardar plan' })).toBeDisabled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Añadir ejercicio desde biblioteca' }));
     await fireEvent.changeText(screen.getByLabelText('Añadir ejercicio'), 'banca');
     await fireEvent.press(screen.getByRole('button', { name: 'Añadir Press de banca' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar plan' }));
@@ -66,6 +68,12 @@ describe('plantillas', () => {
     );
   });
 
+  test('cada plantilla enseña sus músculos sin desplegarla', async () => {
+    await renderizar(<Plantillas />, apiFalsa({ plantillas: jest.fn().mockResolvedValue([PLANTILLA]), biblioteca: biblioteca() }));
+    expect(await screen.findByTestId('figura-torso-frente', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.queryByText('Día A · 45 min')).toBeNull();
+  });
+
   test('sin el servidor actualizado lo dice', async () => {
     const plantillas = jest.fn().mockRejectedValue(new ErrorApi(404, 'No'));
     await renderizar(<Plantillas />, apiFalsa({ plantillas }));
@@ -73,10 +81,12 @@ describe('plantillas', () => {
   });
 });
 
-test('Hoy lleva a las tres formas de cambiar de rutina', async () => {
+test('Hoy lleva a las otras formas de entrenar', async () => {
   await renderizar(<Hoy />, apiFalsa());
   await fireEvent.press(await screen.findByRole('button', { name: /^Plantillas\./ }));
   expect(mockRouter.push).toHaveBeenLastCalledWith('/plantillas');
-  await fireEvent.press(screen.getByRole('button', { name: /^Desde cero\./ }));
-  expect(mockRouter.push).toHaveBeenLastCalledWith('/plan-manual');
+  await fireEvent.press(screen.getByRole('button', { name: /^Sesión exprés de 30 min\./ }));
+  expect(mockRouter.push).toHaveBeenLastCalledWith('/entreno-libre');
+  await fireEvent.press(screen.getByRole('button', { name: /^Entreno libre\./ }));
+  expect(mockRouter.push).toHaveBeenLastCalledWith('/entreno-libre');
 });
