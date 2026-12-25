@@ -5,9 +5,10 @@ import type { Musculo } from '../api/esquemas';
 import { CUERPOS } from '../recursos';
 import { useTheme } from '../theme';
 import { ESPALDA, FRENTE, type Grupo, LIENZO } from './cuerpoTrazados';
+import { Relieve } from './Relieve';
 
-/** Deja ver las líneas del dibujo bajo el color. */
-const OPACIDAD_COLOR = 0.7;
+/** El volumen lo devuelve la capa de relieve. */
+const OPACIDAD_COLOR = 0.78;
 /** Lo que se ve un músculo que solo ayuda, frente al principal. */
 export const OPACIDAD_SECUNDARIO = 0.45;
 
@@ -25,16 +26,16 @@ interface Encuadre {
 const TORSO = 178 / 176;
 const PIERNAS = 136 / 176;
 /** Centro horizontal de cada cara en su lienzo. */
-const EJE = { frente: 534, espalda: 523 } as const;
+const EJE = { frente: 524, espalda: 528 } as const;
 const encuadre = (cara: Encuadre['cara'], y: number, w: number, alto: number, grupos: readonly Grupo[]): Encuadre =>
   ({ cara, x: EJE[cara] - w / 2, y, w, alto, grupos });
 
 export const VISTAS_FIGURA = {
-  'torso-frente': encuadre('frente', 120, 880, TORSO, ['pecho', 'hombros', 'brazos', 'antebrazos', 'abdomen']),
-  'torso-espalda': encuadre('espalda', 180, 880, TORSO, ['trapecio', 'dorsal', 'lumbar', 'triceps']),
-  'pierna-frente': encuadre('frente', 1060, 760, PIERNAS, ['cuadriceps', 'aductores']),
-  'pierna-espalda': encuadre('espalda', 930, 820, PIERNAS, ['gluteos', 'isquios']),
-  pantorrillas: encuadre('espalda', 1450, 760, PIERNAS, ['gemelos']),
+  'torso-frente': encuadre('frente', 15, 1000, TORSO, ['pecho', 'hombros', 'brazos', 'antebrazos', 'abdomen']),
+  'torso-espalda': encuadre('espalda', 15, 1000, TORSO, ['trapecio', 'dorsal', 'lumbar', 'triceps']),
+  'pierna-frente': encuadre('frente', 880, 900, PIERNAS, ['cuadriceps', 'aductores']),
+  'pierna-espalda': encuadre('espalda', 870, 900, PIERNAS, ['gluteos', 'isquios']),
+  pantorrillas: encuadre('espalda', 1280, 760, PIERNAS, ['gemelos']),
 } as const;
 
 export type Vista = keyof typeof VISTAS_FIGURA;
@@ -87,6 +88,7 @@ export function FiguraSesion({ musculos, ancho, guia }: PropsFiguraSesion) {
             />
           );
         })}
+        <Relieve cara={cara} zonas={zonas.filter((z) => musculos.some((m) => m.grupo === z.grupo)).map((z) => z.d)} />
       </Svg>
     </View>
   );

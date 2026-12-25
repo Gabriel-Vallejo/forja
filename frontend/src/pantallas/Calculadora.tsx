@@ -8,7 +8,7 @@ import { BotonIcono } from '../componentes/BotonIcono';
 import { Cabecera } from '../componentes/Cabecera';
 import { useResumenProgreso } from '../progreso/resumen';
 import { Cuerpo } from '../componentes/Cuerpo';
-import { FRENTE, type Grupo } from '../componentes/cuerpoTrazados';
+import type { Grupo } from '../componentes/cuerpoTrazados';
 import type { ColoresCuerpo } from '../componentes/FiguraCuerpo';
 import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
@@ -31,11 +31,8 @@ const FLECHA = 20;
 const marcaPeso = (v: number) => (v % CADA_MAYOR === 0 ? 'mayor' : v % 1 === 0 ? 'media' : 'menor');
 const marcaReps = (v: number) => (v % CADA_MAYOR === 0 ? 'mayor' : 'menor');
 
-/** El músculo del ejercicio en carmesí y el resto del frente apagado, sin el trapecio (como el boceto). */
-function coloresDe(grupo: Grupo, tema: Theme): ColoresCuerpo {
-  const vistos = FRENTE.grupos.map((g) => g.grupo).filter((g) => g !== 'trapecio');
-  return Object.fromEntries(vistos.map((g) => [g, g === grupo ? tema.color.primary : tema.cuerpo.neutro]));
-}
+/** Solo se enciende el músculo del ejercicio: el resto es la figura gris. */
+const coloresDe = (grupo: Grupo, tema: Theme): ColoresCuerpo => ({ [grupo]: tema.color.primary });
 
 function Miniatura({ grupo, arriba, medida }: { grupo: Grupo; arriba: number; medida: typeof MINI }) {
   const tema = useTheme();

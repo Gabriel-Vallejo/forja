@@ -69,3 +69,9 @@ export const CUERPOS = {
   frente: imagen(require('../assets/originales/anatomia/frente.webp')),
   espalda: imagen(require('../assets/originales/anatomia/espalda.webp')),
 } as const;
+
+/** Sombras y brillos de cada cara, para volver a ponerlos sobre un músculo coloreado (ver `componentes/Relieve`). */
+export const RELIEVES = {
+  frente: imagen(require('../assets/originales/anatomia/frente-relieve.webp')),
+  espalda: imagen(require('../assets/originales/anatomia/espalda-relieve.webp')),
+} as const;
