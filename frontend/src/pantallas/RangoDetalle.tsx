@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, G, Line, Path, Text as TextoSvg } from 'react-native-svg';
 
 import { enFila } from '../componentes/filaQueEnvuelve';
@@ -44,6 +44,8 @@ function puntoEnCurva(percentil: number): { x: number; y: number } {
   return { x, y: CURVA_Y.base - (CURVA_Y.base - CURVA_Y.pico) * campana };
 }
 const TAM_TU = 14;
+/** Hueco sobre la curva para que el rótulo quepa también en el pico. */
+const AIRE_TU = 22;
 
 interface PropsRangoDetalle {
   ejercicio: string;
@@ -123,6 +125,14 @@ function Resultado({ ejercicio, peso, repeticiones, estimacion: r }: PropsResult
   const estilos = crearEstilos(tema);
   const rango = nombreRangoMayusculas(r.tipo, r.grado);
   const marca = puntoEnCurva(r.percentil);
+  // En un móvil estrecho la curva se encoge entera; el rótulo conserva su tamaño en pantalla.
+  const { width } = useWindowDimensions();
+  const ancho = Math.min(CURVA.ancho, width - 2 * tema.space.s4);
+  const escala = ancho / CURVA.ancho;
+  const tamTu = TAM_TU / escala;
+  const aireTu = AIRE_TU / escala;
+  // En los extremos de la curva el rótulo se mete hacia dentro para no cortarse.
+  const xTu = Math.min(Math.max(marca.x, tamTu), CURVA.ancho - tamTu);
 
   return (
     <Pantalla hueco="s25" fondo={tema.destaque.resultado}>
@@ -151,7 +161,7 @@ function Resultado({ ejercicio, peso, repeticiones, estimacion: r }: PropsResult
         <Texto estilo="data" tono="secundario" centrado>
           {`${kgConComa(peso)} kg × ${repeticiones} reps · e1RM ≈ ${e1rmEpley(peso, repeticiones)} kg`}
         </Texto>
-        <Svg width={CURVA.ancho} height={CURVA.alto} viewBox={`0 0 ${CURVA.ancho} ${CURVA.alto}`}
+        <Svg width={ancho} height={(CURVA.alto + aireTu) * escala} viewBox={`0 ${-aireTu} ${CURVA.ancho} ${CURVA.alto + aireTu}`}
           accessibilityLabel={`Tu marca, por encima del ${r.percentil} % de la curva`}>
           <G stroke={tema.color.surfaceVariant} strokeDasharray="2 4">
             {GUIAS.map((x) => <Line key={x} x1={x} y1={8} x2={x} y2={100} />)}
@@ -159,8 +169,8 @@ function Resultado({ ejercicio, peso, repeticiones, estimacion: r }: PropsResult
           <Path d={`${CURVA_D} Z`} fill={tema.destaque.curva} />
           <Path d={CURVA_D} fill="none" stroke={tema.color.primary} strokeWidth={2.5} />
           <Circle cx={marca.x} cy={marca.y} r={MARCA.r} fill={tema.color.primary} stroke={tema.destaque.resultado} strokeWidth={2} />
-          <TextoSvg x={marca.x} y={marca.y - MARCA.sobre} textAnchor="middle" fontFamily={letra(tema, 'sans', '800').fontFamily}
-            fontSize={TAM_TU} fill={tema.color.onBackground}>Tú</TextoSvg>
+          <TextoSvg x={xTu} y={marca.y - MARCA.sobre} textAnchor="middle" fontFamily={letra(tema, 'sans', '800').fontFamily}
+            fontSize={tamTu} fill={tema.color.onBackground}>Tú</TextoSvg>
         </Svg>
       </View>
       <View style={estilos.entre}>
