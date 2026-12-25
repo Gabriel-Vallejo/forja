@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Icono } from '../componentes/Icono';
 import { Texto } from '../componentes/Texto';
@@ -7,6 +7,8 @@ import { type Theme, useTheme } from '../theme';
 const ICONO_HECHA = 14;
 /** En una tabla de cuatro columnas, con la letra al máximo «6-10» o «RIR» se partían. */
 const LETRA_MAXIMA = 1.3;
+/** «RIR» en la cabecera ocupa algo menos de dos veces su letra (12). */
+const ANCHO_RIR = 24;
 
 /** La casilla de la tabla de series: roja y marcada si ya está hecha. */
 export function Casilla({ marcada = false }: { marcada?: boolean }) {
@@ -21,6 +23,9 @@ export function Casilla({ marcada = false }: { marcada?: boolean }) {
 
 export function Celdas({ serie, peso, reps, rir, tenue = false, cabecera = false }: { serie: string; peso: string; reps: string; rir: string; tenue?: boolean; cabecera?: boolean }) {
   const estilos = crearEstilos(useTheme());
+  // La columna más estrecha no baja de lo que mide su rótulo; igual en la cabecera y en las filas, para que casen.
+  const { fontScale } = useWindowDimensions();
+  const anchoRir = Math.ceil(ANCHO_RIR * Math.min(LETRA_MAXIMA, Math.max(1, fontScale)));
   const celda = (contenido: string, columna: object) => (
     <Texto estilo={cabecera ? 'mini' : 'dataMedio'} tono={tenue || cabecera ? 'secundario' : 'principal'} letraMaxima={LETRA_MAXIMA} estiloExtra={columna}>
       {contenido}
@@ -31,7 +36,7 @@ export function Celdas({ serie, peso, reps, rir, tenue = false, cabecera = false
       {celda(serie, estilos.colSerie)}
       {celda(peso, estilos.colPeso)}
       {celda(reps, estilos.colReps)}
-      {celda(rir, estilos.colRir)}
+      {celda(rir, [estilos.colRir, { minWidth: anchoRir }])}
     </>
   );
 }

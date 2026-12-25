@@ -1,10 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { type ComponentProps, createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Vibration, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, Vibration, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import type { ObjetivoEjercicio, PlanActual } from '../api/esquemas';
+import { anchoDePalabraMasLarga } from '../componentes/anchoPalabra';
+import { LETRA_GRANDE } from '../componentes/letraGrande';
 import { useTecladoAbierto } from '../componentes/useTecladoAbierto';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
@@ -116,6 +118,19 @@ function useSesionDelDia(outbox: Outbox, plan: PlanActual) {
   return { sesion, series, error, recargar, reintentar };
 }
 
+/** Letra del estilo «ejercicio» y márgenes de la pantalla, para saber si la palabra más larga cabe. */
+const TAMANO_TITULO = 26;
+const MARGENES = 32;
+
+/**
+ * El título grande en mayúsculas no cabe con la letra grande si tiene una palabra larga: baja a encabezado, sin
+ * mayúsculas. La letra elegida en el móvil se respeta.
+ */
+export function estiloDeTitulo(nombre: string, fontScale: number, ancho: number): 'ejercicio' | 'heading' {
+  const grande = fontScale > LETRA_GRANDE && anchoDePalabraMasLarga(nombre, TAMANO_TITULO * fontScale) > ancho - MARGENES;
+  return grande ? 'heading' : 'ejercicio';
+}
+
 type Activo = { ejercicio: string; corrige?: SerieLocal } | null;
 
 interface PropsBloque {
@@ -140,6 +155,8 @@ interface PropsBloque {
 
 export function BloqueEjercicio(props: PropsBloque) {
   const { e, carga, hechas, activo, porAnular, alActivar, alGuardar, alPedirAnular, alAnular, recien, alDeshacer, libre = false, anterior } = props;
+  const ventanaTitulo = useWindowDimensions();
+  const titular = estiloDeTitulo(e.nombre, ventanaTitulo.fontScale, ventanaTitulo.width);
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const [anulando, setAnulando] = useState(false);
@@ -300,7 +317,7 @@ export function BloqueEjercicio(props: PropsBloque) {
   return (
     <View style={estilos.bloque}>
       <View style={estilos.nombre}>
-        <Texto estilo="ejercicio" encabezado estiloExtra={estilos.mayusculas}>{e.nombre}</Texto>
+        <Texto estilo={titular} encabezado estiloExtra={titular === 'ejercicio' ? estilos.mayusculas : undefined}>{e.nombre}</Texto>
         {libre ? null : <Texto estilo="data" tono="secundario">{`Objetivo ${prescripcion(e, carga)}`}</Texto>}
         {libre && anterior ? <Texto estilo="nota" tono="secundario">{anterior.texto}</Texto> : null}
       </View>
