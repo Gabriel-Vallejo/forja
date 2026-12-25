@@ -8,7 +8,6 @@ import { BotonIcono } from '../componentes/BotonIcono';
 import { Cabecera } from '../componentes/Cabecera';
 import { useResumenProgreso } from '../progreso/resumen';
 import { Cuerpo } from '../componentes/Cuerpo';
-import type { Grupo } from '../componentes/cuerpoTrazados';
 import type { ColoresCuerpo } from '../componentes/FiguraCuerpo';
 import { Icono } from '../componentes/Icono';
 import { Pantalla } from '../componentes/Pantalla';
@@ -31,16 +30,18 @@ const FLECHA = 20;
 const marcaPeso = (v: number) => (v % CADA_MAYOR === 0 ? 'mayor' : v % 1 === 0 ? 'media' : 'menor');
 const marcaReps = (v: number) => (v % CADA_MAYOR === 0 ? 'mayor' : 'menor');
 
-/** Solo se enciende el músculo del ejercicio: el resto es la figura gris. */
-const coloresDe = (grupo: Grupo, tema: Theme): ColoresCuerpo => ({ [grupo]: tema.color.primary });
+type Ejercicio = (typeof EJERCICIOS_CON_ESTANDAR)[number];
 
-function Miniatura({ grupo, arriba, medida }: { grupo: Grupo; arriba: number; medida: typeof MINI }) {
+/** Solo se encienden los músculos del ejercicio: el resto es la figura gris. */
+const coloresDe = (grupos: Ejercicio['grupos'], tema: Theme): ColoresCuerpo => Object.fromEntries(grupos.map((g) => [g, tema.color.primary]));
+
+function Miniatura({ ejercicio: { cara, grupos }, arriba, medida }: { ejercicio: Ejercicio; arriba: number; medida: typeof MINI }) {
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   return (
     <View style={[estilos.mini, { width: medida.lado, height: medida.lado }]}>
       <View style={{ position: 'absolute', left: medida.izquierda, top: arriba }}>
-        <Cuerpo ancho={medida.cuerpo} girable={false} colores={coloresDe(grupo, tema)} decorativo />
+        <Cuerpo ancho={medida.cuerpo} girable={false} cara={cara} colores={coloresDe(grupos, tema)} decorativo />
       </View>
     </View>
   );
@@ -75,7 +76,7 @@ export function Calculadora() {
       {actual ? (
         <View style={estilos.serie}>
           <Texto estilo="subtitulo" encabezado>Dinos tu mejor serie</Texto>
-          <Miniatura grupo={actual.grupo} arriba={actual.desplazamientoGrande} medida={GRANDE} />
+          <Miniatura ejercicio={actual} arriba={actual.desplazamientoGrande} medida={GRANDE} />
           <Texto estilo="destacado" centrado>{actual.nombre}</Texto>
           <View style={estilos.linea} />
           <Texto estilo="etiquetaEstrecha" tono="secundario">Peso</Texto>
@@ -108,7 +109,7 @@ export function Calculadora() {
                 onPress={() => setElegido(i)}
                 style={({ pressed }) => [estilos.fila, pressed && estilos.pulsada]}
               >
-                <Miniatura grupo={e.grupo} arriba={e.desplazamiento} medida={MINI} />
+                <Miniatura ejercicio={e} arriba={e.desplazamiento} medida={MINI} />
                 <View style={estilos.textos}>
                   <Texto estilo="body" peso="700">{e.nombre}</Texto>
                   <Texto estilo="mini" tono="secundario">{e.musculo}</Texto>
