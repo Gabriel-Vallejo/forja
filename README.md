@@ -147,4 +147,4 @@ Qué datos guarda Forja, para qué y cómo borrarlos: [política de privacidad](
 Abre una issue antes de un cambio grande. Los estándares por carpeta están en [AGENTS.md](AGENTS.md); los cambios llegan con test, `scripts/verificar.sh` en verde y commits convencionales en español. No uses datos reales de personas en tests ni issues. Las vulnerabilidades, por [SECURITY.md](SECURITY.md), nunca en una issue pública.
 
 ## Licencia
-[MIT](LICENSE)
+[MIT](LICENSE) para el código. Los recursos gráficos listados en el manifiesto, [CC BY 4.0](ASSETS_LICENSE.md).

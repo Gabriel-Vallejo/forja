@@ -13,6 +13,8 @@ interface PropsPantalla {
   hueco?: Hueco;
   /** Sin desplazamiento: para pantallas que caben enteras y llevan un botón abajo del todo. */
   fija?: boolean;
+  /** El contenido ocupa al menos toda la pantalla, para que un bloque se quede con lo que sobre. */
+  llena?: boolean;
   /** Las pestañas ya dejan su hueco abajo: sus pantallas solo piden el de arriba. */
   bordes?: readonly Edge[];
   fondo?: string;
@@ -29,7 +31,7 @@ interface PropsPantalla {
 const TODOS: readonly Edge[] = ['top', 'bottom', 'left', 'right'];
 
 /** Pantalla con zona segura, fondo del tema y desplazamiento para textos grandes. */
-export function Pantalla({ titulo, hueco = 's6', fija = false, bordes = TODOS, fondo, pie, barra, seguirFinal = false, refDesplazable, children }: PropsPantalla) {
+export function Pantalla({ titulo, hueco = 's6', fija = false, llena = false, bordes = TODOS, fondo, pie, barra, seguirFinal = false, refDesplazable, children }: PropsPantalla) {
   const propio = useRef<ComponentRef<typeof ScrollView>>(null);
   const desplazable = refDesplazable ?? propio;
   const tema = useTheme();
@@ -55,7 +57,7 @@ export function Pantalla({ titulo, hueco = 's6', fija = false, bordes = TODOS, f
           <ScrollView
             ref={desplazable}
             testID="pantalla-desplazable"
-            contentContainerStyle={[estilos.contenido, separacion]}
+            contentContainerStyle={[estilos.contenido, llena && estilos.llena, separacion]}
             keyboardShouldPersistTaps="handled"
             onContentSizeChange={seguirFinal ? () => desplazable.current?.scrollToEnd({ animated: true }) : undefined}
           >
@@ -76,6 +78,7 @@ function crearEstilos(tema: Theme) {
     teclado: { flex: 1 },
     contenido: { padding: tema.space.s4 },
     fija: { flex: 1 },
+    llena: { flexGrow: 1 },
     pie: { paddingHorizontal: tema.space.s4, paddingBottom: tema.space.s4, gap: tema.space.s2 },
     titulo: { ...texto(tema, 'title'), color: tema.color.onBackground },
   });

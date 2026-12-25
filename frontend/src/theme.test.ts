@@ -140,3 +140,11 @@ describe.each([
     }
   });
 });
+
+test('el mapa muscular conserva sus colores, aparte de los del emblema', () => {
+  for (const tema of [dark, light]) {
+    expect(tema.mapaMuscular).toMatchObject({ acero: '#e5383b', titanio: '#2fa596', obsidiana: '#8f6ad8' });
+  }
+  expect(dark.rango.acero.base).not.toBe(dark.mapaMuscular.acero);
+  expect(dark.rango.titanio.base).not.toBe(dark.mapaMuscular.titanio);
+});

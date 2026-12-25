@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import type { PlanActual, Razon } from '../api/esquemas';
 import { Aviso } from '../componentes/Aviso';
@@ -31,6 +31,7 @@ import { trozosFuente } from '../plan/referencias';
 import { Sustitutos } from '../plan/Sustitutos';
 import { useRangos } from '../rango/consultas';
 import { nombreRango, tipoEmblema } from '../rango/rango';
+import { FOTOS } from '../recursos';
 import { useCargasSiguientes } from '../registro/sincronizacion';
 import { useSesion } from '../sesion/sesion';
 import { useUnidad } from '../unidades';
@@ -140,11 +141,16 @@ function CuentaPorSerie({ musculos }: { musculos: PlanActual['dias'][number]['ej
   );
 }
 
+/** La ilustración no pasa de este lado: el archivo mide 720 px. */
+const ANCHO_ILUSTRACION = 320;
+
 function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }) {
   const router = useRouter();
   const tema = useTheme();
   const estilos = crearEstilos(tema);
   const cargas = useCargasSiguientes(plan);
+  const { width } = useWindowDimensions();
+  const lado = Math.min(width - 2 * tema.space.s4, ANCHO_ILUSTRACION);
   useUnidad();
   const dolor = useDolorRepetido().get(idExterno);
   const [pestana, setPestana] = useState<(typeof PESTANAS)[number]>('Info');
@@ -153,6 +159,9 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
 
   return (
     <>
+      {FOTOS[idExterno] ? (
+        <Image source={FOTOS[idExterno]} accessibilityRole="image" accessibilityLabel={`Ilustración de ${e.nombre}`} resizeMode="cover" style={[estilos.ilustracion, { width: lado, height: lado }]} />
+      ) : null}
       <View style={estilos.ficha}>
         <FiguraSesion musculos={e.musculos} ancho={ANCHO_CUERPO} />
       </View>
@@ -359,6 +368,7 @@ function crearEstilos(tema: Theme) {
     encabezado: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s2 },
     contrapeso: { width: tema.hit.icono },
     rotulo: { flex: 1 },
+    ilustracion: { alignSelf: 'center', borderRadius: tema.radius.hoja },
     ficha: { ...estiloTarjeta(tema), alignItems: 'center', paddingVertical: tema.space.s3, borderRadius: tema.radius.hoja },
     numero: { width: tema.space.s6, height: tema.space.s6, borderRadius: tema.radius.xl, borderWidth: tema.border.control, borderColor: tema.color.primary, alignItems: 'center', justifyContent: 'center' },
     rango: { flexDirection: 'row', alignItems: 'center', gap: tema.space.s3, paddingHorizontal: tema.space.s35, paddingVertical: tema.space.s25, borderWidth: tema.border.fino, borderRadius: tema.radius.md },

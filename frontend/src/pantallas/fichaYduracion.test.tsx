@@ -51,3 +51,17 @@ test('la ficha enseña los pasos de Forja y avisa de que no los ha revisado un e
   expect(screen.getByText(AVISO_INSTRUCCIONES)).toBeOnTheScreen();
   expect(screen.queryByText(SIN_INSTRUCCIONES)).toBeNull();
 });
+
+test('la ficha enseña la ilustración de los ejercicios que la tienen, sin quitar la anatomía', async () => {
+  const banca = 'Barbell_Bench_Press_-_Medium_Grip';
+  const conIlustracion = { ...PLAN, dias: PLAN.dias.map((d) => ({ ...d, ejercicios: d.ejercicios.map((e) => (e.idExterno === 'press_banca' ? { ...e, idExterno: banca } : e)) })) };
+  await renderizar(<Ejercicio dia={1} idExterno={banca} />, apiFalsa({ planActual: jest.fn().mockResolvedValue(conIlustracion) }));
+  expect(await screen.findByLabelText(/^Ilustración de /)).toBeOnTheScreen();
+  expect(screen.getByLabelText('Pecho: 1 serie')).toBeOnTheScreen();
+});
+
+test('sin ilustración propia, la ficha no inventa ninguna', async () => {
+  await renderizar(<Ejercicio dia={1} idExterno="press_banca" />, apiFalsa({ planActual: jest.fn().mockResolvedValue(PLAN) }));
+  expect(await screen.findByLabelText('Pecho: 1 serie')).toBeOnTheScreen();
+  expect(screen.queryByLabelText(/^Ilustración de /)).toBeNull();
+});

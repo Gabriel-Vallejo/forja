@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { Dimensions, Linking, StyleSheet } from 'react-native';
+import { Dimensions, Linking } from 'react-native';
 
 import { ErrorApi } from '../api/errores';
 import { AVISO_PRIMERA_SESION } from '../plan/plan';
@@ -23,7 +23,7 @@ afterEach(() => letra(ventana.fontScale));
 /** Relleno del primer trazo del grupo (el cuerpo es decorativo y su espejo repite el testID). */
 const OCULTOS = { includeHiddenElements: true };
 /** Opacidad de la capa de un músculo en la figura (es decorativa: oculta al lector de pantalla). */
-const opacidad = (testID: string) => StyleSheet.flatten(screen.getAllByTestId(testID, OCULTOS)[0]!.props.style).opacity;
+const opacidad = (testID: string) => screen.getAllByTestId(testID, OCULTOS)[0]!.props.opacity;
 
 const conPlan = (primeraSemana = false, diaDeHoy = 1) =>
   apiFalsa({ planActual: jest.fn().mockResolvedValue(planDePrueba(primeraSemana, diaDeHoy)) });

@@ -43,8 +43,8 @@ describe('Cuerpo', () => {
   test('el grupo seleccionado cambia su trazo', async () => {
     await render(<Cuerpo seleccion="pecho" />);
 
-    expect(trazo('grupo-pecho-frente')).toMatchObject({ strokeWidth: 3.5 });
-    expect(trazo('grupo-hombros-frente')).toMatchObject({ strokeWidth: 1.8 });
+    expect(trazo('grupo-pecho-frente')).toMatchObject({ strokeWidth: 12 });
+    expect(trazo('grupo-hombros-frente')).toMatchObject({ strokeWidth: 4 });
     expect(trazo('grupo-pecho-frente')?.stroke).not.toEqual(trazo('grupo-hombros-frente')?.stroke);
   });
 

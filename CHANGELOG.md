@@ -1,6 +1,10 @@
 # Changelog
 
 ## [Sin publicar]
+- App: las figuras anatómicas pasan a ser renders 3D en gris, con volumen, y el músculo resaltado conserva su relieve. Sustituyen a las figuras blancas vectoriales.
+- App: la ficha enseña la ilustración de los cinco ejercicios que la tienen, el arranque es oscuro y la bienvenida no corta el texto en pantallas pequeñas. La figura anatómica queda sin borde dentado.
+- App: ilustración nueva de remo con barra, pies en la figura anatómica, emblemas sin muescas y colores de rango como sus emblemas (el mapa muscular no cambia). Retiradas las cinco fotos recortadas: esos ejercicios enseñan la figura.
+- App: emblemas, figura anatómica, cinco ilustraciones de ejercicio, portada, retrato e iconos nuevos a partir del paquete de recursos de Forja (imágenes bajo CC BY 4.0, ver `ASSETS_LICENSE.md`). En web, los músculos resaltados ya se pintan encima de la figura.
 - La app: la pantalla apagada de Forja IA ya no va dentro del APK; sigue en la vista de pruebas.
 - La app: en Android, «100 %» ya no se parte en Racha; en Sesión, con la letra grande, los títulos largos, la columna «RIR» y «Completar serie» caben sin reducir la letra del móvil.
 - La app: el reloj de descanso ya no se parte; en pantallas estrechas, las cifras de Racha e Historial van en filas y Marcas pone la cifra bajo el nombre.
