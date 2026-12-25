@@ -86,9 +86,13 @@ function Detalle({ plantilla }: { plantilla: Plantilla }) {
 function MusculosDePlantilla({ plantilla }: { plantilla: Plantilla }) {
   const estilos = crearEstilos(useTheme());
   const musculosDe = useMusculosDeCatalogo();
-  const porGrupo = new Map<Musculo['grupo'], Musculo>();
+  // El hombro por delante y por detrás son figuras distintas: no se pisan.
+  const porGrupo = new Map<string, Musculo>();
   for (const e of plantilla.dias.flatMap((d) => d.ejercicios)) {
-    for (const m of musculosDe(e.idExterno)) if (m.rol === 'primario' || !porGrupo.has(m.grupo)) porGrupo.set(m.grupo, m);
+    for (const m of musculosDe(e.idExterno)) {
+      const clave = `${m.grupo}${m.detras ? ' detrás' : ''}`;
+      if (m.rol === 'primario' || !porGrupo.has(clave)) porGrupo.set(clave, m);
+    }
   }
   if (porGrupo.size === 0) return null;
   return (

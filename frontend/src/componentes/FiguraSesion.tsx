@@ -42,10 +42,13 @@ export type Vista = keyof typeof VISTAS_FIGURA;
 
 const VISTAS = Object.keys(VISTAS_FIGURA) as Vista[];
 
+/** Si `m` se ve en la vista `v`. El deltoides posterior solo está en la espalda. */
+export const seVe = (m: Musculo, v: Vista): boolean => (m.detras ? v === 'torso-espalda' : VISTAS_FIGURA[v].grupos.includes(m.grupo));
+
 /** La vista que enseña `guia` o, sin él, el primer músculo principal. */
 export function vistaDe(musculos: readonly Musculo[], guia?: Musculo['grupo']): Vista {
-  const grupo = guia ?? (musculos.find((m) => m.rol === 'primario') ?? musculos[0])?.grupo;
-  return VISTAS.find((v) => grupo !== undefined && VISTAS_FIGURA[v].grupos.includes(grupo)) ?? 'torso-frente';
+  const manda = guia ? (musculos.find((m) => m.grupo === guia) ?? { grupo: guia, rol: 'primario' as const }) : (musculos.find((m) => m.rol === 'primario') ?? musculos[0]);
+  return VISTAS.find((v) => manda !== undefined && seVe(manda, v)) ?? 'torso-frente';
 }
 
 interface PropsFiguraSesion {
@@ -59,7 +62,8 @@ interface PropsFiguraSesion {
 export function FiguraSesion({ musculos, ancho, guia }: PropsFiguraSesion) {
   const tema = useTheme();
   const vista = vistaDe(musculos, guia);
-  const { cara, x, y, w, alto, grupos } = VISTAS_FIGURA[vista];
+  const { cara, x, y, w, alto } = VISTAS_FIGURA[vista];
+  const visibles = musculos.filter((m) => seVe(m, vista));
   const lado = { width: ancho, height: Math.round(ancho * alto) };
   const escala = ancho / w;
   const lienzo = {
@@ -69,14 +73,13 @@ export function FiguraSesion({ musculos, ancho, guia }: PropsFiguraSesion) {
     width: LIENZO.ancho * escala,
     height: LIENZO.alto * escala,
   };
-  const zonas = (cara === 'frente' ? FRENTE : ESPALDA).grupos.filter((z) => grupos.includes(z.grupo));
+  const zonas = (cara === 'frente' ? FRENTE : ESPALDA).grupos.filter((z) => visibles.some((m) => m.grupo === z.grupo));
   return (
     <View testID={`figura-${vista}`} style={[lado, { overflow: 'hidden' }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Image source={CUERPOS[cara]} style={lienzo} fadeDuration={0} />
       <Svg style={StyleSheet.absoluteFill} width={ancho} height={lado.height} viewBox={`${x} ${y} ${w} ${w * alto}`}>
         {zonas.map(({ grupo, d }) => {
-          const roles = musculos.filter((m) => m.grupo === grupo).map((m) => m.rol);
-          if (roles.length === 0) return null;
+          const roles = visibles.filter((m) => m.grupo === grupo).map((m) => m.rol);
           return (
             <Path
               key={grupo}
@@ -88,7 +91,7 @@ export function FiguraSesion({ musculos, ancho, guia }: PropsFiguraSesion) {
             />
           );
         })}
-        <Relieve cara={cara} zonas={zonas.filter((z) => musculos.some((m) => m.grupo === z.grupo)).map((z) => z.d)} />
+        <Relieve cara={cara} zonas={zonas.map((z) => z.d)} />
       </Svg>
     </View>
   );

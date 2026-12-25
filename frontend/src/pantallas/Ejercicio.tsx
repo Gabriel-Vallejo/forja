@@ -20,6 +20,7 @@ import { Segmentado } from '../componentes/Segmentado';
 import { useLetraGrande } from '../componentes/letraGrande';
 import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
+import { tieneHombros, useConCabezas } from '../plan/cabezas';
 import { DibujoEjercicio } from '../plan/DibujoEjercicio';
 import { NOMBRE_ESTADO, numeroDeOrden, prescripcion, usePlanActual } from '../plan/plan';
 import { textoDolorRepetido, useDolorRepetido } from '../plan/dolorRepetido';
@@ -155,6 +156,7 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
   const dolor = useDolorRepetido().get(idExterno);
   const [pestana, setPestana] = useState<(typeof PESTANAS)[number]>('Info');
   const e = plan.dias.find((d) => d.dia === dia)?.ejercicios.find((x) => x.idExterno === idExterno);
+  const conCabezas = useConCabezas(e !== undefined && tieneHombros(e.musculos));
   if (!e) return <Aviso tipo="aviso" mensaje="Este ejercicio ya no está en tu plan." />;
 
   return (
@@ -163,7 +165,7 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
         <Image source={FOTOS[idExterno]} accessibilityRole="image" accessibilityLabel={`Ilustración de ${e.nombre}`} resizeMode="cover" style={[estilos.ilustracion, { width: lado, height: lado }]} />
       ) : null}
       <View style={estilos.ficha}>
-        <FiguraSesion musculos={e.musculos} ancho={ANCHO_CUERPO} />
+        <FiguraSesion musculos={conCabezas(idExterno, e.musculos)} ancho={ANCHO_CUERPO} />
       </View>
       <Texto estilo="dataMini" tono="secundario" centrado>{prescripcion(e, cargas.get(e.idExterno))}</Texto>
       <Chips textos={e.musculos.map((m) => NOMBRE_GRUPO[m.grupo])} />

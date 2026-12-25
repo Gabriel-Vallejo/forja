@@ -57,7 +57,8 @@ const esquemaMusculo = z.object({
   ]),
   rol: z.enum(['primario', 'secundario']),
 });
-export type Musculo = z.infer<typeof esquemaMusculo>;
+/** `detras` no viene del servidor: lo pone `plan/cabezas` cuando el hombro es solo el deltoides posterior. */
+export type Musculo = z.infer<typeof esquemaMusculo> & { detras?: boolean };
 
 const esquemaObjetivoEjercicio = z.object({
   idExterno: z.string(),
