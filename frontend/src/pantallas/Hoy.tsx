@@ -16,6 +16,7 @@ import { TiraSemana } from '../componentes/TiraSemana';
 import { tiraDeLaSemana, ultimaCarga, useDiasDeSemanaHechos } from '../progreso/historial';
 import { useUltimasSesiones } from '../progreso/ultimasSesiones';
 import { useResumenProgreso } from '../progreso/resumen';
+import { tieneHombros, useConCabezas } from '../plan/cabezas';
 import { grupoGuia, gruposPrincipales, musculosDelDia } from '../plan/musculos';
 import { diasDesdeHoy, fechaLarga, seriesDe, usePlanActual } from '../plan/plan';
 import { useSincronizacion } from '../registro/sincronizacion';
@@ -98,6 +99,7 @@ function SesionDeHoy({ plan }: { plan: PlanActual }) {
   const hechos = useDiasDeSemanaHechos(plan.uuid);
   const { width } = useWindowDimensions();
   const [d] = diasDesdeHoy(plan);
+  const conCabezas = useConCabezas(d !== undefined && d.ejercicios.some((e) => tieneHombros(e.musculos)));
   if (!d) return null;
   const hecho = hechos.has(d.dia);
   return (
@@ -107,7 +109,7 @@ function SesionDeHoy({ plan }: { plan: PlanActual }) {
       titulo={d.nombre}
       datos={datosDe(d)}
       musculos={gruposPrincipales(d)}
-      cuerpo={musculosDelDia(d)}
+      cuerpo={musculosDelDia({ ...d, ejercicios: d.ejercicios.map((e) => ({ ...e, musculos: conCabezas(e.idExterno, e.musculos) })) })}
       guia={grupoGuia(d)}
       alEmpezar={() => router.push('/sesion')}
       etiquetaEmpezar={enCurso ? 'Continuar sesión' : 'Empezar sesión'}

@@ -20,7 +20,7 @@ import { Segmentado } from '../componentes/Segmentado';
 import { useLetraGrande } from '../componentes/letraGrande';
 import { estiloTarjeta } from '../componentes/Tarjeta';
 import { Texto } from '../componentes/Texto';
-import { DibujoEjercicio } from '../plan/DibujoEjercicio';
+import { tieneHombros, useConCabezas } from '../plan/cabezas';
 import { NOMBRE_ESTADO, numeroDeOrden, prescripcion, usePlanActual } from '../plan/plan';
 import { textoDolorRepetido, useDolorRepetido } from '../plan/dolorRepetido';
 import { EXPLICACION_DISPONIBLE } from '../ia/disponible';
@@ -29,6 +29,7 @@ import { HistorialEjercicio } from '../plan/HistorialEjercicio';
 import { usePorQue } from '../plan/porQue';
 import { trozosFuente } from '../plan/referencias';
 import { Sustitutos } from '../plan/Sustitutos';
+import { TipoMovimiento } from '../plan/TipoMovimiento';
 import { useRangos } from '../rango/consultas';
 import { nombreRango, tipoEmblema } from '../rango/rango';
 import { FOTOS } from '../recursos';
@@ -38,7 +39,6 @@ import { useUnidad } from '../unidades';
 import { type Theme, useTheme } from '../theme';
 import { ConPlan } from './ConPlan';
 
-const ANCHO_DIBUJO = 200;
 const ANCHO_CUERPO = 220;
 const CHEVRON = 18;
 const EMBLEMA = 40;
@@ -155,6 +155,7 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
   const dolor = useDolorRepetido().get(idExterno);
   const [pestana, setPestana] = useState<(typeof PESTANAS)[number]>('Info');
   const e = plan.dias.find((d) => d.dia === dia)?.ejercicios.find((x) => x.idExterno === idExterno);
+  const conCabezas = useConCabezas(e !== undefined && tieneHombros(e.musculos));
   if (!e) return <Aviso tipo="aviso" mensaje="Este ejercicio ya no está en tu plan." />;
 
   return (
@@ -163,7 +164,7 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
         <Image source={FOTOS[idExterno]} accessibilityRole="image" accessibilityLabel={`Ilustración de ${e.nombre}`} resizeMode="cover" style={[estilos.ilustracion, { width: lado, height: lado }]} />
       ) : null}
       <View style={estilos.ficha}>
-        <FiguraSesion musculos={e.musculos} ancho={ANCHO_CUERPO} />
+        <FiguraSesion musculos={conCabezas(idExterno, e.musculos)} ancho={ANCHO_CUERPO} />
       </View>
       <Texto estilo="dataMini" tono="secundario" centrado>{prescripcion(e, cargas.get(e.idExterno))}</Texto>
       <Chips textos={e.musculos.map((m) => NOMBRE_GRUPO[m.grupo])} />
@@ -186,9 +187,7 @@ function Detalle({ plan, dia, idExterno }: PropsEjercicio & { plan: PlanActual }
         <>
           <CuentaPorSerie musculos={e.musculos} />
           <View style={estilos.tarjeta}>
-            <View style={estilos.dibujo}>
-              <DibujoEjercicio idExterno={idExterno} ancho={ANCHO_DIBUJO} />
-            </View>
+            <TipoMovimiento idExterno={idExterno} />
             <Instrucciones idExterno={idExterno} />
           </View>
         </>
@@ -381,7 +380,6 @@ function crearEstilos(tema: Theme) {
     pista: { flex: 1, height: tema.space.s2, borderRadius: tema.radius.xs, backgroundColor: tema.color.surfaceHighest },
     barra: { width: '100%', height: '100%', borderRadius: tema.radius.xs, backgroundColor: tema.color.primary },
     barraMedia: { width: '50%', backgroundColor: tema.color.secondary },
-    dibujo: { alignItems: 'center' },
     acciones: { flexDirection: 'row', gap: tema.space.s3 },
     apiladas: { flexDirection: 'column' },
     accion: { flex: 1 },

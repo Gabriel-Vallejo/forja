@@ -22,6 +22,7 @@ import {
   seriesDe,
   diasDesdeHoy,
 } from '../plan/plan';
+import { tieneHombros, useConCabezas } from '../plan/cabezas';
 import { esMaterialCompleto, resumenDiasYMinutos, usePerfilEntreno } from '../plan/ajustes';
 import { AjustarPlan } from '../plan/AjustarPlan';
 import { useAjustesApp } from '../plan/ajustesApp';
@@ -52,13 +53,13 @@ export const caben = (anchos: readonly number[], disponible: number): boolean =>
   anchos.reduce((t, a) => t + a, 0) + HUECO_DIAS * (anchos.length - 1) <= disponible;
 
 /** La fila dice por qué está el ejercicio, con su nivel; sin razones (o sin red), qué toca. */
-function Fila({ plan, dia, e, indice, cargaSiguiente, dolor }: { plan: string; dia: number; e: ObjetivoEjercicio; indice: number; cargaSiguiente: number | undefined; dolor: DolorRepetido | undefined }) {
+function Fila({ plan, dia, e, musculos, indice, cargaSiguiente, dolor }: { musculos: ObjetivoEjercicio['musculos']; plan: string; dia: number; e: ObjetivoEjercicio; indice: number; cargaSiguiente: number | undefined; dolor: DolorRepetido | undefined }) {
   const router = useRouter();
   const razon = usePorQue(plan, dia, e.idExterno).data?.porQue[0];
   return (
     <FilaEjercicio
       id={e.idExterno}
-      musculos={e.musculos}
+      musculos={musculos}
       numero={numeroDeOrden(indice)}
       nombre={e.nombre}
       prescripcion={prescripcion(e, cargaSiguiente)}
@@ -78,6 +79,7 @@ function Plan({ plan }: { plan: PlanActual }) {
   const estilos = crearEstilos(tema);
   const cargas = useCargasSiguientes(plan);
   useUnidad();
+  const conCabezas = useConCabezas(plan.dias.some((d) => d.ejercicios.some((x) => tieneHombros(x.musculos))));
   const dolor = useDolorRepetido();
   const [elegido, setElegido] = useState(plan.diaDeHoy);
   const hechos = useDiasDeSemanaHechos(plan.uuid);
@@ -148,7 +150,7 @@ function Plan({ plan }: { plan: PlanActual }) {
           </View>
           <View accessibilityRole="list" style={estilos.lista}>
             {dia.ejercicios.map((e, i) => (
-              <Fila key={e.idExterno} plan={plan.uuid} dia={dia.dia} e={e} indice={i} cargaSiguiente={cargas.get(e.idExterno)} dolor={dolor.get(e.idExterno)} />
+              <Fila key={e.idExterno} plan={plan.uuid} dia={dia.dia} e={e} musculos={conCabezas(e.idExterno, e.musculos)} indice={i} cargaSiguiente={cargas.get(e.idExterno)} dolor={dolor.get(e.idExterno)} />
             ))}
           </View>
         </>
