@@ -173,6 +173,18 @@ describe('Calculadora', () => {
     await fireEvent.press(screen.getByRole('button', { name: /^Press de banca con barra/ }));
   }
 
+  test('el peso muerto enciende los músculos que dice su texto: lumbar, glúteos e isquios', async () => {
+    await renderizar(<Calculadora />);
+    await fireEvent.press(screen.getByRole('button', { name: /^Peso muerto convencional/ }));
+
+    const encendidos = screen
+      .getAllByTestId(/^grupo-/, { includeHiddenElements: true })
+      .filter((n) => n.props.fillOpacity > 0)
+      .map((n) => n.props.testID);
+
+    expect(encendidos.sort()).toEqual(['grupo-gluteos-espalda', 'grupo-isquios-espalda', 'grupo-lumbar-espalda']);
+  });
+
   test('con 80,5 kg × 8 el e1RM de Epley es 102 kg', async () => {
     await elegirBanca();
 
