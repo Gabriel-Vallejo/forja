@@ -34,11 +34,17 @@ export function grupoGuia(dia: Dia): Musculo['grupo'] | undefined {
 
 /** Todos los músculos del día sin repetir; si un grupo es primario en algún ejercicio, queda como primario. */
 export function musculosDelDia(dia: Dia): Musculo[] {
-  const roles = new Map<Musculo['grupo'], Musculo['rol']>();
-  for (const m of dia.ejercicios.flatMap((e) => e.musculos)) {
-    if (roles.get(m.grupo) !== 'primario') roles.set(m.grupo, m.rol);
+  const del = new Map<Musculo['grupo'], Musculo>();
+  for (const { grupo, rol, detras } of dia.ejercicios.flatMap((e): Musculo[] => e.musculos)) {
+    const previo = del.get(grupo);
+    del.set(grupo, {
+      grupo,
+      rol: previo?.rol === 'primario' ? 'primario' : rol,
+      // Por detrás solo si nada del día lo trabaja por delante.
+      ...(detras && (previo?.detras ?? true) ? { detras } : {}),
+    });
   }
-  return [...roles.entries()].map(([grupo, rol]) => ({ grupo, rol }));
+  return [...del.values()];
 }
 
 /** «Pecho» para un primario y «Tríceps ½» para un secundario. */

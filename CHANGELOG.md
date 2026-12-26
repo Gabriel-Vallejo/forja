@@ -7,6 +7,7 @@
 - App: ilustración nueva de remo con barra, pies en la figura anatómica, emblemas sin muescas y colores de rango como sus emblemas (el mapa muscular no cambia). Retiradas las cinco fotos recortadas: esos ejercicios enseñan la figura.
 - App: emblemas, figura anatómica, cinco ilustraciones de ejercicio, portada, retrato e iconos nuevos a partir del paquete de recursos de Forja (imágenes bajo CC BY 4.0, ver `ASSETS_LICENSE.md`). En web, los músculos resaltados ya se pintan encima de la figura.
 - La app: la pantalla apagada de Forja IA ya no va dentro del APK; sigue en la vista de pruebas.
+- App: los ejercicios de deltoides posterior encienden el hombro en la figura de espalda, no el delantero. Sin catálogo cargado, el hombro no se enciende.
 - La app: en Android, «100 %» ya no se parte en Racha; en Sesión, con la letra grande, los títulos largos, la columna «RIR» y «Completar serie» caben sin reducir la letra del móvil.
 - La app: el reloj de descanso ya no se parte; en pantallas estrechas, las cifras de Racha e Historial van en filas y Marcas pone la cifra bajo el nombre.
 - La app: en Android ya no se pierde «ejercicio» en la cuenta de la Biblioteca; con la letra grande, las semanas del volumen van en filas y «Ver todo» baja de línea.
@@ -14,12 +15,16 @@
 - La app: con la letra grande, las pestañas de día, los nombres de músculo y de rango y la cabecera de «Mi plan» no se parten ni se salen; con el teclado abierto se quita la barra de pestañas para que se vean los resultados.
 - App: Rangos, Mi plan, ficha y Progreso se adaptan a pantallas estrechas y a la letra grande; avisos de guardado separados.
 - App: corregido lo visto en el emulador de Android: RIR tapado en la sesión, plantillas sin figuras, textos partidos o cortados en Hoy, Mi plan, ficha, Progreso y Rangos.
+- App: en Android, en Progreso > Músculos vuelven a poder tocarse los músculos con rango.
 - Títulos en Montserrat. Figuras de músculos en Plantillas, vista previa, Volumen, Biblioteca y tipos de rutina. En Hoy la figura va entera, sin pisar el texto. Emblemas y fotos no se amplían más del doble. La bienvenida estrena un dibujo propio.
 - Sesión en pantallas bajas: solo «Completar serie» queda fijo, y peso, repeticiones y RIR van justo bajo su serie.
 - Sesión: el pie se retira con el teclado abierto y tocar «kg» o «reps» abre el campo. Hoy a 320 de ancho, sin figura.
 - Sesión: «Anterior» y «Siguiente» quedan fijos abajo. Hoy: con la letra muy grande, la figura deja todo el sitio al texto.
 - Sesión en Android: lo tecleado en las repeticiones ya no se guarda en el peso.
 - Dieta, Proporciones y el escáner usan las tarjetas y la cabecera nuevas.
+- App: la ficha ya no enseña el dibujo de palo; dice en texto el tipo de movimiento.
+- App: en el resultado de la calculadora, el rótulo «Tú» se ve entero en los extremos y en el centro de la curva.
+- App: en pantallas estrechas o con la letra grande, el nombre del rango del resultado ya no se parte.
 - «Progreso» enseña en el resumen la gráfica del 1RM estimado de tus ejercicios con más sesiones.
 - Entreno, Progreso, Perfil y las pantallas de segundo nivel llevan tinta roja con ramas tras el título (dibujo propio); Hoy y Mi plan, no.
 - La bienvenida estrena el dibujo del yunque a sangre, con los botones al pie.
